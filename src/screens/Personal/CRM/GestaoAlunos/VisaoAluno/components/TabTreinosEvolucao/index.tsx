@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -36,14 +36,14 @@ export function TabTreinosEvolucao({
   adesao,
   ultimosLogs,
 }: any) {
-  const temDados = adesao && adesao.length > 0;
+  const temDados = Array.isArray(adesao) && adesao.length > 0;
   const { state, actions } = useTabTreinosEvolucao({ aluno, conexaoId, navigation });
 
   return (
     <View style={styles.sectionContainer}>
-      {!state.ocultarAlertaDor && (
+      {!state.ocultarAlertaDor ? (
         <AlertaDorAluno alunoId={aluno.id} onResolvido={() => actions.setOcultarAlertaDor(true)} />
-      )}
+      ) : null}
 
       <View style={[styles.sectionHeaderRow, { marginBottom: verticalScale(12) }]}>
         <FontAwesome5 name="dumbbell" size={20} color={theme.colors.primary} />
@@ -101,17 +101,17 @@ export function TabTreinosEvolucao({
                 : "Destaque orientações no painel principal do aluno"}
             </Text>
           </View>
-          {state.recadoAtualSalvo && !state.editorFeedbackAberto && (
+          {Boolean(state.recadoAtualSalvo) && !state.editorFeedbackAberto ? (
             <View style={localStyles.ativoPill}>
               <View style={localStyles.ativoDot} />
               <Text style={localStyles.ativoPillText}>ATIVO</Text>
             </View>
-          )}
+          ) : null}
         </View>
 
         {!state.editorFeedbackAberto ? (
           <View>
-            {state.recadoAtualSalvo ? (
+            {Boolean(state.recadoAtualSalvo) ? (
               <View style={localStyles.previewQuoteBox}>
                 <Text style={localStyles.previewQuoteLabel}>MENSAGEM ATUAL NO PAINEL DO ALUNO:</Text>
                 <Text style={localStyles.previewQuoteText} numberOfLines={2}>
@@ -173,7 +173,7 @@ export function TabTreinosEvolucao({
 
       <View style={[styles.sectionHeaderRow, { marginTop: verticalScale(28), marginBottom: verticalScale(16) }]}>
         <Ionicons name="trending-up" size={24} color={theme.colors.primary} />
-        <Text style={styles.sectionHeading}>Bioimpedância</Text>
+        <Text style={styles.sectionHeading}>Avaliação Física</Text>
       </View>
 
       <TouchableOpacity style={localStyles.btnNovaAvaliacao} activeOpacity={0.7} onPress={actions.abrirNovaAvaliacao}>
@@ -200,7 +200,7 @@ export function TabTreinosEvolucao({
         </TouchableOpacity>
       </View>
 
-      {state.abaVisualizacao === "evolucao" && (
+      {state.abaVisualizacao === "evolucao" ? (
         <View>
           <View style={localStyles.resumoCard}>
             <Text style={localStyles.resumoTitle}>RESUMO ATUAL</Text>
@@ -211,7 +211,7 @@ export function TabTreinosEvolucao({
                   <Text style={localStyles.resumoBigValue}>{state.pesoExibirResumo}</Text>
                   <Text style={localStyles.resumoBigUnit}>kg</Text>
                 </View>
-                {state.deltas.pesoResumo.texto ? (
+                {Boolean(state.deltas.pesoResumo.texto) ? (
                   <Text style={bioStyles.resumoDeltaText}>{state.deltas.pesoResumo.texto} vs anterior</Text>
                 ) : null}
               </View>
@@ -230,8 +230,8 @@ export function TabTreinosEvolucao({
               <View style={[localStyles.estadoBadge, state.bioMaisRecente && bioStyles.estadoBadgeAtualizado]}>
                 <Text style={{ color: state.bioMaisRecente ? "#00E676" : "#FF6B00", fontSize: 11, fontWeight: "bold" }}>
                   {state.bioMaisRecente
-                    ? `Bio Atualizada (${formatarDataCurta(state.bioMaisRecente.data_registro)})`
-                    : "Aguardando Bio."}
+                    ? `Avaliação (${formatarDataCurta(state.bioMaisRecente.data_registro)})`
+                    : "Aguardando Avaliação"}
                 </Text>
               </View>
             </View>
@@ -278,13 +278,13 @@ export function TabTreinosEvolucao({
 
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12, marginTop: 8 }}>
             <Text style={[localStyles.sectionTitle, { marginBottom: 0, marginTop: 0 }]}>Últimos Treinos Concluídos</Text>
-            {ultimosLogs?.length > 0 && (
+            {Array.isArray(ultimosLogs) && ultimosLogs.length > 0 ? (
               <Text style={{ color: "#888", fontSize: 11, fontWeight: "700" }}>Toque para ver detalhes</Text>
-            )}
+            ) : null}
           </View>
 
           <View>
-            {ultimosLogs?.length > 0 ? (
+            {Array.isArray(ultimosLogs) && ultimosLogs.length > 0 ? (
               ultimosLogs.map((hist: any) => {
                 const analise = getAnaliseIntensidade(hist.rpe);
                 const dataObj = hist.created_at ? new Date(hist.created_at) : null;
@@ -292,6 +292,7 @@ export function TabTreinosEvolucao({
                   ? dataObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })
                   : "--/--/----";
                 const temComentarios = Boolean(hist.comentarioFinal) || (hist.qtdObservacoesExercicios || 0) > 0;
+                const temVolume = Boolean(hist.volumeTotal) && hist.volumeTotal !== "--";
 
                 return (
                   <TouchableOpacity
@@ -356,33 +357,33 @@ export function TabTreinosEvolucao({
                         <Text style={localStyles.logQuickPillText}>{hist.duracao}</Text>
                       </View>
 
-                      {hist.volumeTotal && hist.volumeTotal !== "--" && (
+                      {temVolume ? (
                         <View style={localStyles.logQuickPill}>
                           <MaterialCommunityIcons name="weight-kilogram" size={13} color="#FF6B00" style={{ marginRight: 4 }} />
                           <Text style={localStyles.logQuickPillText}>{hist.volumeTotal}</Text>
                         </View>
-                      )}
+                      ) : null}
 
-                      {hist.prsCount > 0 && (
+                      {Number(hist.prsCount) > 0 ? (
                         <View style={[localStyles.logQuickPill, { backgroundColor: "rgba(0, 230, 118, 0.1)", borderColor: "rgba(0, 230, 118, 0.3)" }]}>
                           <Ionicons name="trophy" size={11} color="#00E676" style={{ marginRight: 4 }} />
                           <Text style={[localStyles.logQuickPillText, { color: "#00E676" }]}>{hist.prsCount} PR</Text>
                         </View>
-                      )}
+                      ) : null}
 
-                      {temComentarios && (
+                      {temComentarios ? (
                         <View style={[localStyles.logQuickPill, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
                           <Ionicons name="chatbox-ellipses-outline" size={11} color="#FF6B00" style={{ marginRight: 4 }} />
                           <Text style={[localStyles.logQuickPillText, { color: "#FF6B00" }]}>Comentário</Text>
                         </View>
-                      )}
+                      ) : null}
 
-                      {hist.sentiuDor && (
+                      {Boolean(hist.sentiuDor) ? (
                         <View style={[localStyles.logQuickPill, { backgroundColor: "rgba(239, 68, 68, 0.12)", borderColor: "rgba(239, 68, 68, 0.35)" }]}>
                           <Ionicons name="warning" size={11} color="#EF4444" style={{ marginRight: 4 }} />
                           <Text style={[localStyles.logQuickPillText, { color: "#EF4444" }]}>Relato de Dor</Text>
                         </View>
-                      )}
+                      ) : null}
                     </View>
 
                     <View style={{ backgroundColor: "#121215", padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#1F1F24" }}>
@@ -423,9 +424,9 @@ export function TabTreinosEvolucao({
             )}
           </View>
         </View>
-      )}
+      ) : null}
 
-      {state.abaVisualizacao === "corpo" && (
+      {state.abaVisualizacao === "corpo" ? (
         <CorpoAluno
           loadingBio={state.loadingBio}
           avaliacoesBio={state.avaliacoesBio}
@@ -438,7 +439,7 @@ export function TabTreinosEvolucao({
           setTipoSegmentar={actions.setTipoSegmentar}
           segmentarExibido={state.segmentarExibido}
         />
-      )}
+      ) : null}
 
       <ModalExecucaoTreino
         treinoSelecionado={state.treinoSelecionado}
@@ -446,6 +447,177 @@ export function TabTreinosEvolucao({
         onAlternarExercicio={actions.alternarExercicioExpandido}
         onFechar={actions.fecharDetalhesExecucao}
       />
+
+      <Modal
+        visible={Boolean(state.modalTipoAvaliacaoVisivel)}
+        transparent
+        animationType="slide"
+        onRequestClose={() => actions.setModalTipoAvaliacaoVisivel(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.78)", justifyContent: "flex-end" }}>
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => actions.setModalTipoAvaliacaoVisivel(false)}
+          />
+          <View
+            style={{
+              backgroundColor: "#0B0B11",
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              padding: 20,
+              paddingBottom: 34,
+              borderTopWidth: 1.5,
+              borderColor: "rgba(255, 107, 0, 0.45)",
+            }}
+          >
+            <View
+              style={{
+                width: 42,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: "#2C2C3A",
+                alignSelf: "center",
+                marginBottom: 16,
+              }}
+            />
+            <Text style={{ color: "#FF6B00", fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginBottom: 4 }}>
+              AVALIAÇÃO FÍSICA 2.0
+            </Text>
+            <Text style={{ color: "#FFF", fontSize: 20, fontWeight: "900", marginBottom: 6 }}>
+              Escolha o método
+            </Text>
+            <Text style={{ color: "#A1A1AA", fontSize: 12.5, lineHeight: 18, marginBottom: 18 }}>
+              Todas as avaliações alimentam o mesmo histórico corporal mantendo a origem de cada medição.
+            </Text>
+
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                backgroundColor: "#12121B",
+                borderRadius: 16,
+                padding: 14,
+                borderWidth: 1,
+                borderColor: "rgba(255, 107, 0, 0.35)",
+                marginBottom: 10,
+              }}
+              onPress={actions.irParaBioimpedancia}
+              activeOpacity={0.82}
+            >
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 107, 0, 0.14)",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 12,
+                }}
+              >
+                <Ionicons name="sparkles-outline" size={20} color="#FF6B00" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "#FFF", fontSize: 14.5, fontWeight: "800" }}>Bioimpedância (IA ou Manual)</Text>
+                <Text style={{ color: "#8E8E93", fontSize: 11.5, marginTop: 2 }}>
+                  Importe PDF/foto InBody ou digite os dados segmentares
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#FF6B00" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                backgroundColor: "#12121B",
+                borderRadius: 16,
+                padding: 14,
+                borderWidth: 1,
+                borderColor: "#242434",
+                marginBottom: 10,
+              }}
+              onPress={actions.irParaAdipometria}
+              activeOpacity={0.82}
+            >
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 107, 0, 0.14)",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 12,
+                }}
+              >
+                <MaterialCommunityIcons name="ruler" size={20} color="#FF6B00" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "#FFF", fontSize: 14.5, fontWeight: "800" }}>Adipometria & Perimetria</Text>
+                <Text style={{ color: "#8E8E93", fontSize: 11.5, marginTop: 2 }}>
+                  Pollock 7/3 dobras, Siri, meta de % gordura e circunferências
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#52525B" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                backgroundColor: "#12121B",
+                borderRadius: 16,
+                padding: 14,
+                borderWidth: 1,
+                borderColor: "#242434",
+                marginBottom: 10,
+              }}
+              onPress={actions.irParaImportarCsv}
+              activeOpacity={0.82}
+            >
+              <View
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 12,
+                  backgroundColor: "rgba(255, 107, 0, 0.14)",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  marginRight: 12,
+                }}
+              >
+                <MaterialCommunityIcons name="file-delimited-outline" size={20} color="#FF6B00" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: "#FFF", fontSize: 14.5, fontWeight: "800" }}>Importar Planilha (CSV)</Text>
+                <Text style={{ color: "#8E8E93", fontSize: 11.5, marginTop: 2 }}>
+                  Suba histórico do Excel/Sheets com prévia e validação
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#52525B" />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                marginTop: 4,
+                height: 46,
+                borderRadius: 14,
+                backgroundColor: "#15151F",
+                borderWidth: 1,
+                borderColor: "#252534",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+              onPress={() => actions.setModalTipoAvaliacaoVisivel(false)}
+              activeOpacity={0.75}
+            >
+              <Text style={{ color: "#A1A1AA", fontSize: 13, fontWeight: "800" }}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

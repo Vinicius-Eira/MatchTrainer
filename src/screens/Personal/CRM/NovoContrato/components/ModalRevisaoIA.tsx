@@ -1,10 +1,9 @@
-import React from "react";
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ResultadoAnaliseIA } from "../../../../../services/contrato/contratoDocumentos";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
-import { ResultadoAnaliseIA } from "../../../../../services/contratoDocumentos";
 
 interface ModalRevisaoIAProps {
   visible: boolean;

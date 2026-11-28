@@ -1,6 +1,6 @@
 import { decode } from "base64-arraybuffer";
-import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../domain/avaliacaoFisica/types";
-import { supabase } from "./supabase";
+import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../../domain/avaliacaoFisica/types";
+import { supabase } from "../supabase";
 
 export const BUCKET_BIOIMPEDANCIA = "bioimpedancia-documentos";
 export const MAX_BIO_BYTES = 8 * 1024 * 1024;

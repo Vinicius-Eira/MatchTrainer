@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { supabase } from "../../../../../../../services/supabase";
 
@@ -12,7 +12,12 @@ export const formatarNumero = (valor: number | string | null | undefined, casas 
 
 export const formatarDataCurta = (iso?: string | null): string => {
   if (!iso) return "--/--";
-  return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  const str = String(iso).trim();
+  const matchDateOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dataObj = matchDateOnly
+    ? new Date(Number(matchDateOnly[1]), Number(matchDateOnly[2]) - 1, Number(matchDateOnly[3]), 12, 0, 0)
+    : new Date(str);
+  return dataObj.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 };
 
 export const calcularVariacao = (
@@ -91,6 +96,8 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
   const [indiceBioSelecionada, setIndiceBioSelecionada] = useState<number>(0);
   const [loadingBio, setLoadingBio] = useState<boolean>(false);
 
+  const [modalTipoAvaliacaoVisivel, setModalTipoAvaliacaoVisivel] = useState(false);
+
   const [treinoSelecionado, setTreinoSelecionado] = useState<any | null>(null);
   const [exercicioExpandidoId, setExercicioExpandidoId] = useState<string | null>(null);
 
@@ -134,7 +141,7 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
       const { data, error } = await supabase
         .from("aluno_evolucao")
         .select(
-          "id, data_registro, peso, percentual_gordura, massa_magra, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar"
+          "id, data_registro, peso, percentual_gordura, massa_magra, massa_muscular_esqueletica, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, tipo_avaliacao, origem_leitura, dobras_cutaneas, perimetria, metadata_avaliacao"
         )
         .eq("conexao_id", idConexaoReal)
         .order("data_registro", { ascending: false });
@@ -156,13 +163,25 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
     }, [carregarBioimpedancias])
   );
 
+  const navegarAposFecharModal = (nomeRota: string) => {
+    setModalTipoAvaliacaoVisivel(false);
+    const delay = Platform.OS === "ios" ? 280 : 60;
+    setTimeout(() => {
+      navigation.navigate(nomeRota, { conexaoId: idConexaoReal, aluno });
+    }, delay);
+  };
+
   const abrirNovaAvaliacao = () => {
     if (!idConexaoReal) {
       Alert.alert("Aguarde", "Ainda estamos carregando o vínculo deste aluno. Tente novamente em instantes.");
       return;
     }
-    navigation.navigate("Bioimpedancia", { conexaoId: idConexaoReal });
+    setModalTipoAvaliacaoVisivel(true);
   };
+
+  const irParaBioimpedancia = () => navegarAposFecharModal("Bioimpedancia");
+  const irParaAdipometria = () => navegarAposFecharModal("Adipometria");
+  const irParaImportarCsv = () => navegarAposFecharModal("ImportarAvaliacaoCsv");
 
   const abrirEditorNovoFeedback = () => {
     setNovoRecadoInput("");
@@ -246,10 +265,13 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
     pernaDir: formatarNumero(segRaw?.[`${prefixoSeg}_perna_dir`]),
   };
 
+  const massaAtualComp = bioAtual?.massa_muscular_esqueletica ?? bioAtual?.massa_magra;
+  const massaAnteriorComp = bioAnterior?.massa_muscular_esqueletica ?? bioAnterior?.massa_magra;
+
   const deltas = {
     pesoResumo: calcularVariacao(bioMaisRecente?.peso, avaliacoesBio[1]?.peso, " kg", false),
     gordura: calcularVariacao(bioAtual?.percentual_gordura, bioAnterior?.percentual_gordura, "%", true),
-    massa: calcularVariacao(bioAtual?.massa_magra, bioAnterior?.massa_magra, " kg", false),
+    massa: calcularVariacao(massaAtualComp, massaAnteriorComp, " kg", false),
     agua: calcularVariacao(bioAtual?.agua_corporal, bioAnterior?.agua_corporal, " L", false),
     visceral: calcularVariacao(bioAtual?.gordura_visceral, bioAnterior?.gordura_visceral, "", true),
     tmb: calcularVariacao(bioAtual?.taxa_metabolica_basal, bioAnterior?.taxa_metabolica_basal, " kcal", false),
@@ -273,6 +295,7 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
       avaliacoesBio,
       indiceBioSelecionada,
       loadingBio,
+      modalTipoAvaliacaoVisivel,
       treinoSelecionado,
       exercicioExpandidoId,
       metaDePeso,
@@ -290,7 +313,11 @@ export function useTabTreinosEvolucao({ aluno, conexaoId, navigation }: any) {
       setNovoRecadoInput,
       setEditorFeedbackAberto,
       setIndiceBioSelecionada,
+      setModalTipoAvaliacaoVisivel,
       abrirNovaAvaliacao,
+      irParaBioimpedancia,
+      irParaAdipometria,
+      irParaImportarCsv,
       abrirEditorNovoFeedback,
       salvarFeedbackEvolucao,
       abrirDetalhesExecucao,

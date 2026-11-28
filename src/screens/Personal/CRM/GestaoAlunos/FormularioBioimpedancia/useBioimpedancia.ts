@@ -1,13 +1,13 @@
-import { useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
 import { MetadataAvaliacao, NivelConfiancaCampo, OrigemLeitura } from "../../../../../domain/avaliacaoFisica/types";
 import {
-  enviarEAnalisarBioimpedanciaIA,
-  obterUrlAssinadaBio,
-  removerArquivoBioStorage,
-} from "../../../../../services/bioimpedanciaIA";
+    enviarEAnalisarBioimpedanciaIA,
+    obterUrlAssinadaBio,
+    removerArquivoBioStorage,
+} from "../../../../../services/biopedancia/bioimpedanciaIA";
 import { supabase } from "../../../../../services/supabase";
 import { BioFeedbackState, BioFeedbackTipo } from "./components/Modal";
 

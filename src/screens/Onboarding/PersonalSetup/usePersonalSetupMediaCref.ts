@@ -1,13 +1,13 @@
-import { useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
+import { useState } from "react";
 import {
-  enviarEVerificarCedulaCref,
-  EstadoVerificacaoCref,
-  formatarMascaraCref,
-  validarFormatoCref,
-  verificarDisponibilidadeCref,
-} from "../../../services/crefVerificacao";
+    enviarEVerificarCedulaCref,
+    EstadoVerificacaoCref,
+    formatarMascaraCref,
+    validarFormatoCref,
+    verificarDisponibilidadeCref,
+} from "../../../services/cref/crefVerificacao";
 import { supabase } from "../../../services/supabase";
 import { FeedbackModalTipo } from "./components/SetupModals";
 

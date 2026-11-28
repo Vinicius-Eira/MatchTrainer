@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
-import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
-import { supabase } from "../../../../../services/supabase";
+import { useEffect, useState } from "react";
+import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
 import {
-  abrirDocumentoContrato,
-  analisarDocumentoComIA,
-  DocumentoContratoAnexo,
-  organizarTextoContratoComIA,
-  removerDocumentoContrato,
-  ResultadoAnaliseIA,
-  uploadDocumentoContrato,
-} from "../../../../../services/contratoDocumentos";
+    abrirDocumentoContrato,
+    analisarDocumentoComIA,
+    DocumentoContratoAnexo,
+    organizarTextoContratoComIA,
+    removerDocumentoContrato,
+    ResultadoAnaliseIA,
+    uploadDocumentoContrato,
+} from "../../../../../services/contrato/contratoDocumentos";
+import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);

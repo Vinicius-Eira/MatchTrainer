@@ -1,5 +1,5 @@
 import { decode } from "base64-arraybuffer";
-import { supabase } from "./supabase";
+import { supabase } from "../supabase";
 
 export const BUCKET_CREF = "cref-documentos";
 export const MAX_CREF_BYTES = 5 * 1024 * 1024;

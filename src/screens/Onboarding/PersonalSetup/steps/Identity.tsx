@@ -1,16 +1,15 @@
-import React from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Modal,
-  Platform,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/crefVerificacao";
+import {
+    ActivityIndicator,
+    Image,
+    Modal,
+    Platform,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/cref/crefVerificacao";
 import { theme } from "../../../../theme/theme";
 import { moderateScale } from "../../../../utils/responsive";
 import { OPCOES_GENERO } from "../constants";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
+import { abrirDocumentoContrato } from "../../../../../services/contrato/contratoDocumentos";
 import { supabase } from "../../../../../services/supabase";
-import { abrirDocumentoContrato } from "../../../../../services/contratoDocumentos";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);

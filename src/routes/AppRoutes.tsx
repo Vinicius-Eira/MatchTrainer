@@ -27,6 +27,8 @@ import { ListaTreinosAluno } from "../screens/Personal/CRM/GestaoAlunos/ListaTre
 import { MeusAlunos } from "../screens/Personal/CRM/GestaoAlunos/MeusAlunos";
 import { VisaoAluno } from "../screens/Personal/CRM/GestaoAlunos/VisaoAluno";
 import { Bioimpedancia } from "../screens/Personal/CRM/GestaoAlunos/FormularioBioimpedancia";
+import { Adipometria } from "../screens/Personal/CRM/GestaoAlunos/Adipometria";
+import { ImportarAvaliacaoCsv } from "../screens/Personal/CRM/GestaoAlunos/ImportarAvaliacaoCsv";
 import { AdicionarAluno } from "../screens/Personal/CRM/NovoContrato/AdicionarAluno";
 import { ContratoMatch } from '../screens/Personal/CRM/NovoContrato/ContratoMatch';
 import { PropostaAluno } from "../screens/Personal/CRM/NovoContrato/PropostaAluno";
@@ -135,6 +137,8 @@ export function AppRoutes() {
       <RootStack.Screen name="Avaliacoes" component={Avaliacoes} />
 
       <RootStack.Screen name="Bioimpedancia" component={Bioimpedancia} options={{ presentation: 'modal' }} />
+      <RootStack.Screen name= "Adipometria" component={Adipometria} options={{ presentation: "modal" }} />
+      <RootStack.Screen name="ImportarAvaliacaoCsv" component={ImportarAvaliacaoCsv} options={{ presentation: "modal" }} />
       <RootStack.Screen name="AlunoLogin" component={AlunoLogin} />
       <RootStack.Screen name="AlunoCadastro" component={AlunoCadastro} />
       <RootStack.Screen name="AlunoSetup" component={AlunoSetup} />

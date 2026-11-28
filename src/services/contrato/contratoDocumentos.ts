@@ -1,6 +1,6 @@
 import { decode } from "base64-arraybuffer";
 import * as WebBrowser from "expo-web-browser";
-import { supabase } from "./supabase";
+import { supabase } from "../supabase";
 
 export const BUCKET_CONTRATOS = "contratos-documentos";
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;

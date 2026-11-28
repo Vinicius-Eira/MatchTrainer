@@ -1,20 +1,20 @@
-import { useEffect, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
+import { useEffect, useState } from "react";
 import {
-  buscarEstadoVerificacaoCref,
-  EXIGIR_CEDULA_CREF_NO_SETUP,
-  validarFormatoCref,
-} from "../../../services/crefVerificacao";
+    buscarEstadoVerificacaoCref,
+    EXIGIR_CEDULA_CREF_NO_SETUP,
+    validarFormatoCref,
+} from "../../../services/cref/crefVerificacao";
 import { supabase } from "../../../services/supabase";
 import { FeedbackModalData, FeedbackModalTipo } from "./components/SetupModals";
 import {
-  DestaqueStoryItem,
-  FormacaoSetupItem,
-  PublicacaoSetupItem,
-  uploadImagemStorage,
-  usePersonalCref,
-  usePersonalVitrine,
+    DestaqueStoryItem,
+    FormacaoSetupItem,
+    PublicacaoSetupItem,
+    uploadImagemStorage,
+    usePersonalCref,
+    usePersonalVitrine,
 } from "./usePersonalSetupMediaCref";
 
 export type { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem };
