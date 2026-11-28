@@ -197,7 +197,6 @@ export function CorpoAnatomicoSvg({
       <View style={s.stageCard}>
         <Text style={s.stageHint}>Toque no corpo ou nas medidas para destacar a região</Text>
 
-        {/* PALCO 3 COLUNAS: ZERO SOBREPOSIÇÃO SOBRE O CORPO */}
         <View style={s.stageGrid}>
           <View style={s.sideColumn}>
             {renderCardLateral("braco_dir", "BRAÇO DIR.", false)}
@@ -221,11 +220,9 @@ export function CorpoAnatomicoSvg({
                 </LinearGradient>
               </Defs>
 
-              {/* Cabeça e Pescoço */}
               <Circle cx="100" cy="26" r="16" fill="url(#gradCorpoBase)" stroke="#323244" strokeWidth="1.4" />
               <Path d="M92 43 Q100 47 108 43 L110 56 L90 56 Z" fill="#1C1C26" stroke="#2D2D3E" strokeWidth="1.1" />
 
-              {/* Tronco atlético (ombros largos, cintura afunilada) */}
               <Path
                 d="M66 60 Q100 52 134 60 Q136 82 128 108 L124 147 Q100 157 76 147 L72 108 Q64 82 66 60 Z"
                 fill={fillZona("tronco")}
@@ -233,7 +230,6 @@ export function CorpoAnatomicoSvg({
                 strokeWidth={zonaAtiva === "tronco" ? 2.2 : 1.3}
                 onPress={() => setZonaAtiva("tronco")}
               />
-              {/* Linhas anatômicas sutis do peitoral/centro */}
               <Path
                 d="M78 84 Q88 90 98 84 M102 84 Q112 90 122 84 M100 88 L100 132"
                 stroke={zonaAtiva === "tronco" ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.08)"}
@@ -242,7 +238,6 @@ export function CorpoAnatomicoSvg({
                 pointerEvents="none"
               />
 
-              {/* Braço Direito */}
               <Path
                 d="M61 63 Q48 66 44 82 L33 136 Q30 152 38 156 Q46 158 50 144 L61 98 Q64 80 61 63 Z"
                 fill={fillZona("braco_dir")}
@@ -251,7 +246,6 @@ export function CorpoAnatomicoSvg({
                 onPress={() => setZonaAtiva("braco_dir")}
               />
 
-              {/* Braço Esquerdo */}
               <Path
                 d="M139 63 Q152 66 156 82 L167 136 Q170 152 162 156 Q154 158 150 144 L139 98 Q136 80 139 63 Z"
                 fill={fillZona("braco_esq")}
@@ -260,7 +254,6 @@ export function CorpoAnatomicoSvg({
                 onPress={() => setZonaAtiva("braco_esq")}
               />
 
-              {/* Perna Direita */}
               <Path
                 d="M76 154 L97 157 L95 224 L91 294 Q90 306 81 306 Q72 306 72 293 L69 224 Q68 184 76 154 Z"
                 fill={fillZona("perna_dir")}
@@ -269,7 +262,6 @@ export function CorpoAnatomicoSvg({
                 onPress={() => setZonaAtiva("perna_dir")}
               />
 
-              {/* Perna Esquerda */}
               <Path
                 d="M124 154 L103 157 L105 224 L109 294 Q110 306 119 306 Q128 306 128 293 L131 224 Q132 184 124 154 Z"
                 fill={fillZona("perna_esq")}
@@ -286,7 +278,6 @@ export function CorpoAnatomicoSvg({
           </View>
         </View>
 
-        {/* TRONCO EM PILL DEDICADO (LIMPO, SEM SOBREPOR O CORPO) */}
         <TouchableOpacity
           activeOpacity={0.82}
           onPress={() => setZonaAtiva("tronco")}
@@ -305,7 +296,6 @@ export function CorpoAnatomicoSvg({
           </Text>
         </TouchableOpacity>
 
-        {/* INSPECTOR DA REGIÃO SELECIONADA */}
         <View style={[s.inspectorBox, { borderColor: `${corTema}55` }]}>
           <View style={s.inspectorLeft}>
             <Text style={[s.inspectorKicker, { color: corTema }]}>
@@ -330,7 +320,6 @@ export function CorpoAnatomicoSvg({
         </View>
       </View>
 
-      {/* BARRAS DE SIMETRIA BILATERAL */}
       {(simetriaBracos.disponivel || simetriaPernas.disponivel) && (
         <View style={s.simSection}>
           <Text style={s.simSectionTitle}>
