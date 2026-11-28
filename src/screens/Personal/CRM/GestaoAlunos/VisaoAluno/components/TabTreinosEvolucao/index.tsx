@@ -426,7 +426,7 @@ export function TabTreinosEvolucao({
         </View>
       ) : null}
 
-      {state.abaVisualizacao === "corpo" ? (
+      {state.abaVisualizacao === "corpo" && (
         <CorpoAluno
           loadingBio={state.loadingBio}
           avaliacoesBio={state.avaliacoesBio}
@@ -434,12 +434,23 @@ export function TabTreinosEvolucao({
           setIndiceBioSelecionada={actions.setIndiceBioSelecionada}
           bioAtual={state.bioAtual}
           bioAnterior={state.bioAnterior}
-          deltas={state.deltas}
+          comparacaoAtual={state.comparacaoAtual}
+          metadataAtual={state.metadataAtual}
+          segmentarAtual={state.segmentarAtual}
+          segmentarAnterior={state.segmentarAnterior}
+          dobrasAtuais={state.dobrasAtuais}
+          perimetriaAtual={state.perimetriaAtual}
+          mmeAtual={state.mmeAtual}
+          massaMagraAtual={state.massaMagraAtual}
+          massaGordaAtual={state.massaGordaAtual}
+          imcAtual={state.imcAtual}
+          rcqAtual={state.rcqAtual}
+          metaPesoNum={state.metaPesoNum}
           tipoSegmentar={state.tipoSegmentar}
           setTipoSegmentar={actions.setTipoSegmentar}
-          segmentarExibido={state.segmentarExibido}
+          onAbrirLaudoOriginal={actions.abrirLaudoOriginal}
         />
-      ) : null}
+      )}
 
       <ModalExecucaoTreino
         treinoSelecionado={state.treinoSelecionado}
@@ -601,19 +612,21 @@ export function TabTreinosEvolucao({
 
             <TouchableOpacity
               style={{
-                marginTop: 4,
-                height: 46,
+                marginTop: 6,
+                height: 48,
                 borderRadius: 14,
-                backgroundColor: "#15151F",
-                borderWidth: 1,
-                borderColor: "#252534",
+                backgroundColor: "rgba(255, 59, 48, 0.12)",
+                borderWidth: 1.3,
+                borderColor: "rgba(255, 59, 48, 0.6)",
                 justifyContent: "center",
                 alignItems: "center",
               }}
               onPress={() => actions.setModalTipoAvaliacaoVisivel(false)}
-              activeOpacity={0.75}
+              activeOpacity={0.78}
             >
-              <Text style={{ color: "#A1A1AA", fontSize: 13, fontWeight: "800" }}>Cancelar</Text>
+              <Text style={{ color: "#FF453A", fontSize: 13.5, fontWeight: "900", letterSpacing: 0.4 }}>
+                Cancelar
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
