@@ -12,7 +12,8 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacaoFisica/calculations";
-import { MeuCorpoAluno } from "./Body/index";
+import { MeuCorpoAluno } from "./Body";
+import { StrengthOverview } from "./StrengthOverview";
 import { styles } from "./styles";
 import { useProgress } from "./useProgress";
 
@@ -84,7 +85,11 @@ export function Progress({ route, navigation }: any) {
           style={[styles.tabSwitchBtn, v.abaAtiva === "evolucao" && styles.tabSwitchBtnActive]}
           onPress={() => v.setAbaAtiva("evolucao")}
         >
-          <Text style={[styles.tabSwitchText, v.abaAtiva === "evolucao" && styles.tabSwitchTextActive]}>
+          <Text
+            style={[styles.tabSwitchText, v.abaAtiva === "evolucao" && styles.tabSwitchTextActive]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             DESEMPENHO
           </Text>
         </TouchableOpacity>
@@ -92,8 +97,24 @@ export function Progress({ route, navigation }: any) {
           style={[styles.tabSwitchBtn, v.abaAtiva === "corpo" && styles.tabSwitchBtnActive]}
           onPress={() => v.setAbaAtiva("corpo")}
         >
-          <Text style={[styles.tabSwitchText, v.abaAtiva === "corpo" && styles.tabSwitchTextActive]}>
+          <Text
+            style={[styles.tabSwitchText, v.abaAtiva === "corpo" && styles.tabSwitchTextActive]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             MEU CORPO
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.tabSwitchBtn, v.abaAtiva === "cargas" && styles.tabSwitchBtnActive]}
+          onPress={() => v.setAbaAtiva("cargas")}
+        >
+          <Text
+            style={[styles.tabSwitchText, v.abaAtiva === "cargas" && styles.tabSwitchTextActive]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            CARGAS
           </Text>
         </TouchableOpacity>
       </View>
@@ -418,6 +439,14 @@ export function Progress({ route, navigation }: any) {
               setTipoSegmentar={v.setTipoSegmentar}
               onImportarBio={v.abrirImportarBio}
               onAbrirLaudoOriginal={v.abrirLaudoOriginal}
+            />
+          )}
+
+          {v.abaAtiva === "cargas" && (
+            <StrengthOverview
+              sessions={v.analiseCargas.sessoes}
+              muscleGroups={v.analiseCargas.evolucaoGrupos}
+              exercises={v.analiseCargas.exercicios}
             />
           )}
         </ScrollView>

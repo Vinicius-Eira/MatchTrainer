@@ -18,6 +18,8 @@ import {
   parseNumeroBr,
 } from "../../../../domain/avaliacaoFisica/calculations";
 import { AvaliacaoFisicaRecord } from "../../../../domain/avaliacaoFisica/types";
+import { analisarEvolucaoTreinos } from "../../../../domain/trainingEngine/analyticsEngine";
+import { SessaoTreinoRecord } from "../../../../domain/trainingEngine/types";
 import { obterUrlAssinadaBio } from "../../../../services/biopedancia/bioimpedanciaIA";
 import { supabase } from "../../../../services/supabase";
 
@@ -35,7 +37,7 @@ const calcularStreak = (execucoes: any[]) => {
   const datasUnicas = Array.from(
     new Set(
       execucoes.map((e) => {
-        const d = new Date(e.data_inicio || e.created_at);
+        const d = new Date(e.data_inicio || e.criado_em || e.created_at);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       })
     )
@@ -58,7 +60,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
   const [loading, setLoading] = useState(true);
   const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(routeConexaoId || null);
 
-  const [abaAtiva, setAbaAtiva] = useState<"evolucao" | "corpo">("evolucao");
+  const [abaAtiva, setAbaAtiva] = useState<"evolucao" | "corpo" | "cargas">("evolucao");
   const [tipoSegmentar, setTipoSegmentar] = useState<"gordura" | "massa">("massa");
 
   const [mensagemPersonal, setMensagemPersonal] = useState({
@@ -69,6 +71,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
 
   const [avaliacoes, setAvaliacoes] = useState<AvaliacaoFisicaRecord[]>([]);
   const [indiceSelecionado, setIndiceSelecionado] = useState<number>(0);
+  const [execucoesBrutas, setExecucoesBrutas] = useState<SessaoTreinoRecord[]>([]);
 
   const [dadosBaseUsuario, setDadosBaseUsuario] = useState<{
     pesoSetup: number | null;
@@ -158,6 +161,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
 
       setAvaliacoes((avaliacoesData || []) as AvaliacaoFisicaRecord[]);
       setIndiceSelecionado(0);
+      setExecucoesBrutas((execucoes || []) as SessaoTreinoRecord[]);
 
       if (execucoes && execucoes.length > 0) {
         let tempoTotalSegundosGeral = 0;
@@ -169,7 +173,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
 
         const historicoProcessado = execucoes.map((exec: any) => {
           const diaEncontrado = workoutDaysData?.find((wd: any) => wd.id === exec.treino_id);
-          let nomeTreino = diaEncontrado?.name || "Treino Concluído";
+          let nomeTreino = diaEncontrado?.name || (exec.origem === "registro_rapido" ? "Treino Livre" : "Treino Concluído");
 
           if (diaEncontrado?.week_id) {
             const semanaEncontrada = weeksData?.find((w: any) => w.id === diaEncontrado.week_id);
@@ -178,7 +182,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
             }
           }
 
-          const dateObj = new Date(exec.data_inicio || exec.created_at);
+          const dateObj = new Date(exec.data_inicio || exec.criado_em || exec.created_at);
           if (dateObj >= trintaDiasAtras) contUltimos30Dias++;
 
           const dataExec = dateObj.toLocaleDateString("pt-BR", {
@@ -259,6 +263,11 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     parseNumeroBr(avaliacoes[avaliacoes.length - 1]?.peso) ?? dadosBaseUsuario.pesoSetup ?? pesoAtualResumo;
   const metaPesoResumo = dadosBaseUsuario.metaPeso ?? 0;
 
+  const analiseCargas = useMemo(
+    () => analisarEvolucaoTreinos(execucoesBrutas, pesoAtualResumo > 0 ? pesoAtualResumo : null),
+    [execucoesBrutas, pesoAtualResumo]
+  );
+
   const alturaResumo = obterMetadata(bioMaisRecente).altura_cm ?? dadosBaseUsuario.alturaSetup;
   const imcResumo = useMemo(() => calcularIMC(pesoAtualResumo || null, alturaResumo), [pesoAtualResumo, alturaResumo]);
 
@@ -326,6 +335,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     mmeAtual,
     massaMagraAtual,
     massaGordaAtual,
+    analiseCargas,
     pesoAtualResumo,
     pesoInicialResumo,
     metaPesoResumo,
