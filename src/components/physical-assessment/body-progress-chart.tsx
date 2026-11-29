@@ -147,7 +147,6 @@ export function EvolucaoCorporalChart({
     return { offset, maxRange: Math.max(1.2, Number((topo - offset).toFixed(1))) };
   }, [pontos]);
 
-  // Se houver até 5 pontos, distribui perfeitamente na largura; se houver mais (ex.: "TUDO"), habilita scroll suave sem esmagar rótulos
   const spacingDinamico = useMemo(() => {
     if (pontos.length <= 1) return 60;
     if (pontos.length <= 5) {

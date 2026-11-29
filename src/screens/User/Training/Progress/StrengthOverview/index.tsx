@@ -19,7 +19,11 @@ interface StrengthOverviewProps {
   exercises: HistoricoExercicioAnalise[];
 }
 
-export function StrengthOverview({ sessions, muscleGroups, exercises }: StrengthOverviewProps) {
+export function StrengthOverview({
+  sessions,
+  muscleGroups,
+  exercises,
+}: StrengthOverviewProps) {
   const v = useStrengthOverview({ sessions, muscleGroups, exercises });
 
   if (exercises.length === 0) {

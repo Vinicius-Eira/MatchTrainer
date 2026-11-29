@@ -52,6 +52,7 @@ import { WorkoutCompletion } from "../screens/User/Training/WorkoutCompletion";
 import { WorkoutList } from "../screens/User/Training/WorkoutList";
 import { WorkoutPreview } from "../screens/User/Training/WorkoutPreview";
 import { WorkoutSession } from "../screens/User/Training/WorkoutSession";
+import { QuickWorkoutLog } from "../screens/User/Training/QuickWorkoutLog";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
@@ -157,6 +158,7 @@ export function AppRoutes() {
       <RootStack.Screen name="WorkoutSession" component={WorkoutSession} />
       <RootStack.Screen name="WorkoutPreview" component={WorkoutPreview} />
       <RootStack.Screen name="WorkoutCompletion" component={WorkoutCompletion} />
+      <RootStack.Screen name="QuickWorkoutLog" component={QuickWorkoutLog} options={{ presentation: "modal" }} />
       <RootStack.Screen name="Progress" component={Progress} />
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />

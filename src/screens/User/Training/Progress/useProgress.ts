@@ -295,6 +295,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
   };
 
+
   const abrirLaudoOriginal = async (storagePath?: string | null) => {
     if (!storagePath) return;
     try {
