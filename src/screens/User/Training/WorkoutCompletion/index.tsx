@@ -1,6 +1,20 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
 import { useFinalizacaoTreino } from "./useWorkoutCompletion";
@@ -11,29 +25,38 @@ export function WorkoutCompletion({ route, navigation }: any) {
     tempoTotal,
     seriesResumo,
     maiorCargaTreino,
+    volumeTotalFormatado,
+    totalReps,
     resumoExercicios,
     salvando,
     intensidade,
     setIntensidade,
     feedback,
     setFeedback,
-    finalizarESalvar
+    alertaModal,
+    fecharAlerta,
+    finalizarESalvar,
   } = useFinalizacaoTreino(navigation, route);
 
   const opcoesIntensidade = [
     { label: "Leve", cor: "#4ADE80", icon: "emoticon-happy-outline" },
     { label: "Moderado", cor: "#FBBF24", icon: "emoticon-neutral-outline" },
     { label: "Intenso", cor: "#F97316", icon: "emoticon-sad-outline" },
-    { label: "Máximo", cor: "#EF4444", icon: "emoticon-dead-outline" }
+    { label: "Máximo", cor: "#EF4444", icon: "emoticon-dead-outline" },
   ];
+
+  const corAlerta = alertaModal.tipo === "error" ? "#FF453A" : "#FFD700";
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" translucent={false} />
-      
+      <StatusBar barStyle="light-content" />
+
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
           <View style={styles.successHeader}>
             <View style={styles.iconCircle}>
               <Ionicons name="checkmark-done" size={40} color="#00E676" />
@@ -42,27 +65,41 @@ export function WorkoutCompletion({ route, navigation }: any) {
             <Text style={styles.subtitle}>{treinoNome}</Text>
           </View>
 
+          <View style={styles.volumeHeroCard}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.statsGradient} />
+            <View style={styles.volumeHeroLeft}>
+              <Text style={styles.volumeHeroKicker}>VOLUME TOTAL MOVIMENTADO</Text>
+              <Text style={styles.volumeHeroValue}>{volumeTotalFormatado}</Text>
+              <Text style={styles.volumeHeroSub}>
+                {totalReps} repetições válidas registradas nesta sessão
+              </Text>
+            </View>
+            <View style={styles.volumeHeroIconBox}>
+              <MaterialCommunityIcons name="weight-kilogram" size={24} color="#FF6B00" />
+            </View>
+          </View>
+
           <View style={styles.statsContainer}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.08)", "transparent"]} style={styles.statsGradient} />
-            
+            <LinearGradient colors={["rgba(255, 107, 0, 0.06)", "transparent"]} style={styles.statsGradient} />
+
             <View style={styles.statBox}>
-              <Ionicons name="timer-outline" size={22} color="#FF6B00" style={{ marginBottom: 4 }} />
+              <Ionicons name="timer-outline" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
               <Text style={styles.statValue}>{tempoTotal}</Text>
               <Text style={styles.statLabel}>Duração</Text>
             </View>
-            
+
             <View style={styles.statDivider} />
-            
+
             <View style={styles.statBox}>
-              <Ionicons name="checkmark-done-circle-outline" size={22} color="#00E676" style={{ marginBottom: 4 }} />
+              <Ionicons name="checkmark-done-circle-outline" size={20} color="#00E676" style={{ marginBottom: 4 }} />
               <Text style={styles.statValue}>{seriesResumo}</Text>
               <Text style={styles.statLabel}>Séries Feitas</Text>
             </View>
-            
+
             <View style={styles.statDivider} />
-            
+
             <View style={styles.statBox}>
-              <MaterialCommunityIcons name="dumbbell" size={22} color="#FF6B00" style={{ marginBottom: 4 }} />
+              <MaterialCommunityIcons name="dumbbell" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
               <Text style={styles.statValue}>{maiorCargaTreino}</Text>
               <Text style={styles.statLabel}>Maior Carga</Text>
             </View>
@@ -72,24 +109,39 @@ export function WorkoutCompletion({ route, navigation }: any) {
             <View style={styles.summarySection}>
               <View style={styles.summaryHeaderRow}>
                 <Ionicons name="barbell-outline" size={18} color="#FF6B00" style={{ marginRight: 8 }} />
-                <Text style={styles.summarySectionTitle}>Resumo de Cargas & Anotações</Text>
+                <Text style={styles.summarySectionTitle}>Resumo de Cargas & Volume</Text>
               </View>
 
               <View style={styles.summaryCard}>
                 {resumoExercicios.map((item: any, idx: number) => (
-                  <View 
-                    key={item.id || idx} 
+                  <View
+                    key={item.id || idx}
                     style={[
-                      styles.summaryItemRow, 
-                      idx === resumoExercicios.length - 1 && { borderBottomWidth: 0, paddingBottom: 0, marginBottom: 0 }
+                      styles.summaryItemRow,
+                      idx === resumoExercicios.length - 1 && {
+                        borderBottomWidth: 0,
+                        paddingBottom: 0,
+                        marginBottom: 0,
+                      },
                     ]}
                   >
                     <View style={styles.summaryItemTop}>
-                      <Text style={styles.summaryExName} numberOfLines={1}>{item.nome}</Text>
-                      <View style={styles.summaryLoadBadge}>
-                        <Text style={styles.summaryLoadBadgeText}>
-                          {item.maiorCarga > 0 ? `Máx: ${item.maiorCarga} kg` : `${item.seriesFeitas} séries`}
-                        </Text>
+                      <Text style={styles.summaryExName} numberOfLines={1}>
+                        {item.nome}
+                      </Text>
+                      <View style={styles.summaryBadgesRow}>
+                        {item.volumeEx > 0 ? (
+                          <View style={styles.summaryVolBadge}>
+                            <Text style={styles.summaryVolBadgeText}>
+                              {item.volumeEx.toLocaleString("pt-BR")} kg
+                            </Text>
+                          </View>
+                        ) : null}
+                        <View style={styles.summaryLoadBadge}>
+                          <Text style={styles.summaryLoadBadgeText}>
+                            {item.maiorCarga > 0 ? `Máx ${item.maiorCarga}kg` : `${item.seriesFeitas} séries`}
+                          </Text>
+                        </View>
                       </View>
                     </View>
 
@@ -126,27 +178,27 @@ export function WorkoutCompletion({ route, navigation }: any) {
               {opcoesIntensidade.map((opcao) => {
                 const selecionado = intensidade === opcao.label;
                 return (
-                  <TouchableOpacity 
-                    key={opcao.label} 
-                    activeOpacity={0.7}
+                  <TouchableOpacity
+                    key={opcao.label}
+                    activeOpacity={0.75}
                     style={[
-                      styles.intensityBtn, 
-                      selecionado && { 
-                        backgroundColor: opcao.cor, 
-                        borderColor: opcao.cor, 
-                        shadowColor: opcao.cor, 
-                        elevation: 4, 
-                        shadowOpacity: 0.4, 
-                        shadowOffset: { width: 0, height: 4 }, 
-                        shadowRadius: 8 
-                      }
+                      styles.intensityBtn,
+                      selecionado && {
+                        backgroundColor: opcao.cor,
+                        borderColor: opcao.cor,
+                        shadowColor: opcao.cor,
+                        elevation: 4,
+                        shadowOpacity: 0.4,
+                        shadowOffset: { width: 0, height: 4 },
+                        shadowRadius: 8,
+                      },
                     ]}
                     onPress={() => setIntensidade(opcao.label)}
                   >
-                    <MaterialCommunityIcons 
-                      name={opcao.icon as any} 
-                      size={26} 
-                      color={selecionado ? "#000" : opcao.cor} 
+                    <MaterialCommunityIcons
+                      name={opcao.icon as any}
+                      size={25}
+                      color={selecionado ? "#000" : opcao.cor}
                       style={{ marginBottom: 4 }}
                     />
                     <Text style={[styles.intensityText, selecionado && { color: "#000", fontWeight: "900" }]}>
@@ -162,20 +214,20 @@ export function WorkoutCompletion({ route, navigation }: any) {
               style={styles.feedbackInput}
               placeholder="Ex: Treino muito bom, consegui aumentar a carga no supino..."
               placeholderTextColor="#666"
+              keyboardAppearance="dark"
               value={feedback}
               onChangeText={setFeedback}
               multiline
               textAlignVertical="top"
             />
           </View>
-
         </ScrollView>
 
         <View style={styles.footer}>
           <LinearGradient colors={["transparent", "#050505"]} style={styles.footerGradient} />
-          <TouchableOpacity 
-            style={[styles.btnSalvar, salvando && { opacity: 0.7 }]} 
-            activeOpacity={0.9} 
+          <TouchableOpacity
+            style={[styles.btnSalvar, salvando && { opacity: 0.7 }]}
+            activeOpacity={0.88}
             onPress={finalizarESalvar}
             disabled={salvando}
           >
@@ -190,6 +242,35 @@ export function WorkoutCompletion({ route, navigation }: any) {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+
+      <Modal visible={alertaModal.visivel} transparent animationType="fade" onRequestClose={fecharAlerta}>
+        <View style={styles.modalOverlay}>
+          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          <View style={[styles.modalCard, { borderColor: `${corAlerta}75` }]}>
+            <View
+              style={[
+                styles.modalIconRing,
+                { backgroundColor: `${corAlerta}1F`, borderColor: `${corAlerta}75` },
+              ]}
+            >
+              <Ionicons
+                name={alertaModal.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
+                size={30}
+                color={corAlerta}
+              />
+            </View>
+            <Text style={styles.modalTitle}>{alertaModal.titulo}</Text>
+            <Text style={styles.modalMessage}>{alertaModal.mensagem}</Text>
+            <TouchableOpacity
+              style={[styles.modalBtn, { backgroundColor: `${corAlerta}20`, borderColor: corAlerta }]}
+              onPress={fecharAlerta}
+              activeOpacity={0.85}
+            >
+              <Text style={[styles.modalBtnText, { color: corAlerta }]}>Entendi</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
