@@ -2,14 +2,17 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  callGeminiWithFallback,
+  GeminiCallError,
+  getCleanGeminiApiKey,
+} from "../_shared/gemini.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
-const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -88,9 +91,14 @@ serve(async (req) => {
   }
 
   try {
-    if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
+    const geminiApiKey = getCleanGeminiApiKey();
+    if (!geminiApiKey || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
       return new Response(
-        JSON.stringify({ error: "Configuração do servidor incompleta (variáveis de ambiente)." }),
+        JSON.stringify({
+          error: "Configuração do servidor incompleta (variáveis de ambiente).",
+          code: "MISSING_ENV",
+          retryable: false,
+        }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -209,48 +217,16 @@ serve(async (req) => {
       });
     }
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-    const geminiRes = await fetch(geminiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      }),
+    const aiResult = await callGeminiWithFallback({
+      tag: "analisar-contrato-ia",
+      apiKey: geminiApiKey,
+      parts,
+      expectJson: true,
+      maxOutputTokens: 6144,
+      timeoutMs: 25000,
     });
 
-    if (!geminiRes.ok) {
-      const errDetail = await geminiRes.text();
-      console.error("[analisar-contrato-ia] Gemini error:", geminiRes.status, errDetail);
-      return new Response(
-        JSON.stringify({ error: `Falha ao processar com IA (HTTP ${geminiRes.status}). Tente novamente.` }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const geminiJson = await geminiRes.json();
-    const rawText = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!rawText) {
-      return new Response(
-        JSON.stringify({ error: "A IA não conseguiu extrair conteúdo legível deste documento." }),
-        { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    let parsed: any;
-    try {
-      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      parsed = JSON.parse(cleaned);
-    } catch {
-      return new Response(
-        JSON.stringify({ error: "Resposta inesperada da IA. Tente novamente com um arquivo mais nítido." }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    const parsed: any = aiResult.parsedJson;
 
     const resultado = {
       texto_organizado: String(parsed?.texto_organizado || "").trim(),
@@ -267,9 +243,25 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err: any) {
+    if (err instanceof GeminiCallError) {
+      console.error("[analisar-contrato-ia] Gemini fallback falhou:", err.code, err.message);
+      return new Response(
+        JSON.stringify({
+          error: err.userMessage,
+          code: err.code,
+          retryable: err.retryable,
+        }),
+        { status: err.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     console.error("[analisar-contrato-ia] Unexpected error:", err);
     return new Response(
-      JSON.stringify({ error: err?.message || "Erro interno ao analisar contrato." }),
+      JSON.stringify({
+        error: err?.message || "Erro interno ao analisar contrato.",
+        code: "INTERNAL_ERROR",
+        retryable: true,
+      }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

@@ -1,48 +1,66 @@
-import { useState, useEffect } from 'react';
-import { Alert } from 'react-native';
-import { supabase } from '../../../services/supabase';
-import { WorkoutService } from '../../../services/WorkoutService';
-import { useWorkoutCreatorStore } from '../../../store/useWorkoutCreatorStore';
-import { AITrainingParams } from '../../../components/AI/AIGeneratorModal';
+import { useEffect, useState } from "react";
+import type { AITrainingParams } from "../../../components/AI/AIGeneratorModal";
+import type { FeedbackModalVariant } from "../../../components/AI/FeedbackModal";
+import { supabase } from "../../../services/supabase";
+import { WorkoutService } from "../../../services/WorkoutService";
+import { useWorkoutCreatorStore } from "../../../store/useWorkoutCreatorStore";
+
+interface FeedbackState {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  kicker?: string;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  onConfirm?: () => void;
+}
+
+const INITIAL_FEEDBACK: FeedbackState = {
+  visible: false,
+  variant: "warning",
+  title: "",
+  message: "",
+};
 
 const mapDayFromDB = (day: any) => ({
   id: day.id,
   name: day.name,
   exercises: (day.planned_exercises || []).map((ex: any) => {
     const origin = ex.exercises || ex.global_exercises || {};
-    
+
     return {
       id: ex.id,
-      exercise_id: ex.exercise_id || null, 
+      exercise_id: ex.exercise_id || null,
       global_exercise_id: ex.global_exercise_id || null,
-      exercise_name: origin.name || ex.name || 'Exercício Salvo',
-      
-      thumbnail_url: origin.thumbnail_url || origin.gif_url || origin.video_url || ex.custom_media_url || '',
-      gif_url: origin.gif_url || '',
-      video_url: origin.video_url || '',
-      
-      group_code: origin.muscle_group || origin.primaryMuscle || ex.group_code || '',
-      sets: ex.sets || '3',
-      reps_target: ex.reps_target || '10-12',
-      weight_target: ex.weight_target || '',
-      rest_seconds: ex.rest_seconds || '60',
-      technique: ex.technique || 'Normal',
-      public_note: ex.public_note || '',
-      private_note: ex.private_note || '',
-      custom_media_url: ex.custom_media_url || '',
-      target_rpe: ex.target_rpe || ''
+      exercise_name: origin.name || ex.name || "Exercício Salvo",
+
+      thumbnail_url: origin.thumbnail_url || origin.gif_url || origin.video_url || ex.custom_media_url || "",
+      gif_url: origin.gif_url || "",
+      video_url: origin.video_url || "",
+
+      group_code: origin.muscle_group || origin.primaryMuscle || ex.group_code || "",
+      sets: ex.sets || "3",
+      reps_target: ex.reps_target || "10-12",
+      weight_target: ex.weight_target || "",
+      rest_seconds: ex.rest_seconds || "60",
+      technique: ex.technique || "Normal",
+      public_note: ex.public_note || "",
+      private_note: ex.private_note || "",
+      custom_media_url: ex.custom_media_url || "",
+      target_rpe: ex.target_rpe || "",
     };
-  })
+  }),
 });
 
 export function useWorkoutCreator(navigation: any, route: any) {
-  const params = route.params || {};
+  const params = route?.params || {};
   const studentId = params.alunoId || params.studentId || params.usuarioId;
   const programIdToEdit = params.programIdToEdit || params.programId || params.id || params.workoutId;
-  const isPresetMode = params.isPresetMode || false;
+  const isPresetMode = Boolean(params.isPresetMode);
 
   const store = useWorkoutCreatorStore();
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isImportModalVisible, setIsImportModalVisible] = useState(false);
@@ -50,32 +68,69 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const [isFetchingPresets, setIsFetchingPresets] = useState(false);
   const [isAIModalVisible, setIsAIModalVisible] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
-  
-  const [showSuccessModal, setShowSuccessModal] = useState(false); 
+  const [aiError, setAIError] = useState<string | null>(null);
+
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showAISuccessModal, setShowAISuccessModal] = useState(false);
+  const [feedback, setFeedback] = useState<FeedbackState>(INITIAL_FEEDBACK);
+
+  const clearAIError = () => setAIError(null);
+  const closeFeedback = () => setFeedback((prev) => ({ ...prev, visible: false }));
+
+  const showFeedback = (cfg: Omit<FeedbackState, "visible">) => {
+    setFeedback({ ...cfg, visible: true });
+  };
 
   useEffect(() => {
     const loadWorkout = async () => {
-      if (!programIdToEdit) { store.reset(); return; }
+      if (!programIdToEdit) {
+        if (typeof store?.reset === "function") {
+          store.reset();
+        }
+        return;
+      }
+
       setIsLoading(true);
       try {
         const { data, error } = await WorkoutService.getWorkoutById(programIdToEdit);
-        if (error) throw new Error(error); 
+        if (error) throw new Error(error);
         if (data) {
-          let mappedWeeks = [];
-          if (data.training_weeks && data.training_weeks.length > 0) {
-              mappedWeeks = data.training_weeks.map((week: any) => ({ id: week.id, name: week.name, start_date: week.start_date, end_date: week.end_date, generalObservation: week.general_notes || '', days: (week.workout_days || []).map((day: any) => mapDayFromDB(day)) }));
-          } else if (data.workout_days) {
-              mappedWeeks = [{ id: `week_${Date.now()}`, name: 'Semana 1', start_date: null, end_date: null, generalObservation: data.general_observation || '', days: data.workout_days.map((day: any) => mapDayFromDB(day)) }];
+          let mappedWeeks: any[] = [];
+          if (Array.isArray(data.training_weeks) && data.training_weeks.length > 0) {
+            mappedWeeks = data.training_weeks.map((week: any) => ({
+              id: week.id,
+              name: week.name,
+              start_date: week.start_date,
+              end_date: week.end_date,
+              generalObservation: week.general_notes || "",
+              days: (week.workout_days || []).map((day: any) => mapDayFromDB(day)),
+            }));
+          } else if (Array.isArray(data.workout_days)) {
+            mappedWeeks = [
+              {
+                id: `week_${Date.now()}`,
+                name: "Semana 1",
+                start_date: null,
+                end_date: null,
+                generalObservation: data.general_observation || "",
+                days: data.workout_days.map((day: any) => mapDayFromDB(day)),
+              },
+            ];
           }
-          store.hydrateWorkout(data.name, data.objective, mappedWeeks, data.id);
+          store?.hydrateWorkout?.(data.name || "", data.objective || "", mappedWeeks, data.id);
         }
       } catch (err: any) {
-        Alert.alert('Erro', 'Não foi possível carregar o treino: ' + err.message);
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Carregar",
+          message: "Não foi possível carregar o treino: " + (err?.message || "falha inesperada."),
+          onConfirm: closeFeedback,
+        });
       } finally {
         setIsLoading(false);
       }
     };
+
     loadWorkout();
   }, [programIdToEdit]);
 
@@ -84,8 +139,28 @@ export function useWorkoutCreator(navigation: any, route: any) {
       setIsImportModalVisible(true);
       setIsFetchingPresets(true);
       const result = await WorkoutService.getGlobalPresets();
-      if (result && result.success) { setPresetsList(result.data || []); } else { Alert.alert("Erro", result?.error || "Falha ao carregar modelos."); }
-    } catch (error: any) { Alert.alert("Erro", "Ocorreu um erro ao tentar buscar os modelos."); } finally { setIsFetchingPresets(false); }
+      if (result && result.success) {
+        setPresetsList(Array.isArray(result.data) ? result.data : []);
+      } else {
+        setIsImportModalVisible(false);
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Carregar Modelos",
+          message: result?.error || "Falha ao carregar os modelos salvos.",
+          onConfirm: closeFeedback,
+        });
+      }
+    } catch {
+      setIsImportModalVisible(false);
+      showFeedback({
+        variant: "danger",
+        title: "Erro de Conexão",
+        message: "Ocorreu um erro ao tentar buscar os modelos.",
+        onConfirm: closeFeedback,
+      });
+    } finally {
+      setIsFetchingPresets(false);
+    }
   };
 
   const handleSelectPresetToImport = async (presetId: string) => {
@@ -95,115 +170,157 @@ export function useWorkoutCreator(navigation: any, route: any) {
       const { data, error } = await WorkoutService.getWorkoutById(presetId);
       if (error) throw new Error(error);
       if (data) {
-        let mappedWeeks = [];
-        
-        if (data.training_weeks && data.training_weeks.length > 0) {
-            mappedWeeks = data.training_weeks.map((week: any, wIndex: number) => ({ 
-                id: `imp_w_${Date.now()}_${wIndex}`, 
-                name: week.name, 
-                start_date: null,
-                end_date: null,
-                generalObservation: week.general_notes || '', 
-                days: (week.workout_days || []).map((day: any, dIndex: number) => {
-                    const d = mapDayFromDB(day);
-                    d.id = `imp_d_${Date.now()}_${dIndex}`;
-                    d.exercises = d.exercises.map((e: any, eIndex: number) => ({...e, id: `imp_e_${Date.now()}_${eIndex}`}));
-                    return d;
-                }) 
-            }));
-        } else if (data.workout_days) {
-            mappedWeeks = [{ 
-                id: `week_${Date.now()}`, 
-                name: 'Semana 1', 
-                start_date: null,
-                end_date: null,
-                generalObservation: data.general_observation || '', 
-                days: data.workout_days.map((day: any, dIndex: number) => {
-                    const d = mapDayFromDB(day);
-                    d.id = `imp_d_${Date.now()}_${dIndex}`;
-                    d.exercises = d.exercises.map((e: any, eIndex: number) => ({...e, id: `imp_e_${Date.now()}_${eIndex}`}));
-                    return d;
-                })
-            }];
+        let mappedWeeks: any[] = [];
+
+        if (Array.isArray(data.training_weeks) && data.training_weeks.length > 0) {
+          mappedWeeks = data.training_weeks.map((week: any, wIndex: number) => ({
+            id: `imp_w_${Date.now()}_${wIndex}`,
+            name: week.name,
+            start_date: null,
+            end_date: null,
+            generalObservation: week.general_notes || "",
+            days: (week.workout_days || []).map((day: any, dIndex: number) => {
+              const d = mapDayFromDB(day);
+              d.id = `imp_d_${Date.now()}_${dIndex}`;
+              d.exercises = d.exercises.map((e: any, eIndex: number) => ({
+                ...e,
+                id: `imp_e_${Date.now()}_${eIndex}`,
+              }));
+              return d;
+            }),
+          }));
+        } else if (Array.isArray(data.workout_days)) {
+          mappedWeeks = [
+            {
+              id: `week_${Date.now()}`,
+              name: "Semana 1",
+              start_date: null,
+              end_date: null,
+              generalObservation: data.general_observation || "",
+              days: data.workout_days.map((day: any, dIndex: number) => {
+                const d = mapDayFromDB(day);
+                d.id = `imp_d_${Date.now()}_${dIndex}`;
+                d.exercises = d.exercises.map((e: any, eIndex: number) => ({
+                  ...e,
+                  id: `imp_e_${Date.now()}_${eIndex}`,
+                }));
+                return d;
+              }),
+            },
+          ];
         }
 
-        store.hydrateWorkout(data.name, data.objective, mappedWeeks, null);
-        Alert.alert("Sucesso!", "Modelo importado com sucesso (incluindo as mídias)!");
+        store?.hydrateWorkout?.(data.name || "", data.objective || "", mappedWeeks, null);
+        showFeedback({
+          variant: "success",
+          kicker: "MODELO IMPORTADO",
+          title: "Pronto para editar!",
+          message: "O modelo e todas as mídias dos exercícios foram carregados na ficha.",
+          confirmText: "Continuar",
+          onConfirm: closeFeedback,
+        });
       }
-    } catch (err: any) { Alert.alert('Erro', 'Não foi possível importar.'); } finally { setIsLoading(false); }
+    } catch {
+      showFeedback({
+        variant: "danger",
+        title: "Erro ao Importar",
+        message: "Não foi possível importar este modelo agora.",
+        onConfirm: closeFeedback,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const extrairMensagemErroEdgeFunction = async (error: any, data: any): Promise<string> => {
+    if (data && typeof data === "object" && typeof data.error === "string" && data.error.trim()) {
+      return data.error.trim();
+    }
+
+    if (error?.context && typeof error.context.json === "function") {
+      try {
+        const parsedBody = await error.context.json();
+        if (parsedBody && typeof parsedBody.error === "string" && parsedBody.error.trim()) {
+          return parsedBody.error.trim();
+        }
+      } catch {
+      }
+    }
+
+    const rawMsg = String(error?.message || "");
+    if (rawMsg.toLowerCase().includes("timeout") || rawMsg.toLowerCase().includes("tempo esgotado")) {
+      return "A geração demorou mais do que o esperado. Seus dados foram mantidos; toque em Tentar Novamente.";
+    }
+    if (rawMsg.includes("503") || rawMsg.toUpperCase().includes("UNAVAILABLE")) {
+      return "A IA está com alta demanda no momento. Seus dados foram mantidos; toque em Tentar Novamente em alguns segundos.";
+    }
+    if (rawMsg.toLowerCase().includes("network") || rawMsg.toLowerCase().includes("failed to fetch")) {
+      return "Falha de conexão com o servidor. Verifique sua internet e toque em Tentar Novamente.";
+    }
+
+    return "Não foi possível gerar o treino agora. Seus dados foram mantidos; toque em Tentar Novamente.";
   };
 
   const handleGenerateAITraining = async (aiParams: AITrainingParams) => {
     setIsGeneratingAI(true);
-    try {
-      const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+    setAIError(null);
 
-       if (!apiKey) {
-        alert("Chave da IA não configurada corretamente.");
-        setIsGeneratingAI(false);
+    try {
+      const invokePromise = supabase.functions.invoke("AI-Treino", {
+        body: {
+          isImport: Boolean(aiParams.isImport),
+          nivel: aiParams.nivel,
+          objetivo: aiParams.objetivo,
+          frequencia: aiParams.frequencia,
+          restricoes: aiParams.restricoes,
+          base64Image: aiParams.base64Image,
+          imageMimeType: aiParams.imageMimeType,
+          pdfBase64: aiParams.pdfBase64,
+          rawText: aiParams.rawText,
+        },
+      });
+
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Tempo esgotado ao gerar o treino com IA. Tente novamente.")), 75000)
+      );
+
+      const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
+
+      if (error || !data?.success || !data?.data) {
+        const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, data);
+        setAIError(mensagemAmigavel);
         return;
       }
-      const modelName = "gemini-3.8-flash";
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
-      const promptSistema = `Você é um Personal Trainer de Elite (PhD em Biomecânica e Fisiologia).
-Sua missão é criar uma periodização perfeita baseada na ciência.
-REGRAS:
-1. Crie exatas 4 semanas de evolução (Semana 1 a Semana 4) com progressão.
-2. O aluno treina ${aiParams.frequencia} dias por semana. Crie exatos ${aiParams.frequencia} dias por semana (Treino A, Treino B, Treino C...).
-3. Nível do aluno: ${aiParams.nivel}. Objetivo: ${aiParams.objetivo}.
-4. Restrições do aluno: ${aiParams.restricoes}. Respeite isso rigorosamente na escolha dos exercícios.
-5. Adicione de 5 a 7 exercícios reais e conhecidos por treino.
-6. A propriedade 'programName' deve ser algo inspirador (ex: "Projeto Elite - Hipertrofia").
+      const treinoIA = data.data;
+      if (!Array.isArray(treinoIA.weeks) || treinoIA.weeks.length === 0) {
+        setAIError("A IA retornou uma ficha incompleta. Seus dados foram mantidos; toque em Tentar Novamente.");
+        return;
+      }
 
-Retorne APENAS o JSON válido, sem crases, sem formatação markdown:
-{
-  "programName": "Nome do Projeto",
-  "objective": "${aiParams.objetivo}",
-  "weeks": [
-    {
-      "id": "w1",
-      "name": "Semana 1",
-      "generalObservation": "Adaptação e consciência",
-      "days": [
-        {
-          "id": "d1",
-          "name": "Treino A",
-          "exercises": [ { "id": "ex_1", "exercise_name": "Supino Reto", "group_code": "Peito", "sets": 3, "reps_target": "10-12", "weight_target": "", "rest_seconds": 60, "technique": "Normal" } ]
-        }
-      ]
-    }
-  ]
-}`;
-
-      const userPayload = JSON.stringify({ nivel: aiParams.nivel, objetivo: aiParams.objetivo, frequencia: aiParams.frequencia, restricoes: aiParams.restricoes });
-
-      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system_instruction: { parts: [{ text: promptSistema }] }, contents: [{ role: "user", parts: [{ text: userPayload }] }], generationConfig: { responseMimeType: "application/json" } }) });
-
-      if (!response.ok) throw new Error(`Erro na API do Google: ${await response.text()}`);
-
-      const jsonResponse = await response.json();
-      const rawJsonString = jsonResponse.candidates?.[0]?.content?.parts?.[0]?.text;
-      const cleanJson = rawJsonString.replace(/```json/g, '').replace(/```/g, '').trim();
-      const treinoIA = JSON.parse(cleanJson);
-
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const personalId = session?.user?.id;
 
       if (personalId) {
         const [{ data: globais }, { data: pessoais }] = await Promise.all([
-          supabase.from('global_exercises').select('id, name, gif_url, muscle_group'),
-          supabase.from('exercises').select('id, name, gif_url, video_url, thumbnail_url, muscle_group').eq('personal_id', personalId)
+          supabase.from("global_exercises").select("id, name, gif_url, muscle_group"),
+          supabase
+            .from("exercises")
+            .select("id, name, gif_url, video_url, thumbnail_url, muscle_group")
+            .eq("personal_id", personalId),
         ]);
 
-        const globaisTag = (globais || []).map(g => ({ ...g, isGlobal: true }));
-        const pessoaisTag = (pessoais || []).map(p => ({ ...p, isGlobal: false }));
+        const globaisTag = (globais || []).map((g) => ({ ...g, isGlobal: true }));
+        const pessoaisTag = (pessoais || []).map((p) => ({ ...p, isGlobal: false }));
         const bancoDeExercicios = [...pessoaisTag, ...globaisTag];
 
         treinoIA.weeks.forEach((week: any) => {
-          week.days.forEach((day: any) => {
-            day.exercises.forEach((ex: any) => {
-              const existe = bancoDeExercicios.find(b => b.name.toLowerCase().trim() === ex.exercise_name.toLowerCase().trim());
+          (week.days || []).forEach((day: any) => {
+            (day.exercises || []).forEach((ex: any) => {
+              const exName = String(ex.exercise_name || "").toLowerCase().trim();
+              const existe = bancoDeExercicios.find((b) => String(b.name || "").toLowerCase().trim() === exName);
 
               if (existe) {
                 if (existe.isGlobal) {
@@ -214,127 +331,249 @@ Retorne APENAS o JSON válido, sem crases, sem formatação markdown:
                   ex.global_exercise_id = null;
                 }
                 ex.gif_url = existe.gif_url;
-                ex.video_url = (existe as any).video_url || '';
+                ex.video_url = (existe as any).video_url || "";
               } else {
                 ex.global_exercise_id = globaisTag[0]?.id || null;
                 ex.exercise_id = null;
               }
-              ex.id = Date.now().toString(36) + Math.random().toString(36).substring(2, 7); 
+              ex.id = Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
             });
           });
         });
       }
 
-      store.hydrateWorkout(treinoIA.programName || "Projeto IA", treinoIA.objective || "", treinoIA.weeks || [], null);
-      
+      store?.hydrateWorkout?.(treinoIA.programName || "Projeto IA", treinoIA.objective || "", treinoIA.weeks || [], null);
+
+      setAIError(null);
       setIsAIModalVisible(false);
       setShowAISuccessModal(true);
-
-    } catch (error: any) { Alert.alert("Erro no Copilot:", error.message); } finally { setIsGeneratingAI(false); }
+    } catch (error: any) {
+      const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, null);
+      setAIError(mensagemAmigavel);
+    } finally {
+      setIsGeneratingAI(false);
+    }
   };
 
   const handleSaveAndPublish = async () => {
-    if (!store.programName) { Alert.alert('Atenção', 'Sua ficha precisa de um nome'); return; }
-    if (!isPresetMode && !studentId) { Alert.alert('Erro', 'O ID do aluno não foi encontrado.'); return; }
-    
+    if (!store?.programName?.trim()) {
+      showFeedback({
+        variant: "warning",
+        kicker: "CAMPO OBRIGATÓRIO",
+        title: "Falta o nome da ficha",
+        message: "Dê um nome para o programa antes de salvar ou publicar.",
+        confirmText: "Entendi",
+        onConfirm: closeFeedback,
+      });
+      return;
+    }
+    if (!isPresetMode && !studentId) {
+      showFeedback({
+        variant: "danger",
+        title: "Aluno Não Identificado",
+        message: "O ID do aluno não foi encontrado nesta tela. Volte e tente abrir novamente.",
+        onConfirm: closeFeedback,
+      });
+      return;
+    }
+
     setIsPublishing(true);
 
     const dataInicialBase = new Date();
+    const weeksList = Array.isArray(store?.weeks) ? store.weeks : [];
 
-    const cleanedWeeks = store.weeks.map((week, index) => {
+    const cleanedWeeks = weeksList.map((week, index) => {
       let finalStart = week.start_date;
       let finalEnd = week.end_date;
 
       if (!finalStart || !finalEnd) {
-          const startDate = new Date(dataInicialBase);
-          startDate.setDate(startDate.getDate() + (index * 7));
-          
-          const endDate = new Date(startDate);
-          endDate.setDate(endDate.getDate() + 6); 
+        const startDate = new Date(dataInicialBase);
+        startDate.setDate(startDate.getDate() + index * 7);
 
-          finalStart = startDate.toISOString().split('T')[0];
-          finalEnd = endDate.toISOString().split('T')[0];
+        const endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + 6);
+
+        finalStart = startDate.toISOString().split("T")[0];
+        finalEnd = endDate.toISOString().split("T")[0];
       }
 
       return {
         ...week,
         start_date: finalStart,
         end_date: finalEnd,
-        days: week.days.map(day => ({
+        days: (Array.isArray(week.days) ? week.days : []).map((day) => ({
           ...day,
-          exercises: day.exercises.map(ex => ({
+          exercises: (Array.isArray(day.exercises) ? day.exercises : []).map((ex) => ({
             ...ex,
             exercise_id: ex.exercise_id || undefined,
             global_exercise_id: ex.global_exercise_id || undefined,
             public_note: ex.public_note || undefined,
-            private_note: ex.private_note || undefined
-          }))
-        }))
+            private_note: ex.private_note || undefined,
+          })),
+        })),
       };
     });
 
-    const result = await WorkoutService.publishWorkout(isPresetMode ? null : studentId, store.programName, store.objective, cleanedWeeks as any, store.programId, isPresetMode);
+    const result = await WorkoutService.publishWorkout(
+      isPresetMode ? null : studentId,
+      store.programName,
+      store.objective || "",
+      cleanedWeeks as any,
+      store.programId,
+      isPresetMode
+    );
     setIsPublishing(false);
-    
-    if (result.success) { store.reset(); setShowSuccessModal(true); } else { Alert.alert('Erro ao Salvar', result.error); }
+
+    if (result.success) {
+      store?.reset?.();
+      setShowSuccessModal(true);
+    } else {
+      showFeedback({
+        variant: "danger",
+        title: "Erro ao Salvar",
+        message: result.error || "Não foi possível publicar a ficha agora.",
+        onConfirm: closeFeedback,
+      });
+    }
   };
 
-    const handleArchiveWorkout = () => {
-    Alert.alert(
-      "Arquivar Ficha",
-      "Deseja arquivar esta ficha? Ela deixará de aparecer nos treinos ativos e irá para o histórico do aluno.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Arquivar", onPress: async () => {
-            setIsLoading(true);
-            const { error } = await supabase
-              .from('training_programs')
-              .update({ is_active: false }) 
-              .eq('id', programIdToEdit);
-            setIsLoading(false);
-            
-            if (error) Alert.alert("Erro", "Não foi possível arquivar.");
-            else {
-              Alert.alert("Sucesso", "Ficha movida para o histórico.");
-     navigation.goBack();
-            }
-        }}
-      ]
-    );
+  const requestRemoveWeek = (weekId: string, weekName: string) => {
+    showFeedback({
+      variant: "danger",
+      kicker: "EXCLUIR SEMANA",
+      title: `Remover ${weekName}?`,
+      message: "Todos os dias e exercícios dentro desta semana serão removidos da ficha.",
+      cancelText: "Cancelar",
+      confirmText: "Excluir",
+      onConfirm: () => {
+        store?.removeWeek?.(weekId);
+        closeFeedback();
+      },
+    });
+  };
+
+  const requestRemoveDay = (weekId: string, dayId: string, dayName: string) => {
+    showFeedback({
+      variant: "danger",
+      kicker: "EXCLUIR TREINO",
+      title: `Remover ${dayName}?`,
+      message: "Os exercícios configurados neste dia serão removidos.",
+      cancelText: "Cancelar",
+      confirmText: "Excluir",
+      onConfirm: () => {
+        store?.removeDay?.(weekId, dayId);
+        closeFeedback();
+      },
+    });
+  };
+
+  const handleArchiveWorkout = () => {
+    showFeedback({
+      variant: "warning",
+      kicker: "ARQUIVAR FICHA",
+      title: "Mover para o histórico?",
+      message: "A ficha deixará de aparecer nos treinos ativos e ficará salva no histórico do aluno.",
+      cancelText: "Cancelar",
+      confirmText: "Arquivar",
+      onConfirm: async () => {
+        closeFeedback();
+        setIsLoading(true);
+        const { error } = await supabase
+          .from("training_programs")
+          .update({ is_active: false, status: "arquivado" })
+          .eq("id", programIdToEdit);
+        setIsLoading(false);
+
+        if (error) {
+          showFeedback({
+            variant: "danger",
+            title: "Erro ao Arquivar",
+            message: "Não foi possível arquivar esta ficha agora.",
+            onConfirm: closeFeedback,
+          });
+        } else {
+          showFeedback({
+            variant: "success",
+            kicker: "FICHA ARQUIVADA",
+            title: "Movida para o histórico!",
+            message: "Você pode consultar ou restaurar esta ficha quando quiser.",
+            confirmText: "Voltar",
+            onConfirm: () => {
+              closeFeedback();
+              navigation.goBack();
+            },
+          });
+        }
+      },
+    });
   };
 
   const handleDeleteWorkout = () => {
-    Alert.alert(
-      "Excluir Permanentemente",
-      "Esta ação apagará a ficha do banco de dados definitivamente. Deseja continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Excluir", style: "destructive", onPress: async () => {
-            setIsLoading(true);
-            const { error } = await supabase
-              .from('training_programs') 
-              .delete()
-              .eq('id', programIdToEdit);
-            setIsLoading(false);
-            
-            if (error) Alert.alert("Erro", "Não foi possível excluir.");
-            else {
-              Alert.alert("Sucesso", "Ficha excluída com sucesso.");
+    showFeedback({
+      variant: "danger",
+      kicker: "EXCLUSÃO PERMANENTE",
+      title: "Excluir esta ficha?",
+      message: "Esta ação apagará a ficha definitivamente e não poderá ser desfeita.",
+      cancelText: "Cancelar",
+      confirmText: "Excluir",
+      onConfirm: async () => {
+        closeFeedback();
+        setIsLoading(true);
+        const { error } = await supabase.from("training_programs").delete().eq("id", programIdToEdit);
+        setIsLoading(false);
+
+        if (error) {
+          showFeedback({
+            variant: "danger",
+            title: "Erro ao Excluir",
+            message: "Não foi possível excluir esta ficha agora.",
+            onConfirm: closeFeedback,
+          });
+        } else {
+          showFeedback({
+            variant: "success",
+            kicker: "FICHA EXCLUÍDA",
+            title: "Removida com sucesso",
+            message: "A ficha foi apagada definitivamente.",
+            confirmText: "Voltar",
+            onConfirm: () => {
+              closeFeedback();
               navigation.goBack();
-            }
-        }}
-      ]
-    );
+            },
+          });
+        }
+      },
+    });
   };
 
-  return { 
-    store, isPresetMode, programIdToEdit, isLoading, isPublishing, 
-    isImportModalVisible, setIsImportModalVisible, presetsList, 
-    isFetchingPresets, isAIModalVisible, setIsAIModalVisible, 
-    isGeneratingAI, showSuccessModal, setShowSuccessModal, 
-    showAISuccessModal, setShowAISuccessModal, 
-    handleOpenImportModal, handleSelectPresetToImport, 
-    handleGenerateAITraining, handleSaveAndPublish, 
-    handleArchiveWorkout, handleDeleteWorkout 
+  return {
+    store,
+    isPresetMode,
+    programIdToEdit,
+    isLoading,
+    isPublishing,
+    isImportModalVisible,
+    setIsImportModalVisible,
+    presetsList,
+    isFetchingPresets,
+    isAIModalVisible,
+    setIsAIModalVisible,
+    isGeneratingAI,
+    aiError,
+    clearAIError,
+    showSuccessModal,
+    setShowSuccessModal,
+    showAISuccessModal,
+    setShowAISuccessModal,
+    feedback,
+    closeFeedback,
+    handleOpenImportModal,
+    handleSelectPresetToImport,
+    handleGenerateAITraining,
+    handleSaveAndPublish,
+    handleArchiveWorkout,
+    handleDeleteWorkout,
+    requestRemoveWeek,
+    requestRemoveDay,
   };
 }

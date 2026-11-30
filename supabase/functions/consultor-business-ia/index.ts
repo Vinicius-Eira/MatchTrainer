@@ -2,6 +2,10 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  callGeminiWithFallback,
+  getCleanGeminiApiKey,
+} from "../_shared/gemini.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,53 +88,27 @@ function gerarFallbackInteligente(kpis: any): PlanoEstrategico {
   };
 }
 
-async function chamarGemini(apiKey: string, prompt: string): Promise<{ plano: PlanoEstrategico | null; erro?: string }> {
-  const modelos = ["gemini-2.5-flash", "gemini-2.0-flash"];
-  let ultimoErro = "";
+async function chamarGemini(apiKey: string, prompt: string): Promise<{ plano: PlanoEstrategico | null; erro?: string; modelo?: string }> {
+  try {
+    const aiResult = await callGeminiWithFallback<PlanoEstrategico>({
+      tag: "consultor-business-ia",
+      apiKey,
+      parts: [{ text: prompt }],
+      expectJson: true,
+      maxOutputTokens: 2048,
+      timeoutMs: 25000,
+    });
 
-  for (const modelo of modelos) {
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.65,
-              responseMimeType: "application/json",
-            },
-          }),
-        }
-      );
-
-      if (!resp.ok) {
-        const bodyErr = await resp.text();
-        ultimoErro = `${modelo} HTTP ${resp.status}: ${bodyErr.slice(0, 180)}`;
-        console.error("[consultor-business-ia]", ultimoErro);
-        continue;
-      }
-
-      const json = await resp.json();
-      const textoBruto = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!textoBruto) {
-        ultimoErro = `${modelo} retornou texto vazio`;
-        continue;
-      }
-
-      const parsed = JSON.parse(textoBruto.replace(/```json|```/g, "").trim());
-      if (parsed?.diagnostico && Array.isArray(parsed?.missoes)) {
-        return { plano: parsed };
-      }
-      ultimoErro = `${modelo} retornou JSON fora do esquema esperado`;
-    } catch (e: any) {
-      ultimoErro = `${modelo} exceção: ${e?.message || String(e)}`;
-      console.error("[consultor-business-ia]", ultimoErro);
+    const parsed = aiResult.parsedJson;
+    if (parsed?.diagnostico && Array.isArray(parsed?.missoes)) {
+      return { plano: parsed, modelo: aiResult.model };
     }
+    return { plano: null, erro: `${aiResult.model} retornou JSON fora do esquema esperado` };
+  } catch (e: any) {
+    const erro = e?.message || String(e);
+    console.error("[consultor-business-ia] Falha na fila Gemini:", erro);
+    return { plano: null, erro };
   }
-
-  return { plano: null, erro: ultimoErro };
 }
 
 serve(async (req) => {
@@ -149,7 +127,7 @@ serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const geminiApiKey = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GOOGLE_API_KEY");
+    const geminiApiKey = getCleanGeminiApiKey();
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },

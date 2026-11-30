@@ -3,6 +3,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { JobService } from "./services/job-service.ts";
 import { GeminiProvider } from "./providers/gemini-provider.ts";
+import { GeminiCallError } from "../_shared/gemini.ts";
 
 serve(async (req) => {
   try {
@@ -29,6 +30,23 @@ serve(async (req) => {
     }
 
   } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    if (error instanceof GeminiCallError) {
+      return new Response(
+        JSON.stringify({
+          error: error.userMessage,
+          code: error.code,
+          retryable: error.retryable,
+        }),
+        { status: error.status, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        error: error?.message || "Erro interno no llm-orchestrator.",
+        code: "INTERNAL_ERROR",
+        retryable: true,
+      }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 });

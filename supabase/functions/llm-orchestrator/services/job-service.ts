@@ -33,7 +33,7 @@ export class JobService {
       reasoning: validatedData.reasoning,
       confidence: validatedData.confidence,
       model_provider: 'google',
-      model_name: 'gemini-1.5-flash',
+      model_name: aiResult.modelName || 'gemini-3.8-flash',
       tokens_input: aiResult.tokensInput,
       tokens_output: aiResult.tokensOutput,
       cost_usd: costUsd,

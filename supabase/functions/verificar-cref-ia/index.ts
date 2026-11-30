@@ -2,6 +2,11 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import {
+  callGeminiWithFallback,
+  GeminiCallError,
+  getCleanGeminiApiKey,
+} from "../_shared/gemini.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,7 +63,7 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const geminiApiKey = Deno.env.get("GEMINI_API_KEY")!;
+    const geminiApiKey = getCleanGeminiApiKey();
     const autoApprove = (Deno.env.get("CREF_AUTO_APPROVE") ?? "true").toLowerCase() === "true";
 
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -149,41 +154,24 @@ Regras:
 - "confianca" de 0 a 100 conforme nitidez e clareza dos dados.
 - Data atual para checar validade: ${new Date().toISOString().slice(0, 10)}.`;
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                {
-                  inline_data: {
-                    mime_type: mime_type || "image/jpeg",
-                    data: base64Data,
-                  },
-                },
-              ],
-            },
-          ],
-          generationConfig: {
-            response_mime_type: "application/json",
-            temperature: 0.1,
+    const aiResult = await callGeminiWithFallback({
+      tag: "verificar-cref-ia",
+      apiKey: geminiApiKey,
+      parts: [
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: mime_type || "image/jpeg",
+            data: base64Data,
           },
-        }),
-      }
-    );
+        },
+      ],
+      expectJson: true,
+      maxOutputTokens: 1200,
+      timeoutMs: 25000,
+    });
 
-    if (!geminiRes.ok) {
-      const errTxt = await geminiRes.text();
-      throw new Error(`Erro na API de IA: ${errTxt}`);
-    }
-
-    const geminiJson = await geminiRes.json();
-    const rawText = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = JSON.parse(rawText);
+    const parsed: any = aiResult.parsedJson || {};
 
     // Regra de decisão
     let statusFinal: "aprovado" | "em_analise" | "rejeitado" = "em_analise";
@@ -278,9 +266,31 @@ Regras:
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err?.message || "Erro interno ao verificar CREF." }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    if (err instanceof GeminiCallError) {
+      console.error("[verificar-cref-ia] Gemini fallback falhou:", err.code, err.message);
+      return new Response(
+        JSON.stringify({
+          error: err.userMessage,
+          code: err.code,
+          retryable: err.retryable,
+        }),
+        {
+          status: err.status,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        error: err?.message || "Erro interno ao verificar CREF.",
+        code: "INTERNAL_ERROR",
+        retryable: true,
+      }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   }
 });

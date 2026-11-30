@@ -2,8 +2,12 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  callGeminiWithFallback,
+  GeminiCallError,
+  getCleanGeminiApiKey,
+} from "../_shared/gemini.ts";
 
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -36,22 +40,18 @@ serve(async (req) => {
         "recommended_action" (string)
       `;
 
-      const geminiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: { response_mime_type: "application/json" }
-        })
+      const aiResult = await callGeminiWithFallback({
+        tag: "ai-orchestrator",
+        apiKey: getCleanGeminiApiKey(),
+        parts: [{ text: promptText }],
+        expectJson: true,
+        maxOutputTokens: 1500,
+        timeoutMs: 25000,
       });
 
-      if (!geminiResponse.ok) throw new Error(`Gemini API falhou: ${geminiResponse.status}`);
-      const geminiData = await geminiResponse.json();
-      
-      const rawText = geminiData.candidates[0].content.parts[0].text;
-      const structuredResult = JSON.parse(rawText);
+      const structuredResult: any = aiResult.parsedJson;
 
-      if (!structuredResult.suggested_exercise_name || !structuredResult.reasoning) {
+      if (!structuredResult?.suggested_exercise_name || !structuredResult?.reasoning) {
         throw new Error("JSON retornado pela IA está incompleto.");
       }
 
@@ -76,7 +76,24 @@ serve(async (req) => {
       throw processError;
     }
 
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+  } catch (error: any) {
+    if (error instanceof GeminiCallError) {
+      return new Response(
+        JSON.stringify({
+          error: error.userMessage,
+          code: error.code,
+          retryable: error.retryable,
+        }),
+        { status: error.status, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        error: error?.message || "Erro interno no ai-orchestrator.",
+        code: "INTERNAL_ERROR",
+        retryable: true,
+      }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 });
