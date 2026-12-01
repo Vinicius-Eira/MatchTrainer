@@ -52,6 +52,13 @@ export function WorkoutList({ route, navigation }: any) {
     setHistoricoModalVisivel(true);
   };
 
+  const abrirFichaAtual = () => {
+    const semanaInicial = currentAutoWeekId || semanas[0]?.id || null;
+    if (semanaInicial) setSelectedWeekId(semanaInicial);
+  };
+
+  const semanaAtualObj = semanas.find((s) => s.id === currentAutoWeekId) || semanas[0] || null;
+
   const dataDeHoje = new Date().toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
@@ -63,23 +70,22 @@ export function WorkoutList({ route, navigation }: any) {
       <TouchableOpacity
         style={styles.btnVoltar}
         onPress={voltar}
-        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+        activeOpacity={0.8}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       >
-        <Ionicons name="chevron-back" size={22} color={MATCH_COLORS.textBase} />
+        <Ionicons name="chevron-back" size={20} color={MATCH_COLORS.textBase} />
       </TouchableOpacity>
 
       <View style={styles.headerTitles}>
-        <Text style={styles.headerTitleCenter}>Meus treinos</Text>
-        <Text style={styles.headerSubtitleCenter}>Acompanhe e conquiste cada etapa</Text>
+        <Text style={styles.headerTitleCenter} numberOfLines={1} ellipsizeMode="tail">
+          {selectedWeekId ? programName || "Meus treinos" : "Meus treinos"}
+        </Text>
+        <Text style={styles.headerSubtitleCenter} numberOfLines={1} ellipsizeMode="tail">
+          {selectedWeekId ? "Escolha a semana e treine" : "Acompanhe cada etapa"}
+        </Text>
       </View>
 
-      {programasAnteriores.length > 0 ? (
-        <TouchableOpacity style={styles.headerHistoryBtn} onPress={abrirModalHistorico} activeOpacity={0.8}>
-          <Ionicons name="time-outline" size={20} color={MATCH_COLORS.primary} />
-        </TouchableOpacity>
-      ) : (
-        <View style={styles.headerSpacer} />
-      )}
+      <View style={styles.headerSpacer} />
     </View>
   );
 
@@ -107,52 +113,50 @@ export function WorkoutList({ route, navigation }: any) {
     </TouchableOpacity>
   );
 
-  const renderHeroProgressCard = () => {
-    return (
-      <View style={styles.heroCard}>
-        <View style={styles.heroTopRow}>
-          <View style={{ flex: 1, paddingRight: 15 }}>
-            <Text style={styles.heroObjective} numberOfLines={1}>
-              {programObjective}
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-              <MaterialCommunityIcons
-                name="stairs-up"
-                size={16}
-                color={MATCH_COLORS.primary}
-                style={{ marginRight: 6 }}
-              />
-              <Text style={styles.heroLevel}>{programName || programLevel}</Text>
-            </View>
-          </View>
-          <View style={styles.heroBadge}>
-            <Ionicons name="calendar-outline" size={14} color={MATCH_COLORS.primary} />
-            <Text style={styles.heroBadgeText}>{dataDeHoje}</Text>
+  const renderHeroProgressCard = () => (
+    <View style={styles.heroCard}>
+      <View style={styles.heroTopRow}>
+        <View style={{ flex: 1, paddingRight: 15 }}>
+          <Text style={styles.heroObjective} numberOfLines={1}>
+            {programObjective}
+          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+            <MaterialCommunityIcons
+              name="stairs-up"
+              size={16}
+              color={MATCH_COLORS.primary}
+              style={{ marginRight: 6 }}
+            />
+            <Text style={styles.heroLevel}>{programName || programLevel}</Text>
           </View>
         </View>
-
-        <View style={styles.statsRow}>
-          <View style={styles.statBlock}>
-            <Text style={styles.statValue}>{treinosConcluidosGeral}</Text>
-            <Text style={styles.statLabel}>Treinos Feitos</Text>
-          </View>
-          <View style={[styles.statBlock, { alignItems: "flex-end" }]}>
-            <Text style={styles.statValue}>{totalTreinos > 0 ? `${treinosConcluidosGeral}/${totalTreinos}` : "-"}</Text>
-            <Text style={styles.statLabel}>Meta Total</Text>
-          </View>
+        <View style={styles.heroBadge}>
+          <Ionicons name="calendar-outline" size={14} color={MATCH_COLORS.primary} />
+          <Text style={styles.heroBadgeText}>{dataDeHoje}</Text>
         </View>
-
-        <View style={styles.progressBarContainer}>
-          <View style={[styles.progressBarFill, { width: `${progressoPercentual}%` }]} />
-        </View>
-        <Text style={styles.progressDisclaimer}>
-          {totalTreinos > 0
-            ? `${Math.round(progressoPercentual)}% do programa concluído.`
-            : "Os dados do programa aparecerão aqui em breve."}
-        </Text>
       </View>
-    );
-  };
+
+      <View style={styles.statsRow}>
+        <View style={styles.statBlock}>
+          <Text style={styles.statValue}>{treinosConcluidosGeral}</Text>
+          <Text style={styles.statLabel}>Treinos Feitos</Text>
+        </View>
+        <View style={[styles.statBlock, { alignItems: "flex-end" }]}>
+          <Text style={styles.statValue}>{totalTreinos > 0 ? `${treinosConcluidosGeral}/${totalTreinos}` : "-"}</Text>
+          <Text style={styles.statLabel}>Meta Total</Text>
+        </View>
+      </View>
+
+      <View style={styles.progressBarContainer}>
+        <View style={[styles.progressBarFill, { width: `${progressoPercentual}%` }]} />
+      </View>
+      <Text style={styles.progressDisclaimer}>
+        {totalTreinos > 0
+          ? `${Math.round(progressoPercentual)}% do programa concluído.`
+          : "Os dados do programa aparecerão aqui em breve."}
+      </Text>
+    </View>
+  );
 
   if (loading) {
     return (
@@ -195,7 +199,7 @@ export function WorkoutList({ route, navigation }: any) {
           </View>
         )}
 
-        {(!selectedWeekId || semanas.length <= 1) && <>{renderHeroProgressCard()}</>}
+        {!selectedWeekId && renderHeroProgressCard()}
 
         {!selectedWeekId && programasAnteriores.length > 0 && (
           <TouchableOpacity style={styles.previousWorkoutsTrigger} onPress={abrirModalHistorico} activeOpacity={0.82}>
@@ -235,216 +239,324 @@ export function WorkoutList({ route, navigation }: any) {
           <>
             {!selectedWeekId && (
               <View style={styles.listContainer}>
-                {semanas.map((semana) => {
-                  const isCurrent = semana.id === currentAutoWeekId;
-
-                  return (
-                    <TouchableOpacity
-                      key={semana.id}
-                      activeOpacity={0.8}
-                      onPress={() => setSelectedWeekId(semana.id)}
-                      style={{
-                        backgroundColor: "#121214",
-                        borderRadius: 20,
-                        padding: 18,
-                        marginBottom: 16,
-                        borderWidth: 1,
-                        borderColor: isCurrent ? "rgba(255, 107, 0, 0.6)" : "rgba(255, 107, 0, 0.2)",
-                        shadowColor: "#FF6B00",
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowOpacity: isCurrent ? 0.3 : 0.1,
-                        shadowRadius: 10,
-                        elevation: isCurrent ? 5 : 2,
-                      }}
-                    >
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          marginBottom: 12,
-                        }}
-                      >
-                        <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-                          <View
-                            style={{
-                              width: 40,
-                              height: 40,
-                              borderRadius: 20,
-                              backgroundColor: "rgba(255, 107, 0, 0.1)",
-                              justifyContent: "center",
-                              alignItems: "center",
-                              borderWidth: 1,
-                              borderColor: "rgba(255, 107, 0, 0.4)",
-                            }}
-                          >
-                            <Ionicons name="calendar" size={20} color={MATCH_COLORS.primary} />
-                          </View>
-                          <Text
-                            style={{
-                              color: "#FFF",
-                              fontSize: 16,
-                              fontWeight: "900",
-                              marginLeft: 12,
-                              textTransform: "uppercase",
-                              letterSpacing: 0.5,
-                              flex: 1,
-                            }}
-                            numberOfLines={2}
-                          >
-                            {semana.titulo_formatado}
-                          </Text>
-                        </View>
-                        <Feather name="chevron-right" size={22} color={MATCH_COLORS.primary} />
-                      </View>
-
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          backgroundColor: "#1A1A1D",
-                          paddingHorizontal: 12,
-                          paddingVertical: 8,
-                          borderRadius: 8,
-                          alignSelf: "flex-start",
-                          marginBottom: 16,
-                        }}
-                      >
-                        <Ionicons name="time-outline" size={14} color={MATCH_COLORS.textMuted} />
-                        <Text style={{ color: "#CCC", fontSize: 13, marginLeft: 6, fontWeight: "600" }}>
-                          {semana.date_range_formatted || "Datas não definidas"}
-                        </Text>
-                      </View>
-
-                      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            backgroundColor: "rgba(255,255,255,0.05)",
-                            paddingHorizontal: 10,
-                            paddingVertical: 6,
-                            borderRadius: 100,
-                            borderWidth: 1,
-                            borderColor: "rgba(255,255,255,0.1)",
-                          }}
-                        >
-                          <Ionicons name="barbell-outline" size={12} color="#AAA" />
-                          <Text style={{ color: "#AAA", fontSize: 11, fontWeight: "bold", marginLeft: 4 }}>
-                            {semana.qtd_treinos} TREINOS
-                          </Text>
-                        </View>
-                        <View
-                          style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            backgroundColor: "rgba(255,255,255,0.05)",
-                            paddingHorizontal: 10,
-                            paddingVertical: 6,
-                            borderRadius: 100,
-                            borderWidth: 1,
-                            borderColor: "rgba(255,255,255,0.1)",
-                          }}
-                        >
-                          <Ionicons name="body-outline" size={12} color="#AAA" />
-                          <Text style={{ color: "#AAA", fontSize: 11, fontWeight: "bold", marginLeft: 4 }}>
-                            {programLevel}
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
-
-            {selectedWeekId && activeWeek && (
-              <View>
                 <TouchableOpacity
-                  onPress={() => setSelectedWeekId(null)}
-                  style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", marginBottom: 20 }}
-                  activeOpacity={0.7}
-                >
-                  <View
-                    style={{
-                      backgroundColor: "rgba(255,255,255,0.05)",
-                      padding: 8,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      borderColor: "rgba(255,255,255,0.1)",
-                    }}
-                  >
-                    <Ionicons name="chevron-back" size={20} color="#FFF" />
-                  </View>
-                  <Text style={{ color: "#FFF", fontSize: 14, fontWeight: "700", marginLeft: 12 }}>Semanas</Text>
-                </TouchableOpacity>
-
-                <View
+                  activeOpacity={0.85}
+                  onPress={abrirFichaAtual}
                   style={{
                     backgroundColor: "#121214",
                     borderRadius: 20,
-                    padding: 24,
-                    marginBottom: 24,
-                    borderWidth: 1,
-                    borderColor: "rgba(255, 107, 0, 0.4)",
+                    padding: 20,
+                    marginBottom: 16,
+                    borderWidth: 1.2,
+                    borderColor: "rgba(255, 107, 0, 0.55)",
                     shadowColor: "#FF6B00",
                     shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.2,
-                    shadowRadius: 15,
-                    alignItems: "center",
+                    shadowOpacity: 0.25,
+                    shadowRadius: 12,
+                    elevation: 5,
                   }}
                 >
                   <View
                     style={{
-                      width: 50,
-                      height: 50,
-                      borderRadius: 25,
-                      backgroundColor: "rgba(255, 107, 0, 0.1)",
-                      justifyContent: "center",
+                      flexDirection: "row",
                       alignItems: "center",
-                      marginBottom: 12,
+                      justifyContent: "space-between",
+                      marginBottom: 14,
                     }}
                   >
-                    <Ionicons name="calendar" size={24} color={MATCH_COLORS.primary} />
+                    <View style={{ flexDirection: "row", alignItems: "center", flex: 1, paddingRight: 10 }}>
+                      <View
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 14,
+                          backgroundColor: "rgba(255, 107, 0, 0.12)",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          borderWidth: 1,
+                          borderColor: "rgba(255, 107, 0, 0.45)",
+                        }}
+                      >
+                        <MaterialCommunityIcons name="clipboard-text-outline" size={22} color={MATCH_COLORS.primary} />
+                      </View>
+                      <View style={{ flex: 1, marginLeft: 12 }}>
+                        <Text
+                          style={{
+                            color: MATCH_COLORS.primary,
+                            fontSize: 10,
+                            fontWeight: "900",
+                            letterSpacing: 1,
+                            textTransform: "uppercase",
+                            marginBottom: 2,
+                          }}
+                        >
+                          {visualizandoProgramaAntigo ? "FICHA ANTERIOR" : "FICHA ATIVA"}
+                        </Text>
+                        <Text
+                          style={{
+                            color: "#FFF",
+                            fontSize: 17,
+                            fontWeight: "900",
+                            letterSpacing: 0.3,
+                          }}
+                          numberOfLines={2}
+                        >
+                          {programName || "Treino Personalizado"}
+                        </Text>
+                      </View>
+                    </View>
+                    <Feather name="chevron-right" size={22} color={MATCH_COLORS.primary} />
                   </View>
 
-                  <Text
-                    style={{
-                      color: "#FFF",
-                      fontSize: 22,
-                      fontWeight: "900",
-                      textTransform: "uppercase",
-                      letterSpacing: 1,
-                      textAlign: "center",
-                      marginBottom: 12,
-                    }}
-                  >
-                    {activeWeek.titulo_formatado}
-                  </Text>
+                  {semanaAtualObj && (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: "#1A1A1D",
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderRadius: 10,
+                        alignSelf: "flex-start",
+                        marginBottom: 14,
+                        borderWidth: 1,
+                        borderColor: "rgba(255,255,255,0.06)",
+                      }}
+                    >
+                      <Ionicons name="calendar-outline" size={14} color={MATCH_COLORS.primary} />
+                      <Text style={{ color: "#E4E4E7", fontSize: 12.5, marginLeft: 7, fontWeight: "700" }}>
+                        {semanas.length > 1
+                          ? `Atual: ${semanaAtualObj.nome} • ${semanaAtualObj.date_range_formatted || ""}`
+                          : semanaAtualObj.date_range_formatted || "Datas não definidas"}
+                      </Text>
+                    </View>
+                  )}
+
+                  <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: "rgba(255, 107, 0, 0.1)",
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 100,
+                        borderWidth: 1,
+                        borderColor: "rgba(255, 107, 0, 0.3)",
+                      }}
+                    >
+                      <Ionicons name="layers-outline" size={12} color={MATCH_COLORS.primary} />
+                      <Text style={{ color: MATCH_COLORS.primary, fontSize: 11, fontWeight: "800", marginLeft: 5 }}>
+                        {semanas.length} {semanas.length === 1 ? "SEMANA" : "SEMANAS"}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: "rgba(255,255,255,0.05)",
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 100,
+                        borderWidth: 1,
+                        borderColor: "rgba(255,255,255,0.1)",
+                      }}
+                    >
+                      <Ionicons name="barbell-outline" size={12} color="#AAA" />
+                      <Text style={{ color: "#CCC", fontSize: 11, fontWeight: "800", marginLeft: 5 }}>
+                        {totalTreinos} {totalTreinos === 1 ? "TREINO" : "TREINOS"}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        backgroundColor: "rgba(0, 230, 118, 0.1)",
+                        paddingHorizontal: 10,
+                        paddingVertical: 6,
+                        borderRadius: 100,
+                        borderWidth: 1,
+                        borderColor: "rgba(0, 230, 118, 0.25)",
+                      }}
+                    >
+                      <Ionicons name="checkmark-done" size={12} color={MATCH_COLORS.success} />
+                      <Text style={{ color: MATCH_COLORS.success, fontSize: 11, fontWeight: "800", marginLeft: 5 }}>
+                        {treinosConcluidosGeral}/{totalTreinos} FEITOS
+                      </Text>
+                    </View>
+                  </View>
 
                   <View
                     style={{
                       flexDirection: "row",
                       alignItems: "center",
-                      backgroundColor: "#1A1A1D",
-                      paddingHorizontal: 14,
-                      paddingVertical: 8,
+                      justifyContent: "center",
+                      paddingVertical: 12,
                       borderRadius: 12,
-                      marginBottom: 16,
+                      backgroundColor: "rgba(255, 107, 0, 0.12)",
                       borderWidth: 1,
-                      borderColor: "#2A2A2D",
+                      borderColor: MATCH_COLORS.primary,
+                      gap: 6,
                     }}
                   >
-                    <Ionicons name="time-outline" size={16} color={MATCH_COLORS.primary} />
-                    <Text style={{ color: "#FFF", fontSize: 13, marginLeft: 6, fontWeight: "700" }}>
-                      {activeWeek.date_range_formatted || "Datas não definidas"}
+                    <Text
+                      style={{
+                        color: MATCH_COLORS.primary,
+                        fontSize: 13,
+                        fontWeight: "900",
+                        textTransform: "uppercase",
+                        letterSpacing: 0.8,
+                      }}
+                    >
+                      Abrir Ficha de Treino
                     </Text>
+                    <Feather name="arrow-right" size={15} color={MATCH_COLORS.primary} />
+                  </View>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {selectedWeekId && activeWeek && (
+              <View>
+                {semanas.length > 1 && (
+                  <View style={{ marginBottom: 18 }}>
+                    <Text
+                      style={{
+                        color: "#8E8E9E",
+                        fontSize: 11,
+                        fontWeight: "900",
+                        letterSpacing: 1,
+                        textTransform: "uppercase",
+                        marginBottom: 10,
+                      }}
+                    >
+                      Filtrar por Semana
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{ gap: 8, paddingRight: 16 }}
+                    >
+                      {semanas.map((semana) => {
+                        const isSelected = semana.id === selectedWeekId;
+                        const isWeekDone = semana.qtd_treinos > 0 && semana.qtd_concluidos === semana.qtd_treinos;
+                        const isCurrentAuto = semana.id === currentAutoWeekId;
+
+                        return (
+                          <TouchableOpacity
+                            key={semana.id}
+                            onPress={() => setSelectedWeekId(semana.id)}
+                            activeOpacity={0.8}
+                            style={{
+                              flexDirection: "row",
+                              alignItems: "center",
+                              paddingHorizontal: 14,
+                              paddingVertical: 10,
+                              borderRadius: 12,
+                              backgroundColor: isSelected ? "rgba(255, 107, 0, 0.16)" : "#121216",
+                              borderWidth: 1.2,
+                              borderColor: isSelected
+                                ? MATCH_COLORS.primary
+                                : isWeekDone
+                                  ? "rgba(0, 230, 118, 0.35)"
+                                  : "#242430",
+                              gap: 6,
+                            }}
+                          >
+                            {isWeekDone ? (
+                              <Ionicons name="checkmark-circle" size={15} color={MATCH_COLORS.success} />
+                            ) : isCurrentAuto ? (
+                              <View
+                                style={{
+                                  width: 7,
+                                  height: 7,
+                                  borderRadius: 4,
+                                  backgroundColor: MATCH_COLORS.primary,
+                                }}
+                              />
+                            ) : null}
+
+                            <Text
+                              style={{
+                                color: isSelected ? MATCH_COLORS.primary : "#D4D4D8",
+                                fontSize: 13,
+                                fontWeight: isSelected ? "900" : "700",
+                              }}
+                            >
+                              {semana.nome}
+                            </Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+                )}
+
+                <View
+                  style={{
+                    backgroundColor: "#121214",
+                    borderRadius: 20,
+                    padding: 20,
+                    marginBottom: 20,
+                    borderWidth: 1,
+                    borderColor: "rgba(255, 107, 0, 0.35)",
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+                      <View
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: 12,
+                          backgroundColor: "rgba(255, 107, 0, 0.12)",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          marginRight: 12,
+                        }}
+                      >
+                        <Ionicons name="calendar" size={20} color={MATCH_COLORS.primary} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={{
+                            color: "#FFF",
+                            fontSize: 18,
+                            fontWeight: "900",
+                            textTransform: "uppercase",
+                            letterSpacing: 0.5,
+                          }}
+                        >
+                          {activeWeek.nome}
+                        </Text>
+                        <Text style={{ color: "#A1A1AA", fontSize: 12.5, fontWeight: "600", marginTop: 2 }}>
+                          {activeWeek.date_range_formatted || "Datas não definidas"}
+                        </Text>
+                      </View>
+                    </View>
                   </View>
 
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      paddingTop: 10,
+                      borderTopWidth: 1,
+                      borderTopColor: "rgba(255,255,255,0.06)",
+                    }}
+                  >
                     <Ionicons name="checkmark-done-circle" size={16} color={MATCH_COLORS.success} />
-                    <Text style={{ color: "#CCC", fontSize: 12, marginLeft: 6, fontWeight: "600" }}>
-                      {activeWeek.qtd_concluidos} de {activeWeek.qtd_treinos} treinos concluídos
+                    <Text style={{ color: "#CCC", fontSize: 12.5, marginLeft: 6, fontWeight: "600" }}>
+                      {activeWeek.qtd_concluidos} de {activeWeek.qtd_treinos} treinos concluídos nesta semana
                     </Text>
                   </View>
                 </View>
@@ -453,14 +565,14 @@ export function WorkoutList({ route, navigation }: any) {
                   <View
                     style={{
                       backgroundColor: "#121214",
-                      padding: 20,
+                      padding: 18,
                       borderRadius: 16,
-                      marginBottom: 32,
+                      marginBottom: 22,
                       borderWidth: 1,
                       borderColor: "#2A2A2D",
                     }}
                   >
-                    <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
                       <Ionicons name="chatbubbles" size={18} color={MATCH_COLORS.primary} style={{ marginRight: 8 }} />
                       <Text
                         style={{
@@ -508,7 +620,14 @@ export function WorkoutList({ route, navigation }: any) {
                           marginBottom: 16,
                         }}
                       >
-                        <View style={{ backgroundColor: "#1A1A1D", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 }}>
+                        <View
+                          style={{
+                            backgroundColor: "#1A1A1D",
+                            paddingHorizontal: 12,
+                            paddingVertical: 6,
+                            borderRadius: 8,
+                          }}
+                        >
                           <Text
                             style={{
                               color: MATCH_COLORS.primary,
@@ -551,7 +670,9 @@ export function WorkoutList({ route, navigation }: any) {
                         )}
                       </View>
 
-                      <Text style={{ color: "#FFF", fontSize: 22, fontWeight: "900", marginBottom: 4, letterSpacing: 0.5 }}>
+                      <Text
+                        style={{ color: "#FFF", fontSize: 22, fontWeight: "900", marginBottom: 4, letterSpacing: 0.5 }}
+                      >
                         {treino.nome}
                       </Text>
                       <Text style={{ color: "#888", fontSize: 14, marginBottom: 20, fontWeight: "600" }}>
@@ -683,7 +804,12 @@ export function WorkoutList({ route, navigation }: any) {
                           <View key={sem.id} style={styles.weekBlock}>
                             <View style={styles.weekHeaderRow}>
                               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                                <Ionicons name="calendar-outline" size={14} color="#FF6B00" style={{ marginRight: 6 }} />
+                                <Ionicons
+                                  name="calendar-outline"
+                                  size={14}
+                                  color="#FF6B00"
+                                  style={{ marginRight: 6 }}
+                                />
                                 <Text style={styles.weekTitle}>{sem.nome}</Text>
                               </View>
                               <Text style={styles.weekDateText}>{sem.date_range_formatted}</Text>
@@ -692,7 +818,9 @@ export function WorkoutList({ route, navigation }: any) {
                             {sem.dias.map((dia) => (
                               <View key={dia.id} style={styles.dayRowCard}>
                                 <View style={{ flex: 1, marginRight: 10 }}>
-                                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                                  <View
+                                    style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}
+                                  >
                                     <Text style={styles.dayNameText}>{dia.nome}</Text>
                                     {dia.is_completed && (
                                       <View style={styles.doneMiniBadge}>

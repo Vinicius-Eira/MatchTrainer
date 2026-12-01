@@ -8,7 +8,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const TIMEOUT_MODELO_MS = 25000;
+const TIMEOUT_MODELO_MS = 32000;
+const MAX_CSV_CHARS = 60000;
 
 const MODELOS_GEMINI: Array<{ id: string; thinkingLevel?: "minimal" | "low" }> = [
   { id: "gemini-3.8-flash", thinkingLevel: "minimal" },
@@ -36,6 +37,13 @@ function extrairJsonLimpo(texto: string) {
     if (!match) throw new Error("INVALID_JSON");
     return JSON.parse(match[0]);
   }
+}
+
+function detectarSemanasNoTexto(texto: string): number | null {
+  const match = texto.match(/\b([1-8])\s*semanas?\b/i);
+  if (!match) return null;
+  const parsed = Number(match[1]);
+  return parsed >= 1 && parsed <= 8 ? parsed : null;
 }
 
 function normalizeExercises(exercises: any[], dayIndex: number) {
@@ -66,7 +74,7 @@ function normalizeDays(days: any[]) {
     }));
 }
 
-function normalizeWorkoutPayload(raw: any, fallbackObjective: string) {
+function normalizeWorkoutPayload(raw: any, fallbackObjective: string, maxWeeks?: number) {
   const programName = String(raw?.programName || "Projeto IA").trim();
   const objective = String(raw?.objective || fallbackObjective || "Hipertrofia").trim();
   const topObs = typeof raw?.generalObservation === "string" ? raw.generalObservation.trim() : "";
@@ -95,6 +103,10 @@ function normalizeWorkoutPayload(raw: any, fallbackObjective: string) {
 
   if (weeks.length === 0) {
     throw new Error("EMPTY_WORKOUT");
+  }
+
+  if (maxWeeks && maxWeeks >= 1 && weeks.length > maxWeeks) {
+    weeks = weeks.slice(0, maxWeeks);
   }
 
   return {
@@ -129,7 +141,7 @@ async function chamarGeminiComFallback(
 
     const generationConfig: Record<string, unknown> = {
       responseMimeType: "application/json",
-      maxOutputTokens: 8192,
+      maxOutputTokens: 16384,
     };
 
     if (cfg.thinkingLevel) {
@@ -292,37 +304,53 @@ serve(async (req) => {
       base64Image,
       imageMimeType,
       pdfBase64,
+      csvContent,
+      csvName,
       rawText,
       nivel = "Iniciante",
       objetivo = "Hipertrofia",
       frequencia = 3,
+      semanas = 1,
       restricoes = "",
     } = body || {};
 
     const freqNum = Math.min(7, Math.max(1, Number(frequencia) || 3));
+    const instrucoesPersonal = String(restricoes || "").trim();
+    const semanasDoFiltro = Math.min(8, Math.max(1, Number(semanas) || 1));
+    const semanasDoTexto = detectarSemanasNoTexto(instrucoesPersonal);
+    const semanasAlvo = semanasDoTexto ?? semanasDoFiltro;
+
+    const csvLimpo = String(csvContent || "")
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .slice(0, MAX_CSV_CHARS);
+    const textoBruto = String(rawText || "").trim();
+
     let systemPrompt = "";
     const userParts: Array<Record<string, unknown>> = [];
 
     if (isImport) {
-      if (!base64Image && !pdfBase64 && !String(rawText || "").trim()) {
+      if (!base64Image && !pdfBase64 && !csvLimpo && !textoBruto) {
         return jsonResponse({
           success: false,
-          error: "Envie uma foto, PDF ou texto da ficha para a IA extrair.",
+          error: "Envie uma foto, PDF, planilha CSV ou texto da ficha para a IA extrair.",
           code: "INVALID_PAYLOAD",
           retryable: false,
         });
       }
 
       systemPrompt = `Você é um Personal Trainer de Elite e um Extrator Avançado de Dados.
-Sua missão é analisar a ficha de treino fornecida (imagem, PDF ou texto) e estruturar EXATAMENTE no formato JSON exigido pelo aplicativo MatchTrainer.
+Sua missão é analisar a ficha de treino fornecida (imagem, PDF, planilha CSV ou texto) e estruturar EXATAMENTE no formato JSON exigido pelo aplicativo MatchTrainer.
 
 REGRAS DE EXTRAÇÃO:
-1. Se a ficha tiver várias semanas, crie cada semana dentro de "weeks". Se tiver apenas 1 ciclo/semana, crie 1 semana ("Semana 1") com todos os dias identificados.
-2. Identifique os dias de treino (ex: "Treino A", "Treino B", "Costas") e agrupe os exercícios dentro de seus respectivos dias.
-3. Para cada exercício, extraia: exercise_name, group_code (grupo muscular), sets, reps_target, weight_target (string vazia se ausente), rest_seconds ("60" se ausente) e technique ("Normal" se ausente).
-4. Se listar repetições como "10-12", mantenha "10-12". Se for "Fadiga" ou "Falha", escreva "Falha".
-5. Agrupe orientações extras no campo "generalObservation".
-6. Retorne APENAS JSON válido, sem crases e sem markdown.
+1. Se a ficha/planilha tiver várias semanas, crie cada semana dentro de "weeks". Se tiver apenas 1 ciclo/semana, crie 1 semana ("Semana 1") com todos os dias identificados.
+2. Em arquivos CSV/planilhas, reconheça separadores por vírgula (,), ponto e vírgula (;) ou tabulação, identificando colunas de semana, dia/treino, exercício, grupo muscular, séries, repetições, carga, descanso, técnica e observações mesmo que os nomes das colunas variem.
+3. Identifique os dias de treino (ex: "Treino A", "Treino B", "Costas") e agrupe os exercícios dentro de seus respectivos dias na ordem original.
+4. Para cada exercício, extraia: exercise_name, group_code (grupo muscular), sets, reps_target, weight_target (string vazia se ausente), rest_seconds ("60" se ausente), technique ("Normal" se ausente) e public_note (observação específica do exercício, se houver).
+5. Se listar repetições como "10-12", mantenha "10-12". Se for "Fadiga" ou "Falha", escreva "Falha".
+6. Agrupe orientações extras no campo "generalObservation".
+7. Se o personal enviou instruções/restrições extras junto com o arquivo, obedeça rigorosamente a essas instruções (incluindo substituições de exercícios proibidos ou ajuste de semanas).
+8. Retorne APENAS JSON válido, sem crases e sem markdown.
 
 ESTRUTURA JSON OBRIGATÓRIA:
 {
@@ -347,7 +375,8 @@ ESTRUTURA JSON OBRIGATÓRIA:
               "reps_target": "10-12",
               "weight_target": "",
               "rest_seconds": "90",
-              "technique": "Normal"
+              "technique": "Normal",
+              "public_note": ""
             }
           ]
         }
@@ -356,9 +385,17 @@ ESTRUTURA JSON OBRIGATÓRIA:
   ]
 }`;
 
-      if (pdfBase64) {
+      const complementoTexto = textoBruto
+        ? `\n\nINSTRUÇÕES E RESTRIÇÕES EXTRAS DO PERSONAL (OBRIGATÓRIO SEGUIR):\n${textoBruto}`
+        : "";
+
+      if (csvLimpo) {
         userParts.push({
-          text: "Analise o PDF da ficha de treinamento em anexo e extraia toda a estrutura de treino para o JSON obrigatório.",
+          text: `Analise o arquivo CSV/planilha (${csvName || "treino.csv"}) abaixo e converta toda a ficha para o JSON obrigatório, preservando semanas, treinos, ordem dos exercícios, séries, reps, cargas, descansos e notas:${complementoTexto}\n\n--- INÍCIO DO CSV ---\n${csvLimpo}\n--- FIM DO CSV ---`,
+        });
+      } else if (pdfBase64) {
+        userParts.push({
+          text: `Analise o PDF da ficha de treinamento em anexo e extraia toda a estrutura de treino para o JSON obrigatório.${complementoTexto}`,
         });
         userParts.push({
           inline_data: {
@@ -368,7 +405,7 @@ ESTRUTURA JSON OBRIGATÓRIA:
         });
       } else if (base64Image) {
         userParts.push({
-          text: "Analise a imagem da ficha de treinamento em anexo e extraia toda a estrutura de treino para o JSON obrigatório.",
+          text: `Analise a imagem da ficha de treinamento em anexo e extraia toda a estrutura de treino para o JSON obrigatório.${complementoTexto}`,
         });
         userParts.push({
           inline_data: {
@@ -378,29 +415,44 @@ ESTRUTURA JSON OBRIGATÓRIA:
         });
       } else {
         userParts.push({
-          text: `Aqui está o texto bruto da ficha que o personal colou:\n\n${String(rawText).trim()}\n\nAnalise e converta para o JSON obrigatório.`,
+          text: `Aqui está o texto bruto da ficha que o personal colou:\n\n${textoBruto}\n\nAnalise e converta para o JSON obrigatório.`,
         });
       }
     } else {
-      systemPrompt = `Você é um Personal Trainer de Elite (PhD em Biomecânica e Fisiologia).
-Sua missão é criar uma periodização perfeita baseada na ciência.
-REGRAS:
-1. Crie exatas 4 semanas de evolução (Semana 1 a Semana 4) com progressão coerente.
-2. O aluno treina ${freqNum} dias por semana. Crie exatos ${freqNum} dias por semana (Treino A, Treino B, Treino C...).
-3. Nível do aluno: ${nivel}. Objetivo: ${objetivo}.
-4. Restrições do aluno: ${restricoes || "Nenhuma restrição"}. Respeite rigorosamente na escolha dos exercícios.
-5. Adicione de 5 a 7 exercícios reais e conhecidos por treino.
-6. A propriedade 'programName' deve ser algo inspirador (ex: "Projeto Elite - Hipertrofia").
+      systemPrompt = `Você é um Personal Trainer de Elite (PhD em Biomecânica e Fisiologia) criando uma prescrição personalizada para o aplicativo MatchTrainer.
 
-Retorne APENAS o JSON válido, sem crases e sem formatação markdown:
+REGRAS OBRIGATÓRIAS E INEGOCIÁVEIS:
+
+1. QUANTIDADE EXATA DE SEMANAS:
+   - O array "weeks" DEVE conter EXATAMENTE ${semanasAlvo} ${semanasAlvo === 1 ? "item" : "itens"} (Semana 1${semanasAlvo > 1 ? ` até Semana ${semanasAlvo}` : ""}).
+   - NUNCA crie mais nem menos semanas do que ${semanasAlvo}. Se ${semanasAlvo} for 1, retorne apenas 1 semana. Se for 2, retorne apenas 2 semanas.
+
+2. OBEDIÊNCIA ABSOLUTA ÀS OBSERVAÇÕES E RESTRIÇÕES DO PERSONAL:
+   - Tudo que estiver no bloco "OBSERVAÇÕES E RESTRIÇÕES DO PERSONAL" tem PRIORIDADE MÁXIMA sobre os parâmetros base.
+   - RESTRIÇÕES E LESÕES: NUNCA inclua exercícios proibidos pelo personal ou contraindicados para dores/lesões citadas (ex.: joelho, lombar, hérnia, ombro). Substitua por variações seguras e registre o cuidado em "generalObservation" e em "public_note" dos exercícios adaptados.
+   - TEMPO DE SESSÃO: Se o personal definir duração máxima (ex.: "no máximo 40 min"), ajuste quantidade de exercícios (ex.: 4 a 5), séries (ex.: 3 séries) e descansos ("45" a "60" s) para o treino realmente caber no tempo pedido.
+   - DIVISÃO, FOCO, EQUIPAMENTOS E TÉCNICAS: Se o personal pedir divisão específica (ex.: AB, Upper/Lower, Full Body), foco muscular, equipamentos específicos (só halteres, casa, máquinas) ou técnicas (bi-set, drop-set, rest-pause, RIR/RPE), aplique exatamente o pedido.
+
+3. PARÂMETROS BASE (use quando não forem sobrescritos pelas observações):
+   - Nível: ${nivel}
+   - Objetivo: ${objetivo}
+   - Treinos por semana: ${freqNum} dias (Treino A, Treino B...)
+   - Exercícios por treino: 5 a 7 (ou menos se houver limite de tempo nas observações).
+
+4. FORMATO DE SAÍDA:
+   - Retorne APENAS JSON válido, sem crases e sem markdown.
+   - Em "generalObservation", resuma brevemente como as observações/restrições do personal foram atendidas.
+
+ESTRUTURA JSON OBRIGATÓRIA:
 {
   "programName": "Nome do Projeto",
   "objective": "${objetivo}",
+  "generalObservation": "Resumo da estratégia e adaptações aplicadas",
   "weeks": [
     {
       "id": "w1",
       "name": "Semana 1",
-      "generalObservation": "Adaptação e consciência",
+      "generalObservation": "Foco da semana",
       "days": [
         {
           "id": "d1",
@@ -414,7 +466,8 @@ Retorne APENAS o JSON válido, sem crases e sem formatação markdown:
               "reps_target": "10-12",
               "weight_target": "",
               "rest_seconds": "60",
-              "technique": "Normal"
+              "technique": "Normal",
+              "public_note": ""
             }
           ]
         }
@@ -424,20 +477,28 @@ Retorne APENAS o JSON válido, sem crases e sem formatação markdown:
 }`;
 
       userParts.push({
-        text: JSON.stringify({
-          nivel,
-          objetivo,
-          frequencia: freqNum,
-          restricoes: restricoes || "Nenhuma restrição",
-        }),
+        text: [
+          "MONTE A FICHA DE TREINO SEGUINDO RIGOROSAMENTE ESTES DADOS:",
+          `- Quantidade exata de semanas: ${semanasAlvo}`,
+          `- Nível do aluno: ${nivel}`,
+          `- Objetivo principal: ${objetivo}`,
+          `- Frequência semanal padrão: ${freqNum} dias/semana`,
+          "",
+          "OBSERVAÇÕES E RESTRIÇÕES DO PERSONAL (PRIORIDADE MÁXIMA — OBEDEÇA A CADA ITEM):",
+          instrucoesPersonal || "Nenhuma observação adicional. Siga os parâmetros base acima.",
+        ].join("\n"),
       });
     }
 
     const aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
-    const normalizedData = normalizeWorkoutPayload(aiResult.parsedJson, objetivo);
+    const normalizedData = normalizeWorkoutPayload(
+      aiResult.parsedJson,
+      objetivo,
+      isImport ? undefined : semanasAlvo
+    );
 
     console.log(
-      `[AI-Treino] Concluído em ${Date.now() - inicioTotal}ms | modelo=${aiResult.model} | modo=${isImport ? "import" : "manual"} | semanas=${normalizedData.weeks.length}`
+      `[AI-Treino] Concluído em ${Date.now() - inicioTotal}ms | modelo=${aiResult.model} | modo=${isImport ? (csvLimpo ? "import-csv" : "import") : "manual"} | semanasAlvo=${semanasAlvo} | semanasRetornadas=${normalizedData.weeks.length}`
     );
 
     return jsonResponse({
@@ -449,6 +510,8 @@ Retorne APENAS o JSON válido, sem crases e sem formatação markdown:
         tokensOutput: aiResult.tokensOutput,
         costUsd: 0,
         latencyMs: aiResult.duracaoMs,
+        semanasSolicitadas: isImport ? null : semanasAlvo,
+        semanasRetornadas: normalizedData.weeks.length,
       },
     });
   } catch (error: any) {
