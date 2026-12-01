@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AITrainingParams } from "../../../components/AI/AIGeneratorModal";
-import type { FeedbackModalVariant } from "../../../components/AI/FeedbackModal";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/WorkoutService";
 import { useWorkoutCreatorStore } from "../../../store/useWorkoutCreatorStore";

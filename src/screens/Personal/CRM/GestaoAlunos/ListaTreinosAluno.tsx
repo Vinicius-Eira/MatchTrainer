@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { FeedbackModal, FeedbackModalVariant } from "../../../../components/AI/FeedbackModal";
+import { FeedbackModal, FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 import { supabase } from "../../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 

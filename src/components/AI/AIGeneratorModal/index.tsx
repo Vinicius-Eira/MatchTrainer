@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { Feather, FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { FeedbackModal } from "../../AI/FeedbackModal";
+import { FeedbackModal } from "../../ui/feedback-modal";
 import { MATCH_COLORS, styles } from "./styles";
 import {
   AI_FREQUENCIAS,

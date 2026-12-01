@@ -20,7 +20,7 @@ import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler
 
 import { AIGeneratorModal } from "../../../components/AI/AIGeneratorModal";
 import { DraftExerciseCard } from "../../../components/Exercise/DraftExerciseCard";
-import { FeedbackModal } from "../../../components/AI/FeedbackModal";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { styles, WC_COLORS } from "./styles";
 import { useWorkoutCreator } from "./useWorkoutCreator";
 
