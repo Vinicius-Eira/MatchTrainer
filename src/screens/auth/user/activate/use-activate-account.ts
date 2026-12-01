@@ -1,8 +1,16 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
 import { supabase } from "../../../../services/supabase";
+import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 
 export type ModoAtivacao = "novo" | "existente";
+
+export type FeedbackState = {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  title: string;
+  message: string;
+  confirmText?: string;
+};
 
 async function buscarSessaoAtual() {
   const { data: { session } } = await supabase.auth.getSession();
@@ -18,6 +26,9 @@ export function useAtivarConta(navigation: any) {
   const [loading, setLoading] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
+
+  const [feedback, setFeedback] = useState<FeedbackState>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const [modalVisible, setModalVisible] = useState(false);
   const [conexaoIdNavegacao, setConexaoIdNavegacao] = useState<string | null>(null);
@@ -62,20 +73,20 @@ export function useAtivarConta(navigation: any) {
     const codigoLimpo = codigo.trim();
 
     if (!emailLimpo || !codigoLimpo) {
-      return Alert.alert("Atenção", "Informe seu e-mail e o código de convite para continuar.");
+      return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Informe seu e-mail e o código de convite para continuar." });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailLimpo)) {
-      return Alert.alert("E-mail Inválido", "Digite um formato de e-mail válido.");
+      return setFeedback({ visible: true, variant: "warning", title: "E-mail Inválido", message: "Digite um formato de e-mail válido." });
     }
 
     if (!emailLogado) {
       if (!senha) {
-        return Alert.alert("Atenção", modo === "novo" ? "Crie uma senha para sua conta." : "Digite a senha da sua conta.");
+        return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: modo === "novo" ? "Crie uma senha para sua conta." : "Digite a senha da sua conta." });
       }
       if (modo === "novo" && senha.length < 6) {
-        return Alert.alert("Senha Curta", "Sua senha deve ter no mínimo 6 caracteres.");
+        return setFeedback({ visible: true, variant: "warning", title: "Senha Curta", message: "Sua senha deve ter no mínimo 6 caracteres." });
       }
     }
 
@@ -118,10 +129,12 @@ export function useAtivarConta(navigation: any) {
           }
 
           if (!authData.session) {
-            Alert.alert(
-              "Confirme seu E-mail",
-              `Sua conta foi criada! Enviamos um link de confirmação para ${emailLimpo}.\n\nConfirme seu e-mail e depois volte nesta tela na aba "Já tenho conta" usando o mesmo código para finalizar a vinculação.`
-            );
+            setFeedback({
+              visible: true,
+              variant: "info",
+              title: "Confirme seu E-mail",
+              message: `Sua conta foi criada! Enviamos um link de confirmação para ${emailLimpo}.\n\nConfirme seu e-mail e depois volte nesta tela na aba "Já tenho conta" usando o mesmo código para finalizar a vinculação.`,
+            });
             setModo("existente");
             return;
           }
@@ -153,7 +166,7 @@ export function useAtivarConta(navigation: any) {
       setPrecisaOnboarding(Boolean(resultado.precisa_onboarding));
       setModalVisible(true);
     } catch (error: any) {
-      Alert.alert("Não foi possível ativar", error.message || "Verifique os dados e tente novamente.");
+      setFeedback({ visible: true, variant: "danger", title: "Não foi possível ativar", message: error.message || "Verifique os dados e tente novamente." });
     } finally {
       setLoading(false);
     }
@@ -194,5 +207,7 @@ export function useAtivarConta(navigation: any) {
     handleTrocarConta,
     handleAtivarConta,
     handleProsseguir,
+    feedback,
+    closeFeedback,
   };
 }

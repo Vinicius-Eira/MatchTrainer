@@ -17,7 +17,7 @@ export function VerificarEmail({ navigation, route }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />

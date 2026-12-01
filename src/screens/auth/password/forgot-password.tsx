@@ -4,7 +4,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -15,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -24,10 +24,12 @@ export function EsqueciSenha({ navigation }: any) {
   const [loading, setLoading] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [inputFocado, setInputFocado] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const handleRecuperarSenha = async () => {
     if (!email.trim()) {
-      return Alert.alert("Atenção", "Por favor, digite seu e-mail cadastrado.");
+      return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Por favor, digite seu e-mail cadastrado." });
     }
 
     setLoading(true);
@@ -43,7 +45,7 @@ export function EsqueciSenha({ navigation }: any) {
 
       setEnviado(true);
     } catch (error: any) {
-      Alert.alert("Erro", error.message || "Não foi possível enviar o e-mail de recuperação.");
+      setFeedback({ visible: true, variant: "danger", title: "Erro", message: error.message || "Não foi possível enviar o e-mail de recuperação." });
     } finally {
       setLoading(false);
     }
@@ -51,7 +53,7 @@ export function EsqueciSenha({ navigation }: any) {
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
@@ -87,7 +89,7 @@ export function EsqueciSenha({ navigation }: any) {
                 </Text>
 
                 <View style={[styles.inputBox, inputFocado && styles.inputBoxFocused]}>
-                  <Ionicons name="mail-outline" size={20} color={inputFocado ? theme.colors.primary : "#FF5500"} style={styles.inputIcon} />
+                  <Ionicons name="mail-outline" size={20} color={inputFocado ? theme.colors.primary : "#555"} style={styles.inputIcon} />
                   <TextInput
                     style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]}
                     placeholder="Seu e-mail cadastrado"
@@ -140,6 +142,8 @@ export function EsqueciSenha({ navigation }: any) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={closeFeedback} />
     </View>
   );
 }

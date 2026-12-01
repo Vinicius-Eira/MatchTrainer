@@ -2,7 +2,6 @@ import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   Animated,
-  Dimensions,
   Platform,
   StyleSheet,
   Text,
@@ -12,8 +11,6 @@ import {
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { LinearGradient } from "expo-linear-gradient";
-
-const { width } = Dimensions.get("window");
 
 interface ChoiceCardProps {
   title: string;

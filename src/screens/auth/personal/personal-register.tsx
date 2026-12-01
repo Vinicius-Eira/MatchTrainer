@@ -3,8 +3,6 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
-  Alert,
-  Dimensions,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,13 +13,15 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
-export function AlunoCadastro({ navigation }: any) {
+export function PersonalCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
+  const [cref, setCref] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,14 +30,16 @@ export function AlunoCadastro({ navigation }: any) {
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [mostrarConfirmarSenha, setMostrarConfirmarSenha] = useState(false);
   const [modalSucesso, setModalSucesso] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const handleCadastro = async () => {
-    if (!nome || !email || !senha || !confirmarSenha) return Alert.alert("Atenção", "Por favor, preencha todos os campos.");
+    if (!nome || !email || !senha || !confirmarSenha || !cref) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha todos os campos para continuar." });
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) return Alert.alert("E-mail Inválido", "Por favor, digite um e-mail válido.");
-    if (senha.length < 6) return Alert.alert("Atenção", "A senha deve ter no mínimo 6 caracteres.");
-    if (senha !== confirmarSenha) return Alert.alert("Atenção", "As senhas não coincidem.");
+    if (!emailRegex.test(email.trim())) return setFeedback({ visible: true, variant: "warning", title: "E-mail Inválido", message: "Por favor, digite um e-mail válido." });
+    if (senha.length < 6) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "A senha deve ter no mínimo 6 caracteres." });
+    if (senha !== confirmarSenha) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "As senhas não coincidem." });
 
     setLoading(true);
 
@@ -46,15 +48,15 @@ export function AlunoCadastro({ navigation }: any) {
         email: email.trim().toLowerCase(),
         password: senha,
         options: {
-          data: { nome: nome.trim(), tipo: "cliente" },
-          emailRedirectTo: "exp://192.168.15.26:8081/--/AlunoLogin", 
+          data: { nome: nome.trim(), cref: cref.trim(), tipo: "personal" },
+          emailRedirectTo: "exp://192.168.15.26:8081/--/PersonalLogin", 
         },
       });
 
       if (error) throw error;
       setModalSucesso(true);
     } catch (error: any) {
-      Alert.alert("Erro no Cadastro", error.message || "Não foi possível concluir o cadastro.");
+      setFeedback({ visible: true, variant: "danger", title: "Erro no Cadastro", message: error.message || "Não foi possível concluir o cadastro." });
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,7 @@ export function AlunoCadastro({ navigation }: any) {
       <View style={styles.glowBottomRight} />
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" experimentalBlurMethod="dimezisBlurView" style={styles.headerGlass}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.navigate("ChoiceScreen")} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="chevron-back" size={22} color="#FFF" style={{ marginLeft: -2 }} />
         </TouchableOpacity>
       </BlurView>
@@ -76,31 +78,26 @@ export function AlunoCadastro({ navigation }: any) {
           
           <View style={styles.headerTextContainer}>
             <Text style={styles.title}>
-              Sua jornada {"\n"}
-              <Text style={styles.titleHighlight}>começa aqui.</Text>
+              Eleve sua carreira {"\n"}
+              <Text style={styles.titleHighlight}>ao próximo nível.</Text>
             </Text>
-            <Text style={styles.subtitle}>Crie sua conta gratuitamente e encontre o profissional ideal para o seu objetivo.</Text>
+            <Text style={styles.subtitle}>Crie sua conta parceira para começar a captar alunos e gerenciar seus treinos em um só lugar.</Text>
           </View>
-
-          <TouchableOpacity style={styles.vipButton} activeOpacity={0.8} onPress={() => navigation.navigate("AtivarConvite")}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.05)"]} style={StyleSheet.absoluteFill} />
-            <MaterialCommunityIcons name="ticket-confirmation-outline" size={26} color={theme.colors.primary} />
-            <View style={styles.vipButtonTextWrap}>
-              <Text style={styles.vipButtonTitle}>Já tenho um Personal</Text>
-              <Text style={styles.vipButtonDesc}>Ativar meu código de convite</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.colors.primary} />
-          </TouchableOpacity>
 
           <View style={styles.form}>
             <View style={[styles.inputContainer, inputFocado === "nome" && styles.inputContainerFocused]}>
               <Ionicons name="person-outline" size={20} color={inputFocado === "nome" ? theme.colors.primary : "#555"} style={styles.icon} />
-              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="Como quer ser chamado?" placeholderTextColor="#555" value={nome} onChangeText={setNome} onFocus={() => setInputFocado("nome")} onBlur={() => setInputFocado(null)} autoCapitalize="words" autoCorrect={false} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
+              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="Nome completo" placeholderTextColor="#555" value={nome} onChangeText={setNome} onFocus={() => setInputFocado("nome")} onBlur={() => setInputFocado(null)} autoCapitalize="words" autoCorrect={false} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
             </View>
 
             <View style={[styles.inputContainer, inputFocado === "email" && styles.inputContainerFocused]}>
               <Ionicons name="mail-outline" size={20} color={inputFocado === "email" ? theme.colors.primary : "#555"} style={styles.icon} />
-              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="Seu melhor e-mail" placeholderTextColor="#555" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} value={email} onChangeText={setEmail} onFocus={() => setInputFocado("email")} onBlur={() => setInputFocado(null)} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
+              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="E-mail profissional" placeholderTextColor="#555" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} value={email} onChangeText={setEmail} onFocus={() => setInputFocado("email")} onBlur={() => setInputFocado(null)} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
+            </View>
+
+            <View style={[styles.inputContainer, inputFocado === "cref" && styles.inputContainerFocused]}>
+              <Ionicons name="card-outline" size={20} color={inputFocado === "cref" ? theme.colors.primary : "#555"} style={styles.icon} />
+              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="Número do Registro (CREF)" placeholderTextColor="#555" autoCapitalize="characters" value={cref} onChangeText={setCref} onFocus={() => setInputFocado("cref")} onBlur={() => setInputFocado(null)} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
             </View>
 
             <View style={[styles.inputContainer, inputFocado === "senha" && styles.inputContainerFocused]}>
@@ -115,7 +112,7 @@ export function AlunoCadastro({ navigation }: any) {
                 onFocus={() => setInputFocado("senha")} 
                 onBlur={() => setInputFocado(null)} 
                 cursorColor={theme.colors.primary} 
-                keyboardAppearance="dark"
+                keyboardAppearance="dark" 
                 textContentType="oneTimeCode" 
                 autoComplete="off" 
               />
@@ -136,7 +133,7 @@ export function AlunoCadastro({ navigation }: any) {
                 cursorColor={theme.colors.primary} 
                 keyboardAppearance="dark" 
                 textContentType="oneTimeCode" 
-                autoComplete="off"
+                autoComplete="off" 
               />
               <TouchableOpacity onPress={() => setMostrarConfirmarSenha(!mostrarConfirmarSenha)} style={styles.eyeIcon}><Ionicons name={mostrarConfirmarSenha ? "eye-off-outline" : "eye-outline"} size={20} color={mostrarConfirmarSenha ? theme.colors.primary : "#555"} /></TouchableOpacity>
             </View>
@@ -144,7 +141,7 @@ export function AlunoCadastro({ navigation }: any) {
             <View style={styles.buttonContainer}>
               <TouchableOpacity style={[styles.btnOutline, loading && { opacity: 0.7 }]} onPress={handleCadastro} disabled={loading} activeOpacity={0.8}>
                 <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />
-                <Text style={styles.btnOutlineText}>{loading ? "Criando conta..." : "Criar Conta Grátis"}</Text>
+                <Text style={styles.btnOutlineText}>{loading ? "Criando Perfil..." : "Criar Perfil de Personal"}</Text>
                 {!loading && <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 8 }} />}
               </TouchableOpacity>
             </View>
@@ -159,28 +156,28 @@ export function AlunoCadastro({ navigation }: any) {
 
             <View style={styles.benefitCard}>
               <View style={styles.benefitIconBg}>
-                <MaterialCommunityIcons name="magnify-scan" size={22} color={theme.colors.primary} />
+                <MaterialCommunityIcons name="check-decagram" size={22} color={theme.colors.primary} />
               </View>
               <View style={styles.benefitTextWrap}>
-                <Text style={styles.benefitTitle}>Busca Inteligente</Text>
-                <Text style={styles.benefitDesc}>Profissionais qualificados perto de você.</Text>
+                <Text style={styles.benefitTitle}>Selo de Verificação</Text>
+                <Text style={styles.benefitDesc}>Destaque-se na busca e transmita muito mais confiança aos alunos.</Text>
               </View>
             </View>
 
             <View style={styles.benefitCard}>
               <View style={styles.benefitIconBg}>
-                <Ionicons name="chatbubbles-outline" size={22} color={theme.colors.primary} />
+                <Ionicons name="analytics" size={22} color={theme.colors.primary} />
               </View>
               <View style={styles.benefitTextWrap}>
-                <Text style={styles.benefitTitle}>Contato Direto</Text>
-                <Text style={styles.benefitDesc}>Fale com treinadores sem intermediários.</Text>
+                <Text style={styles.benefitTitle}>Gestão de Contatos</Text>
+                <Text style={styles.benefitDesc}>Receba leads qualificados e acompanhe suas estatísticas de perfil.</Text>
               </View>
             </View>
           </View>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Já tem uma conta?</Text>
-            <TouchableOpacity onPress={() => navigation.navigate("AlunoLogin")} activeOpacity={0.7} style={styles.footerButton}>
+            <Text style={styles.footerText}>Já é um treinador parceiro?</Text>
+            <TouchableOpacity onPress={() => navigation.navigate("PersonalLogin")} activeOpacity={0.7} style={styles.footerButton}>
               <Text style={styles.footerLink}>Fazer Login</Text>
             </TouchableOpacity>
           </View>
@@ -197,14 +194,16 @@ export function AlunoCadastro({ navigation }: any) {
             </View>
             <Text style={styles.modalTitle}>Quase lá!</Text>
             <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
-            <TouchableOpacity style={styles.modalBtn} onPress={() => { setModalSucesso(false); navigation.navigate("AlunoLogin"); }} activeOpacity={0.8}>
-               <LinearGradient colors={["#FF8C00", "#FF5500"]} style={styles.modalBtnGradient}>
+            <TouchableOpacity style={styles.modalBtn} onPress={() => { setModalSucesso(false); navigation.navigate("PersonalLogin"); }} activeOpacity={0.8}>
+               <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.modalBtnGradient}>
                 <Text style={styles.modalBtnText}>Ir para o Login</Text>
                </LinearGradient>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={closeFeedback} />
     </View>
   );
 }
@@ -226,11 +225,6 @@ const styles = StyleSheet.create({
   titleHighlight: { color: theme.colors.primary },
   subtitle: { fontFamily: theme.fonts.body, fontSize: moderateScale(14), color: "#888", marginTop: verticalScale(12), lineHeight: moderateScale(22), textAlign: "center", paddingHorizontal: scale(10) },
 
-  vipButton: { flexDirection: "row", alignItems: "center", backgroundColor: "#0A0A0A", borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.4)", borderRadius: moderateScale(18), paddingVertical: verticalScale(16), paddingHorizontal: scale(20), marginBottom: verticalScale(28), overflow: 'hidden' },
-  vipButtonTextWrap: { flex: 1, marginLeft: scale(14) },
-  vipButtonTitle: { color: "#FFF", fontSize: moderateScale(15), fontFamily: theme.fonts.title, fontWeight: "bold", letterSpacing: 0.5 },
-  vipButtonDesc: { color: "#AAA", fontFamily: theme.fonts.body, fontSize: moderateScale(12), marginTop: verticalScale(2) },
-
   form: { width: "100%", gap: verticalScale(16) },
   inputContainer: { flexDirection: "row", alignItems: "center", backgroundColor: "#0A0A0A", borderRadius: moderateScale(16), borderWidth: 1, borderColor: "#1A1A1A", paddingLeft: scale(16), height: verticalScale(60) },
   inputContainerFocused: { borderColor: theme.colors.primary, backgroundColor: "rgba(255, 107, 0, 0.05)" },
@@ -239,7 +233,6 @@ const styles = StyleSheet.create({
   input: { flex: 1, color: "#FFF", fontFamily: theme.fonts.body, fontSize: moderateScale(15), height: "100%", backgroundColor: "transparent" },
 
   buttonContainer: { marginTop: verticalScale(10) },
-  
   btnOutline: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(18), borderWidth: 1, borderColor: theme.colors.primary, justifyContent: "center", alignItems: "center", position: "relative", overflow: "hidden" },
   btnOutlineText: { color: theme.colors.primary, fontSize: moderateScale(16), fontWeight: "bold", letterSpacing: 0.5, textTransform: "uppercase" },
 

@@ -5,8 +5,6 @@ import * as Linking from "expo-linking";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
-  Dimensions,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,6 +15,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -30,6 +29,8 @@ export function RedefinirSenha({ navigation }: any) {
 
   const [focoSenha, setFocoSenha] = useState(false);
   const [focoConfirmar, setFocoConfirmar] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string; confirmText?: string; onConfirm?: () => void }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const processarUrlToken = async (url: string) => {
     try {
@@ -85,9 +86,9 @@ export function RedefinirSenha({ navigation }: any) {
   }, []);
 
   const handleAtualizarSenha = async () => {
-    if (!novaSenha.trim() || !confirmarSenha.trim()) return Alert.alert("Atenção", "Preencha os dois campos de senha.");
-    if (novaSenha !== confirmarSenha) return Alert.alert("Erro", "As senhas não coincidem.");
-    if (novaSenha.length < 6) return Alert.alert("Atenção", "A senha deve ter pelo menos 6 caracteres.");
+    if (!novaSenha.trim() || !confirmarSenha.trim()) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha os dois campos de senha." });
+    if (novaSenha !== confirmarSenha) return setFeedback({ visible: true, variant: "danger", title: "Erro", message: "As senhas não coincidem." });
+    if (novaSenha.length < 6) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "A senha deve ter pelo menos 6 caracteres." });
 
     setLoading(true);
 
@@ -102,13 +103,16 @@ export function RedefinirSenha({ navigation }: any) {
 
       if (error) throw error;
 
-      Alert.alert(
-        "Senha Atualizada! 🔒",
-        "Sua nova credencial foi salva com sucesso.",
-        [{ text: "Fazer Login", onPress: () => navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] }) }]
-      );
+      setFeedback({
+        visible: true,
+        variant: "success",
+        title: "Senha Atualizada!",
+        message: "Sua nova credencial foi salva com sucesso.",
+        confirmText: "Fazer Login",
+        onConfirm: () => navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] }),
+      });
     } catch (error: any) {
-      Alert.alert("Erro", error.message);
+      setFeedback({ visible: true, variant: "danger", title: "Erro", message: error.message });
     } finally {
       setLoading(false);
     }
@@ -117,7 +121,7 @@ export function RedefinirSenha({ navigation }: any) {
   if (validandoLink) {
     return (
       <View style={[styles.mainContainer, { justifyContent: "center", alignItems: "center" }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+        <StatusBar barStyle="light-content" translucent />
         <View style={styles.glowTopLeft} />
         <ActivityIndicator size="large" color={theme.colors.primary} />
         <Text style={styles.loadingText}>Autenticando link seguro...</Text>
@@ -127,7 +131,7 @@ export function RedefinirSenha({ navigation }: any) {
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
@@ -175,7 +179,7 @@ export function RedefinirSenha({ navigation }: any) {
               </View>
 
               <View style={[styles.inputBox, focoConfirmar && styles.inputBoxFocused]}>
-                <Ionicons name="checkmark-circle-outline" size={20} color={focoConfirmar ? theme.colors.primary : "#FF5500"} style={styles.inputIcon} />
+                <Ionicons name="checkmark-circle-outline" size={20} color={focoConfirmar ? theme.colors.primary : "#555"} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]}
                   placeholder="Confirme a nova senha"
@@ -239,6 +243,15 @@ export function RedefinirSenha({ navigation }: any) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        confirmText={feedback.confirmText}
+        onConfirm={feedback.onConfirm || closeFeedback}
+      />
     </View>
   );
 }

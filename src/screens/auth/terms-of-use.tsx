@@ -5,8 +5,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
-  Dimensions,
   Platform,
   ScrollView,
   StatusBar,
@@ -15,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
@@ -23,6 +22,8 @@ export function TermosDeUso({ navigation }: any) {
   const [aceito, setAceito] = useState(false);
   const [progresso, setProgresso] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: "danger", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const calcularProgresso = (event: any) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -56,7 +57,7 @@ export function TermosDeUso({ navigation }: any) {
       navigation.replace("ChoiceScreen");
     } catch (error) {
       console.error(error);
-      Alert.alert("Erro", "Não foi possível salvar seu aceite. Tente novamente.");
+      setFeedback({ visible: true, variant: "danger", title: "Erro", message: "Não foi possível salvar seu aceite. Tente novamente." });
     } finally {
       setLoading(false);
     }
@@ -64,7 +65,7 @@ export function TermosDeUso({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.barraProgressoFundo}>
         <View style={[styles.barraProgressoPreenchida, { width: `${progresso}%` }]} />
@@ -129,6 +130,8 @@ export function TermosDeUso({ navigation }: any) {
           <Text style={styles.linkText}>Ver Política de Privacidade Completa</Text>
         </TouchableOpacity>
       </View>
+
+      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={closeFeedback} />
     </View>
   );
 }

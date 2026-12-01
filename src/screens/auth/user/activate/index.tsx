@@ -16,9 +16,10 @@ import {
   View,
 } from "react-native";
 
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { theme } from "../../../../theme/theme";
 import { styles } from "./styles";
-import { useAtivarConta } from "./useAtivarConta";
+import { useAtivarConta } from "./use-activate-account";
 
 export function AtivarConvite({ navigation }: any) {
   const {
@@ -41,11 +42,13 @@ export function AtivarConvite({ navigation }: any) {
     handleTrocarConta,
     handleAtivarConta,
     handleProsseguir,
+    feedback,
+    closeFeedback,
   } = useAtivarConta(navigation);
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
@@ -177,7 +180,7 @@ export function AtivarConvite({ navigation }: any) {
                     keyboardAppearance="dark"
                   />
                   <TouchableOpacity onPress={() => setMostrarSenha(!mostrarSenha)} style={styles.eyeIcon} activeOpacity={0.7}>
-                    <Ionicons name={mostrarSenha ? "eye-off" : "eye"} size={20} color="#FF5500" />
+                    <Ionicons name={mostrarSenha ? "eye-off" : "eye"} size={20} color={theme.colors.primary} />
                   </TouchableOpacity>
                 </View>
               )}
@@ -268,6 +271,8 @@ export function AtivarConvite({ navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={closeFeedback} />
     </View>
   );
 }

@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect } from "react";
 import { Image, StatusBar, StyleSheet, View } from "react-native";
 import { supabase } from "../../services/supabase";
@@ -91,7 +90,7 @@ export function SplashScreen({ navigation }: any) {
   }, []);
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" translucent />
+      <StatusBar barStyle="light-content" translucent />
       
       <Image
         source={require("../../assets/images/MatchTrainer_logo.png")} 

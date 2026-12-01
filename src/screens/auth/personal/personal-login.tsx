@@ -2,8 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
-  Alert,
-  Dimensions,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -26,9 +25,11 @@ export function PersonalLogin({ navigation }: any) {
   const [focoEmail, setFocoEmail] = useState(false);
   const [focoSenha, setFocoSenha] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const handleLogin = async () => {
-    if (!email || !senha) return Alert.alert("Atenção", "Preencha seu e-mail e senha para continuar.");
+    if (!email || !senha) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha seu e-mail e senha para continuar." });
 
     setLoading(true);
 
@@ -40,7 +41,7 @@ export function PersonalLogin({ navigation }: any) {
 
       if (authError) {
         setLoading(false);
-        return Alert.alert("Ops!", "E-mail ou senha incorretos. Tente novamente.");
+        return setFeedback({ visible: true, variant: "danger", title: "Ops!", message: "E-mail ou senha incorretos. Tente novamente." });
       }
 
       if (authData?.user) {
@@ -61,7 +62,7 @@ export function PersonalLogin({ navigation }: any) {
         }
       }
     } catch (error: any) {
-      Alert.alert("Erro ao entrar", error.message);
+      setFeedback({ visible: true, variant: "danger", title: "Erro ao entrar", message: error.message });
     } finally {
       setLoading(false);
     }
@@ -69,7 +70,7 @@ export function PersonalLogin({ navigation }: any) {
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" translucent />
+      <StatusBar barStyle="light-content" translucent />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
@@ -158,6 +159,8 @@ export function PersonalLogin({ navigation }: any) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={closeFeedback} />
     </View>
   );
 }
