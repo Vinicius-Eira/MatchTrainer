@@ -1,39 +1,54 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Video, ResizeMode } from 'expo-av'; 
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { scale, verticalScale } from '../../utils/responsive';
 
 interface Props {
-  exercise: any; 
+  exercise: any;
   onSelect: (exercise: any) => void;
 }
+
+const ExerciseVideoBackground = ({ uri }: { uri: string }) => {
+  const player = useVideoPlayer(uri, (videoPlayer) => {
+    videoPlayer.loop = true;
+    videoPlayer.muted = true;
+    videoPlayer.play();
+  });
+
+  return (
+    <View style={styles.backgroundImage} pointerEvents="none">
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+      />
+    </View>
+  );
+};
 
 export const ExerciseCard = ({ exercise, onSelect }: Props) => {
   const mediaUrl = exercise.video_url || exercise.gif_url || '';
   const hasMedia = mediaUrl.length > 0;
-  const isVideo = hasMedia && (mediaUrl.toLowerCase().includes('.mp4') || mediaUrl.toLowerCase().includes('.mov'));
+  const isVideo =
+    hasMedia &&
+    (mediaUrl.toLowerCase().includes('.mp4') ||
+      mediaUrl.toLowerCase().includes('.mov'));
 
   return (
-    <TouchableOpacity 
-      style={styles.card} 
-      activeOpacity={0.9} 
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.9}
       onPress={() => onSelect(exercise)}
     >
       {hasMedia ? (
         isVideo ? (
-          <Video
+          <ExerciseVideoBackground uri={mediaUrl} />
+        ) : (
+          <Image
             source={{ uri: mediaUrl }}
             style={styles.backgroundImage}
-            resizeMode={ResizeMode.COVER}
-            shouldPlay={true}
-            isLooping={true}
-            isMuted={true}
-          />
-        ) : (
-          <Image 
-            source={{ uri: mediaUrl }} 
-            style={styles.backgroundImage} 
             resizeMode="cover"
           />
         )
@@ -44,7 +59,6 @@ export const ExerciseCard = ({ exercise, onSelect }: Props) => {
       <View style={styles.overlay} />
 
       <View style={styles.content}>
-        
         {exercise.type === 'PERSONAL' && (
           <View style={styles.customBadge}>
             <Feather name="star" size={10} color="#000" />
@@ -58,19 +72,20 @@ export const ExerciseCard = ({ exercise, onSelect }: Props) => {
               {exercise.name}
             </Text>
             <View style={styles.muscleTag}>
-              <Text style={styles.muscleText}>{exercise.primaryMuscle || 'Geral'}</Text>
+              <Text style={styles.muscleText}>
+                {exercise.primaryMuscle || 'Geral'}
+              </Text>
             </View>
           </View>
 
-          <TouchableOpacity 
-            style={styles.addButton} 
+          <TouchableOpacity
+            style={styles.addButton}
             activeOpacity={0.7}
             onPress={() => onSelect(exercise)}
           >
             <Feather name="plus" size={24} color="#FFF" />
           </TouchableOpacity>
         </View>
-
       </View>
     </TouchableOpacity>
   );
@@ -92,8 +107,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.5)', 
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
   content: {
     flex: 1,
@@ -161,5 +176,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 6,
     elevation: 5,
-  }
+  },
 });
