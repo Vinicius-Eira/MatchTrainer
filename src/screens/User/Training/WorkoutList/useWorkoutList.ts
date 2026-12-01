@@ -333,7 +333,7 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     setTotalTreinos(total);
     setTreinosConcluidosGeral(concluidosTotais);
     setCurrentAutoWeekId(semanaAtualCalculada);
-    setSelectedWeekId(null);
+    setSelectedWeekId((prev) => (prev && semanasMapeadas.some((s) => s.id === prev) ? prev : null));
   };
 
   const fetchDadosEAtualizarEstado = async () => {

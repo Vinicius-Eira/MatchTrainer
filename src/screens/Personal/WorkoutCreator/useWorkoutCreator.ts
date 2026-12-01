@@ -272,10 +272,13 @@ export function useWorkoutCreator(navigation: any, route: any) {
           nivel: aiParams.nivel,
           objetivo: aiParams.objetivo,
           frequencia: aiParams.frequencia,
+          semanas: aiParams.semanas,
           restricoes: aiParams.restricoes,
           base64Image: aiParams.base64Image,
           imageMimeType: aiParams.imageMimeType,
           pdfBase64: aiParams.pdfBase64,
+          csvContent: aiParams.csvContent,
+          csvName: aiParams.csvName,
           rawText: aiParams.rawText,
         },
       });

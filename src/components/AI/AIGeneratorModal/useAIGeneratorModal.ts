@@ -9,17 +9,32 @@ export interface AITrainingParams {
   nivel?: string;
   objetivo?: string;
   frequencia?: number;
+  semanas?: number;
   restricoes?: string;
   base64Image?: string;
   imageMimeType?: string;
   pdfBase64?: string;
   pdfName?: string;
+  csvContent?: string;
+  csvName?: string;
   rawText?: string;
 }
 
 export const AI_NIVEIS = ["Iniciante", "Intermediário", "Avançado"];
 export const AI_OBJETIVOS = ["Hipertrofia", "Emagrecimento", "Força", "Condicionamento"];
 export const AI_FREQUENCIAS = [2, 3, 4, 5, 6];
+export const AI_SEMANAS = [1, 2, 3, 4, 6, 8];
+
+export const AI_PROMPT_SUGESTOES = [
+  "Treino rápido (40 min)",
+  "Sem impacto nos joelhos",
+  "Apenas halteres e máquinas",
+  "Foco em glúteos e posterior",
+  "Incluir bi-set ou drop-set",
+];
+
+const MAX_CSV_BYTES = 1 * 1024 * 1024;
+const MAX_CSV_CHARS = 60000;
 
 interface LocalFeedbackState {
   visible: boolean;
@@ -62,6 +77,7 @@ export function useAIGeneratorModal({
   const [nivel, setNivel] = useState("Iniciante");
   const [objetivo, setObjetivo] = useState("Hipertrofia");
   const [frequencia, setFrequencia] = useState(3);
+  const [semanas, setSemanas] = useState(1);
   const [restricoes, setRestricoes] = useState("");
 
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -69,6 +85,8 @@ export function useAIGeneratorModal({
   const [imageMimeType, setImageMimeType] = useState<string>("image/jpeg");
   const [pdfName, setPdfName] = useState<string | null>(null);
   const [pdfBase64, setPdfBase64] = useState<string | null>(null);
+  const [csvName, setCsvName] = useState<string | null>(null);
+  const [csvContent, setCsvContent] = useState<string | null>(null);
   const [rawText, setRawText] = useState("");
 
   const [localFeedback, setLocalFeedback] = useState<LocalFeedbackState>({
@@ -100,6 +118,20 @@ export function useAIGeneratorModal({
   const clearSelectedPdf = () => {
     setPdfName(null);
     setPdfBase64(null);
+  };
+
+  const clearSelectedCsv = () => {
+    setCsvName(null);
+    setCsvContent(null);
+  };
+
+  const appendRestricaoSugestao = (sugestao: string) => {
+    setRestricoes((prev) => {
+      const atual = prev.trim();
+      if (!atual) return sugestao;
+      if (atual.toLowerCase().includes(sugestao.toLowerCase())) return prev;
+      return `${atual}. ${sugestao}`;
+    });
   };
 
   const handlePickImage = async (useCamera: boolean = false) => {
@@ -152,6 +184,8 @@ export function useAIGeneratorModal({
         setImageMimeType(resolveImageMimeType(asset));
         setPdfName(null);
         setPdfBase64(null);
+        setCsvName(null);
+        setCsvContent(null);
         onClearError?.();
       }
     } catch {
@@ -186,10 +220,70 @@ export function useAIGeneratorModal({
         setPdfBase64(purePdf);
         setImageUri(null);
         setBase64Image(null);
+        setCsvName(null);
+        setCsvContent(null);
         onClearError?.();
       }
     } catch {
       openLocalFeedback("danger", "Erro no PDF", "Não foi possível carregar o arquivo PDF selecionado.");
+    }
+  };
+
+  const handlePickCsv = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          "text/csv",
+          "text/comma-separated-values",
+          "application/csv",
+          "text/plain",
+          "application/vnd.ms-excel",
+        ],
+        copyToCacheDirectory: true,
+      });
+
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const file = result.assets[0];
+        const lowerName = String(file.name || "").toLowerCase();
+
+        if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls")) {
+          openLocalFeedback(
+            "warning",
+            "Exporte como CSV",
+            "No Excel ou Google Planilhas, salve ou exporte o arquivo no formato .CSV antes de importar."
+          );
+          return;
+        }
+
+        if (file.size && file.size > MAX_CSV_BYTES) {
+          openLocalFeedback("warning", "Planilha Muito Grande", "Escolha um arquivo CSV de até 1 MB.");
+          return;
+        }
+
+        const contentRaw = await FileSystem.readAsStringAsync(file.uri, { encoding: "utf8" });
+        const cleaned = String(contentRaw || "")
+          .replace(/^\uFEFF/, "")
+          .trim();
+
+        if (!cleaned) {
+          openLocalFeedback("danger", "Planilha Vazia", "Não encontramos dados dentro deste arquivo CSV.");
+          return;
+        }
+
+        setCsvName(file.name || "treino.csv");
+        setCsvContent(cleaned.slice(0, MAX_CSV_CHARS));
+        setImageUri(null);
+        setBase64Image(null);
+        setPdfName(null);
+        setPdfBase64(null);
+        onClearError?.();
+      }
+    } catch {
+      openLocalFeedback(
+        "danger",
+        "Erro na Planilha",
+        "Não foi possível ler o arquivo CSV selecionado. Verifique se ele está salvo em formato CSV (UTF-8)."
+      );
     }
   };
 
@@ -198,11 +292,11 @@ export function useAIGeneratorModal({
     onClearError?.();
 
     if (mode === "import") {
-      if (!base64Image && !pdfBase64 && !rawText.trim()) {
+      if (!base64Image && !pdfBase64 && !csvContent && !rawText.trim()) {
         openLocalFeedback(
           "warning",
           "Envie uma Ficha",
-          "Tire uma foto, escolha da galeria, anexe um PDF ou cole o texto para a IA extrair."
+          "Tire uma foto, escolha da galeria, anexe um PDF/CSV ou cole o texto para a IA extrair."
         );
         return;
       }
@@ -212,10 +306,12 @@ export function useAIGeneratorModal({
         imageMimeType: base64Image ? imageMimeType : undefined,
         pdfBase64: pdfBase64 || undefined,
         pdfName: pdfName || undefined,
+        csvContent: csvContent || undefined,
+        csvName: csvName || undefined,
         rawText: rawText.trim() || undefined,
       });
     } else {
-      onGenerate({ isImport: false, nivel, objetivo, frequencia, restricoes });
+      onGenerate({ isImport: false, nivel, objetivo, frequencia, semanas, restricoes });
     }
   };
 
@@ -228,10 +324,13 @@ export function useAIGeneratorModal({
     setObjetivo,
     frequencia,
     setFrequencia,
+    semanas,
+    setSemanas,
     restricoes,
     setRestricoes,
     imageUri,
     pdfName,
+    csvName,
     rawText,
     setRawText,
     localFeedback,
@@ -239,8 +338,11 @@ export function useAIGeneratorModal({
     handleCloseModal,
     clearSelectedImage,
     clearSelectedPdf,
+    clearSelectedCsv,
+    appendRestricaoSugestao,
     handlePickImage,
     handlePickDocument,
+    handlePickCsv,
     handleGenerate,
   };
 }
