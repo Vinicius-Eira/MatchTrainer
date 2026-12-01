@@ -14,15 +14,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../theme/theme";
-import { SetupModals } from "./components/SetupModals";
+import { SetupModals } from "./components/setup-modals";
 import { STEP_TITLES } from "./constants";
-import { Identity } from "./steps/Identity";
-import { Match } from "./steps/Match";
-import { Public } from "./steps/Public";
-import { Services } from "./steps/Services";
-import { Vitrine } from "./steps/Vitrine";
+import { Identity } from "./steps/identity";
+import { Match } from "./steps/match";
+import { Public } from "./steps/public";
+import { Services } from "./steps/services";
+import { Vitrine } from "./steps/vitrine";
 import { styles } from "./styles";
-import { usePersonalSetup } from "./usePersonalSetup";
+import { usePersonalSetup } from "./use-personal-setup";
 
 export function PersonalSetup({ navigation }: any) {
   const { state, actions } = usePersonalSetup(navigation);
@@ -50,7 +50,7 @@ export function PersonalSetup({ navigation }: any) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 

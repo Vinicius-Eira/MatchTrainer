@@ -10,7 +10,7 @@ import {
   OPCOES_VALORES,
 } from "../constants";
 import { styles } from "../styles";
-import { ChipsSelector, OptionGrid } from "./FormControls";
+import { ChipsSelector, OptionGrid } from "./form-controls";
 
 export function Match({ state, actions }: { state: any; actions: any }) {
   return (

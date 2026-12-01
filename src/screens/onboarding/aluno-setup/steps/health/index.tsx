@@ -13,7 +13,7 @@ import {
 } from "../../../../../shared/matchSchema";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";
-import { ChipsSelector, OptionGrid } from "../FormControls";
+import { ChipsSelector, OptionGrid } from "../form-controls";
 
 export function Health({ state, actions }: { state: any; actions: any }) {
   return (

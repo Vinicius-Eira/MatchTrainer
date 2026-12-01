@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -13,13 +12,14 @@ import {
   View,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { CATEGORIAS_PUBLICACAO, hexToRgba, ICONES_DESTAQUE, PALETAS_VITRINE } from "../../constants";
 import { styles } from "../../styles";
-import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../usePersonalSetup";
+import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../use-personal-setup";
 import { vStyles } from "./styles";
-import { VitrineLivePreviewModal } from "./Modal";
+import { VitrineLivePreviewModal } from "./modal";
 
 type SubAbaVitrine = "visual" | "destaques" | "formacao" | "resultados";
 
@@ -60,6 +60,7 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 };
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
+  const [fotoParaExcluir, setFotoParaExcluir] = useState<string | null>(null);
   const [subAba, setSubAba] = useState<SubAbaVitrine>("visual");
   const [previewFullAberto, setPreviewFullAberto] = useState(false);
   const [campoFocado, setCampoFocado] = useState<string | null>(null);
@@ -116,7 +117,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const handleAddDiferencial = (textoSugestao?: string) => {
     const val = (textoSugestao ?? novoDif).trim();
     if (!val) {
-      Alert.alert("Escreva um diferencial", "Digite um diferencial no campo ou toque em uma sugestão rápida acima.");
+      actions.mostrarFeedback("warning", "Escreva um diferencial", "Digite um diferencial no campo ou toque em uma sugestão rápida acima.");
       return;
     }
     if (state.diferenciaisLista.some((d: string) => d.toLowerCase() === val.toLowerCase())) {
@@ -124,7 +125,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         const idx = state.diferenciaisLista.findIndex((d: string) => d.toLowerCase() === val.toLowerCase());
         if (idx >= 0) actions.removerDiferencial(idx);
       } else {
-        Alert.alert("Já adicionado", "Esse diferencial já está na sua lista.");
+        actions.mostrarFeedback("info", "Já adicionado", "Esse diferencial já está na sua lista.");
       }
       return;
     }
@@ -155,7 +156,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const escolherFotoDestaque = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permissão necessária", "Libere o acesso à galeria para adicionar uma foto ao destaque.");
+      actions.mostrarFeedback("warning", "Permissão necessária", "Libere o acesso à galeria para adicionar uma foto ao destaque.");
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -173,7 +174,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
 
   const handleSalvarDestaque = () => {
     if (!destTitulo.trim() || !destConteudo.trim()) {
-      Alert.alert("Campos obrigatórios", "Preencha o título curto da bolinha e o texto que abre ao tocar.");
+      actions.mostrarFeedback("warning", "Campos obrigatórios", "Preencha o título curto da bolinha e o texto que abre ao tocar.");
       return;
     }
 
@@ -205,7 +206,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
 
   const handleAddFormacao = () => {
     if (!formTitulo.trim() || !formInst.trim()) {
-      Alert.alert("Campos obrigatórios", "Informe o curso/graduação e a instituição.");
+      actions.mostrarFeedback("warning", "Campos obrigatórios", "Informe o curso/graduação e a instituição.");
       return;
     }
     actions.adicionarFormacao({
@@ -245,7 +246,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const escolherFotoPost = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permissão necessária", "Libere o acesso à galeria para adicionar fotos de resultados.");
+      actions.mostrarFeedback("warning", "Permissão necessária", "Libere o acesso à galeria para adicionar fotos de resultados.");
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
@@ -275,7 +276,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       return;
     }
     if (!postUri || !postBase64) {
-      Alert.alert("Escolha uma foto", "Selecione uma imagem da galeria para adicionar à sua vitrine.");
+      actions.mostrarFeedback("warning", "Escolha uma foto", "Selecione uma imagem da galeria para adicionar à sua vitrine.");
       return;
     }
     actions.adicionarPublicacaoLocal({
@@ -291,11 +292,15 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const confirmarExcluirFoto = (id: string) => {
-    Alert.alert("Remover foto?", "Ela será removida da sua vitrine quando você salvar.", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Remover", style: "destructive", onPress: () => actions.removerPublicacao(id) },
-    ]);
+    setFotoParaExcluir(id);
   };
+
+  const handleConfirmarExclusao = useCallback(() => {
+    if (fotoParaExcluir) {
+      actions.removerPublicacao(fotoParaExcluir);
+      setFotoParaExcluir(null);
+    }
+  }, [fotoParaExcluir, actions]);
 
   return (
     <View style={styles.stepContainer}>
@@ -1217,6 +1222,17 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         visible={previewFullAberto}
         onClose={() => setPreviewFullAberto(false)}
         state={state}
+      />
+
+      <FeedbackModal
+        visible={fotoParaExcluir !== null}
+        variant="danger"
+        title="Remover foto?"
+        message="Ela será removida da sua vitrine quando você salvar."
+        confirmText="Remover"
+        cancelText="Cancelar"
+        onConfirm={handleConfirmarExclusao}
+        onCancel={() => setFotoParaExcluir(null)}
       />
     </View>
   );

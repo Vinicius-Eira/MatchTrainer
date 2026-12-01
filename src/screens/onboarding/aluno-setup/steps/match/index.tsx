@@ -11,7 +11,7 @@ import {
 import { theme } from "../../../../../theme/theme";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";
-import { OptionGrid } from "../FormControls";
+import { OptionGrid } from "../form-controls";
 
 export function Match({ state, actions }: { state: any; actions: any }) {
   return (

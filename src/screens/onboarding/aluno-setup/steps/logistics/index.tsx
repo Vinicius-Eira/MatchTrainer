@@ -10,7 +10,7 @@ import {
 } from "../../../../../shared/matchSchema";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";
-import { OptionGrid } from "../FormControls";
+import { OptionGrid } from "../form-controls";
 
 export function Logistics({ state, actions }: { state: any; actions: any }) {
   const mostrarLogisticaPresencial =

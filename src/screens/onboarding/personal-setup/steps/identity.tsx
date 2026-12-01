@@ -14,7 +14,7 @@ import { theme } from "../../../../theme/theme";
 import { moderateScale } from "../../../../utils/responsive";
 import { OPCOES_GENERO } from "../constants";
 import { styles } from "../styles";
-import { ChipsSelector } from "./FormControls";
+import { ChipsSelector } from "./form-controls";
 
 export function Identity({ state, actions }: { state: any; actions: any }) {
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};

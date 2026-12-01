@@ -13,7 +13,7 @@ import {
   SUB_SAUDE,
 } from "../constants";
 import { styles } from "../styles";
-import { ChipsSelector, OptionGrid } from "./FormControls";
+import { ChipsSelector, OptionGrid } from "./form-controls";
 
 export function Public({ state, actions }: { state: any; actions: any }) {
   return (

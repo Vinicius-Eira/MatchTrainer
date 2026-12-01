@@ -7,7 +7,7 @@ import {
     validarFormatoCref,
 } from "../../../services/cref/crefVerificacao";
 import { supabase } from "../../../services/supabase";
-import { FeedbackModalData, FeedbackModalTipo } from "./components/SetupModals";
+import { FeedbackModalData, FeedbackModalTipo } from "./components/setup-modals";
 import {
     DestaqueStoryItem,
     FormacaoSetupItem,
@@ -15,7 +15,7 @@ import {
     uploadImagemStorage,
     usePersonalCref,
     usePersonalVitrine,
-} from "./usePersonalSetupMediaCref";
+} from "./use-personal-setup-media-cref";
 
 export type { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem };
 

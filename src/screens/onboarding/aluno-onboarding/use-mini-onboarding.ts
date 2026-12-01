@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
+import { LayoutAnimation, Platform, UIManager } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -80,11 +81,26 @@ export function useMiniOnboarding(route: any, navigation: any) {
   const [fotoBase64, setFotoBase64] = useState<string | null>(null);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
 
+  const [feedbackModal, setFeedbackModal] = useState({
+    visible: false,
+    variant: "warning" as FeedbackModalVariant,
+    title: "",
+    message: "",
+  });
+
+  const mostrarFeedback = (variant: FeedbackModalVariant, title: string, message: string) => {
+    setFeedbackModal({ visible: true, variant, title, message });
+  };
+
+  const fecharFeedback = () => {
+    setFeedbackModal((prev) => ({ ...prev, visible: false }));
+  };
+
   useEffect(() => {
     let ativo = true;
 
     if (!conexaoId) {
-      Alert.alert("Erro", "Conexão não encontrada. Tente validar o convite novamente.");
+      mostrarFeedback("danger", "Erro", "Conexão não encontrada. Tente validar o convite novamente.");
       navigation.goBack();
       return;
     }
@@ -109,7 +125,8 @@ export function useMiniOnboarding(route: any, navigation: any) {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== "granted") {
-        return Alert.alert("Permissão Negada", "Precisamos de acesso à galeria para selecionar a foto.");
+        mostrarFeedback("warning", "Permissão Negada", "Precisamos de acesso à galeria para selecionar a foto.");
+        return;
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -125,7 +142,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
         setFotoBase64(result.assets[0].base64 || null);
       }
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível carregar a foto.");
+      mostrarFeedback("danger", "Erro", "Não foi possível carregar a foto.");
     }
   };
 
@@ -153,10 +170,8 @@ export function useMiniOnboarding(route: any, navigation: any) {
       setStep(2);
     } else if (step === 2) {
       if (!telefone || !dataNascimento || !peso || !altura || !cidade) {
-        return Alert.alert(
-          "Atenção",
-          "Preencha cidade, data de nascimento, WhatsApp, altura e peso para continuar."
-        );
+        mostrarFeedback("warning", "Atenção", "Preencha cidade, data de nascimento, WhatsApp, altura e peso para continuar.");
+        return;
       }
       setStep(3);
     }
@@ -164,13 +179,16 @@ export function useMiniOnboarding(route: any, navigation: any) {
 
   const handleFinalizar = async () => {
     if (temRestricao === null) {
-      return Alert.alert("Atenção", "Informe se possui alguma restrição física ou médica.");
+      mostrarFeedback("warning", "Atenção", "Informe se possui alguma restrição física ou médica.");
+      return;
     }
     if (temRestricao && detalhes.trim() === "") {
-      return Alert.alert("Atenção", "Por favor, detalhe sua restrição para a sua segurança.");
+      mostrarFeedback("warning", "Atenção", "Por favor, detalhe sua restrição para a sua segurança.");
+      return;
     }
     if (!alunoIdAuth) {
-      return Alert.alert("Sessão Inválida", "Faça login novamente para concluir seu perfil.");
+      mostrarFeedback("danger", "Sessão Inválida", "Faça login novamente para concluir seu perfil.");
+      return;
     }
 
     setLoading(true);
@@ -246,7 +264,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
       navigation.navigate("PropostaAluno", { conexaoId });
     } catch (error: any) {
       console.log(error);
-      Alert.alert("Erro", error.message || "Falha ao salvar seus dados. Tente novamente.");
+      mostrarFeedback("danger", "Erro", error.message || "Falha ao salvar seus dados. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -267,6 +285,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
       detalhes,
       fotoAluno,
       inputFocado,
+      feedbackModal,
     },
     actions: {
       setStep,
@@ -281,6 +300,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
       formatarAltura,
       handleNext,
       handleFinalizar,
+      fecharFeedback,
     },
   };
 }

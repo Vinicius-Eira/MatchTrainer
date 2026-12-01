@@ -5,7 +5,7 @@ import { OPCOES_GENERO_USUARIO } from "@/src/shared/matchSchema";
 import { theme } from "../../../../../../theme/theme"; 
 import { moderateScale, scale } from "../../../../../../utils/responsive";
 import { styles } from "../../../styles";
-import { ChipsSelector } from "../../FormControls";
+import { ChipsSelector } from "../../form-controls";
 
 export function Profile({ state, actions }: { state: any; actions: any }) {
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};

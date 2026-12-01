@@ -9,7 +9,7 @@ import {
     verificarDisponibilidadeCref,
 } from "../../../services/cref/crefVerificacao";
 import { supabase } from "../../../services/supabase";
-import { FeedbackModalTipo } from "./components/SetupModals";
+import { FeedbackModalTipo } from "./components/setup-modals";
 
 export interface DestaqueStoryItem {
   id: string;

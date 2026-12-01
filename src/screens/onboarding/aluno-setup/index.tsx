@@ -13,14 +13,15 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { ALUNO_STEP_TITLES } from "../../../shared/matchSchema";
 import { theme } from "../../../theme/theme";
-import { Profile } from "./steps/Health/Profile";
-import { Logistics } from "./steps/Logistics";
-import { Health } from "./steps/Health";
-import { Match } from "./steps/Match";
+import { Profile } from "./steps/health/profile";
+import { Logistics } from "./steps/logistics";
+import { Health } from "./steps/health";
+import { Match } from "./steps/match";
 import { styles } from "./styles";
-import { useClientSetup } from "./useAlunoSetup";
+import { useClientSetup } from "./use-aluno-setup";
 
 export function AlunoSetup({ navigation }: any) {
   const { state, actions } = useClientSetup(navigation);
@@ -40,7 +41,7 @@ export function AlunoSetup({ navigation }: any) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar barStyle="light-content" translucent />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 
@@ -151,6 +152,14 @@ export function AlunoSetup({ navigation }: any) {
           )}
         </View>
       </BlurView>
+
+      <FeedbackModal
+        visible={state.feedbackModal.visible}
+        variant={state.feedbackModal.variant}
+        title={state.feedbackModal.title}
+        message={state.feedbackModal.message}
+        onConfirm={actions.fecharFeedback}
+      />
     </KeyboardAvoidingView>
   );
 }

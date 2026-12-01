@@ -3,7 +3,7 @@ import { Dimensions, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacit
 import { FontAwesome5, Ionicons, MaterialCommunityIcons, Octicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { hexToRgba } from "../../../constants";
-import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../../usePersonalSetup";
+import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../../use-personal-setup";
 import { vStyles } from "../styles";
 
 const { width } = Dimensions.get("window");

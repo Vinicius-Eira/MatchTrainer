@@ -5,7 +5,7 @@ import { theme } from "../../../../theme/theme";
 import { verticalScale } from "../../../../utils/responsive";
 import { OPCOES_AGENDA, OPCOES_LOCAL, OPCOES_SERVICOS, OPCOES_TURNO } from "../constants";
 import { styles } from "../styles";
-import { OptionGrid } from "./FormControls";
+import { OptionGrid } from "./form-controls";
 
 export function Services({ state, actions }: { state: any; actions: any }) {
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};

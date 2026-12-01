@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpdService";
 import { supabase } from "../../../services/supabase";
 import {
@@ -60,6 +60,21 @@ export function useClientSetup(navigation: any) {
   const [isEditing, setIsEditing] = useState(false);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
   const [currentStep, setCurrentStep] = useState(1);
+
+  const [feedbackModal, setFeedbackModal] = useState({
+    visible: false,
+    variant: "warning" as FeedbackModalVariant,
+    title: "",
+    message: "",
+  });
+
+  const mostrarFeedback = (variant: FeedbackModalVariant, title: string, message: string) => {
+    setFeedbackModal({ visible: true, variant, title, message });
+  };
+
+  const fecharFeedback = () => {
+    setFeedbackModal((prev) => ({ ...prev, visible: false }));
+  };
 
   const userIdRef = useRef<string | null>(null);
   const preferenciasOriginaisRef = useRef<Record<string, any>>({});
@@ -291,7 +306,8 @@ export function useClientSetup(navigation: any) {
   const escolherFoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      return Alert.alert("Acesso Negado", "Libere o acesso à galeria para escolher sua foto.");
+      mostrarFeedback("warning", "Acesso Negado", "Libere o acesso à galeria para escolher sua foto.");
+      return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -311,7 +327,7 @@ export function useClientSetup(navigation: any) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        Alert.alert("Permissão negada", "Você pode digitar sua cidade manualmente.");
+        mostrarFeedback("warning", "Permissão negada", "Você pode digitar sua cidade manualmente.");
         return;
       }
       const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
@@ -327,7 +343,7 @@ export function useClientSetup(navigation: any) {
         if (g.district || g.name) setBairro(g.district || g.name || "");
       }
     } catch {
-      Alert.alert("Aviso", "Não foi possível obter o GPS agora. Você pode informar sua cidade manualmente.");
+      mostrarFeedback("info", "Aviso", "Não foi possível obter o GPS agora. Você pode informar sua cidade manualmente.");
     } finally {
       setBuscandoLocal(false);
     }
@@ -376,36 +392,36 @@ export function useClientSetup(navigation: any) {
   const validarPasso = (passo: number): boolean => {
     if (passo === 1) {
       if (!nome.trim() || !genero) {
-        Alert.alert("Passo 1 incompleto", "Informe como quer ser chamado e seu gênero.");
+        mostrarFeedback("warning", "Passo 1 incompleto", "Informe como quer ser chamado e seu gênero.");
         return false;
       }
       const checkData = validarDataNascimentoBr(dataNascimento);
       if (!checkData.valida) {
-        Alert.alert("Data de nascimento", checkData.erro || "Data inválida.");
+        mostrarFeedback("warning", "Data de nascimento", checkData.erro || "Data inválida.");
         return false;
       }
       if (telefone.replace(/\D/g, "").length < 10) {
-        Alert.alert("WhatsApp inválido", "Informe um número com DDD válido.");
+        mostrarFeedback("warning", "WhatsApp inválido", "Informe um número com DDD válido.");
         return false;
       }
       if (!cidade.trim()) {
-        Alert.alert("Localização", "Sincronize o GPS ou digite sua cidade para continuar.");
+        mostrarFeedback("warning", "Localização", "Sincronize o GPS ou digite sua cidade para continuar.");
         return false;
       }
     }
 
     if (passo === 2) {
       if (!servicoBuscado || !frequencia || !generoTreinador || !investimento) {
-        Alert.alert("Passo 2 incompleto", "Selecione modalidade, frequência semanal, preferência de treinador e investimento.");
+        mostrarFeedback("warning", "Passo 2 incompleto", "Selecione modalidade, frequência semanal, preferência de treinador e investimento.");
         return false;
       }
       if (servicoBuscado === "Presencial") {
         if (locaisTreino.length === 0 || turnos.length === 0) {
-          Alert.alert("Logística Presencial", "Para atendimento presencial, informe onde vai treinar e os turnos disponíveis.");
+          mostrarFeedback("warning", "Logística Presencial", "Para atendimento presencial, informe onde vai treinar e os turnos disponíveis.");
           return false;
         }
         if (turnos.includes("variado") && !horarioEspecifico.trim()) {
-          Alert.alert("Horários específicos", "Informe brevemente suas janelas de horário.");
+          mostrarFeedback("warning", "Horários específicos", "Informe brevemente suas janelas de horário.");
           return false;
         }
       }
@@ -413,19 +429,20 @@ export function useClientSetup(navigation: any) {
 
     if (passo === 3) {
       if (!historico || objetivos.length === 0 || limitacoes.length === 0) {
-        Alert.alert("Passo 3 incompleto", "Selecione seu nível, objetivo e uma opção sobre limitações.");
+        mostrarFeedback("warning", "Passo 3 incompleto", "Selecione seu nível, objetivo e uma opção sobre limitações.");
         return false;
       }
       if (objetivos.includes("outro") && !outroObjetivoTexto.trim()) {
-        Alert.alert("Objetivo personalizado", "Especifique o seu foco em 'Outro Foco'.");
+        mostrarFeedback("warning", "Objetivo personalizado", "Especifique o seu foco em 'Outro Foco'.");
         return false;
       }
       if (limitacoes.includes("outra") && !outraLimitacaoTexto.trim()) {
-        Alert.alert("Restrição personalizada", "Especifique a restrição em 'Outra Restrição'.");
+        mostrarFeedback("warning", "Restrição personalizada", "Especifique a restrição em 'Outra Restrição'.");
         return false;
       }
       if (precisaConsentimentoSaude && !consentimentoSaude) {
-        Alert.alert(
+        mostrarFeedback(
+          "warning",
           "Consentimento LGPD necessário",
           "Para usar dados de saúde no filtro do Match, marque a autorização específica abaixo ou selecione 'Prefiro Não Informar'."
         );
@@ -435,11 +452,11 @@ export function useClientSetup(navigation: any) {
 
     if (passo === 4) {
       if (!cobranca || !acompanhamento || !autonomia || !estiloComunicacao || valoresTreinador.length === 0) {
-        Alert.alert("Passo 4 incompleto", "Preencha suas preferências comportamentais do Match.");
+        mostrarFeedback("warning", "Passo 4 incompleto", "Preencha suas preferências comportamentais do Match.");
         return false;
       }
       if (valoresTreinador.includes("outro") && !outroValorTexto.trim()) {
-        Alert.alert("Valor personalizado", "Especifique o valor adicional que considera importante.");
+        mostrarFeedback("warning", "Valor personalizado", "Especifique o valor adicional que considera importante.");
         return false;
       }
     }
@@ -563,13 +580,13 @@ export function useClientSetup(navigation: any) {
       await AsyncStorage.removeItem(getDraftKey(user.id));
 
       if (isEditing && navigation.canGoBack()) {
-        Alert.alert("Preferências atualizadas!", "Seu perfil do Match foi recalculado com as novas respostas.");
+        mostrarFeedback("success", "Preferências atualizadas!", "Seu perfil do Match foi recalculado com as novas respostas.");
         navigation.goBack();
       } else {
         navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
       }
     } catch (error: any) {
-      Alert.alert("Erro ao Salvar", error?.message || "Não foi possível salvar suas preferências agora.");
+      mostrarFeedback("danger", "Erro ao Salvar", error?.message || "Não foi possível salvar suas preferências agora.");
     } finally {
       setLoading(false);
     }
@@ -583,6 +600,7 @@ export function useClientSetup(navigation: any) {
       isEditing,
       buscandoLocal,
       inputFocado,
+      feedbackModal,
       nome,
       genero,
       fotoUri,
@@ -661,6 +679,7 @@ export function useClientSetup(navigation: any) {
       buscarLocalizacao,
       toggleArrayItem,
       handleFinalizar,
+      fecharFeedback,
     },
   };
 }

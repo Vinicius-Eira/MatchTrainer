@@ -14,9 +14,10 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { theme } from "../../../theme/theme";
 
-import { useMiniOnboarding } from "./useMiniOnboarding";
+import { useMiniOnboarding } from "./use-mini-onboarding";
 import { styles } from "./styles";
 
 export function MiniOnboarding({ route, navigation }: any) {
@@ -24,7 +25,7 @@ export function MiniOnboarding({ route, navigation }: any) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" />
+      <StatusBar barStyle="light-content" />
 
       <View style={styles.glowTop} />
 
@@ -369,6 +370,14 @@ export function MiniOnboarding({ route, navigation }: any) {
           )}
         </TouchableOpacity>
       </View>
+
+      <FeedbackModal
+        visible={state.feedbackModal.visible}
+        variant={state.feedbackModal.variant}
+        title={state.feedbackModal.title}
+        message={state.feedbackModal.message}
+        onConfirm={actions.fecharFeedback}
+      />
     </KeyboardAvoidingView>
   );
 }
