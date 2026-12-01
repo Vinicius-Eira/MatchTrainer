@@ -27,6 +27,8 @@ import { ListaTreinosAluno } from "../screens/Personal/CRM/GestaoAlunos/ListaTre
 import { MeusAlunos } from "../screens/Personal/CRM/GestaoAlunos/MeusAlunos";
 import { VisaoAluno } from "../screens/Personal/CRM/GestaoAlunos/VisaoAluno";
 import { Bioimpedancia } from "../screens/Personal/CRM/GestaoAlunos/FormularioBioimpedancia";
+import { Adipometria } from "../screens/Personal/CRM/GestaoAlunos/Adipometria";
+import { ImportarAvaliacaoCsv } from "../screens/Personal/CRM/GestaoAlunos/ImportarAvaliacaoCsv";
 import { AdicionarAluno } from "../screens/Personal/CRM/NovoContrato/AdicionarAluno";
 import { ContratoMatch } from '../screens/Personal/CRM/NovoContrato/ContratoMatch';
 import { PropostaAluno } from "../screens/Personal/CRM/NovoContrato/PropostaAluno";
@@ -50,6 +52,7 @@ import { WorkoutCompletion } from "../screens/User/Training/WorkoutCompletion";
 import { WorkoutList } from "../screens/User/Training/WorkoutList";
 import { WorkoutPreview } from "../screens/User/Training/WorkoutPreview";
 import { WorkoutSession } from "../screens/User/Training/WorkoutSession";
+import { QuickWorkoutLog } from "../screens/User/Training/QuickWorkoutLog";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
@@ -135,6 +138,8 @@ export function AppRoutes() {
       <RootStack.Screen name="Avaliacoes" component={Avaliacoes} />
 
       <RootStack.Screen name="Bioimpedancia" component={Bioimpedancia} options={{ presentation: 'modal' }} />
+      <RootStack.Screen name= "Adipometria" component={Adipometria} options={{ presentation: "modal" }} />
+      <RootStack.Screen name="ImportarAvaliacaoCsv" component={ImportarAvaliacaoCsv} options={{ presentation: "modal" }} />
       <RootStack.Screen name="AlunoLogin" component={AlunoLogin} />
       <RootStack.Screen name="AlunoCadastro" component={AlunoCadastro} />
       <RootStack.Screen name="AlunoSetup" component={AlunoSetup} />
@@ -153,6 +158,7 @@ export function AppRoutes() {
       <RootStack.Screen name="WorkoutSession" component={WorkoutSession} />
       <RootStack.Screen name="WorkoutPreview" component={WorkoutPreview} />
       <RootStack.Screen name="WorkoutCompletion" component={WorkoutCompletion} />
+      <RootStack.Screen name="QuickWorkoutLog" component={QuickWorkoutLog} options={{ presentation: "modal" }} />
       <RootStack.Screen name="Progress" component={Progress} />
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />

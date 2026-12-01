@@ -1,4 +1,9 @@
-const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")!;
+// @ts-nocheck
+/* eslint-disable */
+import {
+  callGeminiWithFallback,
+  getCleanGeminiApiKey,
+} from "../../_shared/gemini.ts";
 
 export class GeminiProvider {
   async generateSuggestion(contextData: any) {
@@ -13,30 +18,20 @@ export class GeminiProvider {
       "suggested_exercise_name", "reasoning", "confidence" (deve ser ALTA, MEDIA ou BAIXA), "recommended_action".
     `;
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { response_mime_type: "application/json" }
-      })
+    const aiResult = await callGeminiWithFallback({
+      tag: "llm-orchestrator",
+      apiKey: getCleanGeminiApiKey(),
+      parts: [{ text: promptText }],
+      expectJson: true,
+      maxOutputTokens: 1500,
+      timeoutMs: 25000,
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Gemini API Error: ${response.status} - ${errText}`);
-    }
-
-    const data = await response.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    const usage = data.usageMetadata || {};
-
-    if (!rawText) throw new Error("O Gemini retornou uma resposta vazia.");
-
     return {
-      rawText,
-      tokensInput: usage.promptTokenCount || 0,
-      tokensOutput: usage.candidatesTokenCount || 0,
+      rawText: JSON.stringify(aiResult.parsedJson),
+      modelName: aiResult.model,
+      tokensInput: aiResult.tokensInput,
+      tokensOutput: aiResult.tokensOutput,
     };
   }
 }

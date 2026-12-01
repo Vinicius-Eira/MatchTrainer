@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { scale, verticalScale, moderateScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 
 export const MATCH_COLORS = {
   background: "#050505",
@@ -82,7 +82,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#0D0D10",
     borderRadius: moderateScale(22),
     padding: scale(20),
-    marginBottom: verticalScale(18),
+    marginBottom: verticalScale(14),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.28)",
   },
@@ -162,7 +162,71 @@ export const styles = StyleSheet.create({
   },
 
   listContainer: {
-    marginTop: verticalScale(4),
+    marginTop: verticalScale(2),
+  },
+
+  quickLogCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#0E0E14",
+    borderRadius: moderateScale(18),
+    padding: scale(16),
+    marginBottom: verticalScale(18),
+    borderWidth: 1.2,
+    borderColor: "rgba(255, 107, 0, 0.42)",
+  },
+  quickLogLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+    marginRight: scale(10),
+  },
+  quickLogIconBox: {
+    width: scale(42),
+    height: scale(42),
+    borderRadius: moderateScale(12),
+    backgroundColor: "rgba(255, 107, 0, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.38)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: scale(12),
+  },
+  quickLogKicker: {
+    color: MATCH_COLORS.primary,
+    fontSize: moderateScale(9.5),
+    fontWeight: "900",
+    letterSpacing: 0.9,
+    textTransform: "uppercase",
+  },
+  quickLogTitle: {
+    color: "#FFFFFF",
+    fontSize: moderateScale(14.5),
+    fontWeight: "900",
+    marginTop: verticalScale(1),
+  },
+  quickLogSub: {
+    color: "#9E9EA8",
+    fontSize: moderateScale(11.5),
+    fontWeight: "600",
+    marginTop: verticalScale(2),
+  },
+  quickLogActionPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255, 107, 0, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.45)",
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(7),
+    borderRadius: moderateScale(10),
+    gap: scale(3),
+  },
+  quickLogActionText: {
+    color: MATCH_COLORS.primary,
+    fontSize: moderateScale(11.5),
+    fontWeight: "900",
   },
 
   emptyState: {
@@ -173,7 +237,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "#1C1C22",
-    marginTop: verticalScale(12),
+    marginTop: verticalScale(4),
   },
   emptyTitle: {
     color: MATCH_COLORS.textBase,
@@ -234,7 +298,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#111115",
     borderRadius: moderateScale(18),
     padding: scale(16),
-    marginBottom: verticalScale(18),
+    marginBottom: verticalScale(12),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.35)",
   },

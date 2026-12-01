@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { supabase } from "../../../../../services/supabase";
 import { theme } from "../../../../../theme/theme";
@@ -29,11 +29,27 @@ const extrairNumero = (val: any): number => {
   return match ? parseFloat(match[0]) : 0;
 };
 
+const normalizarChaveExercicio = (nome?: string | null, fallbackId?: string | null): string => {
+  const base = String(nome || fallbackId || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  return base;
+};
+
+const formatarDescanso = (tempoAlvo: any, descansoPadrao: any): string => {
+  const bruto = String(tempoAlvo || descansoPadrao || 60).trim();
+  if (!bruto) return "60s";
+  return /s$/i.test(bruto) ? bruto : `${bruto}s`;
+};
+
 export function useVisaoAluno(route: any, navigation: any) {
   const { conexaoId, aluno, statusAtual } = route.params;
   const [status, setStatus] = useState<string>(statusAtual);
 
-  const [activeTab, setActiveTab] = useState<string>("visao_geral"); 
+  const [activeTab, setActiveTab] = useState<string>("visao_geral");
 
   const [isFetchingData, setIsFetchingData] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
@@ -55,21 +71,50 @@ export function useVisaoAluno(route: any, navigation: any) {
   let prefs: any = {};
   try {
     prefs = typeof aluno.preferencias === "string" ? JSON.parse(aluno.preferencias) : aluno.preferencias || {};
-  } catch (e) {}
+  } catch {}
 
   const carregarDadosAluno = async (pularLoading = false) => {
     if (!pularLoading) setIsFetchingData(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session?.user) return;
 
       const [planoRes, anamneseRes, msgsRes, conexaoRes, bioRes] = await Promise.all([
-        supabase.from("planos").select("*").eq("conexao_id", conexaoId).in("status", ["ativo", "aguardando_assinatura", "pendente"]).maybeSingle(),
-        supabase.from("anamneses").select("*").eq("usuario_id", aluno.id).eq("personal_id", session.user.id).order('criado_em', { ascending: false }).limit(1).maybeSingle(), 
-        supabase.from("mensagens").select("conteudo").eq("conexao_id", conexaoId).eq("tipo_remetente", "aluno").like("conteudo", "%solicitar o encerramento%"),
-        supabase.from("conexoes").select("confirmado_em, atualizado_em, criado_em, status").eq("id", conexaoId).maybeSingle(),
-        supabase.from("aluno_evolucao").select("*").eq("conexao_id", conexaoId).order('data_registro', { ascending: false }).limit(1).maybeSingle()
+        supabase
+          .from("planos")
+          .select("*")
+          .eq("conexao_id", conexaoId)
+          .in("status", ["ativo", "congelado", "aguardando_assinatura", "pendente"])
+          .maybeSingle(),
+        supabase
+          .from("anamneses")
+          .select("*")
+          .eq("usuario_id", aluno.id)
+          .eq("personal_id", session.user.id)
+          .order("criado_em", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("mensagens")
+          .select("conteudo")
+          .eq("conexao_id", conexaoId)
+          .eq("tipo_remetente", "aluno")
+          .like("conteudo", "%solicitar o encerramento%"),
+        supabase
+          .from("conexoes")
+          .select("confirmado_em, atualizado_em, criado_em, status")
+          .eq("id", conexaoId)
+          .maybeSingle(),
+        supabase
+          .from("aluno_evolucao")
+          .select("*")
+          .eq("conexao_id", conexaoId)
+          .order("data_registro", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ]);
 
       if (planoRes.data) setPlanoAtivo(planoRes.data);
@@ -78,12 +123,13 @@ export function useVisaoAluno(route: any, navigation: any) {
       if (bioRes.data) setDadosBio(bioRes.data);
 
       if (conexaoRes.data) {
-        setDataInicioParceria(conexaoRes.data.confirmado_em || conexaoRes.data.atualizado_em || conexaoRes.data.criado_em);
+        setDataInicioParceria(
+          conexaoRes.data.confirmado_em || conexaoRes.data.atualizado_em || conexaoRes.data.criado_em
+        );
         if (conexaoRes.data.status !== status) setStatus(conexaoRes.data.status);
       }
 
       await calcularMetricasEvolucao();
-
     } catch (error) {
       console.log("Erro ao buscar dados extras do aluno:", error);
     } finally {
@@ -93,27 +139,23 @@ export function useVisaoAluno(route: any, navigation: any) {
 
   const calcularMetricasEvolucao = async () => {
     try {
-      const [
-        { data: workoutDaysData },
-        { data: weeksData },
-        { data: execucoes },
-        { data: doresData }
-      ] = await Promise.all([
-        supabase.from("workout_days").select("id, name, week_id"),
-        supabase.from("training_weeks").select("id, name"),
-        supabase
-          .from("treinos_execucoes")
-          .select("*")
-          .eq("conexao_id", conexaoId)
-          .order("data_inicio", { ascending: false }),
-        aluno?.id
-          ? supabase
-              .from("treinos_execucoes_dores")
-              .select("*")
-              .eq("aluno_id", aluno.id)
-              .order("id", { ascending: false })
-          : Promise.resolve({ data: [] as any[] })
-      ]);
+      const [{ data: workoutDaysData }, { data: weeksData }, { data: execucoes }, { data: doresData }] =
+        await Promise.all([
+          supabase.from("workout_days").select("id, name, week_id"),
+          supabase.from("training_weeks").select("id, name"),
+          supabase
+            .from("treinos_execucoes")
+            .select("*")
+            .eq("conexao_id", conexaoId)
+            .order("data_inicio", { ascending: false }),
+          aluno?.id
+            ? supabase
+                .from("treinos_execucoes_dores")
+                .select("*")
+                .eq("aluno_id", aluno.id)
+                .order("id", { ascending: false })
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
 
       if (execucoes && execucoes.length > 0) {
         setTotalTreinos(execucoes.length);
@@ -122,38 +164,45 @@ export function useVisaoAluno(route: any, navigation: any) {
         const trintaDiasAtras = new Date();
         trintaDiasAtras.setDate(dataHoje.getDate() - 30);
 
-        const sessoesRecentes = execucoes.filter(s => new Date(s.data_inicio || s.created_at) >= trintaDiasAtras);
-        setStreak(sessoesRecentes.length); 
-        
+        const sessoesRecentes = execucoes.filter(
+          (s) => new Date(s.data_inicio || s.criado_em || s.created_at) >= trintaDiasAtras
+        );
+        setStreak(sessoesRecentes.length);
+
         let alertaAtivo = null;
         for (const exec of execucoes.slice(0, 5)) {
           if (exec.sentiu_dor) {
-            const dataFmt = new Date(exec.data_inicio || exec.created_at).toLocaleDateString('pt-BR');
-            const nomeTreino = workoutDaysData?.find((wd: any) => wd.id === exec.treino_id)?.name || "Treino";
+            const dataFmt = new Date(exec.data_inicio || exec.criado_em || exec.created_at).toLocaleDateString("pt-BR");
+            const ehLivre = exec.origem === "registro_rapido" || !exec.treino_id;
+            const nomeTreino = ehLivre
+              ? "Treino Livre"
+              : workoutDaysData?.find((wd: any) => wd.id === exec.treino_id)?.name || "Treino";
             alertaAtivo = `O aluno relatou dor/desconforto na execução do ${nomeTreino} no dia ${dataFmt}.`;
-            break; 
+            break;
           }
         }
         setAlertaTreino(alertaAtivo);
 
-        const adesaoMap: any = {};
-        execucoes.forEach(s => {
-          if (s.treino_id) {
-            adesaoMap[s.treino_id] = (adesaoMap[s.treino_id] || 0) + 1;
-          }
+        const execucoesDeFicha = execucoes.filter((s) => Boolean(s.treino_id));
+        const adesaoMap: Record<string, number> = {};
+        execucoesDeFicha.forEach((s) => {
+          adesaoMap[s.treino_id] = (adesaoMap[s.treino_id] || 0) + 1;
         });
 
-        const adesaoArray = Object.keys(adesaoMap).map(treinoId => {
-          const qtd = adesaoMap[treinoId];
-          const percentual = Math.round((qtd / execucoes.length) * 100);
-          const nomeTreino = workoutDaysData?.find((wd: any) => wd.id === treinoId)?.name || `Treino Antigo`;
-          return {
-            workout_id: treinoId,
-            nome: nomeTreino, 
-            percentual: percentual,
-            quantidade: qtd
-          };
-        }).sort((a, b) => b.percentual - a.percentual);
+        const totalDeFicha = Math.max(execucoesDeFicha.length, 1);
+        const adesaoArray = Object.keys(adesaoMap)
+          .map((treinoId) => {
+            const qtd = adesaoMap[treinoId];
+            const percentual = Math.round((qtd / totalDeFicha) * 100);
+            const nomeTreino = workoutDaysData?.find((wd: any) => wd.id === treinoId)?.name || "Treino Antigo";
+            return {
+              workout_id: treinoId,
+              nome: nomeTreino,
+              percentual,
+              quantidade: qtd,
+            };
+          })
+          .sort((a, b) => b.percentual - a.percentual);
 
         setAdesao(adesaoArray);
 
@@ -167,7 +216,7 @@ export function useVisaoAluno(route: any, navigation: any) {
           const listaEx = Array.isArray(exec.dados_execucao) ? exec.dados_execucao : [];
 
           listaEx.forEach((ex: any) => {
-            const chaveEx = String(ex.id || ex.nome || "").toLowerCase().trim();
+            const chaveEx = normalizarChaveExercicio(ex.nome, ex.id);
             if (!chaveEx) return;
 
             let maxCargaExNaSessao = 0;
@@ -192,19 +241,36 @@ export function useVisaoAluno(route: any, navigation: any) {
 
           prsPorExecucaoMap[exec.id] = {
             totalPrs: prsNestaSessao,
-            exerciciosComPr: exerciciosPrSet
+            exerciciosComPr: exerciciosPrSet,
           };
         });
 
-        const formatarKGs = (pesoTotal: number) => Math.round(pesoTotal).toLocaleString('pt-BR');
+        const formatarKGs = (pesoTotal: number) => Math.round(pesoTotal).toLocaleString("pt-BR");
         const listaDoresAluno = Array.isArray(doresData) ? doresData : [];
 
-        const logsFormatados = execucoes.slice(0, 15).map(exec => {
-          const diaEncontrado = workoutDaysData?.find((wd: any) => wd.id === exec.treino_id);
-          const nomeTreinoBase = diaEncontrado?.name || "Treino Concluído";
+        const logsFormatados = execucoes.slice(0, 15).map((exec) => {
+          const ehTreinoLivre = exec.origem === "registro_rapido" || !exec.treino_id;
+          const listaExerciciosRaw = Array.isArray(exec.dados_execucao) ? exec.dados_execucao : [];
+
+          const diaEncontrado = exec.treino_id
+            ? workoutDaysData?.find((wd: any) => wd.id === exec.treino_id)
+            : null;
+
+          let nomeTreinoBase = diaEncontrado?.name || "Treino Concluído";
           let nomeSemana: string | null = null;
 
-          if (diaEncontrado?.week_id) {
+          if (ehTreinoLivre) {
+            const gruposUnicos = Array.from(
+              new Set(
+                listaExerciciosRaw
+                  .map((ex: any) => String(ex.grupo_muscular || "").trim())
+                  .filter((g: string) => g.length > 0 && g.toLowerCase() !== "geral")
+              )
+            );
+            nomeSemana = "TREINO LIVRE";
+            nomeTreinoBase =
+              gruposUnicos.length > 0 ? gruposUnicos.slice(0, 2).join(" & ") : "Sessão Avulsa";
+          } else if (diaEncontrado?.week_id) {
             const semanaEncontrada = weeksData?.find((w: any) => w.id === diaEncontrado.week_id);
             if (semanaEncontrada?.name) {
               nomeSemana = semanaEncontrada.name;
@@ -218,10 +284,10 @@ export function useVisaoAluno(route: any, navigation: any) {
           const segs = duracaoSecs % 60;
           const duracaoFormatada = mins > 0 ? `${mins} min` : `${segs} s`;
 
-          const dataInicioIso = exec.data_inicio || exec.created_at;
+          const dataInicioIso = exec.data_inicio || exec.criado_em || exec.created_at;
           const dataObj = dataInicioIso ? new Date(dataInicioIso) : null;
           const horarioExecucao = dataObj
-            ? dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            ? dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
             : "--:--";
 
           let volumeDoTreino = Number(exec.volume_total_kg) || 0;
@@ -232,8 +298,6 @@ export function useVisaoAluno(route: any, navigation: any) {
 
           const infoPrSessao = prsPorExecucaoMap[exec.id] || { totalPrs: 0, exerciciosComPr: new Set() };
           const relatosDorSessao: any[] = [];
-
-          const listaExerciciosRaw = Array.isArray(exec.dados_execucao) ? exec.dados_execucao : [];
           const precisaSomarVolume = volumeDoTreino === 0;
 
           const exerciciosDetalhados = listaExerciciosRaw.map((ex: any, exIdx: number) => {
@@ -262,12 +326,15 @@ export function useVisaoAluno(route: any, navigation: any) {
               return {
                 id: s.id || `${ex.id}-s-${sIdx + 1}`,
                 numero: s.numero || sIdx + 1,
-                reps: s.reps_feitas && String(s.reps_feitas) !== "0" ? String(s.reps_feitas) : String(s.reps_alvo || "--"),
+                reps:
+                  s.reps_feitas && String(s.reps_feitas) !== "0"
+                    ? String(s.reps_feitas)
+                    : String(s.reps_alvo || "--"),
                 repsAlvo: String(s.reps_alvo || "--"),
-                carga: cargaNum > 0 ? `${cargaNum} kg` : (s.carga_feita ? `${s.carga_feita}` : "--"),
+                carga: cargaNum > 0 ? `${cargaNum} kg` : s.carga_feita ? `${s.carga_feita}` : "--",
                 cargaNum,
-                descanso: s.tempo_alvo ? `${s.tempo_alvo}s` : `${ex.descanso || 60}s`,
-                concluida: isConcluida
+                descanso: formatarDescanso(s.tempo_alvo, ex.descanso),
+                concluida: isConcluida,
               };
             });
 
@@ -294,12 +361,12 @@ export function useVisaoAluno(route: any, navigation: any) {
                 descricao:
                   dorEncontrada?.descricao && String(dorEncontrada.descricao).trim().length > 0
                     ? String(dorEncontrada.descricao).trim()
-                    : "O aluno sinalizou desconforto neste exercício durante a sessão."
+                    : "O aluno sinalizou desconforto neste exercício durante a sessão.",
               };
               relatosDorSessao.push(detalheDorEx);
             }
 
-            const chaveEx = String(ex.id || ex.nome || "").toLowerCase().trim();
+            const chaveEx = normalizarChaveExercicio(ex.nome, ex.id);
             const bateuPr = infoPrSessao.exerciciosComPr.has(chaveEx);
 
             return {
@@ -315,7 +382,7 @@ export function useVisaoAluno(route: any, navigation: any) {
               observacaoPersonal: ex.observacao_personal || null,
               teveDor: teveDorNesteEx,
               detalheDor: detalheDorEx,
-              series: seriesFormatadas
+              series: seriesFormatadas,
             };
           });
 
@@ -327,11 +394,13 @@ export function useVisaoAluno(route: any, navigation: any) {
           return {
             id: exec.id,
             treinoId: exec.treino_id,
+            origem: exec.origem || "app",
+            ehTreinoLivre,
             created_at: dataInicioIso,
             horario: horarioExecucao,
             nomeTreino: nomeCompleto,
             nomeTreinoCurto: nomeTreinoBase,
-            nomeSemana: nomeSemana,
+            nomeSemana,
             duracao: duracaoFormatada,
             rpe: exec.esforco_rpe,
             sentiuDor: Boolean(exec.sentiu_dor) || relatosDorSessao.length > 0,
@@ -345,14 +414,17 @@ export function useVisaoAluno(route: any, navigation: any) {
                 ? String(comentarioFinalSessao).trim()
                 : null,
             qtdObservacoesExercicios,
-            exerciciosDetalhados
+            exerciciosDetalhados,
           };
         });
 
         setUltimosLogs(logsFormatados);
-
       } else {
-        setTotalTreinos(0); setStreak(0); setAdesao([]); setUltimosLogs([]); setAlertaTreino(null);
+        setTotalTreinos(0);
+        setStreak(0);
+        setAdesao([]);
+        setUltimosLogs([]);
+        setAlertaTreino(null);
       }
     } catch (error) {
       console.log("Erro ao buscar evolução:", error);
@@ -361,19 +433,23 @@ export function useVisaoAluno(route: any, navigation: any) {
 
   useEffect(() => {
     let isMounted = true;
-    Promise.resolve().then(() => { if (isMounted) carregarDadosAluno(true); });
-    return () => { isMounted = false; };
+    Promise.resolve().then(() => {
+      if (isMounted) carregarDadosAluno(true);
+    });
+    return () => {
+      isMounted = false;
+    };
   }, [conexaoId]);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('focus', async () => {
+    const unsubscribe = navigation.addListener("focus", async () => {
       try {
-        const { data } = await supabase.from('conexoes').select('status').eq('id', conexaoId).single();
+        const { data } = await supabase.from("conexoes").select("status").eq("id", conexaoId).single();
         if (data && data.status !== status) {
-          setStatus(data.status); 
-          carregarDadosAluno(true); 
+          setStatus(data.status);
+          carregarDadosAluno(true);
         }
-      } catch (e) {}
+      } catch {}
     });
     return unsubscribe;
   }, [navigation, conexaoId, status]);
@@ -385,30 +461,50 @@ export function useVisaoAluno(route: any, navigation: any) {
   };
 
   const irParaNovoContrato = () => {
-    navigation.navigate("AdicionarAluno", { leadInjetado: aluno, conexaoId: conexaoId, planoAtivo: planoAtivo });
+    navigation.navigate("AdicionarAluno", { leadInjetado: aluno, conexaoId, planoAtivo });
   };
 
   const atualizarStatusBasico = async (novoStatus: string) => {
     setLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       await supabase.from("conexoes").update({ status: novoStatus }).eq("id", conexaoId);
       setStatus(novoStatus);
 
       if (novoStatus === "inativo") {
-        if (planoAtivo) {
-          await supabase.from("planos").update({ status: "cancelado" }).eq("id", planoAtivo.id);
-          await supabase.from("historico_financeiro_logs").insert([{
-            personal_id: session?.user.id, aluno_id: aluno.id, referencia_id: planoAtivo.id,
-            tipo_evento: "CONTRATO_CANCELADO", descricao: `Contrato encerrado e parceria movida para inativos.`, metadados: { acao: "cancelamento" },
-          }]);
+        const { data: planosAbertos } = await supabase
+          .from("planos")
+          .select("id")
+          .eq("conexao_id", conexaoId)
+          .neq("status", "cancelado");
+
+        const idsPlanos = (planosAbertos || []).map((p) => p.id);
+
+        if (idsPlanos.length > 0) {
+          await supabase.from("planos").update({ status: "cancelado" }).in("id", idsPlanos);
+          await supabase
+            .from("mensalidades")
+            .update({ status: "cancelada" })
+            .in("plano_id", idsPlanos)
+            .neq("status", "pago");
+
+          await supabase.from("historico_financeiro_logs").insert([
+            {
+              personal_id: session?.user.id,
+              aluno_id: aluno.id,
+              referencia_id: idsPlanos[0],
+              tipo_evento: "CONTRATO_CANCELADO",
+              descricao: "Contrato encerrado e parceria movida para inativos.",
+              metadados: { acao: "cancelamento" },
+            },
+          ]);
         }
         Alert.alert("Ciclo Encerrado", "O aluno foi movido para inativos.");
         navigation.goBack();
-      } else if (novoStatus === "recusado") {
-        navigation.goBack();
       }
-    } catch (error) {
+    } catch {
       Alert.alert("Erro", "Falha ao processar.");
     } finally {
       setLoading(false);
@@ -418,7 +514,8 @@ export function useVisaoAluno(route: any, navigation: any) {
   const handlePersonalEncerraParceria = () => {
     const dataInicio = new Date(dataInicioParceria || Date.now());
     const diffDays = Math.floor(Math.abs(new Date().getTime() - dataInicio.getTime()) / (1000 * 60 * 60 * 24));
-    let msg = "Tem certeza que deseja encerrar o contrato e pausar as cobranças?\n\nO aluno irá para o seu arquivo de inativos.";
+    let msg =
+      "Tem certeza que deseja encerrar o contrato e pausar as cobranças?\n\nO aluno irá para o seu arquivo de inativos.";
     if (diffDays <= 7) msg = "Este contrato foi iniciado há menos de 7 dias.\nDeseja encerrar?";
     Alert.alert("Encerrar Parceria", msg, [
       { text: "Cancelar", style: "cancel" },
@@ -426,17 +523,33 @@ export function useVisaoAluno(route: any, navigation: any) {
     ]);
   };
 
-  const abrirChat = () => navigation.navigate("Chat", { conexaoId, nomeOutro: aluno.nome, fotoOutro: aluno.foto_url, tipoUsuarioLogado: "personal" });
+  const abrirChat = () =>
+    navigation.navigate("Chat", {
+      conexaoId,
+      nomeOutro: aluno.nome,
+      fotoOutro: aluno.foto_url,
+      tipoUsuarioLogado: "personal",
+    });
 
   const calcularIMC = (p: string | number, a: string | number) => {
     if (!p || !a) return null;
     const h = Number(a) > 3 ? Number(a) / 100 : Number(a);
     const imc = parseFloat(p.toString()) / (h * h);
-    let c = "", cor = theme.colors.textSecondary;
-    if (imc < 18.5) { c = "Abaixo"; cor = theme.colors.warning; } 
-    else if (imc < 24.9) { c = "Normal"; cor = theme.colors.success; } 
-    else if (imc < 29.9) { c = "Sobrepeso"; cor = theme.colors.primary; } 
-    else { c = "Obesidade"; cor = theme.colors.danger; }
+    let c = "";
+    let cor = theme.colors.textSecondary;
+    if (imc < 18.5) {
+      c = "Abaixo";
+      cor = theme.colors.warning;
+    } else if (imc < 24.9) {
+      c = "Normal";
+      cor = theme.colors.success;
+    } else if (imc < 29.9) {
+      c = "Sobrepeso";
+      cor = theme.colors.primary;
+    } else {
+      c = "Obesidade";
+      cor = theme.colors.danger;
+    }
     return { valor: imc.toFixed(1), classificacao: c, cor };
   };
 
@@ -459,22 +572,59 @@ export function useVisaoAluno(route: any, navigation: any) {
 
   const fotoUrlRaw = aluno?.foto_url;
   let fotoValida = null;
-  if (typeof fotoUrlRaw === 'string' && fotoUrlRaw.trim().length > 5) fotoValida = fotoUrlRaw;
-  const localizacaoFormatada = [aluno?.cidade?.trim(), aluno?.bairro?.trim()].filter(Boolean).join(" • ") || "Local não informado";
-  const objetivoFinal = anamnese?.objetivo || (prefs?.objetivos || []).map((o: string) => o.charAt(0).toUpperCase() + o.slice(1)).join(" e ") || "Não informado";
-  const metaDePeso = prefs?.meta_peso || null; 
+  if (typeof fotoUrlRaw === "string" && fotoUrlRaw.trim().length > 5) fotoValida = fotoUrlRaw;
+  const localizacaoFormatada =
+    [aluno?.cidade?.trim(), aluno?.bairro?.trim()].filter(Boolean).join(" • ") || "Local não informado";
+  const objetivoFinal =
+    anamnese?.objetivo ||
+    (prefs?.objetivos || []).map((o: string) => o.charAt(0).toUpperCase() + o.slice(1)).join(" e ") ||
+    "Não informado";
+  const metaDePeso = prefs?.meta_peso || null;
   const displayFrequencia = MAP_FREQUENCIA[prefs?.frequencia_semanal || prefs?.frequencia] || "Não informado";
   const displayHistorico = NIVEIS_MAP[anamnese?.nivel_experiencia] || MAP_HISTORICO[prefs?.historico] || "Não informado";
-  const isRestrito = anamnese ? anamnese.tem_restricao : ((prefs?.limitacoes || []).length > 0 && !(prefs?.limitacoes || []).includes("nenhuma"));
-  const descRestricao = anamnese?.detalhes_restricao || ((prefs?.subs_limitacoes || []).length > 0 ? (prefs?.subs_limitacoes || []).join(", ") : prefs?.outra_limitacao);
+  const isRestrito = anamnese
+    ? anamnese.tem_restricao
+    : (prefs?.limitacoes || []).length > 0 && !(prefs?.limitacoes || []).includes("nenhuma");
+  const descRestricao =
+    anamnese?.detalhes_restricao ||
+    ((prefs?.subs_limitacoes || []).length > 0 ? (prefs?.subs_limitacoes || []).join(", ") : prefs?.outra_limitacao);
   const dadosIMC = calcularIMC(aluno.peso, aluno.altura);
   const orcamentoAluno = prefs?.orcamento ? `R$ ${prefs.orcamento}` : "Aberto";
 
   return {
-    aluno, conexaoId, status, activeTab, setActiveTab, isFetchingData, loading, refreshing, onRefresh,
-    alunoSolicitouSaida, planoAtivo, prefs, irParaNovoContrato, atualizarStatusBasico, handlePersonalEncerraParceria,
-    abrirChat, fotoValida, objetivoFinal, localizacaoFormatada, metaDePeso, displayFrequencia, displayHistorico,
-    isRestrito, descRestricao, dadosIMC, streak, totalTreinos, adesao, ultimosLogs, alertaTreino, dadosBio,
-    calcularIdade, mostrarAjudaAdesao, orcamentoAluno
+    aluno,
+    conexaoId,
+    status,
+    activeTab,
+    setActiveTab,
+    isFetchingData,
+    loading,
+    refreshing,
+    onRefresh,
+    alunoSolicitouSaida,
+    planoAtivo,
+    prefs,
+    irParaNovoContrato,
+    atualizarStatusBasico,
+    handlePersonalEncerraParceria,
+    abrirChat,
+    fotoValida,
+    objetivoFinal,
+    localizacaoFormatada,
+    metaDePeso,
+    displayFrequencia,
+    displayHistorico,
+    isRestrito,
+    descRestricao,
+    dadosIMC,
+    streak,
+    totalTreinos,
+    adesao,
+    ultimosLogs,
+    alertaTreino,
+    dadosBio,
+    calcularIdade,
+    mostrarAjudaAdesao,
+    orcamentoAluno,
   };
 }

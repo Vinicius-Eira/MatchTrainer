@@ -1,35 +1,34 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
   ActivityIndicator,
+  FlatList,
   Platform,
+  RefreshControl,
   StatusBar,
-  Alert,
-  RefreshControl
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { Ionicons, FontAwesome5, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal, FeedbackModalVariant } from "../../../../components/AI/FeedbackModal";
 import { supabase } from "../../../../services/supabase";
-import { theme } from "../../../../theme/theme"; 
-import { scale, verticalScale, moderateScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 
 const MATCH_COLORS = {
-  primary: '#FF5100',
-  primaryGlow: 'rgba(255, 81, 0, 0.15)',
-  surface: '#161619',
-  surfaceDark: '#0D0D0F',
-  border: '#2A2A32',
-  borderLight: '#3A3A42',
-  text: '#FFFFFF',
-  textMuted: '#A0A0A5',
-  textDim: '#555555',
-  danger: '#FF3B30',
-  dangerGlow: 'rgba(255, 59, 48, 0.1)'
+  bg: "#040406",
+  primary: "#FF6B00",
+  primaryGlow: "rgba(255, 107, 0, 0.14)",
+  surface: "#0B0B11",
+  surfaceElevated: "#11111A",
+  border: "#1F1F2E",
+  borderLight: "#2D2D40",
+  text: "#FFFFFF",
+  textMuted: "#A1A1AA",
+  textDim: "#646474",
+  danger: "#FF453A",
+  dangerGlow: "rgba(255, 69, 58, 0.14)",
 };
 
 interface Treino {
@@ -45,11 +44,32 @@ interface ListaTreinosAlunoProps {
   navigation: any;
 }
 
+interface ModalState {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  kicker?: string;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  onConfirm?: () => void;
+}
+
 export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps) {
   const { alunoId, alunoNome } = route.params;
   const [treinos, setTreinos] = useState<Treino[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+
+  const [modal, setModal] = useState<ModalState>({
+    visible: false,
+    variant: "warning",
+    title: "",
+    message: "",
+  });
+
+  const closeModal = () => setModal((prev) => ({ ...prev, visible: false }));
+  const openModal = (cfg: Omit<ModalState, "visible">) => setModal({ ...cfg, visible: true });
 
   const carregarTreinos = async () => {
     try {
@@ -58,14 +78,19 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
         .select("*")
         .eq("student_id", alunoId)
         .eq("is_template", false)
-        .neq("status", "arquivado") 
+        .neq("status", "arquivado")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
       setTreinos(data || []);
     } catch (error) {
       console.log("Erro ao buscar treinos:", error);
-      Alert.alert("Erro", "Não foi possível carregar as fichas deste aluno.");
+      openModal({
+        variant: "danger",
+        title: "Erro ao Carregar",
+        message: "Não foi possível carregar as fichas deste aluno.",
+        onConfirm: closeModal,
+      });
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -84,76 +109,80 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
     carregarTreinos();
   };
 
-  const arquivarTreino = (id: string) => {
-    Alert.alert(
-      "Arquivar Ficha",
-      "Deseja remover esta ficha da lista principal? Ela ficará salva no Histórico do aluno.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { 
-          text: "Arquivar", 
-          onPress: async () => {
-            setLoading(true);
-            const { error } = await supabase
-              .from("training_programs")
-              .update({ status: "arquivado" })
-              .eq("id", id);
-            
-            if (error) {
-              Alert.alert("Erro", "Falha ao arquivar a ficha.");
-              setLoading(false);
-            } else {
-              carregarTreinos();
-            }
-          } 
+  const arquivarTreino = (id: string, nomeFicha: string) => {
+    openModal({
+      variant: "warning",
+      kicker: "ARQUIVAR FICHA",
+      title: `Arquivar "${nomeFicha}"?`,
+      message: "A ficha sairá da lista ativa e ficará salva no histórico do aluno.",
+      cancelText: "Cancelar",
+      confirmText: "Arquivar",
+      onConfirm: async () => {
+        closeModal();
+        setLoading(true);
+        const { error } = await supabase.from("training_programs").update({ status: "arquivado" }).eq("id", id);
+
+        if (error) {
+          setLoading(false);
+          openModal({
+            variant: "danger",
+            title: "Erro ao Arquivar",
+            message: "Não foi possível arquivar esta ficha agora.",
+            onConfirm: closeModal,
+          });
+        } else {
+          carregarTreinos();
         }
-      ]
-    );
+      },
+    });
   };
 
-  const deletarTreino = (id: string) => {
-    Alert.alert(
-      "Excluir Definitivamente",
-      "Tem certeza que deseja excluir esta ficha? Essa ação é permanente.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { 
-          text: "Excluir", 
-          style: "destructive", 
-          onPress: async () => {
-            setLoading(true);
-            const { error } = await supabase
-              .from("training_programs")
-              .delete()
-              .eq("id", id);
-            
-            if (error) {
-              Alert.alert("Erro", "Falha ao excluir a ficha.");
-              setLoading(false);
-            } else {
-              carregarTreinos();
-            }
-          } 
+  const deletarTreino = (id: string, nomeFicha: string) => {
+    openModal({
+      variant: "danger",
+      kicker: "EXCLUSÃO PERMANENTE",
+      title: `Excluir "${nomeFicha}"?`,
+      message: "Esta ação apagará a ficha definitivamente e não poderá ser desfeita.",
+      cancelText: "Cancelar",
+      confirmText: "Excluir",
+      onConfirm: async () => {
+        closeModal();
+        setLoading(true);
+        const { error } = await supabase.from("training_programs").delete().eq("id", id);
+
+        if (error) {
+          setLoading(false);
+          openModal({
+            variant: "danger",
+            title: "Erro ao Excluir",
+            message: "Não foi possível excluir esta ficha agora.",
+            onConfirm: closeModal,
+          });
+        } else {
+          carregarTreinos();
         }
-      ]
-    );
+      },
+    });
   };
 
   const renderItem = ({ item }: { item: Treino }) => {
-    const dataCriacao = item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : "--";
+    const dataCriacao = item.created_at ? new Date(item.created_at).toLocaleDateString("pt-BR") : "--";
+    const nomeFicha = item.name || "Ficha de Treino";
 
     return (
-      <TouchableOpacity 
-        style={styles.cardTreino} 
-        activeOpacity={0.7}
+      <TouchableOpacity
+        style={styles.cardTreino}
+        activeOpacity={0.78}
         onPress={() => navigation.navigate("WorkoutCreator", { programIdToEdit: item.id, alunoId, alunoNome })}
       >
         <View style={styles.cardHeader}>
           <View style={styles.iconGlowBox}>
-            <MaterialCommunityIcons name="dumbbell" size={22} color={MATCH_COLORS.primary} />
+            <MaterialCommunityIcons name="dumbbell" size={21} color={MATCH_COLORS.primary} />
           </View>
           <View style={styles.cardInfo}>
-            <Text style={styles.treinoTitle} numberOfLines={1}>{item.name || "Ficha de Treino"}</Text>
+            <Text style={styles.treinoTitle} numberOfLines={1}>
+              {nomeFicha}
+            </Text>
             <Text style={styles.treinoObjective} numberOfLines={1}>
               {item.objective ? item.objective.toUpperCase() : "TREINAMENTO GERAL"}
             </Text>
@@ -172,21 +201,21 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
           </View>
 
           <View style={styles.footerActions}>
-            <TouchableOpacity 
-              style={styles.btnArquivar} 
-              activeOpacity={0.6}
-              onPress={() => arquivarTreino(item.id)}
+            <TouchableOpacity
+              style={styles.btnArquivar}
+              activeOpacity={0.75}
+              onPress={() => arquivarTreino(item.id, nomeFicha)}
             >
               <Feather name="archive" size={14} color={MATCH_COLORS.textMuted} />
               <Text style={styles.btnArquivarText}>Arquivar</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={styles.btnDeletar} 
-              activeOpacity={0.6}
-              onPress={() => deletarTreino(item.id)}
+            <TouchableOpacity
+              style={styles.btnDeletar}
+              activeOpacity={0.75}
+              onPress={() => deletarTreino(item.id, nomeFicha)}
             >
-              <Feather name="trash-2" size={16} color={MATCH_COLORS.danger} />
+              <Feather name="trash-2" size={15} color={MATCH_COLORS.danger} />
             </TouchableOpacity>
           </View>
         </View>
@@ -196,20 +225,21 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" {...({ translucent: true } as any)} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: MATCH_COLORS.surfaceDark }]} />
+      <StatusBar barStyle="light-content" />
 
-      <BlurView intensity={Platform.OS === "ios" ? 40 : 100} tint="dark" style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
-          <Feather name="arrow-left" size={22} color={MATCH_COLORS.text} />
+      <BlurView intensity={Platform.OS === "ios" ? 45 : 100} tint="dark" style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} activeOpacity={0.8}>
+          <Feather name="arrow-left" size={21} color={MATCH_COLORS.text} />
         </TouchableOpacity>
-        
+
         <View style={styles.headerTextCenter}>
           <Text style={styles.headerSubtitle}>GERENCIAR ALUNO</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>{alunoNome}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            {alunoNome}
+          </Text>
         </View>
-        
-        <View style={{ width: scale(40) }} /> 
+
+        <View style={{ width: scale(40) }} />
       </BlurView>
 
       {loading && !refreshing ? (
@@ -234,7 +264,7 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIconBg}>
-                <MaterialCommunityIcons name="text-box-remove-outline" size={38} color={MATCH_COLORS.textDim} />
+                <MaterialCommunityIcons name="text-box-remove-outline" size={36} color={MATCH_COLORS.textDim} />
               </View>
               <Text style={styles.emptyTitle}>Nenhuma Ficha Ativa</Text>
               <Text style={styles.emptyText}>
@@ -246,61 +276,173 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
       )}
 
       <View style={styles.floatingContainer}>
-        <TouchableOpacity 
-          style={styles.btnPrimary} 
+        <TouchableOpacity
+          style={styles.btnNeonGhost}
           onPress={() => navigation.navigate("WorkoutCreator", { alunoId, alunoNome })}
-          activeOpacity={0.85}
+          activeOpacity={0.84}
         >
-          <LinearGradient
-            colors={[MATCH_COLORS.primary, '#E64900']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.btnGradient}
-          >
-            <Feather name="plus" size={22} color="#000" />
-            <Text style={styles.btnPrimaryText}>CRIAR NOVA FICHA</Text>
-          </LinearGradient>
+          <Feather name="plus" size={20} color={MATCH_COLORS.primary} />
+          <Text style={styles.btnNeonGhostText}>CRIAR NOVA FICHA</Text>
         </TouchableOpacity>
       </View>
+
+      <FeedbackModal
+        visible={modal.visible}
+        variant={modal.variant}
+        kicker={modal.kicker}
+        title={modal.title}
+        message={modal.message}
+        confirmText={modal.confirmText}
+        cancelText={modal.cancelText}
+        onConfirm={modal.onConfirm || closeModal}
+        onCancel={closeModal}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: MATCH_COLORS.surfaceDark },
+  container: { flex: 1, backgroundColor: MATCH_COLORS.bg },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: scale(20), paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(50), paddingBottom: verticalScale(16), borderBottomWidth: 1, borderColor: MATCH_COLORS.border, backgroundColor: 'rgba(13, 13, 15, 0.85)' },
-  iconButton: { width: scale(40), height: scale(40), borderRadius: moderateScale(12), backgroundColor: MATCH_COLORS.surface, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: MATCH_COLORS.border },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(20),
+    paddingTop: Platform.OS === "ios" ? verticalScale(58) : verticalScale(46),
+    paddingBottom: verticalScale(16),
+    borderBottomWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.16)",
+    backgroundColor: "rgba(7, 7, 12, 0.88)",
+  },
+  iconButton: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: moderateScale(12),
+    backgroundColor: MATCH_COLORS.surfaceElevated,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: MATCH_COLORS.border,
+  },
   headerTextCenter: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: scale(10) },
-  headerSubtitle: { color: MATCH_COLORS.primary, fontSize: moderateScale(10), fontWeight: "800", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: verticalScale(2) },
-  headerTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(16), fontWeight: "800", letterSpacing: 0.5 },
-  listContent: { padding: scale(20), paddingTop: verticalScale(24), paddingBottom: verticalScale(140) },
-  
-  cardTreino: { backgroundColor: MATCH_COLORS.surface, borderRadius: moderateScale(20), padding: scale(20), marginBottom: verticalScale(16), borderWidth: 1, borderColor: MATCH_COLORS.border, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 3 },
-  cardHeader: { flexDirection: "row", alignItems: "center" },
-  iconGlowBox: { width: scale(48), height: scale(48), borderRadius: moderateScale(14), backgroundColor: MATCH_COLORS.primaryGlow, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: 'rgba(255, 81, 0, 0.3)' },
-  cardInfo: { flex: 1, marginLeft: scale(16), paddingRight: scale(10) },
-  treinoTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(16), fontWeight: "900", marginBottom: verticalScale(4), letterSpacing: 0.3 },
-  treinoObjective: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(11), fontWeight: "700", letterSpacing: 0.5 },
-  btnEditarIcon: { width: scale(32), height: scale(32), justifyContent: "center", alignItems: "flex-end" },
-  cardDivider: { height: 1, backgroundColor: MATCH_COLORS.border, marginVertical: verticalScale(16) },
-  
-  cardFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  dateWrapper: { flexDirection: "row", alignItems: "center", gap: scale(8) },
-  treinoDate: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: "600" },
-  
-  footerActions: { flexDirection: "row", gap: scale(8) },
-  btnArquivar: { flexDirection: "row", alignItems: "center", gap: scale(6), paddingHorizontal: scale(14), paddingVertical: verticalScale(8), borderRadius: moderateScale(12), backgroundColor: MATCH_COLORS.surfaceDark, borderWidth: 1, borderColor: MATCH_COLORS.border },
-  btnArquivarText: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: "700" },
-  btnDeletar: { justifyContent: "center", alignItems: "center", paddingHorizontal: scale(12), paddingVertical: verticalScale(8), borderRadius: moderateScale(12), backgroundColor: MATCH_COLORS.dangerGlow, borderWidth: 1, borderColor: 'rgba(255, 59, 48, 0.3)' },
+  headerSubtitle: {
+    color: MATCH_COLORS.primary,
+    fontSize: moderateScale(10),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 1.4,
+    marginBottom: verticalScale(2),
+  },
+  headerTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(16), fontWeight: "900", letterSpacing: 0.4 },
+  listContent: { padding: scale(20), paddingTop: verticalScale(22), paddingBottom: verticalScale(130) },
 
-  emptyState: { alignItems: "center", marginTop: verticalScale(80) },
-  emptyIconBg: { width: scale(72), height: scale(72), borderRadius: moderateScale(24), backgroundColor: MATCH_COLORS.surface, justifyContent: "center", alignItems: "center", marginBottom: verticalScale(20), borderWidth: 1, borderColor: MATCH_COLORS.borderLight },
+  cardTreino: {
+    backgroundColor: MATCH_COLORS.surface,
+    borderRadius: moderateScale(20),
+    padding: scale(18),
+    marginBottom: verticalScale(14),
+    borderWidth: 1,
+    borderColor: MATCH_COLORS.border,
+  },
+  cardHeader: { flexDirection: "row", alignItems: "center" },
+  iconGlowBox: {
+    width: scale(46),
+    height: scale(46),
+    borderRadius: moderateScale(14),
+    backgroundColor: MATCH_COLORS.primaryGlow,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.35)",
+  },
+  cardInfo: { flex: 1, marginLeft: scale(14), paddingRight: scale(8) },
+  treinoTitle: {
+    color: MATCH_COLORS.text,
+    fontSize: moderateScale(15.5),
+    fontWeight: "900",
+    marginBottom: verticalScale(3),
+  },
+  treinoObjective: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(11), fontWeight: "700", letterSpacing: 0.5 },
+  btnEditarIcon: { width: scale(28), height: scale(28), justifyContent: "center", alignItems: "flex-end" },
+  cardDivider: { height: 1, backgroundColor: MATCH_COLORS.border, marginVertical: verticalScale(14) },
+
+  cardFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  dateWrapper: { flexDirection: "row", alignItems: "center", gap: scale(7) },
+  treinoDate: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: "600" },
+
+  footerActions: { flexDirection: "row", gap: scale(8) },
+  btnArquivar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(6),
+    paddingHorizontal: scale(13),
+    paddingVertical: verticalScale(8),
+    borderRadius: moderateScale(11),
+    backgroundColor: MATCH_COLORS.surfaceElevated,
+    borderWidth: 1,
+    borderColor: MATCH_COLORS.border,
+  },
+  btnArquivarText: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: "800" },
+  btnDeletar: {
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(8),
+    borderRadius: moderateScale(11),
+    backgroundColor: MATCH_COLORS.dangerGlow,
+    borderWidth: 1.2,
+    borderColor: "rgba(255, 69, 58, 0.45)",
+  },
+
+  emptyState: { alignItems: "center", marginTop: verticalScale(75) },
+  emptyIconBg: {
+    width: scale(72),
+    height: scale(72),
+    borderRadius: moderateScale(24),
+    backgroundColor: MATCH_COLORS.surface,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: verticalScale(18),
+    borderWidth: 1,
+    borderColor: MATCH_COLORS.borderLight,
+  },
   emptyTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(18), fontWeight: "900", marginBottom: verticalScale(8) },
-  emptyText: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(14), textAlign: "center", paddingHorizontal: scale(30), lineHeight: moderateScale(22) },
-  
-  floatingContainer: { position: "absolute", bottom: Platform.OS === "ios" ? verticalScale(40) : verticalScale(30), left: scale(20), right: scale(20), shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 10 },
-  btnPrimary: { borderRadius: moderateScale(16), overflow: 'hidden' },
-  btnGradient: { flexDirection: "row", height: verticalScale(56), justifyContent: "center", alignItems: "center", gap: scale(8) },
-  btnPrimaryText: { color: "#000", fontSize: moderateScale(14), fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.8 },
+  emptyText: {
+    color: MATCH_COLORS.textMuted,
+    fontSize: moderateScale(13.5),
+    textAlign: "center",
+    paddingHorizontal: scale(26),
+    lineHeight: moderateScale(21),
+  },
+
+  floatingContainer: {
+    position: "absolute",
+    bottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(24),
+    left: scale(20),
+    right: scale(20),
+  },
+  btnNeonGhost: {
+    flexDirection: "row",
+    height: verticalScale(54),
+    borderRadius: moderateScale(16),
+    justifyContent: "center",
+    alignItems: "center",
+    gap: scale(9),
+    backgroundColor: "rgba(10, 10, 15, 0.88)",
+    borderWidth: 1.6,
+    borderColor: MATCH_COLORS.primary,
+    shadowColor: MATCH_COLORS.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.55,
+    shadowRadius: 14,
+    elevation: 10,
+  },
+  btnNeonGhostText: {
+    color: MATCH_COLORS.primary,
+    fontSize: moderateScale(13.5),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 0.9,
+  },
 });

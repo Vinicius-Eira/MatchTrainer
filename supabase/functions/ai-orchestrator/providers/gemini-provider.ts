@@ -1,50 +1,39 @@
+// @ts-nocheck
+/* eslint-disable */
 import { AIProvider, Telemetry } from "./ai-provider.ts";
+import {
+  callGeminiWithFallback,
+  GEMINI_FALLBACK_MODELS,
+  getCleanGeminiApiKey,
+} from "../../_shared/gemini.ts";
 
 export class GeminiProvider implements AIProvider {
   providerName = "GOOGLE_GEMINI";
-  modelName = "gemini-1.5-flash"; 
+  modelName = GEMINI_FALLBACK_MODELS[0].id;
 
   async generateSuggestion(systemPrompt: string, contextSnapshot: Record<string, any>) {
-    const startTime = Date.now();
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
-    
-    if (!apiKey) throw new Error("GEMINI_API_KEY não configurada no Supabase Secrets.");
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelName}:generateContent?key=${apiKey}`;
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemPrompt }]
-        },
-        contents: [{
-          role: "user",
-          parts: [{ text: JSON.stringify(contextSnapshot) }]
-        }],
-        generationConfig: {
-          responseMimeType: "application/json",
-        }
-      })
+    const aiResult = await callGeminiWithFallback({
+      tag: "ai-orchestrator-provider",
+      apiKey: getCleanGeminiApiKey(),
+      systemInstruction: systemPrompt,
+      parts: [{ text: JSON.stringify(contextSnapshot) }],
+      expectJson: true,
+      maxOutputTokens: 1500,
+      timeoutMs: 25000,
     });
 
-    if (!response.ok) {
-      throw new Error(`Erro na API Gemini: ${await response.text()}`);
-    }
+    this.modelName = aiResult.model;
 
-    const data = await response.json();
-    const latencyMs = Date.now() - startTime;
-    
-    const tokensInput = data.usageMetadata?.promptTokenCount || 0;
-    const tokensOutput = data.usageMetadata?.candidatesTokenCount || 0;
-    const costUsd = 0; 
-
-    const jsonString = data.candidates[0].content.parts[0].text;
+    const telemetry: Telemetry = {
+      tokensInput: aiResult.tokensInput,
+      tokensOutput: aiResult.tokensOutput,
+      costUsd: 0,
+      latencyMs: aiResult.totalDurationMs,
+    };
 
     return {
-      suggestion: JSON.parse(jsonString),
-      telemetry: { tokensInput, tokensOutput, costUsd, latencyMs }
+      suggestion: aiResult.parsedJson,
+      telemetry,
     };
   }
 }
