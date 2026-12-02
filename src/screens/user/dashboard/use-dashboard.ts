@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Linking } from "react-native";
+import { Linking } from "react-native";
 import { supabase } from "../../../services/supabase";
 import { DiaSemana, Modality } from "./constants";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+
+export interface DashboardFeedbackState {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  loading?: boolean;
+  actionKey?: string;
+}
 
 export type StatusTreinoDia = 'disponivel' | 'descanso' | 'fim_ciclo' | 'sem_programa';
 
@@ -390,10 +402,46 @@ export function useDashboard(navigation: any, conexaoId: string) {
     if (!saindoConta) setModalLogoutVisivel(false);
   };
 
+  const [feedbackModal, setFeedbackModal] = useState<DashboardFeedbackState>({
+    visible: false, variant: "warning", title: "", message: "",
+  });
+
+  const showFeedback = (
+    variant: FeedbackModalVariant, title: string, message: string,
+    opts?: { confirmText?: string; cancelText?: string; actionKey?: string },
+  ) => {
+    setFeedbackModal({ visible: true, variant, title, message, ...opts });
+  };
+
+  const closeFeedback = () => setFeedbackModal(prev => ({ ...prev, visible: false, loading: false }));
+
+  const handleFeedbackConfirm = async () => {
+    const key = feedbackModal.actionKey;
+    if (key === "desfazerVinculo") {
+      setFeedbackModal(prev => ({ ...prev, loading: true }));
+      await supabase.from("conexoes").delete().eq("id", conexao?.id || conexaoId);
+      closeFeedback();
+      navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+      return;
+    }
+    if (key === "solicitarEncerramento") {
+      closeFeedback();
+      setTimeout(() => showFeedback("success", "Enviado!", "Seu treinador foi notificado."), 300);
+      return;
+    }
+    if (key === "bloqueio") {
+      closeFeedback();
+      irParaChat();
+      return;
+    }
+    closeFeedback();
+  };
+
   const handleWhatsApp = () => {
     const numLimpo = personal?.telefone?.replace(/\D/g, "");
-    if (!numLimpo) return Alert.alert("Aviso", "Este professor não possui WhatsApp cadastrado.");
-    Linking.openURL(`whatsapp://send?phone=55${numLimpo}&text=Olá Professor ${personal?.nome}! Estou acessando meu painel.`).catch(() => Alert.alert("Erro", "WhatsApp não instalado."));
+    if (!numLimpo) return showFeedback("warning", "Aviso", "Este professor não possui WhatsApp cadastrado.");
+    Linking.openURL(`whatsapp://send?phone=55${numLimpo}&text=Olá Professor ${personal?.nome}! Estou acessando meu painel.`)
+      .catch(() => showFeedback("danger", "Erro", "WhatsApp não instalado."));
   };
 
   const irParaChat = () => {
@@ -405,42 +453,46 @@ export function useDashboard(navigation: any, conexaoId: string) {
     });
   };
 
-  const featureBloqueada = (nome: string) => {
-    Alert.alert("Aviso", `Você precisa abrir a ficha na aba "Treinos" para visualizar.`);
+  const featureBloqueada = (_nome: string) => {
+    showFeedback("warning", "Aviso", "Você precisa abrir a ficha na aba \"Treinos\" para visualizar.");
+  };
+
+  const avisarBloqueio = () => {
+    showFeedback("danger", "Treinos Bloqueados",
+      "Seu acesso aos treinos foi temporariamente suspenso pelo seu Personal. Entre em contato pelo Chat ou WhatsApp para regularizar.",
+      { confirmText: "FALAR NO CHAT", cancelText: "Fechar", actionKey: "bloqueio" },
+    );
   };
 
   const handleAcaoEncerramento = () => {
     if (estaNoPeriodoTeste) {
-      Alert.alert("Desfazer Vínculo", "Deseja cancelar a parceria e voltar a buscar treinadores?", [
-        { text: "Não", style: "cancel" },
-        { text: "Sim, Cancelar Vínculo", style: "destructive", onPress: async () => {
-            setLoading(true);
-            await supabase.from("conexoes").delete().eq("id", conexao?.id || conexaoId);
-            navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
-          },
-        },
-      ]);
+      showFeedback("danger", "Desfazer Vínculo", "Deseja cancelar a parceria e voltar a buscar treinadores?", {
+        confirmText: "SIM, CANCELAR",
+        cancelText: "Não",
+        actionKey: "desfazerVinculo",
+      });
     } else {
-      Alert.alert("Solicitar Encerramento", "Enviar aviso ao seu professor?", [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Sim, Enviar", onPress: async () => Alert.alert("Enviado!", "Seu treinador foi notificado.") },
-      ]);
+      showFeedback("danger", "Solicitar Encerramento", "Enviar aviso ao seu professor?", {
+        confirmText: "SIM, ENVIAR",
+        cancelText: "Cancelar",
+        actionKey: "solicitarEncerramento",
+      });
     }
   };
 
   const handleEnviarAvaliacao = async () => {
-    if (notaSelecionada === 0) return Alert.alert("Atenção", "Selecione de 1 a 5 estrelas.");
+    if (notaSelecionada === 0) return showFeedback("warning", "Atenção", "Selecione de 1 a 5 estrelas.");
     setSalvandoAvaliacao(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       const payload = { personal_id: personal.id, usuario_id: user?.id, nota: notaSelecionada, comentario: comentario.trim() };
       const { error } = await supabase.from("avaliacoes").insert([payload]);
       if (error) await supabase.from("avaliacoes").update({ nota: notaSelecionada, comentario: comentario.trim() }).eq("personal_id", personal.id).eq("usuario_id", user?.id);
-      Alert.alert("Sucesso!", "Sua avaliação foi enviada.");
+      showFeedback("success", "Sucesso!", "Sua avaliação foi enviada.");
       setJaAvaliou(true);
       setModalAvaliacaoVisible(false);
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível salvar.");
+      showFeedback("danger", "Erro", "Não foi possível salvar.");
     } finally {
       setSalvandoAvaliacao(false);
     }
@@ -449,9 +501,10 @@ export function useDashboard(navigation: any, conexaoId: string) {
   return {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste, modalidade,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
-    salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta,
+    salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta, feedbackModal,
     setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
-    onRefresh, handleLogout, confirmarLogout, fecharModalLogout, handleWhatsApp, featureBloqueada, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
+    onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
+    handleWhatsApp, featureBloqueada, avisarBloqueio, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
     verPerfilPersonal: () => navigation.navigate("PersonalPublicProfile", { personalId: personal?.id, fromDashboard: true }),
     irParaMeuPerfil: () => navigation.navigate("PerfilAluno"),
   };

@@ -632,49 +632,17 @@ export function PersonalDashboard({ navigation }: any) {
         onConfirm={deleteAccount.closeError}
       />
 
-      <Modal
+      <FeedbackModal
         visible={Boolean(modalSairVisivel)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setModalSairVisivel(false)}
-      >
-        <View style={styles.logoutOverlay}>
-          <View style={styles.logoutCard}>
-            <View style={styles.logoutIconOuter}>
-              <Ionicons name="log-out-outline" size={30} color="#FF3B30" />
-            </View>
-            <Text style={styles.logoutTitle}>Sair do painel?</Text>
-            <Text style={styles.logoutSub}>
-              Você precisará fazer login novamente para gerenciar seus alunos e propostas.
-            </Text>
-            <View style={styles.logoutRow}>
-              <TouchableOpacity
-                style={styles.logoutBtnCancel}
-                onPress={() => setModalSairVisivel(false)}
-                disabled={saindo}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.logoutBtnCancelText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.logoutBtnConfirm, saindo && { opacity: 0.6 }]}
-                onPress={confirmarLogout}
-                disabled={saindo}
-                activeOpacity={0.85}
-              >
-                {saindo ? (
-                  <ActivityIndicator size="small" color="#FF3B30" />
-                ) : (
-                  <>
-                    <Ionicons name="exit-outline" size={16} color="#FF3B30" />
-                    <Text style={styles.logoutBtnConfirmText}>Sair</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        variant="danger"
+        title="Sair do painel?"
+        message="Você precisará fazer login novamente para gerenciar seus alunos e propostas."
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={saindo}
+        onConfirm={confirmarLogout}
+        onCancel={() => setModalSairVisivel(false)}
+      />
     </View>
   );
 }

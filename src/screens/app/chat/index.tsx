@@ -50,6 +50,7 @@ export function Chat({ route, navigation }: any) {
     solicitandoParceria,
     modalLogoutVisivel,
     saindoConta,
+    feedbackModal,
   } = state;
 
   const podeVoltar = navigation.canGoBack();
@@ -407,7 +408,7 @@ export function Chat({ route, navigation }: any) {
 
       <FeedbackModal
         visible={modalLogoutVisivel}
-        variant="warning"
+        variant="danger"
         title="Sair da Conta"
         message="Deseja desconectar sua conta deste dispositivo?"
         confirmText="SAIR"
@@ -415,6 +416,14 @@ export function Chat({ route, navigation }: any) {
         loading={saindoConta}
         onConfirm={actions.confirmarLogout}
         onCancel={actions.fecharModalLogout}
+      />
+
+      <FeedbackModal
+        visible={feedbackModal.visible}
+        variant={feedbackModal.variant}
+        title={feedbackModal.title}
+        message={feedbackModal.message}
+        onConfirm={actions.closeFeedback}
       />
     </View>
   );

@@ -213,7 +213,7 @@ export function FeedPersonal({ navigation }: any) {
 
       <FeedbackModal
         visible={state.modalLogoutVisivel}
-        variant="warning"
+        variant="danger"
         title="Sair da Conta"
         message="Deseja desconectar sua conta deste dispositivo?"
         confirmText="SAIR"
