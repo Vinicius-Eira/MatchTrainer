@@ -16,7 +16,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../theme/theme";
-import { PrivacyModal } from "./Modal";
+import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
 import { usePerfilAluno } from "./usePerfilAluno";
 
