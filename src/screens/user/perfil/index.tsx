@@ -372,7 +372,7 @@ export function PerfilAluno({ navigation }: any) {
         revogandoSaude={state.revogandoSaude}
         onRevogarSaude={actions.confirmarRevogarSaude}
         onAbrirTermos={actions.abrirTermos}
-        onDeleteAccount={actions.openDeleteModal}
+        onDeleteAccount={actions.handleDeleteFromPrivacy}
       />
 
       <FeedbackModal

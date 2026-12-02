@@ -360,6 +360,10 @@ export function usePerfilAluno(navigation: any) {
         setModalPrivacidadeVisivel(false);
         navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PerfilAluno" });
       },
+      handleDeleteFromPrivacy: () => {
+        setModalPrivacidadeVisivel(false);
+        setTimeout(() => deleteAccount.openDeleteModal(), 400);
+      },
       handleSalvar,
       logout,
       fecharModalSair: () => setModalSairVisivel(false),
