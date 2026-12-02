@@ -16,7 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../../../theme/theme";
 import { scale } from "../../../../../utils/responsive";
 
-import { usePropostaAluno } from "./usePropostaAluno";
+import { usePropostaAluno } from "./use-proposta-aluno";
 import { styles } from "./styles";
 
 export function PropostaAluno({ route, navigation }: any) {

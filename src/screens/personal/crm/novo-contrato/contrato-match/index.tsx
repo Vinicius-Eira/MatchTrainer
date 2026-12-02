@@ -16,9 +16,9 @@ import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-ico
 import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
-import { ModalRevisaoIA } from "../components/ModalRevisaoIA";
+import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { anexoStyles, frequenciaList, styles, sucessoModalStyles } from "./styles";
-import { useCriarContratoMatch } from "./useContratoMatch";
+import { useCriarContratoMatch } from "./use-contrato-match";
 
 const OPCOES_MODALIDADE_ALUNO = [
   { id: "Consultoria" as const, label: "Consultoria", icon: "phone-portrait-outline" as any },

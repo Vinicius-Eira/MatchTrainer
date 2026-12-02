@@ -17,8 +17,8 @@ import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 
-import { useAdicionarAluno } from "./useAdicionarAluno";
-import { ModalRevisaoIA } from "../components/ModalRevisaoIA";
+import { useAdicionarAluno } from "./use-adicionar-aluno";
+import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { conviteModalStyles, frequenciaList, styles } from "./styles";
 
 const OPCOES_MODALIDADE_ALUNO = [

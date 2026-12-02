@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
 
-export { frequenciaList, styles } from "../AdicionarAluno/styles";
+export { frequenciaList, styles } from "../adicionar-aluno/styles";
 
 export const anexoStyles = StyleSheet.create({
   card: {
