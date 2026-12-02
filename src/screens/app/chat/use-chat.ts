@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { useFocusEffect } from "@react-navigation/native";
 import { supabase } from "../../../services/supabase";
 
@@ -163,23 +163,30 @@ export function useChat(route: any, navigation: any) {
         "🚀 Gostei da proposta! Enviei uma solicitação oficial para iniciarmos nossa parceria."
       );
     } catch (err) {
-      Alert.alert("Erro", "Não foi possível enviar a solicitação. Tente novamente.");
+      setFeedbackModal({ visible: true, variant: "danger", title: "Erro", message: "Não foi possível enviar a solicitação. Tente novamente." });
     } finally {
       setSolicitandoParceria(false);
     }
   };
 
-  const handleSairConta = () => {
-    Alert.alert("Sair da conta", "Deseja desconectar sua conta deste dispositivo?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Sair",
-        style: "destructive",
-        onPress: async () => {
-          await supabase.auth.signOut();
-        },
-      },
-    ]);
+  const [feedbackModal, setFeedbackModal] = useState<{
+    visible: boolean; variant: FeedbackModalVariant; title: string; message: string;
+  }>({ visible: false, variant: "danger", title: "", message: "" });
+
+  const closeFeedback = () => setFeedbackModal(prev => ({ ...prev, visible: false }));
+
+  const [modalLogoutVisivel, setModalLogoutVisivel] = useState(false);
+  const [saindoConta, setSaindoConta] = useState(false);
+
+  const handleSairConta = () => setModalLogoutVisivel(true);
+
+  const confirmarLogout = async () => {
+    setSaindoConta(true);
+    await supabase.auth.signOut();
+  };
+
+  const fecharModalLogout = () => {
+    if (!saindoConta) setModalLogoutVisivel(false);
   };
 
   const irParaContrato = () => {
@@ -209,6 +216,9 @@ export function useChat(route: any, navigation: any) {
       conexaoId,
       modalParceriaVisivel,
       solicitandoParceria,
+      modalLogoutVisivel,
+      saindoConta,
+      feedbackModal,
     },
     actions: {
       setTexto,
@@ -217,6 +227,9 @@ export function useChat(route: any, navigation: any) {
       handleAlunoSolicitaParceria,
       confirmarSolicitacaoParceria,
       handleSairConta,
+      confirmarLogout,
+      fecharModalLogout,
+      closeFeedback,
       irParaContrato,
       irParaPropostaAluno,
       navigation,

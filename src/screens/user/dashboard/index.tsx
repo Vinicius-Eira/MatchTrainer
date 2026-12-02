@@ -1,7 +1,8 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState, useEffect } from "react";
-import { ActivityIndicator, Alert, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { StatusBar } from "expo-status-bar";
 import { supabase } from "../../../services/supabase";
 import { CONSTANTS } from "./constants";
@@ -13,8 +14,9 @@ export function AlunoDashboard({ route, navigation }: any) {
   const {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
-    onRefresh, handleLogout, handleWhatsApp,
-    handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat
+    modalLogoutVisivel, saindoConta, feedbackModal,
+    onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
+    handleWhatsApp, avisarBloqueio, handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat
   } = useDashboard(navigation, conexaoId);
 
   const realConexaoId = conexao?.id || conexaoId;
@@ -160,16 +162,6 @@ export function AlunoDashboard({ route, navigation }: any) {
     );
   }
 
-  const avisarBloqueio = () => {
-    Alert.alert(
-      "Treinos Bloqueados",
-      "Seu acesso aos treinos foi temporariamente suspenso pelo seu Personal. Entre em contato pelo Chat ou WhatsApp para regularizar.",
-      [
-        { text: "Falar no Chat", onPress: irParaChat },
-        { text: "Fechar", style: "cancel" },
-      ]
-    );
-  };
 
   const getFinanceiroProps = () => {
     switch (financeiroInfo.status) {
@@ -671,6 +663,30 @@ export function AlunoDashboard({ route, navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={modalLogoutVisivel}
+        variant="danger"
+        title="Sair da Conta"
+        message="Deseja realmente desconectar sua conta deste dispositivo?"
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={saindoConta}
+        onConfirm={confirmarLogout}
+        onCancel={fecharModalLogout}
+      />
+
+      <FeedbackModal
+        visible={feedbackModal.visible}
+        variant={feedbackModal.variant}
+        title={feedbackModal.title}
+        message={feedbackModal.message}
+        confirmText={feedbackModal.confirmText}
+        cancelText={feedbackModal.cancelText}
+        loading={feedbackModal.loading}
+        onConfirm={handleFeedbackConfirm}
+        onCancel={feedbackModal.cancelText ? closeFeedback : undefined}
+      />
     </View>
   );
 }

@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { theme } from "../../../theme/theme";
 import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
@@ -371,6 +372,28 @@ export function PerfilAluno({ navigation }: any) {
         revogandoSaude={state.revogandoSaude}
         onRevogarSaude={actions.confirmarRevogarSaude}
         onAbrirTermos={actions.abrirTermos}
+        onDeleteAccount={actions.handleDeleteFromPrivacy}
+      />
+
+      <FeedbackModal
+        visible={state.deleteAccount.showDeleteModal}
+        variant="danger"
+        title="Excluir sua conta?"
+        message="Essa ação é permanente. Todos os seus treinos, avaliações e dados do perfil serão apagados e não poderão ser recuperados."
+        confirmText="EXCLUIR CONTA"
+        cancelText="Cancelar"
+        loading={state.deleteAccount.deletingAccount}
+        onConfirm={actions.confirmDeleteAccount}
+        onCancel={state.deleteAccount.closeDeleteModal}
+      />
+
+      <FeedbackModal
+        visible={state.deleteAccount.showError}
+        variant="danger"
+        title="Erro ao excluir conta"
+        message={state.deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
+        confirmText="Entendi"
+        onConfirm={state.deleteAccount.closeError}
       />
 
       <Modal
@@ -394,49 +417,17 @@ export function PerfilAluno({ navigation }: any) {
           </View>
         </View>
       </Modal>
-      <Modal
+      <FeedbackModal
         visible={Boolean(state.modalSairVisivel)}
-        transparent
-        animationType="fade"
-        onRequestClose={actions.fecharModalSair}
-      >
-        <View style={styles.successOverlay}>
-          <View style={styles.logoutCard}>
-            <View style={styles.logoutIconOuter}>
-              <Ionicons name="log-out-outline" size={32} color="#FF3B30" />
-            </View>
-            <Text style={styles.successTitle}>Sair da sua conta?</Text>
-            <Text style={styles.successSub}>
-              Você precisará fazer login novamente para acompanhar seus treinos e matches.
-            </Text>
-            <View style={styles.logoutActionsRow}>
-              <TouchableOpacity
-                style={styles.logoutBtnCancel}
-                onPress={actions.fecharModalSair}
-                disabled={state.saindo}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.logoutBtnCancelText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.logoutBtnConfirm, state.saindo && { opacity: 0.6 }]}
-                onPress={actions.confirmarLogout}
-                disabled={state.saindo}
-                activeOpacity={0.85}
-              >
-                {state.saindo ? (
-                  <ActivityIndicator size="small" color="#FF3B30" />
-                ) : (
-                  <>
-                    <Ionicons name="exit-outline" size={16} color="#FF3B30" />
-                    <Text style={styles.logoutBtnConfirmText}>Sair</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        variant="danger"
+        title="Sair da sua conta?"
+        message="Você precisará fazer login novamente para acompanhar seus treinos e matches."
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={state.saindo}
+        onConfirm={actions.confirmarLogout}
+        onCancel={actions.fecharModalSair}
+      />
     </KeyboardAvoidingView>
   );
 }

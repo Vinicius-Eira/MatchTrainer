@@ -219,7 +219,6 @@ export async function callGeminiWithFallback<T = any>(
     const inicio = Date.now();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.id}:generateContent`;
 
-    // Familia Gemini 3.x: nao enviar temperature, topP ou topK.
     const generationConfig: Record<string, unknown> = {};
     if (expectJson) {
       generationConfig.responseMimeType = "application/json";
@@ -364,14 +363,11 @@ export async function callGeminiWithFallback<T = any>(
     }
   };
 
-  // Rodada 1: percorre toda a fila de fallback imediatamente em caso de 503/429/timeout.
   for (let i = 0; i < models.length; i++) {
     const result = await tryModel(models[i], `fila ${i + 1}/${models.length}`);
     if (result) return result;
   }
 
-  // Rodada de recuperacao: se toda a fila falhou rapidamente com erro transitorio (503/429/rede),
-  // aplica 1 retry curto com backoff de 1.5s no modelo lite mais rapido.
   const elapsed = Date.now() - totalStart;
   const shouldDoBackoffRetry =
     lastRetryable &&

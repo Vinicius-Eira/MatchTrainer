@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../services/supabase";
+import { useDeleteAccount } from "../../../../hooks/use-delete-account";
 import { useOnboarding } from "../../../../hooks/use-onboarding";
 
 export function useDashboard(navigation: any) {
   const onboarding = useOnboarding();
+  const deleteAccount = useDeleteAccount();
 
   const [insightsReais] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -390,5 +392,8 @@ export function useDashboard(navigation: any) {
     handleLogout,
     confirmarLogout,
     getListaAtiva,
+    deleteAccount,
+    abrirTermos: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalDashboard" }),
+    confirmDeleteAccount: () => deleteAccount.confirmDeleteAccount(navigation),
   };
 }

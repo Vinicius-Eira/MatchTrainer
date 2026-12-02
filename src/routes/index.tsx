@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Alert } from "react-native";
+import React, { useEffect, useState } from "react";
+import { FeedbackModal } from "../components/ui/feedback-modal";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import * as Linking from "expo-linking";
 import { supabase } from "../services/supabase";
@@ -8,6 +8,8 @@ import { AppRoutes } from "./app-routes";
 export const navigationRef = createNavigationContainerRef<any>();
 
 export function Routes() {
+  const [contaAtivada, setContaAtivada] = useState(false);
+
   useEffect(() => {
     const forcarNavegacao = (telaDestino: string) => {
       const tentativa = setInterval(() => {
@@ -43,7 +45,7 @@ export function Routes() {
             if (type === "recovery") {
               forcarNavegacao("RedefinirSenha");
             } else if (type === "signup") {
-              Alert.alert("Conta Ativada! 🎉", "Sua conta foi verificada com sucesso. Vamos concluir seu perfil.");
+              setContaAtivada(true);
               forcarNavegacao("Splash");
             }
           }
@@ -77,6 +79,15 @@ export function Routes() {
   return (
     <NavigationContainer ref={navigationRef} linking={linking}>
       <AppRoutes />
+      <FeedbackModal
+        visible={contaAtivada}
+        variant="success"
+        kicker="CONTA ATIVADA"
+        title="Conta Ativada!"
+        message="Sua conta foi verificada com sucesso. Vamos concluir seu perfil."
+        confirmText="VAMOS LÁ"
+        onConfirm={() => setContaAtivada(false)}
+      />
     </NavigationContainer>
   );
 }
