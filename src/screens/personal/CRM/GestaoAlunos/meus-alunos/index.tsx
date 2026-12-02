@@ -15,7 +15,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
-import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./useMeusAlunos";
+import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
 
 interface MeusAlunosProps {

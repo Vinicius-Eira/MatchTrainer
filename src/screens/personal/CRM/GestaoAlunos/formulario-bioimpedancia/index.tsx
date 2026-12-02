@@ -16,9 +16,9 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { NivelConfiancaCampo } from "../../../../../domain/avaliacaoFisica/types";
 import { theme } from "../../../../../theme/theme";
-import { BioModals } from "./components/Modal";
+import { BioModals } from "./components/modal";
 import { styles } from "./styles";
-import { useBioimpedancia } from "./useBioimpedancia";
+import { useBioimpedancia } from "./use-bioimpedancia";
 
 const getBadgeConfianca = (nivel?: NivelConfiancaCampo) => {
   if (!nivel || nivel === "ausente") return null;

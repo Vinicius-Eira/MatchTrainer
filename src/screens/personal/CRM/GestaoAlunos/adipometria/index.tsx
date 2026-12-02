@@ -18,7 +18,7 @@ import { BlurView } from "expo-blur";
 import { formatarNumeroBR } from "../../../../../domain/avaliacaoFisica/calculations";
 import { theme } from "../../../../../theme/theme";
 import { styles } from "./styles";
-import { OBJETIVOS_AVALIACAO, useAdipometria } from "./useAdipometria";
+import { OBJETIVOS_AVALIACAO, useAdipometria } from "./use-adipometria";
 
 const CampoMedida = ({
   label,

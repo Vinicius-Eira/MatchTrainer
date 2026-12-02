@@ -15,7 +15,7 @@ import { BlurView } from "expo-blur";
 import { formatarNumeroBR } from "../../../../../domain/avaliacaoFisica/calculations";
 import { theme } from "../../../../../theme/theme";
 import { styles } from "./styles";
-import { useImportarCsv } from "./useImportarCsv";
+import { useImportarCsv } from "./use-importar-csv";
 
 export function ImportarAvaliacaoCsv({ route, navigation }: any) {
   const v = useImportarCsv(route, navigation);

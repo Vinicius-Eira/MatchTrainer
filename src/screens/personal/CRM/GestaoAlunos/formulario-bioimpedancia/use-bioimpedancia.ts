@@ -9,7 +9,7 @@ import {
     removerArquivoBioStorage,
 } from "../../../../../services/biopedancia/bioimpedanciaIA";
 import { supabase } from "../../../../../services/supabase";
-import { BioFeedbackState, BioFeedbackTipo } from "./components/Modal";
+import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
 
 function parseNumeroOpcional(valor: string, nomeCampo: string): number | null {
   const limpo = valor.trim().replace(",", ".");
