@@ -374,16 +374,20 @@ export function useDashboard(navigation: any, conexaoId: string) {
     setRefreshing(false);
   }, [conexaoId]);
 
-  const handleLogout = async () => {
-    Alert.alert("Sair da Conta", "Deseja realmente sair do aplicativo?", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Sair", style: "destructive", onPress: async () => {
-          setLoading(true);
-          await supabase.auth.signOut();
-          navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
-        },
-      },
-    ]);
+  const [modalLogoutVisivel, setModalLogoutVisivel] = useState(false);
+  const [saindoConta, setSaindoConta] = useState(false);
+
+  const handleLogout = () => setModalLogoutVisivel(true);
+
+  const confirmarLogout = async () => {
+    setSaindoConta(true);
+    await supabase.auth.signOut();
+    setModalLogoutVisivel(false);
+    navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+  };
+
+  const fecharModalLogout = () => {
+    if (!saindoConta) setModalLogoutVisivel(false);
   };
 
   const handleWhatsApp = () => {
@@ -445,8 +449,9 @@ export function useDashboard(navigation: any, conexaoId: string) {
   return {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste, modalidade,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
-    salvandoAvaliacao, jaAvaliou, financeiroInfo, setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
-    onRefresh, handleLogout, handleWhatsApp, featureBloqueada, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
+    salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta,
+    setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
+    onRefresh, handleLogout, confirmarLogout, fecharModalLogout, handleWhatsApp, featureBloqueada, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
     verPerfilPersonal: () => navigation.navigate("PersonalPublicProfile", { personalId: personal?.id, fromDashboard: true }),
     irParaMeuPerfil: () => navigation.navigate("PerfilAluno"),
   };

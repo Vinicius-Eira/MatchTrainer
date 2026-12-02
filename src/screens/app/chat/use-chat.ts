@@ -169,17 +169,18 @@ export function useChat(route: any, navigation: any) {
     }
   };
 
-  const handleSairConta = () => {
-    Alert.alert("Sair da conta", "Deseja desconectar sua conta deste dispositivo?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Sair",
-        style: "destructive",
-        onPress: async () => {
-          await supabase.auth.signOut();
-        },
-      },
-    ]);
+  const [modalLogoutVisivel, setModalLogoutVisivel] = useState(false);
+  const [saindoConta, setSaindoConta] = useState(false);
+
+  const handleSairConta = () => setModalLogoutVisivel(true);
+
+  const confirmarLogout = async () => {
+    setSaindoConta(true);
+    await supabase.auth.signOut();
+  };
+
+  const fecharModalLogout = () => {
+    if (!saindoConta) setModalLogoutVisivel(false);
   };
 
   const irParaContrato = () => {
@@ -209,6 +210,8 @@ export function useChat(route: any, navigation: any) {
       conexaoId,
       modalParceriaVisivel,
       solicitandoParceria,
+      modalLogoutVisivel,
+      saindoConta,
     },
     actions: {
       setTexto,
@@ -217,6 +220,8 @@ export function useChat(route: any, navigation: any) {
       handleAlunoSolicitaParceria,
       confirmarSolicitacaoParceria,
       handleSairConta,
+      confirmarLogout,
+      fecharModalLogout,
       irParaContrato,
       irParaPropostaAluno,
       navigation,

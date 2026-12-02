@@ -18,6 +18,7 @@ import { MatchCard } from "@/src/components/feed/match-card";
 import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
 import { styles } from "./styles";
 import { useFeedPersonal } from "./use-feed-personal";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
 const FALLBACK_AVATAR = "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600";
 
@@ -209,6 +210,18 @@ export function FeedPersonal({ navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={state.modalLogoutVisivel}
+        variant="warning"
+        title="Sair da Conta"
+        message="Deseja desconectar sua conta deste dispositivo?"
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={state.saindoConta}
+        onConfirm={actions.confirmarLogout}
+        onCancel={actions.fecharModalLogout}
+      />
     </View>
   );
 }

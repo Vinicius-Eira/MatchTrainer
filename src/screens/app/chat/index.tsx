@@ -17,6 +17,7 @@ import { BlurView } from "expo-blur";
 import { useChat } from "./use-chat";
 import { styles, parceriaModalStyles } from "./styles";
 import { theme } from "../../../theme/theme";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
 const formatarHora = (dataString: string) => {
   const data = new Date(dataString);
@@ -47,6 +48,8 @@ export function Chat({ route, navigation }: any) {
     tipoUsuarioLogado,
     modalParceriaVisivel,
     solicitandoParceria,
+    modalLogoutVisivel,
+    saindoConta,
   } = state;
 
   const podeVoltar = navigation.canGoBack();
@@ -401,6 +404,18 @@ export function Chat({ route, navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={modalLogoutVisivel}
+        variant="warning"
+        title="Sair da Conta"
+        message="Deseja desconectar sua conta deste dispositivo?"
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={saindoConta}
+        onConfirm={actions.confirmarLogout}
+        onCancel={actions.fecharModalLogout}
+      />
     </View>
   );
 }

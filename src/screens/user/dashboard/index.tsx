@@ -2,6 +2,7 @@ import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState, useEffect } from "react";
 import { ActivityIndicator, Alert, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { StatusBar } from "expo-status-bar";
 import { supabase } from "../../../services/supabase";
 import { CONSTANTS } from "./constants";
@@ -13,7 +14,8 @@ export function AlunoDashboard({ route, navigation }: any) {
   const {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
-    onRefresh, handleLogout, handleWhatsApp,
+    modalLogoutVisivel, saindoConta,
+    onRefresh, handleLogout, confirmarLogout, fecharModalLogout, handleWhatsApp,
     handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat
   } = useDashboard(navigation, conexaoId);
 
@@ -671,6 +673,18 @@ export function AlunoDashboard({ route, navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={modalLogoutVisivel}
+        variant="warning"
+        title="Sair da Conta"
+        message="Deseja realmente desconectar sua conta deste dispositivo?"
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={saindoConta}
+        onConfirm={confirmarLogout}
+        onCancel={fecharModalLogout}
+      />
     </View>
   );
 }

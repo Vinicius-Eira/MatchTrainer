@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
 import { supabase } from "../../../services/supabase";
@@ -19,6 +18,9 @@ export function useFeedPersonal(navigation: any) {
 
   const [modalNovaPropostaVisivel, setModalNovaPropostaVisivel] = useState(false);
   const [dadosNovaProposta, setDadosNovaProposta] = useState<any>(null);
+
+  const [modalLogoutVisivel, setModalLogoutVisivel] = useState(false);
+  const [saindoConta, setSaindoConta] = useState(false);
 
   const radarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -133,6 +135,8 @@ export function useFeedPersonal(navigation: any) {
       currentIndex,
       modalNovaPropostaVisivel,
       dadosNovaProposta,
+      modalLogoutVisivel,
+      saindoConta,
     },
     actions: {
       onRefresh: () => {
@@ -152,19 +156,15 @@ export function useFeedPersonal(navigation: any) {
       abrirAjustarPreferencias: () => {
         navigation.navigate("AlunoSetup");
       },
-      handleLogout: async () => {
-        Alert.alert("Sair", "Deseja desconectar sua conta?", [
-          { text: "Cancelar", style: "cancel" },
-          {
-            text: "Sair",
-            style: "destructive",
-            onPress: async () => {
-              setLoading(true);
-              await supabase.auth.signOut();
-              navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
-            },
-          },
-        ]);
+      handleLogout: () => setModalLogoutVisivel(true),
+      confirmarLogout: async () => {
+        setSaindoConta(true);
+        await supabase.auth.signOut();
+        setModalLogoutVisivel(false);
+        navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+      },
+      fecharModalLogout: () => {
+        if (!saindoConta) setModalLogoutVisivel(false);
       },
       abrirDetalhesMatch: (p: PersonalMatchItem) => {
         setMatchSelecionado(p);
