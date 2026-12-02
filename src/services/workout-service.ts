@@ -1,5 +1,5 @@
 import { supabase } from './supabase'; 
-import { DraftWeek } from '../store/useWorkoutCreatorStore';
+import { DraftWeek } from '../store/use-workout-creator-store';
 
 export class WorkoutService {
 

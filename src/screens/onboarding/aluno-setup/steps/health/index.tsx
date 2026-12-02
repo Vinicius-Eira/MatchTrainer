@@ -10,7 +10,7 @@ import {
   SUB_ESPORTE,
   SUB_LESAO,
   SUB_SAUDE,
-} from "../../../../../shared/matchSchema";
+} from "../../../../../shared/match-schema";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";
 import { ChipsSelector, OptionGrid } from "../form-controls";

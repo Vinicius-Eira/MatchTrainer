@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Alert } from 'react-native';
 import { supabase } from '../../../../../services/supabase';
 import * as Crypto from 'expo-crypto';
-import { useCommandQueue } from '../../../../../store/useCommandQueue'; 
+import { useCommandQueue } from '../../../../../store/use-command-queue'; 
 
 type CopilotState = 'IDLE' | 'PROCESSING' | 'READY' | 'ERROR';
 

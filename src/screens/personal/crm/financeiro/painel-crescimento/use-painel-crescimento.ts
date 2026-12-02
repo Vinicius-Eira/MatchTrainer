@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Alert, Share } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
-import { useOnboarding } from "../../../../../hooks/useOnboarding";
+import { useOnboarding } from "../../../../../hooks/use-onboarding";
 import { supabase } from "../../../../../services/supabase";
 
 export type AbaBusiness = "negocio" | "marca" | "aquisicao";

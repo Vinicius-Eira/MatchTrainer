@@ -93,7 +93,7 @@ export function SplashScreen({ navigation }: any) {
       <StatusBar barStyle="light-content" translucent />
       
       <Image
-        source={require("../../assets/images/MatchTrainer_logo.png")} 
+        source={require("../../assets/images/match-trainer-logo.png")} 
         style={styles.logoImage}
         resizeMode="contain"
       />

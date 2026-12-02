@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
-import { ALUNO_STEP_TITLES } from "../../../shared/matchSchema";
+import { ALUNO_STEP_TITLES } from "../../../shared/match-schema";
 import { theme } from "../../../theme/theme";
 import { Profile } from "./steps/health/profile";
 import { Logistics } from "./steps/logistics";

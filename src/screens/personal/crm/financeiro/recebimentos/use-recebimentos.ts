@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Linking } from "react-native";
 import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
-import { useOnboarding } from "../../../../../hooks/useOnboarding";
+import { useOnboarding } from "../../../../../hooks/use-onboarding";
 import { supabase } from "../../../../../services/supabase";
 import { MESES_NOME, PdfPreset, StatusFiltro } from "./constants";
 import {

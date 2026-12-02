@@ -4,7 +4,7 @@ import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image'; 
 import { useVideoPlayer, VideoView } from 'expo-video'; 
-import { useWorkoutCreatorStore } from '../../../store/useWorkoutCreatorStore';
+import { useWorkoutCreatorStore } from '../../../store/use-workout-creator-store';
 import { ExerciseService } from '../../../services/exercise-service'; 
 import { styles } from './styles';
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../../services/lgpd/lgpd-service";
 import { supabase } from "../../../../services/supabase";
-import { possuiDadosSaudeSensiveis, SUB_SAUDE_SENSIVEIS } from "../../../../shared/matchSchema";
+import { possuiDadosSaudeSensiveis, SUB_SAUDE_SENSIVEIS } from "../../../../shared/match-schema";
 
 export function useRaioXTreino(navigation: any) {
   const [loading, setLoading] = useState(true);

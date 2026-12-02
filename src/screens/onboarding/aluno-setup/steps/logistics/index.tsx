@@ -7,7 +7,7 @@ import {
   OPCOES_LOCAL_TREINO,
   OPCOES_MODALIDADE_ALUNO,
   OPCOES_TURNO_TREINO,
-} from "../../../../../shared/matchSchema";
+} from "../../../../../shared/match-schema";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";
 import { OptionGrid } from "../form-controls";

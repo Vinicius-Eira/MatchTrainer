@@ -11,7 +11,7 @@ import {
   possuiDadosSaudeSensiveis,
   SUB_SAUDE_SENSIVEIS,
   validarDataNascimentoBr,
-} from "../../../shared/matchSchema";
+} from "../../../shared/match-schema";
 
 const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

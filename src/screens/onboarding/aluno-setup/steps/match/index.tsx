@@ -7,7 +7,7 @@ import {
   OPCOES_COBRANCA_ALUNO,
   OPCOES_ESTILO_COMUNICACAO,
   OPCOES_VALORES_TREINADOR,
-} from "../../../../../shared/matchSchema";
+} from "../../../../../shared/match-schema";
 import { theme } from "../../../../../theme/theme";
 import { verticalScale } from "../../../../../utils/responsive";
 import { styles } from "../../styles";

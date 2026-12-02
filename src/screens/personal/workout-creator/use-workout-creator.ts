@@ -3,7 +3,7 @@ import type { AITrainingParams } from "../../../components/ai/ai-generator-modal
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/workout-service";
-import { useWorkoutCreatorStore } from "../../../store/useWorkoutCreatorStore";
+import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
 
 interface FeedbackState {
   visible: boolean;

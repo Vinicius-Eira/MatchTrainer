@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { OpcaoMatch } from "../../../../shared/matchSchema";
+import { OpcaoMatch } from "../../../../shared/match-schema";
 import { theme } from "../../../../theme/theme";
 import { moderateScale } from "../../../../utils/responsive";
 import { styles } from "../styles";

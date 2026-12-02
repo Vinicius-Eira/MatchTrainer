@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../services/supabase";
-import { useOnboarding } from "../../../../hooks/useOnboarding";
+import { useOnboarding } from "../../../../hooks/use-onboarding";
 
 export function useDashboard(navigation: any) {
   const onboarding = useOnboarding();

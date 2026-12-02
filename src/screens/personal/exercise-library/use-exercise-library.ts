@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Alert } from 'react-native'; 
 import { exerciseRepository } from '../../../../src/data/repositories/exercise-repository';
 import { Exercise } from '../../../../src/domain/entities/exercise';
-import { useWorkoutCreatorStore } from '../../../../src/store/useWorkoutCreatorStore';
+import { useWorkoutCreatorStore } from '../../../../src/store/use-workout-creator-store';
 
 export const MATCH_COLORS = { primary: '#FF5100', primaryGlow: 'rgba(255, 81, 0, 0.15)', surfaceDark: '#050505', surfaceCard: '#0A0A0C', borderLight: '#1A1A20', borderNeon: 'rgba(255, 81, 0, 0.4)', text: '#FAFAFA', textMuted: '#A1A1AA', textDim: '#71717A' };
 export const MUSCLE_FILTERS = ['Todos', 'Peito', 'Costas', 'Pernas', 'Ombros', 'Tríceps', 'Bíceps', 'CORE'];

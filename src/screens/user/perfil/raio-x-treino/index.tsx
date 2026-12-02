@@ -33,7 +33,7 @@ import {
   SUB_ESPORTE,
   SUB_LESAO,
   SUB_SAUDE,
-} from "../../../../shared/matchSchema";
+} from "../../../../shared/match-schema";
 import { theme } from "../../../../theme/theme";
 import { scale } from "../../../../utils/responsive";
 import { styles } from "./styles";

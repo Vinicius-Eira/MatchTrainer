@@ -1,6 +1,6 @@
 import NetInfo from '@react-native-community/netinfo';
 import { supabase } from '../services/supabase'; 
-import { useCommandQueue } from '../store/useCommandQueue';
+import { useCommandQueue } from '../store/use-command-queue';
 import { CommandAck } from '../types/commands';
 
 const MAX_RETRIES = 5;
