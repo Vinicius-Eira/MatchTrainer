@@ -9,6 +9,7 @@ import {
   RegistroConsentimento,
   revogarConsentimentoSaudeLGPD,
 } from "../../../services/lgpd/lgpd-service";
+import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import { supabase } from "../../../services/supabase";
 
 function validarDataBr(dataStr: string): string | null {
@@ -21,6 +22,7 @@ function validarDataBr(dataStr: string): string | null {
 }
 
 export function usePerfilAluno(navigation: any) {
+  const deleteAccount = useDeleteAccount();
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [modalSucessoVisivel, setModalSucessoVisivel] = useState(false);
@@ -330,7 +332,8 @@ export function usePerfilAluno(navigation: any) {
       consentimentos,
       personalsComAcesso,
       modalSairVisivel,
-      saindo
+      saindo,
+      deleteAccount,
     },
     actions: {
       setNome,
@@ -359,7 +362,10 @@ export function usePerfilAluno(navigation: any) {
       },
       handleSalvar,
       logout,
-      fecharModalSair: () => setModalSairVisivel(false), confirmarLogout
+      fecharModalSair: () => setModalSairVisivel(false),
+      confirmarLogout,
+      openDeleteModal: deleteAccount.openDeleteModal,
+      confirmDeleteAccount: () => deleteAccount.confirmDeleteAccount(navigation),
     },
   };
 }

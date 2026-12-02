@@ -14,6 +14,7 @@ interface PrivacyModalProps {
   revogandoSaude: boolean;
   onRevogarSaude: () => void;
   onAbrirTermos: () => void;
+  onDeleteAccount?: () => void;
 }
 
 const formatarDataHora = (iso?: string | null) => {
@@ -39,6 +40,7 @@ export function PrivacyModal({
   revogandoSaude,
   onRevogarSaude,
   onAbrirTermos,
+  onDeleteAccount,
 }: PrivacyModalProps) {
   const ultimoSaude = (consentimentos || []).find((c) => c.tipo_consentimento === "dados_saude_match");
   const dataUltimo = formatarDataHora(ultimoSaude?.aceito_em);
@@ -155,6 +157,20 @@ export function PrivacyModal({
               </View>
               <Ionicons name="chevron-forward" size={18} color="#666" />
             </TouchableOpacity>
+
+            {onDeleteAccount ? (
+              <View style={[styles.lgpdCard, { borderColor: "rgba(255, 59, 48, 0.25)", marginTop: 10 }]}>
+                <Text style={styles.lgpdCardTitle}>Zona de Perigo</Text>
+                <Text style={styles.lgpdCardText}>
+                  A exclusão da conta é permanente e remove todos os seus treinos, avaliações e dados do perfil. Essa ação
+                  não pode ser desfeita.
+                </Text>
+                <TouchableOpacity style={styles.btnRevogar} onPress={onDeleteAccount} activeOpacity={0.85}>
+                  <Ionicons name="trash-outline" size={16} color="#FF3B30" />
+                  <Text style={styles.btnRevogarText}>Excluir Minha Conta</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
           </ScrollView>
         )}
       </View>

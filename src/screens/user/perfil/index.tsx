@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { theme } from "../../../theme/theme";
 import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
@@ -371,6 +372,28 @@ export function PerfilAluno({ navigation }: any) {
         revogandoSaude={state.revogandoSaude}
         onRevogarSaude={actions.confirmarRevogarSaude}
         onAbrirTermos={actions.abrirTermos}
+        onDeleteAccount={actions.openDeleteModal}
+      />
+
+      <FeedbackModal
+        visible={state.deleteAccount.showDeleteModal}
+        variant="danger"
+        title="Excluir sua conta?"
+        message="Essa ação é permanente. Todos os seus treinos, avaliações e dados do perfil serão apagados e não poderão ser recuperados."
+        confirmText="EXCLUIR CONTA"
+        cancelText="Cancelar"
+        loading={state.deleteAccount.deletingAccount}
+        onConfirm={actions.confirmDeleteAccount}
+        onCancel={state.deleteAccount.closeDeleteModal}
+      />
+
+      <FeedbackModal
+        visible={state.deleteAccount.showError}
+        variant="danger"
+        title="Erro ao excluir conta"
+        message={state.deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
+        confirmText="Entendi"
+        onConfirm={state.deleteAccount.closeError}
       />
 
       <Modal

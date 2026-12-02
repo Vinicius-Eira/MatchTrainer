@@ -16,6 +16,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
@@ -58,6 +59,9 @@ export function PersonalDashboard({ navigation }: any) {
     handleLogout,
     confirmarLogout,
     getListaAtiva,
+    deleteAccount,
+    abrirTermos,
+    confirmDeleteAccount,
   } = useDashboard(navigation);
 
   const fotoPersonalValida =
@@ -508,6 +512,39 @@ export function PersonalDashboard({ navigation }: any) {
             </View>
           }
         />
+
+        <View style={styles.crmHeader}>
+          <View style={styles.sectionTitleRow}>
+            <View style={styles.sectionBar} />
+            <Text style={styles.sectionTitle}>Conta e Privacidade</Text>
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.fullWidthCard} activeOpacity={0.8} onPress={abrirTermos}>
+          <View style={styles.fullWidthCardIconBg}>
+            <Ionicons name="document-text-outline" size={moderateScale(22)} color="#00E676" />
+          </View>
+          <View style={styles.fullWidthCardText}>
+            <Text style={styles.fullWidthCardTitle}>Termos de Uso e Privacidade</Text>
+            <Text style={styles.fullWidthCardSubtitle}>Consulte seus direitos como titular (LGPD)</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.fullWidthCard, { borderColor: "rgba(255, 59, 48, 0.25)" }]}
+          activeOpacity={0.8}
+          onPress={deleteAccount.openDeleteModal}
+        >
+          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 59, 48, 0.14)" }]}>
+            <Ionicons name="trash-outline" size={moderateScale(22)} color="#FF3B30" />
+          </View>
+          <View style={styles.fullWidthCardText}>
+            <Text style={styles.fullWidthCardTitle}>Excluir Minha Conta</Text>
+            <Text style={styles.fullWidthCardSubtitle}>Ação permanente e irreversível</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
+        </TouchableOpacity>
       </ScrollView>
 
       <Modal
@@ -573,6 +610,27 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={deleteAccount.showDeleteModal}
+        variant="danger"
+        title="Excluir sua conta?"
+        message="Essa ação é permanente. Todos os dados do seu perfil, alunos e histórico serão apagados e não poderão ser recuperados."
+        confirmText="EXCLUIR CONTA"
+        cancelText="Cancelar"
+        loading={deleteAccount.deletingAccount}
+        onConfirm={confirmDeleteAccount}
+        onCancel={deleteAccount.closeDeleteModal}
+      />
+
+      <FeedbackModal
+        visible={deleteAccount.showError}
+        variant="danger"
+        title="Erro ao excluir conta"
+        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
+        confirmText="Entendi"
+        onConfirm={deleteAccount.closeError}
+      />
 
       <Modal
         visible={Boolean(modalSairVisivel)}
