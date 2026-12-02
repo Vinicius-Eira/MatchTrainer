@@ -8,37 +8,27 @@
     "icon": "./src/assets/images/icon.png",
     "scheme": "matchtrainer",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.vsantzz.matchtrainer",
       "infoPlist": {
         "LSApplicationQueriesSchemes": [
           "whatsapp"
         ]
       }
     },
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "transparent",
+      "translucent": true
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#050505",
         "foregroundImage": "./src/assets/images/icon.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.vsantzz.MatchTrainer",
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "data": [
-            {
-              "scheme": "whatsapp"
-            }
-          ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
-        }
-      ]
+      "package": "com.vsantzz.MatchTrainer"
     },
     "plugins": [
       "expo-router",

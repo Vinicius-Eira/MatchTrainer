@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import * as Linking from "expo-linking";
 import { supabase } from "../services/supabase";
-import { AppRoutes } from "./AppRoutes";
+import { AppRoutes } from "./app-routes";
 
 export const navigationRef = createNavigationContainerRef<any>();
 

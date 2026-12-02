@@ -11,8 +11,8 @@ import {
   obterMassaMuscularEsqueletica,
   parseDataLocalSegura,
   parseNumeroBr,
-} from "../../domain/avaliacaoFisica/calculations";
-import { AvaliacaoFisicaRecord } from "../../domain/avaliacaoFisica/types";
+} from "../../domain/avaliacao-fisica/calculations";
+import { AvaliacaoFisicaRecord } from "../../domain/avaliacao-fisica/types";
 import { theme } from "../../theme/theme";
 
 type MetricaGrafico = "peso" | "gordura" | "mme" | "massa_magra";

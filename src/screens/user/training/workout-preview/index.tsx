@@ -1,0 +1,190 @@
+import React from "react";
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, RefreshControl, Image } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { styles } from "./styles";
+import { useWorkoutPreview } from "./use-workout-preview";
+
+export function WorkoutPreview({ route, navigation }: any) {
+  const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar } = useWorkoutPreview(navigation, route);
+
+  if (loading && !refreshing) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <StatusBar style="light" />
+        <ActivityIndicator size="large" color="#FF6B00" />
+      </View>
+    );
+  }
+
+  if (!treino) return null;
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="light" />
+      
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
+          <Ionicons name="chevron-back" size={24} color="#FFF" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>VISÃO GERAL</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      <ScrollView 
+        showsVerticalScrollIndicator={false} 
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+      >
+        
+        <View style={styles.heroSection}>
+          <View style={styles.badgeTreinoHoje}>
+            <FontAwesome5 name="fire-alt" size={12} color="#FF6B00" />
+            <Text style={styles.badgeTreinoHojeText}>PREPARAÇÃO</Text>
+          </View>
+          
+          <Text style={styles.treinoTitle}>{treino.nome}</Text>
+          
+          <View style={styles.treinoObjetivoBox}>
+            <MaterialCommunityIcons name="target" size={18} color="#FF6B00" />
+            <Text style={styles.treinoObjetivo}>{treino.objetivo}</Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 107, 0, 0.1)', padding: 14, borderRadius: 12, marginTop: 8, width: '100%', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.3)' }}>
+            <Ionicons name="analytics-outline" size={20} color="#FF6B00" style={{ marginRight: 10 }} />
+            <Text style={{ color: '#FFF', fontSize: 13, flex: 1, lineHeight: 18 }}>{treino.mensagem_hype}</Text>
+          </View>
+
+          {treino.observacao_geral && (
+            <View style={styles.obsGeralBox}>
+              <Text style={styles.obsGeralText}>{treino.observacao_geral}</Text>
+            </View>
+          )}
+          
+          <View style={styles.macroStatsContainer}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.08)", "transparent"]} style={styles.macroStatsGradient} />
+            <View style={styles.macroStat}>
+              <Text style={styles.macroStatValue}>{exercicios.length}</Text>
+              <Text style={styles.macroStatLabel}>Exercícios</Text>
+            </View>
+            <View style={styles.macroStatDivider} />
+            <View style={styles.macroStat}>
+              <Text style={styles.macroStatValue}>{treino.total_series}</Text>
+              <Text style={styles.macroStatLabel}>Séries</Text>
+            </View>
+            <View style={styles.macroStatDivider} />
+            <View style={styles.macroStat}>
+              <Text style={styles.macroStatValue}>{treino.duracao}</Text>
+              <Text style={styles.macroStatLabel}>Estimado</Text>
+            </View>
+          </View>
+        </View>
+
+        <Text style={styles.sectionTitle}>Plano de Execução</Text>
+        
+        <View style={styles.listaContainer}>
+          {exercicios.map((ex: any) => {
+            const temTecnicaEspecial = ex.tecnica && ex.tecnica !== "Normal";
+
+            return (
+              <View key={ex.id} style={styles.exercicioCard}>
+                
+                <View style={styles.exercicioRow}>
+                  <View style={styles.videoContainer}>
+                    {ex.imagem_url ? (
+                      <Image source={{ uri: ex.imagem_url }} style={styles.videoThumbnail} />
+                    ) : (
+                      <View style={styles.videoPlaceholder}>
+                        <MaterialCommunityIcons name="weight-lifter" size={38} color="#444" />
+                      </View>
+                    )}
+                    <View style={styles.playOverlay}>
+                      <Ionicons name="play" size={22} color="#FFF" style={{ marginLeft: 3 }} />
+                    </View>
+                  </View>
+
+                  <View style={styles.exercicioMainInfo}>
+                    <View>
+                      <Text style={styles.exercicioNome} numberOfLines={2}>{ex.nome}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 3 }}>
+                        {ex.grupo_muscular ? (
+                          <Text style={[styles.grupoMuscularText, { marginTop: 0 }]}>{ex.grupo_muscular}</Text>
+                        ) : null}
+
+                        {temTecnicaEspecial && (
+                          <Text style={{ color: '#FF6B00', fontSize: 10.5, fontWeight: '900', textTransform: 'uppercase' }}>
+                            • {ex.tecnica}
+                          </Text>
+                        )}
+                      </View>
+                    </View>
+
+                    <View style={styles.premiumMetricsBlock}>
+                      <View style={styles.premiumMetricRow}>
+                        <Text style={styles.premiumMetricLabel}>Séries / Reps</Text>
+                        <Text style={styles.premiumMetricValue}>
+                          {ex.series} <Text style={styles.metricSubText}>×</Text> {ex.reps_alvo}
+                        </Text>
+                      </View>
+
+                      <View style={styles.premiumMetricRowHighlight}>
+                        <Text style={styles.premiumMetricLabelDestaque}>Carga Alvo</Text>
+                        <Text style={styles.premiumMetricValueDestaque}>{ex.carga_alvo || '--'}</Text>
+                      </View>
+
+                      <View style={styles.premiumMetricRow}>
+                        <Text style={styles.premiumMetricLabel}>Descanso</Text>
+                        <Text style={styles.premiumMetricValue}>
+                          {ex.descanso} <Text style={styles.metricSubText}>s</Text>
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+
+                {ex.series_historico && ex.series_historico.length > 0 && (
+                  <View style={styles.seriesHistoryBox}>
+                    <Text style={styles.seriesHistoryLabel}>ÚLTIMAS CARGAS POR SÉRIE:</Text>
+                    <View style={styles.seriesPillsRow}>
+                      {ex.series_historico.map((s: any, idx: number) => (
+                        <View key={idx} style={[styles.serieChip, s.isMax && styles.serieChipMax]}>
+                          <Text style={styles.serieChipNumber}>S{s.numero}:</Text>
+                          <Text style={[styles.serieChipValue, s.isMax && { color: '#FF6B00' }]}>
+                            {s.carga} kg
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {ex.observacao ? (
+                  <View style={styles.trainerNoteBox}>
+                    <View style={styles.trainerNoteIcon}>
+                      <Ionicons name="chatbubble-ellipses" size={16} color="#FF6B00" />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.trainerNoteTitle}>Observação do Personal</Text>
+                      <Text style={styles.trainerNoteText}>{ex.observacao}</Text>
+                    </View>
+                  </View>
+                ) : null}
+
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+
+      <View style={styles.footerFixo}>
+        <LinearGradient colors={["transparent", "rgba(5,5,5,0.9)", "#050505"]} style={styles.footerGradient} />
+        
+        <TouchableOpacity style={styles.premiumBtnStartOutline} activeOpacity={0.8} onPress={iniciarTreino}>
+          <Text style={styles.premiumBtnStartTextOutline}>COMEÇAR A SUAR</Text>
+          <Ionicons name="arrow-forward" size={18} color="#FF6B00" style={{ marginLeft: 8 }} />
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}

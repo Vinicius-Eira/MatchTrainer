@@ -1,0 +1,550 @@
+import React from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
+import DraggableFlatList, { RenderItemParams } from "react-native-draggable-flatlist";
+import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
+
+import { AIGeneratorModal } from "../../../components/ai/ai-generator-modal";
+import { DraftExerciseCard } from "../../../components/exercise/draft-exercise-card";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { styles, WC_COLORS } from "./styles";
+import { useWorkoutCreator } from "./use-workout-creator";
+
+const QUICK_OBJECTIVES = ["Hipertrofia", "Emagrecimento", "Força", "Resistência", "Mobilidade"];
+
+export function WorkoutCreator({ navigation, route }: any) {
+  const v = useWorkoutCreator(navigation, route);
+
+  const weeks = Array.isArray(v.store?.weeks) ? v.store.weeks : [];
+  const activeWeekData = weeks.find((w: any) => w.id === v.store?.activeWeekId) || weeks[0];
+  const days = Array.isArray(activeWeekData?.days) ? activeWeekData.days : [];
+  const activeDayData = days.find((d: any) => d.id === v.store?.activeDayId) || days[0];
+  const exercises = Array.isArray(activeDayData?.exercises) ? activeDayData.exercises : [];
+
+  const programNameValue = typeof v.store?.programName === "string" ? v.store.programName : "";
+  const objectiveValue = typeof v.store?.objective === "string" ? v.store.objective : "";
+
+  const headerTitle = v.isPresetMode
+    ? v.programIdToEdit
+      ? "Editar Modelo"
+      : "Novo Modelo"
+    : v.programIdToEdit
+      ? "Editar Ficha"
+      : "Nova Ficha";
+
+  const renderExerciseItem = ({ item, drag, isActive }: RenderItemParams<any>) => (
+    <DraftExerciseCard
+      dayId={v.store?.activeDayId || activeDayData?.id || ""}
+      exercise={item}
+      drag={drag}
+      isActive={isActive}
+    />
+  );
+
+  if (v.isLoading) {
+    return (
+      <View style={styles.center}>
+        <StatusBar barStyle="light-content" />
+        <ActivityIndicator size="large" color={WC_COLORS.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="light-content" />
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              disabled={v.isPublishing}
+              style={styles.backBtn}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              activeOpacity={0.8}
+            >
+              <Feather name="chevron-left" size={22} color="#FFF" />
+            </TouchableOpacity>
+
+            <View style={styles.headerCenter}>
+              <Text style={styles.headerTitle} numberOfLines={1}>
+                {headerTitle}
+              </Text>
+              <Text style={styles.headerSubtitle} numberOfLines={1}>
+                {activeWeekData?.name || "Semana 1"} • {activeDayData?.name || "Treino A"}
+              </Text>
+            </View>
+
+            <View style={styles.headerActionsRight}>
+              {v.programIdToEdit && !v.isPresetMode && (
+                <TouchableOpacity onPress={v.handleArchiveWorkout} style={styles.iconActionBtn} activeOpacity={0.8}>
+                  <Feather name="archive" size={16} color={WC_COLORS.textSecondary} />
+                </TouchableOpacity>
+              )}
+
+              {v.programIdToEdit && (
+                <TouchableOpacity onPress={v.handleDeleteWorkout} style={styles.iconActionDanger} activeOpacity={0.8}>
+                  <Feather name="trash-2" size={16} color={WC_COLORS.danger} />
+                </TouchableOpacity>
+              )}
+
+              <TouchableOpacity
+                style={[styles.publishBtn, (v.isPublishing || exercises.length === 0) && styles.publishBtnDisabled]}
+                onPress={v.handleSaveAndPublish}
+                disabled={v.isPublishing || exercises.length === 0}
+                activeOpacity={0.82}
+              >
+                {v.isPublishing ? (
+                  <ActivityIndicator size="small" color={WC_COLORS.primary} />
+                ) : (
+                  <Text style={styles.publishText}>{v.isPresetMode ? "Salvar" : "Publicar"}</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.container}>
+            <DraggableFlatList
+              data={exercises}
+              keyExtractor={(item, idx) => String(item?.id || idx)}
+              onDragEnd={({ data }) => {
+                if (v.store?.activeWeekId && v.store?.activeDayId) {
+                  v.store?.reorderExercises?.(v.store.activeWeekId, v.store.activeDayId, data);
+                }
+              }}
+              renderItem={renderExerciseItem}
+              automaticallyAdjustKeyboardInsets={true}
+              ListEmptyComponent={
+                <View style={styles.emptyExercisesCard}>
+                  <View style={styles.emptyIconCircle}>
+                    <Ionicons name="barbell-outline" size={26} color={WC_COLORS.primary} />
+                  </View>
+                  <Text style={styles.emptyTitle}>Nenhum exercício em {activeDayData?.name || "Treino A"}</Text>
+                  <Text style={styles.emptySub}>
+                    Toque no botão abaixo para montar sua sequência ou use o Copiloto IA para gerar a ficha completa.
+                  </Text>
+                </View>
+              }
+              ListHeaderComponent={
+                <View style={styles.headerBody}>
+                  {!v.isPresetMode && (
+                    <View style={styles.shortcutsRow}>
+                      <TouchableOpacity
+                        style={styles.shortcutCardAI}
+                        onPress={() => v.setIsAIModalVisible(true)}
+                        activeOpacity={0.82}
+                      >
+                        <View style={styles.shortcutIconAI}>
+                          <Ionicons name="sparkles" size={18} color={WC_COLORS.primary} />
+                        </View>
+                        <View style={styles.shortcutTextWrap}>
+                          <Text style={styles.shortcutTitleAI} numberOfLines={1}>
+                            Copiloto IA
+                          </Text>
+                          <Text style={styles.shortcutSub} numberOfLines={1}>
+                            Gerar ou ler PDF
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.shortcutCardModel}
+                        onPress={v.handleOpenImportModal}
+                        activeOpacity={0.82}
+                      >
+                        <View style={styles.shortcutIconModel}>
+                          <Feather name="download" size={17} color={WC_COLORS.textSecondary} />
+                        </View>
+                        <View style={styles.shortcutTextWrap}>
+                          <Text style={styles.shortcutTitleModel} numberOfLines={1}>
+                            Modelos
+                          </Text>
+                          <Text style={styles.shortcutSub} numberOfLines={1}>
+                            Importar pronto
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+
+                  <View style={styles.programCard}>
+                    <Text style={styles.fieldCaption}>Nome da ficha</Text>
+                    <TextInput
+                      style={styles.programTitleInput}
+                      placeholder={v.isPresetMode ? "Ex: Hipertrofia Iniciante" : "Ex: Projeto Hipertrofia"}
+                      placeholderTextColor={WC_COLORS.textDim}
+                      keyboardAppearance="dark"
+                      value={programNameValue}
+                      onChangeText={(txt) => v.store?.setProgramName?.(txt)}
+                    />
+
+                    <Text style={styles.fieldCaption}>Objetivo</Text>
+                    <View style={styles.objectiveRow}>
+                      <Feather name="target" size={15} color={WC_COLORS.primary} />
+                      <TextInput
+                        style={styles.objectiveInput}
+                        placeholder="Defina ou escolha abaixo..."
+                        placeholderTextColor={WC_COLORS.textDim}
+                        keyboardAppearance="dark"
+                        value={objectiveValue}
+                        onChangeText={(txt) => v.store?.setObjective?.(txt)}
+                      />
+                    </View>
+
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.quickTagsRow}
+                    >
+                      {QUICK_OBJECTIVES.map((obj, idx) => {
+                        const isSelected = objectiveValue.includes(obj);
+                        return (
+                          <TouchableOpacity
+                            key={idx}
+                            style={[styles.quickTag, isSelected && styles.quickTagActive]}
+                            onPress={() => v.store?.setObjective?.(obj)}
+                            activeOpacity={0.8}
+                          >
+                            <Text style={[styles.quickTagText, isSelected && styles.quickTagTextActive]}>{obj}</Text>
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+
+                  <View style={styles.scheduleCard}>
+                    <View>
+                      <View style={styles.scheduleBlockHeader}>
+                        <Text style={styles.scheduleLabel}>Semanas</Text>
+                        <Text style={styles.scheduleCount}>
+                          {weeks.length} {weeks.length === 1 ? "semana" : "semanas"}
+                        </Text>
+                      </View>
+
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.scheduleScroll}
+                      >
+                        {weeks.map((week: any) => {
+                          const isActive = v.store?.activeWeekId === week.id;
+                          return (
+                            <View key={week.id} style={[styles.weekChip, isActive && styles.weekChipActive]}>
+                              <TouchableOpacity
+                                style={styles.chipTouch}
+                                onPress={() => v.store?.setActiveWeek?.(week.id)}
+                                activeOpacity={0.8}
+                              >
+                                <Feather
+                                  name="calendar"
+                                  size={13}
+                                  color={isActive ? WC_COLORS.primary : WC_COLORS.textMuted}
+                                />
+                                <Text style={[styles.weekChipText, isActive && styles.weekChipTextActive]}>
+                                  {week.name}
+                                </Text>
+                              </TouchableOpacity>
+
+                              {isActive && weeks.length > 1 && (
+                                <TouchableOpacity
+                                  style={styles.chipRemoveBtn}
+                                  onPress={() => v.requestRemoveWeek(week.id, week.name)}
+                                  activeOpacity={0.8}
+                                >
+                                  <Feather name="x" size={11} color={WC_COLORS.danger} />
+                                </TouchableOpacity>
+                              )}
+                            </View>
+                          );
+                        })}
+
+                        <TouchableOpacity
+                          style={styles.addChipBtn}
+                          onPress={() => v.store?.addWeek?.()}
+                          activeOpacity={0.8}
+                        >
+                          <Feather name="plus" size={14} color={WC_COLORS.textMuted} />
+                          <Text style={styles.addChipText}>Semana</Text>
+                        </TouchableOpacity>
+                      </ScrollView>
+                    </View>
+
+                    {activeWeekData && (
+                      <>
+                        <View style={styles.scheduleDivider} />
+                        <View>
+                          <View style={styles.scheduleBlockHeader}>
+                            <Text style={styles.scheduleLabel}>Treinos • {activeWeekData.name}</Text>
+                            <Text style={styles.scheduleCount}>
+                              {days.length} {days.length === 1 ? "dia" : "dias"}
+                            </Text>
+                          </View>
+
+                          <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.scheduleScroll}
+                          >
+                            {days.map((day: any) => {
+                              const isActive = v.store?.activeDayId === day.id;
+                              const qtdEx = Array.isArray(day.exercises) ? day.exercises.length : 0;
+                              return (
+                                <View key={day.id} style={[styles.dayChip, isActive && styles.dayChipActive]}>
+                                  <TouchableOpacity
+                                    style={styles.chipTouch}
+                                    onPress={() => v.store?.setActiveDay?.(day.id)}
+                                    activeOpacity={0.8}
+                                  >
+                                    <MaterialCommunityIcons
+                                      name="dumbbell"
+                                      size={14}
+                                      color={isActive ? WC_COLORS.primary : WC_COLORS.textMuted}
+                                    />
+                                    <Text style={[styles.dayChipText, isActive && styles.dayChipTextActive]}>
+                                      {day.name}
+                                    </Text>
+                                    <View style={[styles.dayBadgeCount, isActive && styles.dayBadgeCountActive]}>
+                                      <Text
+                                        style={[styles.dayBadgeCountText, isActive && styles.dayBadgeCountTextActive]}
+                                      >
+                                        {qtdEx}
+                                      </Text>
+                                    </View>
+                                  </TouchableOpacity>
+
+                                  {isActive && days.length > 1 && (
+                                    <TouchableOpacity
+                                      style={styles.chipRemoveBtn}
+                                      onPress={() => v.requestRemoveDay(activeWeekData.id, day.id, day.name)}
+                                      activeOpacity={0.8}
+                                    >
+                                      <Feather name="x" size={11} color={WC_COLORS.danger} />
+                                    </TouchableOpacity>
+                                  )}
+                                </View>
+                              );
+                            })}
+
+                            <TouchableOpacity
+                              style={styles.addChipBtn}
+                              onPress={() => v.store?.addDay?.(activeWeekData.id)}
+                              activeOpacity={0.8}
+                            >
+                              <Feather name="plus" size={14} color={WC_COLORS.textMuted} />
+                              <Text style={styles.addChipText}>Treino</Text>
+                            </TouchableOpacity>
+                          </ScrollView>
+                        </View>
+                      </>
+                    )}
+                  </View>
+
+                  {activeDayData && (
+                    <View style={styles.sectionBar}>
+                      <View style={styles.sectionTitleRow}>
+                        <Text style={styles.sectionTitle}>Exercícios</Text>
+                        <View style={styles.sectionCountPill}>
+                          <Text style={styles.sectionCountText}>{exercises.length}</Text>
+                        </View>
+                      </View>
+                      {exercises.length > 1 && (
+                        <View style={styles.dragHintRow}>
+                          <Ionicons name="swap-vertical-outline" size={13} color={WC_COLORS.textDim} />
+                          <Text style={styles.dragHintText}>Segure para reordenar</Text>
+                        </View>
+                      )}
+                    </View>
+                  )}
+                </View>
+              }
+              ListFooterComponent={
+                <View style={styles.footerBody}>
+                  <TouchableOpacity
+                    style={styles.addExerciseBtn}
+                    onPress={() =>
+                      navigation.navigate("ExerciseLibrary", {
+                        isSelectionMode: true,
+                        dayId: v.store?.activeDayId || activeDayData?.id,
+                      })
+                    }
+                    activeOpacity={0.84}
+                  >
+                    <Ionicons name="add-circle-outline" size={21} color={WC_COLORS.primary} />
+                    <Text style={styles.addExerciseText}>ADICIONAR EXERCÍCIO</Text>
+                  </TouchableOpacity>
+
+                  {activeWeekData && (
+                    <View style={styles.notesCard}>
+                      <View style={styles.notesHeader}>
+                        <Ionicons name="document-text-outline" size={16} color={WC_COLORS.primary} />
+                        <Text style={styles.notesTitle}>Orientações • {activeWeekData.name}</Text>
+                      </View>
+                      <TextInput
+                        style={styles.notesInput}
+                        placeholder="Ex: Foco em progressão de carga e controle excêntrico..."
+                        placeholderTextColor={WC_COLORS.textDim}
+                        keyboardAppearance="dark"
+                        multiline
+                        textAlignVertical="top"
+                        value={activeWeekData.generalObservation || ""}
+                        onChangeText={(obs) => v.store?.setGeneralObservation?.(activeWeekData.id, obs)}
+                      />
+                    </View>
+                  )}
+                </View>
+              }
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+
+          <AIGeneratorModal
+            visible={v.isAIModalVisible}
+            onClose={() => {
+              if (!v.isGeneratingAI) {
+                v.clearAIError();
+                v.setIsAIModalVisible(false);
+              }
+            }}
+            onGenerate={v.handleGenerateAITraining}
+            isLoading={v.isGeneratingAI}
+            errorMessage={v.aiError}
+            onClearError={v.clearAIError}
+          />
+
+          <Modal
+            visible={v.isImportModalVisible}
+            animationType="slide"
+            transparent={true}
+            onRequestClose={() => v.setIsImportModalVisible(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <BlurView intensity={Platform.OS === "ios" ? 35 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              <View style={styles.modalContainer}>
+                <View style={styles.modalHeader}>
+                  <Text style={styles.modalTitle}>Importar Modelo</Text>
+                  <TouchableOpacity
+                    onPress={() => v.setIsImportModalVisible(false)}
+                    style={styles.modalCloseRedBtn}
+                    activeOpacity={0.8}
+                  >
+                    <Feather name="x" size={19} color={WC_COLORS.danger} />
+                  </TouchableOpacity>
+                </View>
+
+                {v.isFetchingPresets ? (
+                  <View style={styles.modalLoading}>
+                    <ActivityIndicator size="large" color={WC_COLORS.primary} />
+                    <Text style={styles.modalLoadingText}>Buscando modelos...</Text>
+                  </View>
+                ) : v.presetsList.length === 0 ? (
+                  <View style={styles.modalEmpty}>
+                    <Feather name="folder-minus" size={40} color={WC_COLORS.textDim} />
+                    <Text style={styles.modalEmptyText}>Nenhum modelo global encontrado.</Text>
+                  </View>
+                ) : (
+                  <FlatList
+                    data={v.presetsList}
+                    keyExtractor={(item) => item.id}
+                    showsVerticalScrollIndicator={false}
+                    renderItem={({ item }) => (
+                      <TouchableOpacity
+                        style={styles.presetCard}
+                        onPress={() => v.handleSelectPresetToImport(item.id)}
+                        activeOpacity={0.82}
+                      >
+                        <Text style={styles.presetCardTitle}>{item.name}</Text>
+                        {item.objective ? <Text style={styles.presetCardObjective}>{item.objective}</Text> : null}
+                        <View style={styles.presetCardAction}>
+                          <Text style={styles.presetCardActionText}>Usar este modelo</Text>
+                          <Feather name="arrow-right" size={15} color={WC_COLORS.primary} />
+                        </View>
+                      </TouchableOpacity>
+                    )}
+                  />
+                )}
+              </View>
+            </View>
+          </Modal>
+
+          <Modal visible={v.showSuccessModal} transparent animationType="fade">
+            <View style={styles.celebrationOverlay}>
+              <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              <View style={styles.celebrationCard}>
+                <View style={styles.celebrationIconRing}>
+                  <Ionicons name="checkmark-done" size={36} color={WC_COLORS.success} />
+                </View>
+                <Text style={styles.celebrationTitle}>
+                  {v.isPresetMode ? "Modelo Salvo!" : "Treino Publicado!"}
+                </Text>
+                <Text style={styles.celebrationSub}>
+                  {v.isPresetMode
+                    ? "Seu modelo foi salvo na biblioteca e já pode ser importado em qualquer aluno."
+                    : "A ficha foi salva com sucesso e já está disponível para o aluno no aplicativo."}
+                </Text>
+                <TouchableOpacity
+                  style={styles.celebrationBtn}
+                  onPress={() => {
+                    v.setShowSuccessModal(false);
+                    navigation.goBack();
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.celebrationBtnText}>Voltar ao Painel</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
+
+          <Modal visible={v.showAISuccessModal} transparent animationType="fade">
+            <View style={styles.celebrationOverlay}>
+              <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              <View style={styles.celebrationCard}>
+                <View style={styles.celebrationIconRing}>
+                  <MaterialCommunityIcons name="robot-excited-outline" size={38} color={WC_COLORS.success} />
+                </View>
+                <Text style={styles.celebrationTitle}>Ficha Gerada com IA!</Text>
+                <Text style={styles.celebrationSub}>
+                  A periodização foi montada com sucesso. Revise cargas, séries e observações antes de publicar.
+                </Text>
+                <TouchableOpacity
+                  style={styles.celebrationBtn}
+                  onPress={() => v.setShowAISuccessModal(false)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.celebrationBtnText}>Revisar Treino</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Modal>
+
+          <FeedbackModal
+            visible={v.feedback.visible}
+            variant={v.feedback.variant}
+            kicker={v.feedback.kicker}
+            title={v.feedback.title}
+            message={v.feedback.message}
+            confirmText={v.feedback.confirmText}
+            cancelText={v.feedback.cancelText}
+            onConfirm={v.feedback.onConfirm || v.closeFeedback}
+            onCancel={v.closeFeedback}
+          />
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </GestureHandlerRootView>
+  );
+}
