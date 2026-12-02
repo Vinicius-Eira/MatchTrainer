@@ -74,11 +74,20 @@ Nunca pule etapas. Toda tarefa técnica neste repositório segue esta ordem fixa
 
 ---
 
-## 6. Skills Disponíveis neste Repositório
+## 6. Regras de Modularização e Limite de Linhas
+
+- **Limite de linhas por arquivo:** nenhum arquivo novo ou refatorado deve ultrapassar **250 linhas** (teto máximo absoluto: 300 linhas).
+- **Padrão de pasta obrigatório:** manter sempre a separação `index.tsx` (view), `styles.ts` (estilos) e `use-<nome>.ts` (lógica/estado).
+- **Quando passar do limite:** extrair subcomponentes para uma subpasta `components/` (ex.: `components/autonomo-section.tsx`), tipos para `types.ts` ou funções puras para `helpers.ts` / `constants.ts` dentro da mesma pasta, mantendo tudo em **kebab-case**.
+- **Segundo Cérebro obrigatório:** ao concluir qualquer rodada/entrega com commit, atualizar a nota de progresso em `C:\Users\user\OneDrive\Documentos\segundo cerebro\projetos\matchtrainer\`.
+
+---
+
+## 7. Skills Disponíveis neste Repositório
 
 Carregar sob demanda conforme a tarefa:
 
 | Skill | Caminho | Quando usar |
 |---|---|---|
-| `matchtrainer-dev` | `.agents/skills/matchtrainer-dev/SKILL.md` | Arquitetar, auditar bugs, implementar features ou refatorar código seguindo o fluxo incremental (`arquitetar -> codar -> testar -> commit`) |
+| `matchtrainer-dev` | `.agents/skills/matchtrainer-dev/SKILL.md` | Arquitetar, auditar bugs, implementar features ou refatorar código seguindo o fluxo incremental (`arquitetar -> codar -> testar -> commit`). Respeitar limite de 250 linhas e padrão de pasta (seção 6). |
 | `matchtrainer-ui` | `.agents/skills/matchtrainer-ui/SKILL.md` | Criar ou ajustar telas, botões, cards, inputs, headers, modais ou migrar cores legadas seguindo o Design System oficial |
