@@ -7,7 +7,7 @@ import {
   ResumoSessaoCalculado,
 } from "../../../../../domain/trainingEngine/types";
 import { theme } from "../../../../../theme/theme";
-import { BodySide, MuscleZoneId, ZoneSummary } from "./components/MuscleHeatmapSvg";
+import { BodySide, MuscleZoneId, ZoneSummary } from "./components/muscle-heatmap-svg";
 
 export type ChartMode = "weight" | "volume";
 

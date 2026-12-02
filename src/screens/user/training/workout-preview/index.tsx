@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StatusBar,
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
-import { useWorkoutPreview } from "./useWorkoutPreview";
+import { useWorkoutPreview } from "./use-workout-preview";
 
 export function WorkoutPreview({ route, navigation }: any) {
   const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar } = useWorkoutPreview(navigation, route);

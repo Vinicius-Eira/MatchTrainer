@@ -47,12 +47,12 @@ import { PerfilAluno } from "../screens/user/perfil";
 import { RaioXTreino } from "../screens/user/perfil/raio-x-treino";
 import { Avaliar } from "../screens/user/rating/avaliar";
 import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
-import { Progress } from "../screens/user/Training/Progress";
-import { WorkoutCompletion } from "../screens/user/Training/WorkoutCompletion";
-import { WorkoutList } from "../screens/user/Training/WorkoutList";
-import { WorkoutPreview } from "../screens/user/Training/WorkoutPreview";
-import { WorkoutSession } from "../screens/user/Training/WorkoutSession";
-import { QuickWorkoutLog } from "../screens/user/Training/QuickWorkoutLog";
+import { Progress } from "../screens/user/training/progress";
+import { WorkoutCompletion } from "../screens/user/training/workout-completion";
+import { WorkoutList } from "../screens/user/training/workout-list";
+import { WorkoutPreview } from "../screens/user/training/workout-preview";
+import { WorkoutSession } from "../screens/user/training/workout-session";
+import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();

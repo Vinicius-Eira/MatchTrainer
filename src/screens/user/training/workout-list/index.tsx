@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { MATCH_COLORS, styles } from "./styles";
-import { useWorkoutList } from "./useWorkoutList";
+import { useWorkoutList } from "./use-workout-list";
 
 export function WorkoutList({ route, navigation }: any) {
   const { conexaoId } = route.params || { conexaoId: "1" };

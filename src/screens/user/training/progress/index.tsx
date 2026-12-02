@@ -12,10 +12,10 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacaoFisica/calculations";
-import { MeuCorpoAluno } from "./Body";
-import { StrengthOverview } from "./StrengthOverview";
+import { MeuCorpoAluno } from "./body";
+import { StrengthOverview } from "./strength-overview";
 import { styles } from "./styles";
-import { useProgress } from "./useProgress";
+import { useProgress } from "./use-progress";
 
 const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF" }: any) => (
   <View style={styles.bentoDesempenhoCard}>

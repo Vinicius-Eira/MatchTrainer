@@ -17,7 +17,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { PainModal } from "../../../../components/training/PainModal";
 import { styles } from "./styles";
-import { useWorkoutSession } from "./useWorkoutSession";
+import { useWorkoutSession } from "./use-workout-session";
 
 export function WorkoutSession({ route, navigation }: any) {
   const {

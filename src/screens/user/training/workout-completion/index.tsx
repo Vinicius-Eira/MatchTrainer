@@ -17,7 +17,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
-import { useFinalizacaoTreino } from "./useWorkoutCompletion";
+import { useFinalizacaoTreino } from "./use-workout-completion";
 
 export function WorkoutCompletion({ route, navigation }: any) {
   const {

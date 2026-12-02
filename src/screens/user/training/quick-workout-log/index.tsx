@@ -24,7 +24,7 @@ import {
   MUSCLE_GROUPS,
   QUICK_EXERCISES_BY_GROUP,
   useQuickWorkoutLog,
-} from "./useQuickWorkoutLog";
+} from "./use-quick-workout-log";
 
 export function QuickWorkoutLog({ route, navigation }: any) {
   const v = useQuickWorkoutLog(navigation, route);

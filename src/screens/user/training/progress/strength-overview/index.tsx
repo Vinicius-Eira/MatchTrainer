@@ -9,9 +9,9 @@ import {
   ResumoSessaoCalculado,
 } from "../../../../../domain/trainingEngine/types";
 import { theme } from "../../../../../theme/theme";
-import { MuscleHeatmapSvg } from "./components/MuscleHeatmapSvg";
+import { MuscleHeatmapSvg } from "./components/muscle-heatmap-svg";
 import { styles } from "./styles";
-import { formatKg, GOAL_PRESETS, useStrengthOverview } from "./useStrengthOverview";
+import { formatKg, GOAL_PRESETS, useStrengthOverview } from "./use-strength-overview";
 
 interface StrengthOverviewProps {
   sessions: ResumoSessaoCalculado[];
