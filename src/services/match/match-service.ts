@@ -64,6 +64,7 @@ export interface PersonalMatchItem {
   specsParsed: { objetivos: string[] };
   badgeUi: string;
   iconUi: string;
+  is_destaque?: boolean;
 }
 
 export const SCORE_MINIMO_MATCH = 85;
@@ -239,6 +240,7 @@ export async function buscarMatchesTop3(params?: {
       },
       badgeUi,
       iconUi,
+      is_destaque: Boolean(row.is_destaque),
     };
   });
 }

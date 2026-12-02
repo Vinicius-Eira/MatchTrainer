@@ -20,6 +20,7 @@ import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
+import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -545,6 +546,8 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
           <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
         </TouchableOpacity>
+
+        <AdminPlanSwitcher />
       </ScrollView>
 
       <Modal

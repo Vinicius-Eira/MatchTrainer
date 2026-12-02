@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   ScrollView,
   Text,
@@ -19,6 +18,7 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { theme } from "../../../theme/theme";
 import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
+import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
 import { usePerfilAluno } from "./use-perfil-aluno";
 
 const OPCOES_GENERO = ["Masculino", "Feminino", "Outro"];
@@ -360,6 +360,8 @@ export function PerfilAluno({ navigation }: any) {
             </>
           )}
         </TouchableOpacity>
+
+        <AdminPlanSwitcher />
       </ScrollView>
 
       <PrivacyModal
@@ -396,27 +398,14 @@ export function PerfilAluno({ navigation }: any) {
         onConfirm={state.deleteAccount.closeError}
       />
 
-      <Modal
+      <FeedbackModal
         visible={Boolean(state.modalSucessoVisivel)}
-        transparent
-        animationType="fade"
-        onRequestClose={actions.fecharModalSucesso}
-      >
-        <View style={styles.successOverlay}>
-          <View style={styles.successCard}>
-            <View style={styles.successIconOuter}>
-              <Ionicons name="checkmark-done" size={34} color="#00E676" />
-            </View>
-            <Text style={styles.successTitle}>Perfil salvo com sucesso!</Text>
-            <Text style={styles.successSub}>
-              Suas informações e localização foram atualizadas no MatchTrainer.
-            </Text>
-            <TouchableOpacity style={styles.successBtn} onPress={actions.fecharModalSucesso} activeOpacity={0.85}>
-              <Text style={styles.successBtnText}>Continuar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        variant="success"
+        title="Perfil salvo com sucesso!"
+        message="Suas informações e localização foram atualizadas no MatchTrainer."
+        confirmText="CONTINUAR"
+        onConfirm={actions.fecharModalSucesso}
+      />
       <FeedbackModal
         visible={Boolean(state.modalSairVisivel)}
         variant="danger"
