@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
 import { DestaqueStory, FormacaoItem, VitrineConfig } from "../use-personal-public-profile";
@@ -47,6 +49,10 @@ function ConteudoEditorVitrine({
   onClose,
   onSalvo,
 }: ConteudoEditorProps) {
+  const { hasFeature } = useEntitlements();
+  const vitrinePro = hasFeature("vitrine_pro");
+  const [proLockVisible, setProLockVisible] = useState(false);
+
   const [aba, setAba] = useState<AbaEditor>("identidade");
   const [salvando, setSalvando] = useState(false);
 
@@ -115,6 +121,7 @@ function ConteudoEditorVitrine({
   };
 
   const adicionarDestaque = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     if (!destTitulo.trim() || !destConteudo.trim()) {
       Alert.alert("Campos obrigatórios", "Preencha o nome da bolinha e o conteúdo do destaque.");
       return;
@@ -235,8 +242,16 @@ function ConteudoEditorVitrine({
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {aba === "identidade" && (
           <View>
-            <Text style={styles.label}>Foto de Capa</Text>
-            <TouchableOpacity style={styles.capaPreview} onPress={() => selecionarImagem("capa")} activeOpacity={0.85}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.label}>Foto de Capa</Text>
+              {!vitrinePro && (
+                <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255, 215, 0, 0.14)", borderWidth: 1, borderColor: "rgba(255, 215, 0, 0.45)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
+                  <Ionicons name="lock-closed" size={9} color="#FFD700" />
+                  <Text style={{ color: "#FFD700", fontSize: 9, fontFamily: "DMSans_700Bold", marginLeft: 3, letterSpacing: 0.5 }}>PRO</Text>
+                </View>
+              )}
+            </View>
+            <TouchableOpacity style={styles.capaPreview} onPress={() => vitrinePro ? selecionarImagem("capa") : setProLockVisible(true)} activeOpacity={0.85}>
               {capaUrl ? (
                 <Image source={{ uri: capaUrl }} style={styles.capaImg} resizeMode="cover" />
               ) : (
@@ -540,6 +555,18 @@ function ConteudoEditorVitrine({
           )}
         </TouchableOpacity>
       </View>
+
+      <FeedbackModal
+        visible={proLockVisible}
+        variant="warning"
+        kicker="RECURSO PRO"
+        title="Vitrine Completa"
+        message="Personalize sua capa, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos."
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => { setProLockVisible(false); onClose(); }}
+        onCancel={() => setProLockVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 }

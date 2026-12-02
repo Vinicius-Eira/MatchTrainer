@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { CATEGORIAS_PUBLICACAO, hexToRgba, ICONES_DESTAQUE, PALETAS_VITRINE } from "../../constants";
@@ -60,6 +61,10 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 };
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
+  const { hasFeature } = useEntitlements();
+  const vitrinePro = hasFeature("vitrine_pro");
+  const [proLockVisible, setProLockVisible] = useState(false);
+
   const [fotoParaExcluir, setFotoParaExcluir] = useState<string | null>(null);
   const [subAba, setSubAba] = useState<SubAbaVitrine>("visual");
   const [previewFullAberto, setPreviewFullAberto] = useState(false);
@@ -172,6 +177,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const handleSalvarDestaque = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     if (!destTitulo.trim() || !destConteudo.trim()) {
       actions.mostrarFeedback("warning", "Campos obrigatórios", "Preencha o título curto da bolinha e o texto que abre ao tocar.");
       return;
@@ -218,6 +224,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const abrirModalNovoPost = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     setEditandoPost(null);
     setPostUri(null);
     setPostBase64(null);
@@ -330,13 +337,14 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               <Text style={vStyles.previewBadgeLiveText}>MINI-INSTAGRAM</Text>
             </View>
             <TouchableOpacity
-              style={[vStyles.previewCoverBtn, { borderColor: accent }]}
-              onPress={actions.selecionarFotoCapa}
+              style={[vStyles.previewCoverBtn, { borderColor: vitrinePro ? accent : "#71717A" }]}
+              onPress={() => vitrinePro ? actions.selecionarFotoCapa() : setProLockVisible(true)}
               activeOpacity={0.85}
             >
-              <Ionicons name="camera-outline" size={13} color={accent} />
-              <Text style={[vStyles.previewCoverBtnText, { color: accent }]}>
-                {state.capaUrl ? "Trocar Capa" : "Add Capa"}
+              {!vitrinePro && <Ionicons name="lock-closed" size={11} color="#FFD700" style={{ marginRight: 3 }} />}
+              <Ionicons name="camera-outline" size={13} color={vitrinePro ? accent : "#71717A"} />
+              <Text style={[vStyles.previewCoverBtnText, { color: vitrinePro ? accent : "#71717A" }]}>
+                {!vitrinePro ? "PRO" : state.capaUrl ? "Trocar Capa" : "Add Capa"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -412,7 +420,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
                   <TouchableOpacity
                     key={pal.id}
                     style={[vStyles.paletteDotWrap, selecionada && { borderColor: pal.hex }]}
-                    onPress={() => actions.setCorDestaque(pal.hex)}
+                    onPress={() => vitrinePro ? actions.setCorDestaque(pal.hex) : setProLockVisible(true)}
                     activeOpacity={0.8}
                   >
                     <View style={[vStyles.paletteDot, { backgroundColor: pal.hex }]} />
@@ -1229,6 +1237,18 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         cancelText="Cancelar"
         onConfirm={handleConfirmarExclusao}
         onCancel={() => setFotoParaExcluir(null)}
+      />
+
+      <FeedbackModal
+        visible={proLockVisible}
+        variant="warning"
+        kicker="RECURSO PRO"
+        title="Vitrine Completa"
+        message="Personalize sua capa, cor, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos no Match."
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => setProLockVisible(false)}
+        onCancel={() => setProLockVisible(false)}
       />
     </View>
   );

@@ -54,6 +54,7 @@ import { WorkoutList } from "../screens/user/training/workout-list";
 import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
+import { PlanosScreen } from "../screens/billing/planos";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
@@ -165,6 +166,7 @@ export function AppRoutes() {
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
+      <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
     </RootStack.Navigator>
   );
 }

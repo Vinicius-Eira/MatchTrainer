@@ -14,6 +14,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { RecebimentosModals } from "./components/recebimentos-modals";
 import { STATUS_FILTROS, StatusFiltro } from "./constants";
 import { styles } from "./styles";
@@ -21,6 +22,7 @@ import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
   const v = useRecebimentos(navigation);
+  const { hasFeature } = useEntitlements();
 
   const exibirFiltroModalidade = v.modalidadesPersonal.length > 1;
   const listaModalidadesUi = ["Todos", "Consultoria", "Presencial"];
@@ -470,13 +472,17 @@ export function Recebimentos({ navigation }: any) {
             style={styles.fabMenuItem}
             onPress={() => {
               v.setFabAberto(false);
+              if (!hasFeature("congelar_plano")) {
+                navigation.navigate("PlanosScreen", { foco: "planos", origem: "congelar" });
+                return;
+              }
               v.setAlunoSelecionadoId(null);
               v.setBuscaAlunoCongelar("");
               v.setTextoOutroMotivo("");
               v.setModalCongelarVisivel(true);
             }}
           >
-            <Text style={styles.fabMenuText}>Congelar Plano</Text>
+            <Text style={styles.fabMenuText}>Congelar Plano{!hasFeature("congelar_plano") ? " (Elite)" : ""}</Text>
             <View style={[styles.fabMenuIcon, { backgroundColor: "#00B4D8" }]}>
               <Ionicons name="snow" size={18} color="#FFF" />
             </View>

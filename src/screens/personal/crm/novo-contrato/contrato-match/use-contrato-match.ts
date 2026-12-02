@@ -11,6 +11,7 @@ import {
     ResultadoAnaliseIA,
     uploadDocumentoContrato,
 } from "../../../../../services/contrato/contrato-documentos";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -65,6 +66,7 @@ async function carregarModalidadesPersonal() {
 }
 
 export function useCriarContratoMatch(route: any, navigation: any) {
+  const { canAddAluno } = useEntitlements();
   const { conexaoId, nomeAluno } = route?.params || {};
 
   const [modalidadesDisponiveis, setModalidadesDisponiveis] = useState<ModalidadeEfetiva[]>(["Consultoria"]);
@@ -314,6 +316,16 @@ export function useCriarContratoMatch(route: any, navigation: any) {
   };
 
   const handleEnviarProposta = async () => {
+    if (!canAddAluno()) {
+      return Alert.alert(
+        "Limite de Alunos Atingido",
+        "Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo.",
+        [
+          { text: "Cancelar", style: "cancel" },
+          { text: "VER PLANOS", onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "contrato" }) },
+        ]
+      );
+    }
     if (!conexaoId) {
       return Alert.alert("Erro", "Conexão não identificada.");
     }

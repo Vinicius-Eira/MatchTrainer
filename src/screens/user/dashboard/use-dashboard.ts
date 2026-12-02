@@ -477,6 +477,11 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       irParaChat();
       return;
     }
+    if (key === "pro_planos") {
+      closeFeedback();
+      navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard_aluno" });
+      return;
+    }
     closeFeedback();
   };
 
@@ -552,12 +557,21 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     }
   };
 
+  const showEmBreve = (nomeRecurso: string) => {
+    showFeedback(
+      "info",
+      "Em Breve",
+      `O recurso "${nomeRecurso}" está sendo finalizado e estará disponível em uma próxima atualização.`,
+      { confirmText: "ENTENDI" },
+    );
+  };
+
   const showProBloqueado = () => {
     showFeedback(
       "warning",
       "Recurso Exclusivo",
       "Este recurso faz parte do plano Aluno Pro (R $ 14,90/mês). Em breve você poderá assinar diretamente pelo app.",
-      { confirmText: "ENTENDI" },
+      { confirmText: "VER PLANOS", cancelText: "Voltar", actionKey: "pro_planos" },
     );
   };
 
@@ -569,7 +583,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
     handleWhatsApp, featureBloqueada, avisarBloqueio, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
-    mudarParaMatch, showProBloqueado,
+    mudarParaMatch, showProBloqueado, showEmBreve,
     verPerfilPersonal: () => navigation.navigate("PersonalPublicProfile", { personalId: personal?.id, fromDashboard: true }),
     irParaMeuPerfil: () => navigation.navigate("PerfilAluno"),
   };

@@ -12,6 +12,7 @@ import {
     ResultadoAnaliseIA,
     uploadDocumentoContrato,
 } from "../../../../../services/contrato/contrato-documentos";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -70,6 +71,7 @@ async function carregarRegraModalidadePersonal() {
 }
 
 export function useAdicionarAluno(route: any, navigation: any) {
+  const { canAddAluno } = useEntitlements();
   const { leadInjetado, planoAtivo } = route?.params || {};
 
   let prefs: any = {};
@@ -385,6 +387,17 @@ export function useAdicionarAluno(route: any, navigation: any) {
   };
 
   const handleAdicionarAluno = async () => {
+    if (!leadInjetado && !canAddAluno()) {
+      return Alert.alert(
+        "Limite de Alunos Atingido",
+        "Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo.",
+        [
+          { text: "Cancelar", style: "cancel" },
+          { text: "VER PLANOS", onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar" }) },
+        ]
+      );
+    }
+
     const nomeLimpo = nome.trim();
     const emailLimpo = email.trim().toLowerCase();
 

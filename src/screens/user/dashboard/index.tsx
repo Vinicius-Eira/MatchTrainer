@@ -21,7 +21,7 @@ export function AlunoDashboard({ route, navigation }: any) {
     modalLogoutVisivel, saindoConta, feedbackModal,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
     handleWhatsApp, avisarBloqueio, handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat,
-    mudarParaMatch, showProBloqueado,
+    mudarParaMatch, showProBloqueado, showEmBreve,
   } = useDashboard(navigation, conexaoId, modoAutonomo);
   const { hasFeature } = useEntitlements();
 
@@ -316,6 +316,8 @@ export function AlunoDashboard({ route, navigation }: any) {
                     showProBloqueado();
                   } else if (feat.key === "treino_livre_manual") {
                     navigation.navigate("QuickWorkoutLog");
+                  } else {
+                    showEmBreve(feat.label);
                   }
                 }}
               >
