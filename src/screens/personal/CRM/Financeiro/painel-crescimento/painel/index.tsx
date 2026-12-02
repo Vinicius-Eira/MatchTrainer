@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { InfoModalDados } from "../usePainelCrescimento";
+import { InfoModalDados } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
 interface ModaisPainelProps {

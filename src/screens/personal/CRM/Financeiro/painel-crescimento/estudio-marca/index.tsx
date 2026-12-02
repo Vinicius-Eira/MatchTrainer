@@ -15,7 +15,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import ViewShot from "react-native-view-shot";
-import { BusinessKPIs } from "../usePainelCrescimento";
+import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
 type TipoCard = "autoridade" | "depoimento" | "marco";

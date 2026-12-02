@@ -19,7 +19,7 @@ import { AlunoSetup } from "../screens/onboarding/aluno-setup";
 import { PersonalSetup } from "../screens/onboarding/personal-setup";
 import { InsightDetailScreen } from "../screens/personal/CRM/dashboard/insight-detail";
 import { PersonalDashboard } from "../screens/personal/CRM/dashboard";
-import { PainelCrescimento } from "../screens/personal/CRM/Financeiro/painelcrescimento";
+import { PainelCrescimento } from "../screens/personal/CRM/Financeiro/painel-crescimento";
 import { Recebimentos } from "../screens/personal/CRM/Financeiro/recebimentos";
 import { AnamneseBuilder } from "../screens/personal/CRM/GestaoAlunos/Anamnese";
 import { HistoricoTreinosAluno } from "../screens/personal/CRM/GestaoAlunos/HistoricoTreinosAluno";

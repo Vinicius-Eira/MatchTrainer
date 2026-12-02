@@ -11,14 +11,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { AbaAquisicaoIA } from "./AquisicaoIA";
-import { ModalEstudioMarca } from "./EstudioMarca";
-import { Marca } from "./Marca";
-import { NegocioCaixa } from "./NegocioCaixa";
-import { Painel } from "./Painel";
-import { ModalEstrategistaIA } from "./EstrategistaIA";
+import { AbaAquisicaoIA } from "./aquisicao-ia";
+import { ModalEstudioMarca } from "./estudio-marca";
+import { Marca } from "./marca";
+import { NegocioCaixa } from "./negocio-caixa";
+import { Painel } from "./painel";
+import { ModalEstrategistaIA } from "./estrategista-ia";
 import { styles } from "./styles";
-import { AbaBusiness, usePainelCrescimento } from "./usePainelCrescimento";
+import { AbaBusiness, usePainelCrescimento } from "./use-painel-crescimento";
 
 const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
   { id: "negocio", label: "Negócio", icon: "analytics-outline" },

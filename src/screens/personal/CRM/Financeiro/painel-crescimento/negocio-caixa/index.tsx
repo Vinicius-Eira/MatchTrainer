@@ -3,7 +3,7 @@ import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { BarChart } from "react-native-gifted-charts";
-import { AlunoRiscoItem, BusinessKPIs, formatarMoeda, InsightBusiness } from "../usePainelCrescimento";
+import { AlunoRiscoItem, BusinessKPIs, formatarMoeda, InsightBusiness } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
 const { width } = Dimensions.get("window");

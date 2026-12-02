@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { BusinessKPIs, formatarMoeda } from "../usePainelCrescimento";
+import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
 interface AbaAquisicaoIAProps {

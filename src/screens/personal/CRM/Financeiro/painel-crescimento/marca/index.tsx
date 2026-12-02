@@ -2,7 +2,7 @@ import React from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { BusinessKPIs } from "../usePainelCrescimento";
+import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
 interface AbaMarcaVitrineProps {
