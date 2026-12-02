@@ -9,7 +9,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { CreateCustomExerciseModal } from '../../../components/Exercise/CreateCustomExerciseModal';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { useExerciseLibrary, MATCH_COLORS, MUSCLE_FILTERS } from './useExerciseLibrary';
+import { useExerciseLibrary, MATCH_COLORS, MUSCLE_FILTERS } from './use-exercise-library';
 import { styles } from './styles';
 
 const ReprodutorVideo = ({ url }: { url: string }) => {

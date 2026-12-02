@@ -22,7 +22,7 @@ import { AIGeneratorModal } from "../../../components/AI/AIGeneratorModal";
 import { DraftExerciseCard } from "../../../components/Exercise/DraftExerciseCard";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { styles, WC_COLORS } from "./styles";
-import { useWorkoutCreator } from "./useWorkoutCreator";
+import { useWorkoutCreator } from "./use-workout-creator";
 
 const QUICK_OBJECTIVES = ["Hipertrofia", "Emagrecimento", "Força", "Resistência", "Mobilidade"];
 

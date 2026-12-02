@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { theme } from "../../../../theme/theme";
 import { styles } from "./styles";
-import { useFeedbackPersonal } from "./useFeedbackPersonal";
+import { useFeedbackPersonal } from "./use-feedback-personal";
 
 interface FeedbackPersonalProps {
   navigation: {

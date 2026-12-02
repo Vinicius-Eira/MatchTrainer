@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { theme } from "../../../theme/theme";
 import { styles } from "./styles";
-import { Avaliacao, useAvaliacoes } from "./useAvaliacoes";
+import { Avaliacao, useAvaliacoes } from "./use-avaliacoes";
 
 interface AvaliacoesProps {
   navigation: {

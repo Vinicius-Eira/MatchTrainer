@@ -1,6 +1,6 @@
 import { StyleSheet, Platform } from 'react-native';
 import { scale, verticalScale, moderateScale } from '../../../utils/responsive';
-import { MATCH_COLORS } from './useExerciseLibrary';
+import { MATCH_COLORS } from './use-exercise-library';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: MATCH_COLORS.surfaceDark },
