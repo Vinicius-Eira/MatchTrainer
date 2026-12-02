@@ -1,7 +1,8 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState, useEffect } from "react";
-import { ActivityIndicator, Alert, Image, Modal, RefreshControl, ScrollView, StatusBar, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { supabase } from "../../../services/supabase";
 import { CONSTANTS } from "./constants";
 import { styles } from "./styles";
@@ -153,7 +154,7 @@ export function AlunoDashboard({ route, navigation }: any) {
   if (loading || !aluno || !personal) {
     return (
       <View style={styles.center}>
-        <StatusBar barStyle="light-content" backgroundColor="#050505" translucent={false} />
+        <StatusBar style="light" />
         <ActivityIndicator size="large" color="#FF6B00" />
       </View>
     );
@@ -266,7 +267,7 @@ export function AlunoDashboard({ route, navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
+      <StatusBar style="light" />
 
       <View style={styles.studentHeader}>
         <View style={styles.studentHeaderLeft}>

@@ -7,13 +7,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
@@ -53,7 +53,7 @@ export function EsqueciSenha({ navigation }: any) {
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />

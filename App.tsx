@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TextInput, StatusBar } from "react-native";
+import { View, Text, TextInput } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans";
@@ -27,7 +28,7 @@ export default function App() {
 
   return (
     <>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <StatusBar style="light" />
       <Routes />
     </>
   );

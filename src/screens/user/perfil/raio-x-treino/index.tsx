@@ -2,13 +2,13 @@ import React from "react";
 import {
   ActivityIndicator,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -123,7 +123,7 @@ export function RaioXTreino({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#020202" translucent />
+      <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
 
       <BlurView intensity={80} tint="dark" style={styles.header}>

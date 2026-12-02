@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, 
-  ActivityIndicator, SafeAreaView, StatusBar, RefreshControl
+  ActivityIndicator, SafeAreaView, RefreshControl
 } from 'react-native';
+import { StatusBar } from "expo-status-bar";
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video'; 
@@ -121,7 +122,7 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>

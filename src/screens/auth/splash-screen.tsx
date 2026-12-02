@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { Image, StatusBar, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { supabase } from "../../services/supabase";
 import { scale, verticalScale } from "../../utils/responsive";
 
@@ -90,7 +91,7 @@ export function SplashScreen({ navigation }: any) {
   }, []);
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent />
+      <StatusBar style="light" />
       
       <Image
         source={require("../../assets/images/match-trainer-logo.png")} 

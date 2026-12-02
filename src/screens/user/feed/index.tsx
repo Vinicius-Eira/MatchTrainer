@@ -5,11 +5,11 @@ import {
   Modal,
   RefreshControl,
   ScrollView,
-  StatusBar,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { theme } from "../../../theme/theme";
@@ -29,7 +29,7 @@ export function FeedPersonal({ navigation }: any) {
   if (state.loading) {
     return (
       <View style={styles.centerContainer}>
-        <StatusBar barStyle="light-content" backgroundColor="#030305" />
+        <StatusBar style="light" />
         <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
     );
@@ -43,7 +43,7 @@ export function FeedPersonal({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#030305" />
+      <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 

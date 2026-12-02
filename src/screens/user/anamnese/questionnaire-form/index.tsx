@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
@@ -102,7 +103,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" translucent={false} />
+      <StatusBar style="light" />
       
       <View style={styles.header}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>

@@ -4,11 +4,11 @@ import {
   Image,
   Platform,
   ScrollView,
-  StatusBar,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -64,7 +64,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
   if (loading || !personal) {
     return (
       <View style={styles.centerContainer}>
-        <StatusBar barStyle="light-content" backgroundColor="#040406" />
+        <StatusBar style="light" />
         <ActivityIndicator size="large" color={accent} />
       </View>
     );
@@ -78,7 +78,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.topBarAbsolute}>
         <TouchableOpacity style={styles.btnHeaderIcon} onPress={() => navigation.goBack()} activeOpacity={0.8}>

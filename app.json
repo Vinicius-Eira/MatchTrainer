@@ -17,6 +17,11 @@
         ]
       }
     },
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "transparent",
+      "translucent": true
+    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#050505",

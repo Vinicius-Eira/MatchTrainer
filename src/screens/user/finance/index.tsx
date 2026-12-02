@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { styles } from "./styles";
 import { useFinance, FinanceStatus } from "./use-finance";
@@ -23,7 +24,7 @@ export function Finance({ navigation }: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" translucent={false} />
+      <StatusBar style="light" />
       
       <View style={styles.header}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>

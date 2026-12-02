@@ -4,11 +4,11 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  StatusBar,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
@@ -65,7 +65,7 @@ export function PainelCrescimento({ navigation }: any) {
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
+        <StatusBar style="light" />
         <ActivityIndicator size="large" color="#FF6B00" />
       </View>
     );
@@ -73,7 +73,7 @@ export function PainelCrescimento({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#000000" />
+      <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 

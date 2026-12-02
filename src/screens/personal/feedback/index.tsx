@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { theme } from "../../../theme/theme";
 import { styles } from "./styles";
 import { Avaliacao, useAvaliacoes } from "./use-avaliacoes";
@@ -161,7 +162,7 @@ export function Avaliacoes({ navigation }: AvaliacoesProps) {
         keyExtractor={(item) => item.id}
         renderItem={renderCard}
         ListHeaderComponent={
-          !loading && avaliacoes.length > 0 ? renderHeader : null
+          !loading && avaliacoes.length > 0 ? renderHeader() : undefined
         }
         ListEmptyComponent={loading ? renderSkeleton : renderEmpty}
         contentContainerStyle={

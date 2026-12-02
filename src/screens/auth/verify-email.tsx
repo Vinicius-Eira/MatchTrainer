@@ -3,12 +3,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import React from "react";
 import {
   Platform,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 
@@ -17,7 +17,7 @@ export function VerificarEmail({ navigation, route }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />

@@ -7,13 +7,13 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  StatusBar,
   Text,
   TextInput,
   TouchableOpacity,
   UIManager,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
@@ -226,7 +226,7 @@ export function PersonalDashboard({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0A0A0F" />
+      <StatusBar style="light" />
 
       <LinearGradient colors={["#13131C", "#040406"]} style={styles.headerBackground}>
         <View style={styles.headerTop}>

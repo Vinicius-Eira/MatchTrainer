@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StatusBar, SafeAreaView, RefreshControl, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, RefreshControl, Image } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
@@ -11,7 +12,7 @@ export function WorkoutPreview({ route, navigation }: any) {
   if (loading && !refreshing) {
     return (
       <View style={[styles.container, styles.center]}>
-        <StatusBar barStyle="light-content" backgroundColor="#050505" />
+        <StatusBar style="light" />
         <ActivityIndicator size="large" color="#FF6B00" />
       </View>
     );
@@ -21,7 +22,7 @@ export function WorkoutPreview({ route, navigation }: any) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#050505" translucent={false} />
+      <StatusBar style="light" />
       
       <View style={styles.header}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>

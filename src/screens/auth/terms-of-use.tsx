@@ -7,12 +7,12 @@ import {
   ActivityIndicator,
   Platform,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
@@ -65,7 +65,7 @@ export function TermosDeUso({ navigation }: any) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.barraProgressoFundo}>
         <View style={[styles.barraProgressoPreenchida, { width: `${progresso}%` }]} />

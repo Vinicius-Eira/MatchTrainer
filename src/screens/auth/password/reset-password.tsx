@@ -8,13 +8,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
@@ -121,7 +121,7 @@ export function RedefinirSenha({ navigation }: any) {
   if (validandoLink) {
     return (
       <View style={[styles.mainContainer, { justifyContent: "center", alignItems: "center" }]}>
-        <StatusBar barStyle="light-content" translucent />
+        <StatusBar style="light" />
         <View style={styles.glowTopLeft} />
         <ActivityIndicator size="large" color={theme.colors.primary} />
         <Text style={styles.loadingText}>Autenticando link seguro...</Text>
@@ -131,7 +131,7 @@ export function RedefinirSenha({ navigation }: any) {
 
   return (
     <View style={styles.mainContainer}>
-      <StatusBar barStyle="light-content" translucent />
+      <StatusBar style="light" />
 
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
