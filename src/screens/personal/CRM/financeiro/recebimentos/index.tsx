@@ -14,10 +14,10 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { RecebimentosModals } from "./components/RecebimentosModals";
+import { RecebimentosModals } from "./components/recebimentos-modals";
 import { STATUS_FILTROS, StatusFiltro } from "./constants";
 import { styles } from "./styles";
-import { useRecebimentos } from "./useRecebimentos";
+import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
   const v = useRecebimentos(navigation);

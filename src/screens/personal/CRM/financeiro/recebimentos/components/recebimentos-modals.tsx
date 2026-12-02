@@ -18,7 +18,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../../../../theme/theme";
 import { DIAS_SEMANA, FORMAS_PAGAMENTO, MESES_NOME, MOTIVOS_CONGELAMENTO, PdfPreset } from "../constants";
 import { styles } from "../styles";
-import { FeedbackTipo } from "../useRecebimentos";
+import { FeedbackTipo } from "../use-recebimentos";
 
 const CORES_FEEDBACK: Record<
   FeedbackTipo,

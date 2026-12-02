@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
-import { modalStyles } from "./modal/modalStyles";
+import { modalStyles } from "./modal/modal-styles";
 
 const screenStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#050505" },
