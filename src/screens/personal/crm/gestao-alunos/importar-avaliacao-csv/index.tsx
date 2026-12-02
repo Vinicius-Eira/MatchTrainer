@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { formatarNumeroBR } from "../../../../../domain/avaliacaoFisica/calculations";
+import { formatarNumeroBR } from "../../../../../domain/avaliacao-fisica/calculations";
 import { theme } from "../../../../../theme/theme";
 import { styles } from "./styles";
 import { useImportarCsv } from "./use-importar-csv";

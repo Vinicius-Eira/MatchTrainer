@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { WorkoutService } from '../services/WorkoutService';
+import { WorkoutService } from '../services/workout-service';
 
 export function useStudentWorkouts(studentId: string) {
   const [workouts, setWorkouts] = useState<any[]>([]);

@@ -11,7 +11,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
-import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacaoFisica/calculations";
+import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
 import { MeuCorpoAluno } from "./body";
 import { StrengthOverview } from "./strength-overview";
 import { styles } from "./styles";

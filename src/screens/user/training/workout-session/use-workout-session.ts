@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { analisarEvolucaoTreinos } from "../../../../domain/trainingEngine/analyticsEngine";
+import { analisarEvolucaoTreinos } from "../../../../domain/training-engine/analytics-engine";
 import {
   calcularResumoExercicio,
   incrementoPadraoPorTipo,
   inferirTipoCargaPorNome,
   normalizarTextoChave,
   parseFaixaRepsAlvo,
-} from "../../../../domain/trainingEngine/volumeEngine";
-import { HistoricoExercicioAnalise, SessaoTreinoRecord } from "../../../../domain/trainingEngine/types";
+} from "../../../../domain/training-engine/volume-engine";
+import { HistoricoExercicioAnalise, SessaoTreinoRecord } from "../../../../domain/training-engine/types";
 import { supabase } from "../../../../services/supabase";
 
 const formatarCargaInput = (val?: number | string | null): string => {

@@ -9,7 +9,7 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/cref/crefVerificacao";
+import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/cref/cref-verificacao";
 import { theme } from "../../../../theme/theme";
 import { moderateScale } from "../../../../utils/responsive";
 import { OPCOES_GENERO } from "../constants";

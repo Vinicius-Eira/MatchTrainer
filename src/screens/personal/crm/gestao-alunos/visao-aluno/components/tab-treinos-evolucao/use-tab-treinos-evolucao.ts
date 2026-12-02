@@ -18,9 +18,9 @@ import {
   obterPerimetria,
   obterSegmentar,
   parseNumeroBr,
-} from "../../../../../../../domain/avaliacaoFisica/calculations";
-import { AvaliacaoFisicaRecord } from "../../../../../../../domain/avaliacaoFisica/types";
-import { obterUrlAssinadaBio } from "../../../../../../../services/biopedancia/bioimpedanciaIA";
+} from "../../../../../../../domain/avaliacao-fisica/calculations";
+import { AvaliacaoFisicaRecord } from "../../../../../../../domain/avaliacao-fisica/types";
+import { obterUrlAssinadaBio } from "../../../../../../../services/biopedancia/bioimpedancia-ia";
 import { supabase } from "../../../../../../../services/supabase";
 
 export const formatarNumero = formatarNumeroBR;

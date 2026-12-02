@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image'; 
 import { useVideoPlayer, VideoView } from 'expo-video'; 
 import { useWorkoutCreatorStore } from '../../../store/useWorkoutCreatorStore';
-import { ExerciseService } from '../../../services/ExerciseService'; 
+import { ExerciseService } from '../../../services/exercise-service'; 
 import { styles } from './styles';
 
 const TECHNIQUE_OPTIONS = ['Normal', 'Bi-Set', 'Drop-Set', 'Superset', 'Rest-Pause'];

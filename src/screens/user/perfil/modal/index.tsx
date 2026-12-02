@@ -1,7 +1,7 @@
 import React from "react";
 import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { CompartilhamentoPersonal, RegistroConsentimento } from "../../../../services/lgpd/lgpdService";
+import { CompartilhamentoPersonal, RegistroConsentimento } from "../../../../services/lgpd/lgpd-service";
 import { styles } from "../styles";
 
 interface PrivacyModalProps {

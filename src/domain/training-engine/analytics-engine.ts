@@ -8,8 +8,8 @@ import {
   SessaoTreinoRecord,
   TendenciaStatus,
 } from "./types";
-import { sugerirProgressaoCarga } from "./progressionEngine";
-import { calcularResumoSessao } from "./volumeEngine";
+import { sugerirProgressaoCarga } from "./progression-engine";
+import { calcularResumoSessao } from "./volume-engine";
 
 const MESES_CURTOS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 

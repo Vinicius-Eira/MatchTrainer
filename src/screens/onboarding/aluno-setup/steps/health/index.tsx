@@ -1,7 +1,7 @@
 import React from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { RESUMO_FINALIDADE_SAUDE } from "../../../../../services/lgpd/lgpdService";
+import { RESUMO_FINALIDADE_SAUDE } from "../../../../../services/lgpd/lgpd-service";
 import {
   OPCOES_HISTORICO_ALUNO,
   OPCOES_LIMITACAO_ALUNO,

@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
-import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpdService";
+import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpd-service";
 import { supabase } from "../../../services/supabase";
 import {
   generoDbParaUi,

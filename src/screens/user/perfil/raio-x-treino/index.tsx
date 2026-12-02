@@ -12,7 +12,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { RESUMO_FINALIDADE_SAUDE } from "../../../../services/lgpd/lgpdService";
+import { RESUMO_FINALIDADE_SAUDE } from "../../../../services/lgpd/lgpd-service";
 import {
   OPCOES_ACOMPANHAMENTO_ALUNO,
   OPCOES_AUTONOMIA_ALUNO,

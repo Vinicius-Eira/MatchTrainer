@@ -1,5 +1,5 @@
 import { ResumoExercicioSessao, SugestaoProgressaoCarga } from "./types";
-import { calcularE1RM } from "./volumeEngine";
+import { calcularE1RM } from "./volume-engine";
 
 function arredondarIncremento(
   valor: number,

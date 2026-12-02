@@ -10,7 +10,7 @@ import {
     removerDocumentoContrato,
     ResultadoAnaliseIA,
     uploadDocumentoContrato,
-} from "../../../../../services/contrato/contratoDocumentos";
+} from "../../../../../services/contrato/contrato-documentos";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {

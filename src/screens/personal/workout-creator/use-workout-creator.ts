@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { AITrainingParams } from "../../../components/ai/ai-generator-modal";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
-import { WorkoutService } from "../../../services/WorkoutService";
+import { WorkoutService } from "../../../services/workout-service";
 import { useWorkoutCreatorStore } from "../../../store/useWorkoutCreatorStore";
 
 interface FeedbackState {

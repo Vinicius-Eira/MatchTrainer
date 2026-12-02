@@ -5,7 +5,7 @@ import {
     buscarEstadoVerificacaoCref,
     EXIGIR_CEDULA_CREF_NO_SETUP,
     validarFormatoCref,
-} from "../../../services/cref/crefVerificacao";
+} from "../../../services/cref/cref-verificacao";
 import { supabase } from "../../../services/supabase";
 import { FeedbackModalData, FeedbackModalTipo } from "./components/setup-modals";
 import {

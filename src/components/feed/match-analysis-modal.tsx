@@ -2,7 +2,7 @@ import React from "react";
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { MatchDetalhesPontuacao, PersonalMatchItem } from "../../services/match/matchService";
+import { MatchDetalhesPontuacao, PersonalMatchItem } from "../../services/match/match-service";
 import { theme } from "@/src/theme/theme"; 
 import { styles } from "../../screens/user/feed/styles";
 

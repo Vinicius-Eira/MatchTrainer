@@ -2,7 +2,7 @@ import {
   calcularAdipometria,
   normalizarSexoBiologico,
   parseNumeroBr,
-} from "../../domain/avaliacaoFisica/calculations";
+} from "../../domain/avaliacao-fisica/calculations";
 import {
   DobrasCutaneas,
   MetadataAvaliacao,
@@ -10,7 +10,7 @@ import {
   ProtocoloAdipometria,
   SexoBiologico,
   TipoAvaliacao,
-} from "../../domain/avaliacaoFisica/types";
+} from "../../domain/avaliacao-fisica/types";
 
 export interface LinhaCsvAvaliacao {
   numeroLinha: number;

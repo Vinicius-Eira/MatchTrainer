@@ -2,12 +2,12 @@ import { useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { calcularIdadeNaData, normalizarSexoBiologico } from "../../../../../domain/avaliacaoFisica/calculations";
+import { calcularIdadeNaData, normalizarSexoBiologico } from "../../../../../domain/avaliacao-fisica/calculations";
 import {
   gerarConteudoCsvModelo,
   parseCsvAvaliacoes,
   ResultadoParseCsv,
-} from "../../../../../services/csv/avaliacaoCSV";
+} from "../../../../../services/csv/avaliacao-csv";
 import { supabase } from "../../../../../services/supabase";
 
 async function lerTextoArquivo(uri: string): Promise<string> {

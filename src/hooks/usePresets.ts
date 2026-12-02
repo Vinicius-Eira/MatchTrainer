@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Preset } from '../domain/entities/Preset';
-import { presetRepository } from '../data/repositories/PresetRepository';
+import { Preset } from '../domain/entities/preset';
+import { presetRepository } from '../data/repositories/preset-repository';
 
 export function usePresets() {
   const [presets, setPresets] = useState<Preset[]>([]);

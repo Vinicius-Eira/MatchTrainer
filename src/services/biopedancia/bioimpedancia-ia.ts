@@ -1,5 +1,5 @@
 import { decode } from "base64-arraybuffer";
-import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../../domain/avaliacaoFisica/types";
+import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../../domain/avaliacao-fisica/types";
 import { supabase } from "../supabase";
 
 export const BUCKET_BIOIMPEDANCIA = "bioimpedancia-documentos";

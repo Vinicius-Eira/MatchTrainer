@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { PersonalMatchItem } from "../../services/match/matchService";
+import { PersonalMatchItem } from "../../services/match/match-service";
 import { theme } from "../../theme/theme";
 import { styles } from "../../screens/user/feed/styles";
 

@@ -7,7 +7,7 @@ import {
     formatarMascaraCref,
     validarFormatoCref,
     verificarDisponibilidadeCref,
-} from "../../../services/cref/crefVerificacao";
+} from "../../../services/cref/cref-verificacao";
 import { supabase } from "../../../services/supabase";
 import { FeedbackModalTipo } from "./components/setup-modals";
 

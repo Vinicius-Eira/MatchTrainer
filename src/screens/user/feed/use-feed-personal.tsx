@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/matchService";
+import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
 import { supabase } from "../../../services/supabase";
 
 export function useFeedPersonal(navigation: any) {

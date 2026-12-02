@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { NivelConfiancaCampo } from "../../../../../domain/avaliacaoFisica/types";
+import { NivelConfiancaCampo } from "../../../../../domain/avaliacao-fisica/types";
 import { theme } from "../../../../../theme/theme";
 import { BioModals } from "./components/modal";
 import { styles } from "./styles";

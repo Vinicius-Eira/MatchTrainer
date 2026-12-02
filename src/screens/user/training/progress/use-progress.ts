@@ -16,11 +16,11 @@ import {
   obterPerimetria,
   obterSegmentar,
   parseNumeroBr,
-} from "../../../../domain/avaliacaoFisica/calculations";
-import { AvaliacaoFisicaRecord } from "../../../../domain/avaliacaoFisica/types";
-import { analisarEvolucaoTreinos } from "../../../../domain/trainingEngine/analyticsEngine";
-import { SessaoTreinoRecord } from "../../../../domain/trainingEngine/types";
-import { obterUrlAssinadaBio } from "../../../../services/biopedancia/bioimpedanciaIA";
+} from "../../../../domain/avaliacao-fisica/calculations";
+import { AvaliacaoFisicaRecord } from "../../../../domain/avaliacao-fisica/types";
+import { analisarEvolucaoTreinos } from "../../../../domain/training-engine/analytics-engine";
+import { SessaoTreinoRecord } from "../../../../domain/training-engine/types";
+import { obterUrlAssinadaBio } from "../../../../services/biopedancia/bioimpedancia-ia";
 import { supabase } from "../../../../services/supabase";
 
 const formatarTempo = (segundosTotais: number) => {

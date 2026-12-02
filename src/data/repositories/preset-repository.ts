@@ -1,4 +1,4 @@
-import { Preset } from '../../domain/entities/Preset';
+import { Preset } from '../../domain/entities/preset';
 
 export interface IPresetRepository {
   getPresets(): Promise<Preset[]>;

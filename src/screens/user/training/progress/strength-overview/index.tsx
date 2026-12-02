@@ -7,7 +7,7 @@ import {
   EvolucaoGrupoMuscular,
   HistoricoExercicioAnalise,
   ResumoSessaoCalculado,
-} from "../../../../../domain/trainingEngine/types";
+} from "../../../../../domain/training-engine/types";
 import { theme } from "../../../../../theme/theme";
 import { MuscleHeatmapSvg } from "./components/muscle-heatmap-svg";
 import { styles } from "./styles";

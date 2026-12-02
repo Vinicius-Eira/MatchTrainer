@@ -8,7 +8,7 @@ import {
   DOBRAS_POR_PROTOCOLO,
   normalizarSexoBiologico,
   parseNumeroBr,
-} from "../../../../../domain/avaliacaoFisica/calculations";
+} from "../../../../../domain/avaliacao-fisica/calculations";
 import {
   DobrasCutaneas,
   MetadataAvaliacao,
@@ -16,7 +16,7 @@ import {
   ProtocoloAdipometria,
   SexoBiologico,
   TipoAvaliacao,
-} from "../../../../../domain/avaliacaoFisica/types";
+} from "../../../../../domain/avaliacao-fisica/types";
 import { supabase } from "../../../../../services/supabase";
 
 export const OBJETIVOS_AVALIACAO = [

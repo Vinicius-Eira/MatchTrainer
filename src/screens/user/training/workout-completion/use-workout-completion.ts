@@ -3,7 +3,7 @@ import {
   calcularResumoSessao,
   parseCargaKg,
   parseRepsRealizadas,
-} from "../../../../domain/trainingEngine/volumeEngine";
+} from "../../../../domain/training-engine/volume-engine";
 import { supabase } from "../../../../services/supabase";
 
 const formatarTempo = (segundos: number) => {

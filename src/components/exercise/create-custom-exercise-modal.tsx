@@ -4,7 +4,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { BlurView } from 'expo-blur';
 import { scale, verticalScale, moderateScale } from '../../utils/responsive';
-import { ExerciseService } from '../../services/ExerciseService';
+import { ExerciseService } from '../../services/exercise-service';
 
 interface Props {
   visible: boolean;

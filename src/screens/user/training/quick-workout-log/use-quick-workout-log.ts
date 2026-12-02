@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { TipoCarga } from "../../../../domain/trainingEngine/types";
+import { TipoCarga } from "../../../../domain/training-engine/types";
 import {
   calcularResumoSessao,
   incrementoPadraoPorTipo,
   inferirTipoCargaPorNome,
   parseCargaKg,
   parseRepsRealizadas,
-} from "../../../../domain/trainingEngine/volumeEngine";
+} from "../../../../domain/training-engine/volume-engine";
 import { supabase } from "../../../../services/supabase";
 
 export const MUSCLE_GROUPS = ["Peito", "Costas", "Pernas", "Ombros", "Braços", "Glúteos", "Abdômen"] as const;

@@ -8,7 +8,7 @@ import {
   CompartilhamentoPersonal,
   RegistroConsentimento,
   revogarConsentimentoSaudeLGPD,
-} from "../../../services/lgpd/lgpdService";
+} from "../../../services/lgpd/lgpd-service";
 import { supabase } from "../../../services/supabase";
 
 function validarDataBr(dataStr: string): string | null {

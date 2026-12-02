@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Dimensions } from "react-native";
-import { sugerirProgressaoCarga } from "../../../../../domain/trainingEngine/progressionEngine";
+import { sugerirProgressaoCarga } from "../../../../../domain/training-engine/progression-engine";
 import {
   EvolucaoGrupoMuscular,
   HistoricoExercicioAnalise,
   ResumoSessaoCalculado,
-} from "../../../../../domain/trainingEngine/types";
+} from "../../../../../domain/training-engine/types";
 import { theme } from "../../../../../theme/theme";
 import { BodySide, MuscleZoneId, ZoneSummary } from "./components/muscle-heatmap-svg";
 

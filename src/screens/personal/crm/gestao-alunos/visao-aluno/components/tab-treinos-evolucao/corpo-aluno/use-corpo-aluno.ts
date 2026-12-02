@@ -3,7 +3,7 @@ import {
   calcularSimetriaBilateral,
   LABELS_DOBRAS,
   parseNumeroBr,
-} from "../../../../../../../../domain/avaliacaoFisica/calculations";
+} from "../../../../../../../../domain/avaliacao-fisica/calculations";
 
 const BADGE_METODO: Record<string, { label: string; cor: string }> = {
   bioimpedancia: { label: "BIO", cor: "#FF6B00" },

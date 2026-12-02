@@ -7,8 +7,8 @@ import {
   calcularSimetriaBilateral,
   formatarNumeroBR,
   parseNumeroBr,
-} from "../../domain/avaliacaoFisica/calculations";
-import { AnaliseSegmentar } from "../../domain/avaliacaoFisica/types";
+} from "../../domain/avaliacao-fisica/calculations";
+import { AnaliseSegmentar } from "../../domain/avaliacao-fisica/types";
 import { theme } from "../../theme/theme";
 
 type ZonaSegmentar = "tronco" | "braco_dir" | "braco_esq" | "perna_dir" | "perna_esq";

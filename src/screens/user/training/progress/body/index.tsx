@@ -7,8 +7,8 @@ import {
   formatarDataCurtaBR,
   formatarNumeroBR,
   parseNumeroBr,
-} from "../../../../../domain/avaliacaoFisica/calculations";
-import { DeltaIndicador } from "../../../../../domain/avaliacaoFisica/types";
+} from "../../../../../domain/avaliacao-fisica/calculations";
+import { DeltaIndicador } from "../../../../../domain/avaliacao-fisica/types";
 import { theme } from "../../../../../theme/theme";
 
 const BADGE_METODO: Record<string, { label: string; cor: string }> = {

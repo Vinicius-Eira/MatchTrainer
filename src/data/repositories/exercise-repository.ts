@@ -1,4 +1,4 @@
-import { Exercise } from '../../domain/entities/Exercise';
+import { Exercise } from '../../domain/entities/exercise';
 import { supabase } from '../../services/supabase'; 
 
 export interface IExerciseRepository {
