@@ -150,7 +150,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
     setDestSub(d.subtitulo || "");
     setDestConteudo(d.conteudo);
     setDestFotoUri(d.imagem_url || null);
-    setDestFotoBase64(d.base64 || null);
+    setDestFotoBase64(null);
   };
 
   const escolherFotoDestaque = async () => {
@@ -163,12 +163,11 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 5],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
     if (!res.canceled && res.assets && res.assets[0]) {
       setDestFotoUri(res.assets[0].uri);
-      setDestFotoBase64(res.assets[0].base64 || null);
+      setDestFotoBase64("pending");
     }
   };
 
@@ -184,7 +183,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       subtitulo: destSub.trim() || "Destaque do Treinador",
       conteudo: destConteudo.trim(),
       imagem_url: destFotoUri || null,
-      base64: destFotoBase64 || null,
       pendenteUpload: Boolean(destFotoBase64),
     };
 
@@ -234,7 +232,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const abrirModalEditarPost = (pub: PublicacaoSetupItem) => {
     setEditandoPost(pub);
     setPostUri(pub.imagem_url);
-    setPostBase64(pub.base64 || null);
+    setPostBase64(null);
     setPostCat(pub.categoria);
     setPostMetrica(pub.metrica_destaque || "");
     setPostTitulo(pub.titulo || "");
@@ -253,12 +251,11 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 5],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
     if (!res.canceled && res.assets && res.assets[0]) {
       setPostUri(res.assets[0].uri);
-      setPostBase64(res.assets[0].base64 || null);
+      setPostBase64("pending");
     }
   };
 
@@ -281,7 +278,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
     }
     actions.adicionarPublicacaoLocal({
       imagem_url: postUri,
-      base64: postBase64,
       categoria: postCat,
       metrica_destaque: postMetrica.trim() || null,
       titulo: postTitulo.trim() || null,

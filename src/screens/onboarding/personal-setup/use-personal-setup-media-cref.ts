@@ -8,6 +8,7 @@ import {
     validarFormatoCref,
     verificarDisponibilidadeCref,
 } from "../../../services/cref/cref-verificacao";
+import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
 import { FeedbackModalTipo } from "./components/setup-modals";
 
@@ -19,7 +20,6 @@ export interface DestaqueStoryItem {
   conteudo: string;
   imagem_url?: string | null;
   pendenteUpload?: boolean;
-  base64?: string | null;
 }
 
 export interface FormacaoSetupItem {
@@ -38,53 +38,22 @@ export interface PublicacaoSetupItem {
   metrica_destaque?: string | null;
   fixado: boolean;
   pendenteUpload?: boolean;
-  base64?: string | null;
 }
 
-const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-function base64ToUint8Array(base64: string): Uint8Array {
-  const clean = base64.replace(/^data:image\/\w+;base64,/, "").replace(/[^A-Za-z0-9+/=]/g, "");
-  const padding = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
-  const byteLength = (clean.length * 3) / 4 - padding;
-  const bytes = new Uint8Array(byteLength);
-
-  let p = 0;
-  for (let i = 0; i < clean.length; i += 4) {
-    const e1 = B64_CHARS.indexOf(clean[i]);
-    const e2 = B64_CHARS.indexOf(clean[i + 1]);
-    const e3 = B64_CHARS.indexOf(clean[i + 2]);
-    const e4 = B64_CHARS.indexOf(clean[i + 3]);
-
-    const c1 = (e1 << 2) | (e2 >> 4);
-    const c2 = ((e2 & 15) << 4) | (e3 >> 2);
-    const c3 = ((e3 & 3) << 6) | e4;
-
-    if (p < byteLength) bytes[p++] = c1;
-    if (e3 !== -1 && clean[i + 2] !== "=" && p < byteLength) bytes[p++] = c2;
-    if (e4 !== -1 && clean[i + 3] !== "=" && p < byteLength) bytes[p++] = c3;
-  }
-
-  return bytes;
-}
+const PASTA_MAP: Record<string, "avatar" | "capa" | "galeria"> = {
+  avatar: "avatar",
+  capa: "capa",
+  feed: "galeria",
+  story: "galeria",
+  galeria: "galeria",
+};
 
 export async function uploadImagemStorage(
   userId: string,
-  pasta: "avatar" | "capa" | "feed" | "story",
-  base64: string
+  pasta: "avatar" | "capa" | "feed" | "story" | "galeria",
+  uri: string
 ): Promise<string> {
-  const bytes = base64ToUint8Array(base64);
-  const filePath = `${userId}/${pasta}-${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
-
-  const { error } = await supabase.storage.from("vitrine-personal").upload(filePath, bytes, {
-    contentType: "image/jpeg",
-    upsert: true,
-  });
-
-  if (error) throw error;
-
-  const { data } = supabase.storage.from("vitrine-personal").getPublicUrl(filePath);
-  return data.publicUrl;
+  return uploadImageToStorage(uri, userId, PASTA_MAP[pasta] || "galeria");
 }
 
 export function usePersonalCref(
@@ -260,7 +229,7 @@ export function usePersonalVitrine(
 ) {
   const [corDestaque, setCorDestaque] = useState("#FF6B00");
   const [capaUrl, setCapaUrl] = useState<string | null>(null);
-  const [capaBase64, setCapaBase64] = useState<string | null>(null);
+  const [capaAlterada, setCapaAlterada] = useState(false);
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
   const [metodoTitulo, setMetodoTitulo] = useState("");
@@ -284,13 +253,12 @@ export function usePersonalVitrine(
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [16, 9],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
 
     if (!result.canceled && result.assets?.[0]) {
       setCapaUrl(result.assets[0].uri);
-      setCapaBase64(result.assets[0].base64 || null);
+      setCapaAlterada(true);
     }
   };
 
@@ -360,8 +328,8 @@ export function usePersonalVitrine(
     }
 
     for (const pub of publicacoes) {
-      if (pub.pendenteUpload && pub.base64) {
-        const urlPublica = await uploadImagemStorage(userId, "feed", pub.base64);
+      if (pub.pendenteUpload && pub.imagem_url) {
+        const urlPublica = await uploadImagemStorage(userId, "feed", pub.imagem_url);
         await supabase.from("personal_publicacoes").insert([
           {
             personal_id: userId,
@@ -415,8 +383,8 @@ export function usePersonalVitrine(
     setCorDestaque,
     capaUrl,
     setCapaUrl,
-    capaBase64,
-    setCapaBase64,
+    capaAlterada,
+    setCapaAlterada,
     headline,
     setHeadline,
     bio,

@@ -51,9 +51,9 @@ function ConteudoEditorVitrine({
   const [salvando, setSalvando] = useState(false);
 
   const [capaUrl, setCapaUrl] = useState<string | null>(personal?.capa_url || null);
-  const [capaBase64, setCapaBase64] = useState<string | null>(null);
+  const [capaPendente, setCapaPendente] = useState(false);
   const [fotoUrl, setFotoUrl] = useState<string | null>(personal?.foto_url || null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoPendente, setFotoPendente] = useState(false);
   const [headline, setHeadline] = useState<string>(personal?.headline || "");
   const [bio, setBio] = useState<string>(personal?.descricao || "");
   const [metodoTitulo, setMetodoTitulo] = useState<string>(vitrineConfig?.metodo_titulo || "");
@@ -93,17 +93,16 @@ function ConteudoEditorVitrine({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: tipo === "capa" ? [16, 9] : [1, 1],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
 
     if (!res.canceled && res.assets && res.assets[0]) {
       if (tipo === "capa") {
         setCapaUrl(res.assets[0].uri);
-        setCapaBase64(res.assets[0].base64 || null);
+        setCapaPendente(true);
       } else {
         setFotoUrl(res.assets[0].uri);
-        setFotoBase64(res.assets[0].base64 || null);
+        setFotoPendente(true);
       }
     }
   };
@@ -161,11 +160,11 @@ function ConteudoEditorVitrine({
       let capaFinal = capaUrl;
       let fotoFinal = fotoUrl;
 
-      if (capaBase64) {
-        capaFinal = await uploadImagemVitrine(personal.id, "capa", capaBase64);
+      if (capaPendente && capaUrl) {
+        capaFinal = await uploadImagemVitrine(personal.id, "capa", capaUrl);
       }
-      if (fotoBase64) {
-        fotoFinal = await uploadImagemVitrine(personal.id, "avatar", fotoBase64);
+      if (fotoPendente && fotoUrl) {
+        fotoFinal = await uploadImagemVitrine(personal.id, "avatar", fotoUrl);
       }
 
       const novaConfig: VitrineConfig = {
