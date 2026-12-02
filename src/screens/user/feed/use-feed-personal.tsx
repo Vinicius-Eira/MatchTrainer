@@ -200,6 +200,16 @@ export function useFeedPersonal(navigation: any) {
           tipoUsuarioLogado: "aluno",
         });
       },
+      treinarSozinho: async () => {
+        try {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) return;
+          await supabase.from("usuarios").update({ modo_uso: "autonomo" }).eq("id", user.id);
+          navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+        } catch (error) {
+          console.log("Erro ao mudar para modo autônomo:", error);
+        }
+      },
     },
   };
 }

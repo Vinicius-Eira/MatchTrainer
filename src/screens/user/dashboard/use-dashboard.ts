@@ -17,10 +17,11 @@ export interface DashboardFeedbackState {
 
 export type StatusTreinoDia = 'disponivel' | 'descanso' | 'fim_ciclo' | 'sem_programa';
 
-export function useDashboard(navigation: any, conexaoId: string) {
+export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = false) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  
+  const [isAutonomo, setIsAutonomo] = useState(modoAutonomo);
+
   const [aluno, setAluno] = useState<any>(null);
   const [personal, setPersonal] = useState<any>(null);
   const [conexao, setConexao] = useState<any>(null);
@@ -72,6 +73,48 @@ export function useDashboard(navigation: any, conexaoId: string) {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
+
+      if (isAutonomo) {
+        const { data: alunoData } = await supabase
+          .from("usuarios")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        setAluno(alunoData);
+        setPersonal(null);
+        setConexao(null);
+
+        const ultimos7Dias: Date[] = [];
+        const hojeData = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          ultimos7Dias.push(d);
+        }
+        const hojeLocal = new Date(hojeData.getTime() - (hojeData.getTimezoneOffset() * 60000));
+        const todayStr = hojeLocal.toISOString().split('T')[0];
+
+        const calendarioFormatado = ultimos7Dias.map(d => {
+          const dataLocal = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
+          const dateStr = dataLocal.toISOString().split('T')[0];
+          const isToday = dateStr === todayStr;
+          const diaStr = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+
+          return {
+            dia: diaStr.charAt(0).toUpperCase() + diaStr.slice(1),
+            data: d.getDate().toString().padStart(2, '0'),
+            status: (isToday ? 'hoje' : dateStr > todayStr ? 'futuro' : 'pendente') as any
+          };
+        });
+        setSemanaAtual(calendarioFormatado);
+        setTemTreinosNaSemana(false);
+        setTreinoHoje(null);
+        setStatusTreinoDia('sem_programa');
+        setDiasTreino(1);
+        setProgressoBarra(0);
+        return;
+      }
 
       let queryConexao = supabase
         .from("conexoes")
@@ -498,13 +541,35 @@ export function useDashboard(navigation: any, conexaoId: string) {
     }
   };
 
+  const mudarParaMatch = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      await supabase.from("usuarios").update({ modo_uso: "match" }).eq("id", user.id);
+      navigation.replace("AlunoSetup");
+    } catch (error) {
+      console.log("Erro ao mudar para modo match:", error);
+    }
+  };
+
+  const showProBloqueado = () => {
+    showFeedback(
+      "warning",
+      "Recurso Exclusivo",
+      "Este recurso faz parte do plano Aluno Pro (R $ 14,90/mês). Em breve você poderá assinar diretamente pelo app.",
+      { confirmText: "ENTENDI" },
+    );
+  };
+
   return {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste, modalidade,
+    isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
     salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta, feedbackModal,
     setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
     handleWhatsApp, featureBloqueada, avisarBloqueio, handleAcaoEncerramento, handleEnviarAvaliacao, irParaChat,
+    mudarParaMatch, showProBloqueado,
     verPerfilPersonal: () => navigation.navigate("PersonalPublicProfile", { personalId: personal?.id, fromDashboard: true }),
     irParaMeuPerfil: () => navigation.navigate("PerfilAluno"),
   };

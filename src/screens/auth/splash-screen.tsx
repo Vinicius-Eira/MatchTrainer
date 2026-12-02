@@ -37,7 +37,7 @@ export function SplashScreen({ navigation }: any) {
         else {
           const { data: alunoData } = await supabase
             .from("usuarios")
-            .select("setup_completo, preferencias, telefone, peso")
+            .select("setup_completo, preferencias, telefone, peso, modo_uso")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -64,14 +64,37 @@ export function SplashScreen({ navigation }: any) {
               }
               return;
             }
+
+            if (conexao.status === "aluno_ativo") {
+              navigation.replace("AlunoDashboard", { conexaoId: conexao.id });
+              return;
+            }
+          }
+
+          const temConexaoAtiva = conexoesAtivas?.some(
+            (c) => c.status === "aluno_ativo" || c.status === "pendente"
+          );
+
+          if (!temConexaoAtiva) {
+            const modoUso = alunoData.modo_uso || "indefinido";
+
+            if (modoUso === "indefinido") {
+              navigation.replace("AlunoModoEscolha");
+              return;
+            }
+
+            if (modoUso === "autonomo") {
+              navigation.replace("AlunoDashboard", { modoAutonomo: true });
+              return;
+            }
           }
 
           const isSetupFinalizado = alunoData.setup_completo === true || alunoData.preferencias?.setup_completo === true;
 
           if (isSetupFinalizado) {
-            navigation.replace("UsuarioTabs"); 
+            navigation.replace("UsuarioTabs");
           } else {
-            navigation.replace("AlunoSetup"); 
+            navigation.replace("AlunoSetup");
           }
           return;
         }

@@ -9,6 +9,7 @@ interface MatchEmptyStateProps {
   distanciaMaxima: number;
   onExpandirRadar: () => void;
   onAjustarPreferencias: () => void;
+  onTreinarSozinho?: () => void;
 }
 
 export function MatchEmptyState({
@@ -16,6 +17,7 @@ export function MatchEmptyState({
   distanciaMaxima,
   onExpandirRadar,
   onAjustarPreferencias,
+  onTreinarSozinho,
 }: MatchEmptyStateProps) {
   const podeExpandirRadar = !isAlunoConsultoria && distanciaMaxima < 100;
 
@@ -43,6 +45,13 @@ export function MatchEmptyState({
           <Ionicons name="options-outline" size={17} color="#E4E4E7" />
           <Text style={styles.btnEmptySecondaryText}>Ajustar Meu Raio-X de Treino</Text>
         </TouchableOpacity>
+
+        {onTreinarSozinho ? (
+          <TouchableOpacity style={styles.btnEmptySecondary} onPress={onTreinarSozinho} activeOpacity={0.85}>
+            <MaterialCommunityIcons name="arm-flex" size={17} color="#00E676" />
+            <Text style={[styles.btnEmptySecondaryText, { color: "#00E676" }]}>Treinar por conta própria grátis</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );

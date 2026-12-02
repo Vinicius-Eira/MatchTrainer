@@ -153,6 +153,7 @@ export function FeedPersonal({ navigation }: any) {
             distanciaMaxima={state.distanciaMaxima}
             onExpandirRadar={() => actions.handleSliderChange(Math.max(state.distanciaMaxima + 30, 50))}
             onAjustarPreferencias={abrirRaioX}
+            onTreinarSozinho={actions.treinarSozinho}
           />
         )}
       </ScrollView>
