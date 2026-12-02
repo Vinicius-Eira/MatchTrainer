@@ -7,7 +7,7 @@ import {
   getEspecialidadeInfo,
   hexToRgba,
   VitrineConfig,
-} from "../usePersonalPublicProfile";
+} from "../use-personal-public-profile";
 import { styles } from "./styles";
 
 interface AuthorityProps {

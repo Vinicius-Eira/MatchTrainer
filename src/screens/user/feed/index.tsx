@@ -17,7 +17,7 @@ import { MatchAnalysisModal } from "@/src/components/Feed/MatchAnalysisModal";
 import { MatchCard } from "@/src/components/Feed/MatchCard";
 import { MatchEmptyState } from "@/src/components/Feed/MatchEmptyState";
 import { styles } from "./styles";
-import { useFeedPersonal } from "./useFeedPersonal";
+import { useFeedPersonal } from "./use-feed-personal";
 
 const FALLBACK_AVATAR = "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600";
 

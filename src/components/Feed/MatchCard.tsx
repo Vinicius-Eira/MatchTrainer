@@ -14,7 +14,7 @@ import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-ico
 import { LinearGradient } from "expo-linear-gradient";
 import { PersonalMatchItem } from "../../services/match/matchService";
 import { theme } from "../../theme/theme";
-import { styles } from "../../screens/user/Feed/styles";
+import { styles } from "../../screens/user/feed/styles";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.24;

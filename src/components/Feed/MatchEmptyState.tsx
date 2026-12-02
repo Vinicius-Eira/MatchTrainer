@@ -2,7 +2,7 @@ import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { theme } from "@/src/theme/theme"; 
-import { styles } from "../../screens/user/Feed/styles";
+import { styles } from "../../screens/user/feed/styles";
 
 interface MatchEmptyStateProps {
   isAlunoConsultoria: boolean;

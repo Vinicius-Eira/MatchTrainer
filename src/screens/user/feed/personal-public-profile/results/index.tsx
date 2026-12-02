@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { CategoriaPublicacao, PublicacaoVitrine } from "../usePersonalPublicProfile";
+import { CategoriaPublicacao, PublicacaoVitrine } from "../use-personal-public-profile";
 import { styles } from "./styles";
 
 interface ResultsProps {

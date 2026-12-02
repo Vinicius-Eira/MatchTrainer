@@ -16,7 +16,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../../../../../services/supabase";
-import { uploadImagemVitrine } from "../ShowCase/showcaseUpload";
+import { uploadImagemVitrine } from "../show-case/showcase-upload";
 import { styles } from "./styles";
 
 type CategoriaItem = "resultado" | "treino" | "certificado" | "espaco";

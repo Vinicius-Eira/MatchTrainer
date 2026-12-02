@@ -3,7 +3,7 @@ import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } fr
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { DestaqueStory, hexToRgba } from "../usePersonalPublicProfile";
+import { DestaqueStory, hexToRgba } from "../use-personal-public-profile";
 import { styles } from "./styles";
 
 interface ProfileProps {

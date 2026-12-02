@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { MatchDetalhesPontuacao, PersonalMatchItem } from "../../services/match/matchService";
 import { theme } from "@/src/theme/theme"; 
-import { styles } from "../../screens/user/Feed/styles";
+import { styles } from "../../screens/user/feed/styles";
 
 interface MatchAnalysisModalProps {
   visible: boolean;

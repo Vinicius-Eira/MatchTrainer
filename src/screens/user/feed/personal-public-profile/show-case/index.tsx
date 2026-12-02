@@ -15,8 +15,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../../../../../services/supabase";
-import { uploadImagemVitrine } from "./showcaseUpload"; 
-import { DestaqueStory, FormacaoItem, VitrineConfig } from "../usePersonalPublicProfile";
+import { uploadImagemVitrine } from "./showcase-upload";
+import { DestaqueStory, FormacaoItem, VitrineConfig } from "../use-personal-public-profile";
 import { styles } from "./styles";
 
 type AbaEditor = "identidade" | "destaques" | "formacoes" | "avaliacoes";

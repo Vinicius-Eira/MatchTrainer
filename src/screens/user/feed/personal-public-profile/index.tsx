@@ -12,17 +12,17 @@ import {
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { Authority } from "./Authority";
-import { Profile } from "./Profile";
-import { Results } from "./Results";
+import { Authority } from "./authority";
+import { Profile } from "./profile";
+import { Results } from "./results";
 import { styles } from "./styles";
-import { Testimonials } from "./Testimonials";
+import { Testimonials } from "./testimonials";
 import {
   AbaVitrine,
   formatarLocalizacaoPremium,
   hexToRgba,
   usePersonalPublicProfile,
-} from "./usePersonalPublicProfile";
+} from "./use-personal-public-profile";
 
 export function PersonalPublicProfile({ route, navigation }: any) {
   const { state, actions } = usePersonalPublicProfile(route, navigation);
