@@ -6,7 +6,7 @@ import {
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video'; 
-import { CreateCustomExerciseModal } from '../../../components/Exercise/CreateCustomExerciseModal';
+import { CreateCustomExerciseModal } from '../../../components/exercise/create-custom-exercise-modal';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useExerciseLibrary, MATCH_COLORS, MUSCLE_FILTERS } from './use-exercise-library';

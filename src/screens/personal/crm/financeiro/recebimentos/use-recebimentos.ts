@@ -14,7 +14,7 @@ import {
   formatDDMMYYYY,
   formatYYYYMMDD,
   gerarECompartilharPdfExtrato,
-} from "../../../../../utils/Finance/financeiroHelpers";
+} from "../../../../../utils/finance/financeiro-helpers";
 
 export type { AlunoData, Fatura };
 

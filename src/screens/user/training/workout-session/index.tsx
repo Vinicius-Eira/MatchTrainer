@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { PainModal } from "../../../../components/training/PainModal";
+import { PainModal } from "../../../../components/training/pain-modal";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 

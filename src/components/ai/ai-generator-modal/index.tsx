@@ -24,7 +24,7 @@ import {
   AI_SEMANAS,
   AITrainingParams,
   useAIGeneratorModal,
-} from "./useAIGeneratorModal";
+} from "./use-ai-generator-modal";
 
 export type { AITrainingParams };
 

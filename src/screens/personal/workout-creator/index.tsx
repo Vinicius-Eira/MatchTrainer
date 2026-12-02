@@ -18,8 +18,8 @@ import { BlurView } from "expo-blur";
 import DraggableFlatList, { RenderItemParams } from "react-native-draggable-flatlist";
 import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
 
-import { AIGeneratorModal } from "../../../components/AI/AIGeneratorModal";
-import { DraftExerciseCard } from "../../../components/Exercise/DraftExerciseCard";
+import { AIGeneratorModal } from "../../../components/ai/ai-generator-modal";
+import { DraftExerciseCard } from "../../../components/exercise/draft-exercise-card";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { styles, WC_COLORS } from "./styles";
 import { useWorkoutCreator } from "./use-workout-creator";

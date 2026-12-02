@@ -13,7 +13,7 @@ import {
     View,
 } from "react-native";
 
-import BotaoPrincipal from "../../../components/BotaoPrincipal";
+import BotaoPrincipal from "../../../components/botao-principal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";

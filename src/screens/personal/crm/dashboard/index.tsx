@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { WidgetOnboarding } from "../../../../components/WidgetOnboarding";
+import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { styles } from "./styles";

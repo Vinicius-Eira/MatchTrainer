@@ -13,9 +13,9 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { theme } from "../../../theme/theme";
-import { MatchAnalysisModal } from "@/src/components/Feed/MatchAnalysisModal";
-import { MatchCard } from "@/src/components/Feed/MatchCard";
-import { MatchEmptyState } from "@/src/components/Feed/MatchEmptyState";
+import { MatchAnalysisModal } from "@/src/components/feed/match-analysis-modal";
+import { MatchCard } from "@/src/components/feed/match-card";
+import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
 import { styles } from "./styles";
 import { useFeedPersonal } from "./use-feed-personal";
 
