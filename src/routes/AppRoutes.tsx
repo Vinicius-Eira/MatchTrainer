@@ -2,8 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import { Chat } from "../screens/App/Chat";
-import { Messages } from "../screens/App/Messages";
+import { Chat } from "../screens/app/chat";
+import { Messages } from "../screens/app/messages";
 import { ChoiceScreen } from "../screens/auth/choice-screen";
 import { EsqueciSenha } from "../screens/auth/password/forgot-password";
 import { RedefinirSenha } from "../screens/auth/password/reset-password";
