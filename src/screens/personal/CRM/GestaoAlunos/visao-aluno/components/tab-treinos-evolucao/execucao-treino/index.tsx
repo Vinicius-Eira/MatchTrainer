@@ -2,7 +2,7 @@ import React from "react";
 import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { localStyles } from "../styles";
-import { getAnaliseIntensidade } from "../useTabTreinosEvolucao";
+import { getAnaliseIntensidade } from "../use-tab-treinos-evolucao";
 
 export function ModalExecucaoTreino({
   treinoSelecionado,

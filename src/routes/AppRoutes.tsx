@@ -25,7 +25,7 @@ import { AnamneseBuilder } from "../screens/personal/CRM/GestaoAlunos/anamnese";
 import { HistoricoTreinosAluno } from "../screens/personal/CRM/GestaoAlunos/historico-treinos-aluno";
 import { ListaTreinosAluno } from "../screens/personal/CRM/GestaoAlunos/lista-treinos-aluno";
 import { MeusAlunos } from "../screens/personal/CRM/GestaoAlunos/meus-alunos";
-import { VisaoAluno } from "../screens/personal/CRM/GestaoAlunos/VisaoAluno";
+import { VisaoAluno } from "../screens/personal/CRM/GestaoAlunos/visao-aluno";
 import { Bioimpedancia } from "../screens/personal/CRM/GestaoAlunos/formulario-bioimpedancia";
 import { Adipometria } from "../screens/personal/CRM/GestaoAlunos/adipometria";
 import { ImportarAvaliacaoCsv } from "../screens/personal/CRM/GestaoAlunos/importar-avaliacao-csv";

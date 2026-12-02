@@ -12,7 +12,7 @@ import {
 import { DeltaIndicador } from "../../../../../../../../domain/avaliacaoFisica/types";
 import { theme } from "../../../../../../../../theme/theme";
 import { styles } from "./styles";
-import { getTagAvaliacao, useCorpoAluno } from "./useCorpoAluno";
+import { getTagAvaliacao, useCorpoAluno } from "./use-corpo-aluno";
 
 const CardIndicador = ({
   titulo,

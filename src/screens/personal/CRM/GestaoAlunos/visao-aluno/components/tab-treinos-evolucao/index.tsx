@@ -7,14 +7,14 @@ import { styles } from "../../styles";
 import { bioStyles, localStyles } from "./styles";
 import { theme } from "../../../../../../../theme/theme";
 import { verticalScale } from "../../../../../../../utils/responsive";
-import { AlertaDorAluno } from "../RelatoDor";
-import { ModalExecucaoTreino } from "./ExecucaoTreino";
-import { CorpoAluno } from "./CorpoAluno";
+import { AlertaDorAluno } from "../relato-dor";
+import { ModalExecucaoTreino } from "./execucao-treino";
+import { CorpoAluno } from "./corpo-aluno";
 import {
   formatarDataCurta,
   getAnaliseIntensidade,
   useTabTreinosEvolucao,
-} from "./useTabTreinosEvolucao";
+} from "./use-tab-treinos-evolucao";
 
 const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF" }: any) => (
   <View style={localStyles.bentoCard}>

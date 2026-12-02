@@ -17,10 +17,10 @@ import {
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 import { styles } from "./styles";
-import { useVisaoAluno } from "./useVisaoAluno";
+import { useVisaoAluno } from "./use-visao-aluno";
 
-import { TabTreinosEvolucao } from "./components/TabTreinosEvolucao";
-import { TabVisaoGeral } from "./components/TabVisaoGeral";
+import { TabTreinosEvolucao } from "./components/tab-treinos-evolucao";
+import { TabVisaoGeral } from "./components/tab-visao-geral";
 
 const RadarAlertaBanner = ({ mensagem }: { mensagem: string }) => {
   return (
