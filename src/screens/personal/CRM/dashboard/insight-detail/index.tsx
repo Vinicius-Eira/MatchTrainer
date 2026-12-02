@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../../../../theme/theme'; 
 import { styles } from './styles';
-import { useInsightDetail } from './useInsightDetail';
+import { useInsightDetail } from './use-insight-detail';
 
 export function InsightDetailScreen({ navigation, route }: any) {
   const {

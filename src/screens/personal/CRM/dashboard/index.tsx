@@ -20,7 +20,7 @@ import { WidgetOnboarding } from "../../../../components/WidgetOnboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { styles } from "./styles";
-import { useDashboard } from "./usePersonalDashboard";
+import { useDashboard } from "./use-personal-dashboard";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
