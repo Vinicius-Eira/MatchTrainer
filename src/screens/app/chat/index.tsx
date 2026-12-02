@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { useChat } from "./useChat";
+import { useChat } from "./use-chat";
 import { styles, parceriaModalStyles } from "./styles";
 import { theme } from "../../../theme/theme";
 

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, Acti
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
-import { useAnamnese } from "./useAnamnese";
+import { useAnamnese } from "./use-anamnese";
 
 export function Anamnese({ navigation }: any) {
   const { loading, temPendente, pendente, historico, abrirQuestionario, voltar } = useAnamnese(navigation);

@@ -18,7 +18,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../theme/theme";
 import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
-import { usePerfilAluno } from "./usePerfilAluno";
+import { usePerfilAluno } from "./use-perfil-aluno";
 
 const OPCOES_GENERO = ["Masculino", "Feminino", "Outro"];
 

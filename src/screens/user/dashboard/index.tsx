@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Image, Modal, RefreshControl, ScrollView, Sta
 import { supabase } from "../../../services/supabase";
 import { CONSTANTS } from "./constants";
 import { styles } from "./styles";
-import { useDashboard } from "./useDashboard";
+import { useDashboard } from "./use-dashboard";
 
 export function AlunoDashboard({ route, navigation }: any) {
   const { conexaoId } = route.params || { conexaoId: "1" };

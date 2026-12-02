@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, Text
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { styles } from "./styles";
-import { useQuestionnaireForm } from "./useQuestionnaireForm";
+import { useQuestionnaireForm } from "./use-questionnaire-form";
 
 export function QuestionnaireForm({ route, navigation }: any) {
   const { titulo, perguntas, respostas, atualizarResposta, validarEEnviar, voltar, enviando, leituraModoPersonal } = useQuestionnaireForm(navigation, route);

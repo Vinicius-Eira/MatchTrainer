@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StatusBar, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { styles } from "./styles";
-import { useFinance, FinanceStatus } from "./useFinance";
+import { useFinance, FinanceStatus } from "./use-finance";
 
 export function Finance({ navigation }: any) {
   const { loading, statusAtual, detalhes, historico, copiarPix, voltar } = useFinance(navigation);

@@ -37,7 +37,7 @@ import {
 import { theme } from "../../../../theme/theme";
 import { scale } from "../../../../utils/responsive";
 import { styles } from "./styles";
-import { useRaioXTreino } from "./useRaioXTreino";
+import { useRaioXTreino } from "./use-raio-x-treino";
 
 export function RaioXTreino({ navigation }: any) {
   const { state, actions } = useRaioXTreino(navigation);
