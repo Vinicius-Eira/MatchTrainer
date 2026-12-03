@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { CATEGORIAS_PUBLICACAO, hexToRgba, ICONES_DESTAQUE, PALETAS_VITRINE } from "../../constants";
@@ -60,6 +61,10 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 };
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
+  const { hasFeature } = useEntitlements();
+  const vitrinePro = hasFeature("vitrine_pro");
+  const [proLockVisible, setProLockVisible] = useState(false);
+
   const [fotoParaExcluir, setFotoParaExcluir] = useState<string | null>(null);
   const [subAba, setSubAba] = useState<SubAbaVitrine>("visual");
   const [previewFullAberto, setPreviewFullAberto] = useState(false);
@@ -150,7 +155,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
     setDestSub(d.subtitulo || "");
     setDestConteudo(d.conteudo);
     setDestFotoUri(d.imagem_url || null);
-    setDestFotoBase64(d.base64 || null);
+    setDestFotoBase64(null);
   };
 
   const escolherFotoDestaque = async () => {
@@ -163,16 +168,16 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 5],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
     if (!res.canceled && res.assets && res.assets[0]) {
       setDestFotoUri(res.assets[0].uri);
-      setDestFotoBase64(res.assets[0].base64 || null);
+      setDestFotoBase64("pending");
     }
   };
 
   const handleSalvarDestaque = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     if (!destTitulo.trim() || !destConteudo.trim()) {
       actions.mostrarFeedback("warning", "Campos obrigatórios", "Preencha o título curto da bolinha e o texto que abre ao tocar.");
       return;
@@ -184,7 +189,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       subtitulo: destSub.trim() || "Destaque do Treinador",
       conteudo: destConteudo.trim(),
       imagem_url: destFotoUri || null,
-      base64: destFotoBase64 || null,
       pendenteUpload: Boolean(destFotoBase64),
     };
 
@@ -220,6 +224,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const abrirModalNovoPost = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     setEditandoPost(null);
     setPostUri(null);
     setPostBase64(null);
@@ -234,7 +239,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const abrirModalEditarPost = (pub: PublicacaoSetupItem) => {
     setEditandoPost(pub);
     setPostUri(pub.imagem_url);
-    setPostBase64(pub.base64 || null);
+    setPostBase64(null);
     setPostCat(pub.categoria);
     setPostMetrica(pub.metrica_destaque || "");
     setPostTitulo(pub.titulo || "");
@@ -253,12 +258,11 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 5],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
     if (!res.canceled && res.assets && res.assets[0]) {
       setPostUri(res.assets[0].uri);
-      setPostBase64(res.assets[0].base64 || null);
+      setPostBase64("pending");
     }
   };
 
@@ -281,7 +285,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
     }
     actions.adicionarPublicacaoLocal({
       imagem_url: postUri,
-      base64: postBase64,
       categoria: postCat,
       metrica_destaque: postMetrica.trim() || null,
       titulo: postTitulo.trim() || null,
@@ -334,13 +337,14 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               <Text style={vStyles.previewBadgeLiveText}>MINI-INSTAGRAM</Text>
             </View>
             <TouchableOpacity
-              style={[vStyles.previewCoverBtn, { borderColor: accent }]}
-              onPress={actions.selecionarFotoCapa}
+              style={[vStyles.previewCoverBtn, { borderColor: vitrinePro ? accent : "#71717A" }]}
+              onPress={() => vitrinePro ? actions.selecionarFotoCapa() : setProLockVisible(true)}
               activeOpacity={0.85}
             >
-              <Ionicons name="camera-outline" size={13} color={accent} />
-              <Text style={[vStyles.previewCoverBtnText, { color: accent }]}>
-                {state.capaUrl ? "Trocar Capa" : "Add Capa"}
+              {!vitrinePro && <Ionicons name="lock-closed" size={11} color="#FFD700" style={{ marginRight: 3 }} />}
+              <Ionicons name="camera-outline" size={13} color={vitrinePro ? accent : "#71717A"} />
+              <Text style={[vStyles.previewCoverBtnText, { color: vitrinePro ? accent : "#71717A" }]}>
+                {!vitrinePro ? "PRO" : state.capaUrl ? "Trocar Capa" : "Add Capa"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -416,7 +420,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
                   <TouchableOpacity
                     key={pal.id}
                     style={[vStyles.paletteDotWrap, selecionada && { borderColor: pal.hex }]}
-                    onPress={() => actions.setCorDestaque(pal.hex)}
+                    onPress={() => vitrinePro ? actions.setCorDestaque(pal.hex) : setProLockVisible(true)}
                     activeOpacity={0.8}
                   >
                     <View style={[vStyles.paletteDot, { backgroundColor: pal.hex }]} />
@@ -1233,6 +1237,18 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         cancelText="Cancelar"
         onConfirm={handleConfirmarExclusao}
         onCancel={() => setFotoParaExcluir(null)}
+      />
+
+      <FeedbackModal
+        visible={proLockVisible}
+        variant="warning"
+        kicker="RECURSO PRO"
+        title="Vitrine Completa"
+        message="Personalize sua capa, cor, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos no Match."
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => setProLockVisible(false)}
+        onCancel={() => setProLockVisible(false)}
       />
     </View>
   );

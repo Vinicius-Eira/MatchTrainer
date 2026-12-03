@@ -4,7 +4,8 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans";
-import { Routes } from "./src/routes"; 
+import { EntitlementsProvider } from "./src/contexts/entitlements-context";
+import { Routes } from "./src/routes";
 
 if ((Text as any).defaultProps == null) {
   (Text as any).defaultProps = {};
@@ -27,9 +28,9 @@ export default function App() {
   }
 
   return (
-    <>
+    <EntitlementsProvider>
       <StatusBar style="light" />
       <Routes />
-    </>
+    </EntitlementsProvider>
   );
 }

@@ -2,33 +2,11 @@ import { useEffect, useState } from "react";
 import { LayoutAnimation, Platform, UIManager } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
-}
-
-function base64ParaUint8Array(base64: string): Uint8Array {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const limpo = base64.replace(/[^A-Za-z0-9+/=]/g, "");
-  const output: number[] = [];
-
-  for (let i = 0; i < limpo.length; i += 4) {
-    const enc1 = chars.indexOf(limpo.charAt(i));
-    const enc2 = chars.indexOf(limpo.charAt(i + 1));
-    const enc3 = chars.indexOf(limpo.charAt(i + 2));
-    const enc4 = chars.indexOf(limpo.charAt(i + 3));
-
-    const chr1 = (enc1 << 2) | (enc2 >> 4);
-    const chr2 = ((enc2 & 15) << 4) | (enc3 >> 2);
-    const chr3 = ((enc3 & 3) << 6) | enc4;
-
-    output.push(chr1);
-    if (limpo.charAt(i + 2) !== "=" && enc3 !== -1) output.push(chr2);
-    if (limpo.charAt(i + 3) !== "=" && enc4 !== -1) output.push(chr3);
-  }
-
-  return new Uint8Array(output);
 }
 
 async function carregarContextoMiniOnboarding(conexaoId: string) {
@@ -78,7 +56,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
   const [detalhes, setDetalhes] = useState("");
 
   const [fotoAluno, setFotoAluno] = useState<string | null>(null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoAlterada, setFotoAlterada] = useState(false);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
 
   const [feedbackModal, setFeedbackModal] = useState({
@@ -133,13 +111,12 @@ export function useMiniOnboarding(route: any, navigation: any) {
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.5,
-        base64: true,
+        quality: 0.7,
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setFotoAluno(result.assets[0].uri);
-        setFotoBase64(result.assets[0].base64 || null);
+        setFotoAlterada(true);
       }
     } catch (error) {
       mostrarFeedback("danger", "Erro", "Não foi possível carregar a foto.");
@@ -200,18 +177,9 @@ export function useMiniOnboarding(route: any, navigation: any) {
       }
 
       let fotoUrlPublica: string | null = null;
-      if (fotoBase64) {
+      if (fotoAlterada && fotoAluno) {
         try {
-          const caminho = `alunos/${alunoIdAuth}_${Date.now()}.jpg`;
-          const bytes = base64ParaUint8Array(fotoBase64);
-          const { error: errUpload } = await supabase.storage
-            .from("avatars")
-            .upload(caminho, bytes, { contentType: "image/jpeg", upsert: true });
-
-          if (!errUpload) {
-            const { data: pubData } = supabase.storage.from("avatars").getPublicUrl(caminho);
-            fotoUrlPublica = pubData?.publicUrl || null;
-          }
+          fotoUrlPublica = await uploadImageToStorage(fotoAluno, alunoIdAuth, "avatar");
         } catch (upErr) {
           console.log("Aviso upload avatar:", upErr);
         }

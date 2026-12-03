@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Linking } from "react-native";
 import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { useOnboarding } from "../../../../../hooks/use-onboarding";
 import { supabase } from "../../../../../services/supabase";
 import { MESES_NOME, PdfPreset, StatusFiltro } from "./constants";
@@ -38,6 +39,7 @@ export interface ConfirmModalState {
 }
 
 export function useRecebimentos(navigation: any) {
+  const { hasFeature } = useEntitlements();
   const { completarMissao } = useOnboarding();
   const hoje = new Date();
   const exportandoPdfLock = useRef(false);
@@ -280,6 +282,10 @@ export function useRecebimentos(navigation: any) {
   };
 
   const abrirModalPdf = () => {
+    if (!hasFeature("recebimento_pdf")) {
+      mostrarFeedback("warning", "Recurso Pro", "O extrato em PDF está disponível a partir do plano Pro. Acompanhe seus planos e faça upgrade.", "PRO");
+      return;
+    }
     setPdfPreset("mes_atual");
     setPdfAno(viewInicio.getFullYear());
     setPdfMes(viewInicio.getMonth());

@@ -20,6 +20,8 @@ import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
+import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
+import { useEntitlements } from "../../../../contexts/entitlements-context";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -28,6 +30,14 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export function PersonalDashboard({ navigation }: any) {
+  const ent = useEntitlements();
+
+  const diasTrialRestantes = (() => {
+    if (!ent.isTrial || !ent.trialEndsAt) return 0;
+    const diff = new Date(ent.trialEndsAt).getTime() - Date.now();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  })();
+
   const {
     jornada,
     progressoPct,
@@ -323,6 +333,26 @@ export function PersonalDashboard({ navigation }: any) {
           completarMissao={completarMissao}
         />
 
+        <TouchableOpacity
+          style={[styles.fullWidthCard, { borderColor: "rgba(255, 107, 0, 0.25)", overflow: "hidden" }]}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard" })}
+        >
+          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 107, 0, 0.14)" }]}>
+            <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color={theme.colors.primary} />
+          </View>
+          <View style={styles.fullWidthCardText}>
+            <Text style={styles.fullWidthCardTitle}>
+              {ent.planName || "Plano Grátis"}
+              {ent.isTrial ? ` (${diasTrialRestantes}d trial)` : ""}
+            </Text>
+            <Text style={styles.fullWidthCardSubtitle}>
+              {ent.aiCreditsRemaining} créditos IA {ent.boostAtivo ? "• Boost ativo" : "• Planos & Boost"}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
+        </TouchableOpacity>
+
         <View style={styles.quickAccessGrid}>
           <TouchableOpacity
             style={styles.quickAccessCard}
@@ -545,6 +575,8 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
           <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
         </TouchableOpacity>
+
+        <AdminPlanSwitcher />
       </ScrollView>
 
       <Modal

@@ -14,6 +14,9 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
 import { DestaqueStory, FormacaoItem, VitrineConfig } from "../use-personal-public-profile";
@@ -47,13 +50,17 @@ function ConteudoEditorVitrine({
   onClose,
   onSalvo,
 }: ConteudoEditorProps) {
+  const { hasFeature } = useEntitlements();
+  const vitrinePro = hasFeature("vitrine_pro");
+  const [proLockVisible, setProLockVisible] = useState(false);
+
   const [aba, setAba] = useState<AbaEditor>("identidade");
   const [salvando, setSalvando] = useState(false);
 
   const [capaUrl, setCapaUrl] = useState<string | null>(personal?.capa_url || null);
-  const [capaBase64, setCapaBase64] = useState<string | null>(null);
+  const [capaPendente, setCapaPendente] = useState(false);
   const [fotoUrl, setFotoUrl] = useState<string | null>(personal?.foto_url || null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoPendente, setFotoPendente] = useState(false);
   const [headline, setHeadline] = useState<string>(personal?.headline || "");
   const [bio, setBio] = useState<string>(personal?.descricao || "");
   const [metodoTitulo, setMetodoTitulo] = useState<string>(vitrineConfig?.metodo_titulo || "");
@@ -93,17 +100,16 @@ function ConteudoEditorVitrine({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: tipo === "capa" ? [16, 9] : [1, 1],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
 
     if (!res.canceled && res.assets && res.assets[0]) {
       if (tipo === "capa") {
         setCapaUrl(res.assets[0].uri);
-        setCapaBase64(res.assets[0].base64 || null);
+        setCapaPendente(true);
       } else {
         setFotoUrl(res.assets[0].uri);
-        setFotoBase64(res.assets[0].base64 || null);
+        setFotoPendente(true);
       }
     }
   };
@@ -116,6 +122,7 @@ function ConteudoEditorVitrine({
   };
 
   const adicionarDestaque = () => {
+    if (!vitrinePro) { setProLockVisible(true); return; }
     if (!destTitulo.trim() || !destConteudo.trim()) {
       Alert.alert("Campos obrigatórios", "Preencha o nome da bolinha e o conteúdo do destaque.");
       return;
@@ -161,11 +168,11 @@ function ConteudoEditorVitrine({
       let capaFinal = capaUrl;
       let fotoFinal = fotoUrl;
 
-      if (capaBase64) {
-        capaFinal = await uploadImagemVitrine(personal.id, "capa", capaBase64);
+      if (capaPendente && capaUrl) {
+        capaFinal = await uploadImagemVitrine(personal.id, "capa", capaUrl);
       }
-      if (fotoBase64) {
-        fotoFinal = await uploadImagemVitrine(personal.id, "avatar", fotoBase64);
+      if (fotoPendente && fotoUrl) {
+        fotoFinal = await uploadImagemVitrine(personal.id, "avatar", fotoUrl);
       }
 
       const novaConfig: VitrineConfig = {
@@ -236,8 +243,11 @@ function ConteudoEditorVitrine({
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {aba === "identidade" && (
           <View>
-            <Text style={styles.label}>Foto de Capa</Text>
-            <TouchableOpacity style={styles.capaPreview} onPress={() => selecionarImagem("capa")} activeOpacity={0.85}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.label}>Foto de Capa</Text>
+              {!vitrinePro && <ProBadge tier="pro" />}
+            </View>
+            <TouchableOpacity style={styles.capaPreview} onPress={() => vitrinePro ? selecionarImagem("capa") : setProLockVisible(true)} activeOpacity={0.85}>
               {capaUrl ? (
                 <Image source={{ uri: capaUrl }} style={styles.capaImg} resizeMode="cover" />
               ) : (
@@ -541,6 +551,18 @@ function ConteudoEditorVitrine({
           )}
         </TouchableOpacity>
       </View>
+
+      <FeedbackModal
+        visible={proLockVisible}
+        variant="warning"
+        kicker="RECURSO PRO"
+        title="Vitrine Completa"
+        message="Personalize sua capa, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos."
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => { setProLockVisible(false); onClose(); }}
+        onCancel={() => setProLockVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -23,7 +23,7 @@ Nunca pule direto para alterações grandes nem misture várias etapas no mesmo 
 3. Aguarde a aprovação do plano antes de editar código (exceto quando o Vinícius já autorizou explicitamente a execução direta).
 
 ### Etapa 2 · Implementação Cirúrgica (1 parte por vez)
-1. Implemente apenas a fatia aprovada, com o menor diff limpo possível.
+1. Implemente apenas a fatia aprovada, com o menor diff limpo possível. Respeite o limite de **250 linhas por arquivo** (teto absoluto: 300) e o padrão de pasta `index.tsx` / `styles.ts` / `use-<nome>.ts` (ver AGENTS.md, seção 6).
 2. Se envolver UI/estilos, carregue também a skill `matchtrainer-ui` e respeite integralmente `src/theme/theme.ts` e o Design System oficial.
 3. Se envolver `supabase/functions/`, lembre que o runtime é **Deno** (imports compatíveis com Deno/ESM, variáveis via `Deno.env.get`, nunca expor segredos no client mobile).
 4. Se encontrar bug paralelo ou ideia boa fora do escopo da etapa atual, **não misture no diff**: reporte ao Vinícius para entrar no próximo passo ou no backlog pós-lançamento.
@@ -55,6 +55,7 @@ Somente após a validação do Vinícius:
    - `feat(treino): validar conclusão de sessão`
    - `chore(rules): estruturar AGENTS.md, CLAUDE.md e skills multi-IA`
 3. Confirme `git status` limpo antes de propor a próxima etapa.
+4. Se a etapa conclui uma rodada/entrega, atualize a nota de progresso no Segundo Cérebro (`C:\Users\user\OneDrive\Documentos\segundo cerebro\projetos\matchtrainer\`).
 
 ## 3. Estilo de resposta obrigatório
 - Explicação detalhada, ponto a ponto e etapa por etapa (nada jogado sem contexto).

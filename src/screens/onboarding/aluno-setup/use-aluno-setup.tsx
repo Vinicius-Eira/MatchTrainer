@@ -4,6 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpd-service";
+import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
 import {
   generoDbParaUi,
@@ -12,47 +13,6 @@ import {
   SUB_SAUDE_SENSIVEIS,
   validarDataNascimentoBr,
 } from "../../../shared/match-schema";
-
-const B64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-function base64ToUint8Array(base64: string): Uint8Array {
-  const clean = base64.replace(/^data:image\/\w+;base64,/, "").replace(/[^A-Za-z0-9+/=]/g, "");
-  const padding = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
-  const byteLength = (clean.length * 3) / 4 - padding;
-  const bytes = new Uint8Array(byteLength);
-
-  let p = 0;
-  for (let i = 0; i < clean.length; i += 4) {
-    const e1 = B64_CHARS.indexOf(clean[i]);
-    const e2 = B64_CHARS.indexOf(clean[i + 1]);
-    const e3 = B64_CHARS.indexOf(clean[i + 2]);
-    const e4 = B64_CHARS.indexOf(clean[i + 3]);
-
-    const c1 = (e1 << 2) | (e2 >> 4);
-    const c2 = ((e2 & 15) << 4) | (e3 >> 2);
-    const c3 = ((e3 & 3) << 6) | e4;
-
-    if (p < byteLength) bytes[p++] = c1;
-    if (e3 !== -1 && clean[i + 2] !== "=" && p < byteLength) bytes[p++] = c2;
-    if (e4 !== -1 && clean[i + 3] !== "=" && p < byteLength) bytes[p++] = c3;
-  }
-  return bytes;
-}
-
-async function uploadAvatarAlunoStorage(userId: string, base64: string): Promise<string> {
-  const bytes = base64ToUint8Array(base64);
-  const filePath = `${userId}/avatar-${Date.now()}.jpg`;
-
-  const { error } = await supabase.storage.from("avatars-alunos").upload(filePath, bytes, {
-    contentType: "image/jpeg",
-    upsert: true,
-  });
-
-  if (error) throw error;
-
-  const { data } = supabase.storage.from("avatars-alunos").getPublicUrl(filePath);
-  return data.publicUrl;
-}
 
 export function useClientSetup(navigation: any) {
   const [loading, setLoading] = useState(false);
@@ -82,7 +42,7 @@ export function useClientSetup(navigation: any) {
   const [nome, setNome] = useState("");
   const [genero, setGenero] = useState("");
   const [fotoUri, setFotoUri] = useState<string | null>(null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoAlterada, setFotoAlterada] = useState(false);
   const [dataNascimento, setDataNascimento] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cidade, setCidade] = useState("");
@@ -313,12 +273,11 @@ export function useClientSetup(navigation: any) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
     if (!result.canceled && result.assets && result.assets[0]) {
       setFotoUri(result.assets[0].uri);
-      setFotoBase64(result.assets[0].base64 || null);
+      setFotoAlterada(true);
     }
   };
 
@@ -504,16 +463,13 @@ export function useClientSetup(navigation: any) {
       }
 
       let fotoFinalUrl = fotoUri;
-      if (fotoBase64) {
+      if (fotoAlterada && fotoUri) {
         try {
-          fotoFinalUrl = await uploadAvatarAlunoStorage(user.id, fotoBase64);
+          fotoFinalUrl = await uploadImageToStorage(fotoUri, user.id, "avatar");
           setFotoUri(fotoFinalUrl);
-          setFotoBase64(null);
+          setFotoAlterada(false);
         } catch (uploadErr: any) {
-          throw new Error(
-            uploadErr?.message ||
-              "Falha ao enviar sua foto. Confirme se o bucket 'avatars-alunos' foi criado no Supabase."
-          );
+          throw new Error(uploadErr?.message || "Falha ao enviar sua foto de perfil.");
         }
       }
 

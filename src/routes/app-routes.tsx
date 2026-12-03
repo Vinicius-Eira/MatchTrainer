@@ -15,6 +15,7 @@ import { AlunoCadastro } from "../screens/auth/user/student-register";
 import { AlunoLogin } from "../screens/auth/user/student-login";
 import { AtivarConvite } from "../screens/auth/user/activate";
 import { MiniOnboarding } from "../screens/onboarding/aluno-onboarding";
+import { AlunoModoEscolha } from "../screens/onboarding/aluno-modo-escolha";
 import { AlunoSetup } from "../screens/onboarding/aluno-setup";
 import { PersonalSetup } from "../screens/onboarding/personal-setup";
 import { InsightDetailScreen } from "../screens/personal/crm/dashboard/insight-detail";
@@ -53,6 +54,7 @@ import { WorkoutList } from "../screens/user/training/workout-list";
 import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
+import { PlanosScreen } from "../screens/billing/planos";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
@@ -142,6 +144,7 @@ export function AppRoutes() {
       <RootStack.Screen name="ImportarAvaliacaoCsv" component={ImportarAvaliacaoCsv} options={{ presentation: "modal" }} />
       <RootStack.Screen name="AlunoLogin" component={AlunoLogin} />
       <RootStack.Screen name="AlunoCadastro" component={AlunoCadastro} />
+      <RootStack.Screen name="AlunoModoEscolha" component={AlunoModoEscolha} options={{ gestureEnabled: false }} />
       <RootStack.Screen name="AlunoSetup" component={AlunoSetup} />
       <RootStack.Screen name="AlunoDashboard" component={AlunoDashboard} />
       <RootStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} />
@@ -163,6 +166,7 @@ export function AppRoutes() {
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
+      <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
     </RootStack.Navigator>
   );
 }

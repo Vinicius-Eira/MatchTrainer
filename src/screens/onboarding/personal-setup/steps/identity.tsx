@@ -1,3 +1,4 @@
+import React, { useState } from "react";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import {
     ActivityIndicator,
@@ -9,6 +10,9 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../components/ui/pro-badge";
+import { useEntitlements } from "../../../../contexts/entitlements-context";
 import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/cref/cref-verificacao";
 import { theme } from "../../../../theme/theme";
 import { moderateScale } from "../../../../utils/responsive";
@@ -17,6 +21,9 @@ import { styles } from "../styles";
 import { ChipsSelector } from "./form-controls";
 
 export function Identity({ state, actions }: { state: any; actions: any }) {
+  const { hasFeature } = useEntitlements();
+  const vitrinePro = hasFeature("vitrine_pro");
+  const [proLockVisible, setProLockVisible] = useState(false);
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};
 
   const checkCref = state.cref ? validarFormatoCref(state.cref) : null;
@@ -262,31 +269,39 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.inputLabel}>Redes Sociais (Opcional)</Text>
-        <View style={[styles.inputBox, { marginBottom: 10 }]}>
-          <Ionicons name="logo-instagram" size={18} color="#888" style={{ marginRight: 10 }} />
-          <TextInput
-            style={[styles.inputPremium, webOutline]}
-            placeholder="instagram (sem @)"
-            placeholderTextColor="#666"
-            autoCapitalize="none"
-            value={state.instagram}
-            onChangeText={actions.setInstagram}
-            keyboardAppearance="dark"
-          />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Text style={styles.inputLabel}>Redes Sociais (Opcional)</Text>
+          {!vitrinePro && <ProBadge tier="pro" />}
         </View>
-        <View style={styles.inputBox}>
-          <FontAwesome5 name="tiktok" size={16} color="#888" style={{ marginRight: 10 }} />
-          <TextInput
-            style={[styles.inputPremium, webOutline]}
-            placeholder="tiktok (sem @)"
-            placeholderTextColor="#666"
-            autoCapitalize="none"
-            value={state.tiktok}
-            onChangeText={actions.setTiktok}
-            keyboardAppearance="dark"
-          />
-        </View>
+        <TouchableOpacity
+          activeOpacity={vitrinePro ? 1 : 0.75}
+          onPress={!vitrinePro ? () => setProLockVisible(true) : undefined}
+        >
+          <View style={[styles.inputBox, { marginBottom: 10 }, !vitrinePro && { opacity: 0.5 }]} pointerEvents={vitrinePro ? "auto" : "none"}>
+            <Ionicons name="logo-instagram" size={18} color="#888" style={{ marginRight: 10 }} />
+            <TextInput
+              style={[styles.inputPremium, webOutline]}
+              placeholder="instagram (sem @)"
+              placeholderTextColor="#666"
+              autoCapitalize="none"
+              value={state.instagram}
+              onChangeText={actions.setInstagram}
+              keyboardAppearance="dark"
+            />
+          </View>
+          <View style={[styles.inputBox, !vitrinePro && { opacity: 0.5 }]} pointerEvents={vitrinePro ? "auto" : "none"}>
+            <FontAwesome5 name="tiktok" size={16} color="#888" style={{ marginRight: 10 }} />
+            <TextInput
+              style={[styles.inputPremium, webOutline]}
+              placeholder="tiktok (sem @)"
+              placeholderTextColor="#666"
+              autoCapitalize="none"
+              value={state.tiktok}
+              onChangeText={actions.setTiktok}
+              keyboardAppearance="dark"
+            />
+          </View>
+        </TouchableOpacity>
       </View>
 
       <Modal
@@ -352,6 +367,16 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={proLockVisible}
+        variant="warning"
+        kicker="RECURSO PRO"
+        title="Redes Sociais na Vitrine"
+        message="Exiba seu Instagram e TikTok no perfil público com o plano Personal Pro (R$ 49,90/mês). Mais visibilidade, mais alunos no Match."
+        confirmText="ENTENDI"
+        onConfirm={() => setProLockVisible(false)}
+      />
     </View>
   );
 }

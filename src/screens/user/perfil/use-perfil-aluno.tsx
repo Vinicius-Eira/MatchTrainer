@@ -11,6 +11,7 @@ import {
 } from "../../../services/lgpd/lgpd-service";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import { supabase } from "../../../services/supabase";
+import { uploadImageToStorage } from "../../../services/storage/media-service";
 
 function validarDataBr(dataStr: string): string | null {
   if (!dataStr || dataStr.length !== 10) return null;
@@ -34,6 +35,7 @@ export function usePerfilAluno(navigation: any) {
   const [nome, setNome] = useState("");
   const [genero, setGenero] = useState("");
   const [fotoUri, setFotoUri] = useState<string | null>(null);
+  const [fotoAlterada, setFotoAlterada] = useState(false);
   const [dataNascimento, setDataNascimento] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cidade, setCidade] = useState("");
@@ -143,11 +145,11 @@ export function usePerfilAluno(navigation: any) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.5,
-      base64: true,
+      quality: 0.7,
     });
     if (!result.canceled && result.assets && result.assets[0]) {
-      setFotoUri(`data:image/jpeg;base64,${result.assets[0].base64}`);
+      setFotoUri(result.assets[0].uri);
+      setFotoAlterada(true);
     }
   };
 
@@ -279,8 +281,15 @@ export function usePerfilAluno(navigation: any) {
         preferencias: novasPreferencias,
       };
 
-      if (fotoUri && fotoUri.startsWith("data:image")) {
-        payload.foto_url = fotoUri;
+      if (fotoAlterada && fotoUri) {
+        try {
+          const urlPublica = await uploadImageToStorage(fotoUri, user.id, "avatar");
+          payload.foto_url = urlPublica;
+          setFotoUri(urlPublica);
+          setFotoAlterada(false);
+        } catch (uploadErr: any) {
+          throw new Error(uploadErr?.message || "Falha ao enviar sua foto de perfil.");
+        }
       }
 
       const { error } = await supabase.from("usuarios").update(payload).eq("id", user.id);

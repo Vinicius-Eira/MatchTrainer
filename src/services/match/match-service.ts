@@ -64,9 +64,10 @@ export interface PersonalMatchItem {
   specsParsed: { objetivos: string[] };
   badgeUi: string;
   iconUi: string;
+  is_destaque?: boolean;
 }
 
-export const SCORE_MINIMO_MATCH = 85;
+export const SCORE_MINIMO_MATCH = 70;
 export const LIMITE_TOP_MATCH = 3;
 
 export function classificarTierMatch(score: number): { tier: MatchTier; label: string } {
@@ -239,6 +240,7 @@ export async function buscarMatchesTop3(params?: {
       },
       badgeUi,
       iconUi,
+      is_destaque: Boolean(row.is_destaque),
     };
   });
 }

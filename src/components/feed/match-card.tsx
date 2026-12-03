@@ -46,6 +46,27 @@ const getEspecialidadeVisual = (obj: string): { label: string; icon: any } => {
   return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "sparkles" };
 };
 
+const destaqueBadgeStyles = StyleSheet.create({
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(255, 215, 0, 0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 215, 0, 0.45)",
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 9,
+  },
+  text: {
+    color: "#FFD700",
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+  },
+});
+
 export function MatchCard({
   item,
   index,
@@ -155,6 +176,7 @@ export function MatchCard({
         {...panResponder.panHandlers}
         style={[
           styles.premiumCard,
+          item.is_destaque && { borderColor: "rgba(255, 215, 0, 0.35)" },
           {
             opacity: enterOpacity,
             transform: [{ translateX }, { rotate }],
@@ -234,6 +256,12 @@ export function MatchCard({
                 <View style={styles.tierDot} />
                 <Text style={styles.tierText}>{item.matchTierLabel}</Text>
               </View>
+              {item.is_destaque ? (
+                <View style={destaqueBadgeStyles.pill}>
+                  <Ionicons name="star" size={10} color="#FFD700" />
+                  <Text style={destaqueBadgeStyles.text}>DESTAQUE</Text>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.nameRow}>

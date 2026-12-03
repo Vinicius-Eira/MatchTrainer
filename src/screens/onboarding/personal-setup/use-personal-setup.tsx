@@ -51,7 +51,7 @@ export function usePersonalSetup(navigation: any) {
 
   const [nome, setNome] = useState("");
   const [fotoUri, setFotoUri] = useState<string | null>(null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoAlterada, setFotoAlterada] = useState(false);
   const [telefone, setTelefone] = useState("");
   const [genero, setGenero] = useState("");
   const [cidade, setCidade] = useState("");
@@ -396,13 +396,12 @@ export function usePersonalSetup(navigation: any) {
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
 
     if (!result.canceled && result.assets?.[0]) {
       setFotoUri(result.assets[0].uri);
-      setFotoBase64(result.assets[0].base64 || null);
+      setFotoAlterada(true);
     }
   };
 
@@ -479,24 +478,24 @@ export function usePersonalSetup(navigation: any) {
       if (!user) return;
 
       let fotoFinalUrl = fotoUri;
-      if (fotoBase64) {
-        fotoFinalUrl = await uploadImagemStorage(user.id, "avatar", fotoBase64);
+      if (fotoAlterada && fotoUri) {
+        fotoFinalUrl = await uploadImagemStorage(user.id, "avatar", fotoUri);
         setFotoUri(fotoFinalUrl);
-        setFotoBase64(null);
+        setFotoAlterada(false);
       }
 
       let capaFinalUrl = vitrine.capaUrl;
-      if (vitrine.capaBase64) {
-        capaFinalUrl = await uploadImagemStorage(user.id, "capa", vitrine.capaBase64);
+      if (vitrine.capaAlterada && vitrine.capaUrl) {
+        capaFinalUrl = await uploadImagemStorage(user.id, "capa", vitrine.capaUrl);
         vitrine.setCapaUrl(capaFinalUrl);
-        vitrine.setCapaBase64(null);
+        vitrine.setCapaAlterada(false);
       }
 
       const destaquesLimpos: DestaqueStoryItem[] = [];
       for (const d of vitrine.destaques) {
         let imgStoryUrl = d.imagem_url || null;
-        if (d.pendenteUpload && d.base64) {
-          imgStoryUrl = await uploadImagemStorage(user.id, "story", d.base64);
+        if (d.pendenteUpload && d.imagem_url) {
+          imgStoryUrl = await uploadImagemStorage(user.id, "story", d.imagem_url);
         }
         destaquesLimpos.push({
           id: d.id,

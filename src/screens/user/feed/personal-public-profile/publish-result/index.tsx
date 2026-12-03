@@ -36,7 +36,7 @@ const CATEGORIAS: { id: CategoriaItem; label: string; icon: string }[] = [
 
 export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarResultadoProps) {
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
-  const [fotoBase64, setFotoBase64] = useState<string | null>(null);
+  const [fotoPendente, setFotoPendente] = useState(false);
   const [categoria, setCategoria] = useState<CategoriaItem>("resultado");
   const [titulo, setTitulo] = useState("");
   const [metrica, setMetrica] = useState("");
@@ -48,7 +48,7 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
 
   const limparFormulario = () => {
     setFotoPreview(null);
-    setFotoBase64(null);
+    setFotoPendente(false);
     setCategoria("resultado");
     setTitulo("");
     setMetrica("");
@@ -67,18 +67,17 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [4, 5],
-      quality: 0.72,
-      base64: true,
+      quality: 0.7,
     });
 
     if (!res.canceled && res.assets && res.assets[0]) {
       setFotoPreview(res.assets[0].uri);
-      setFotoBase64(res.assets[0].base64 || null);
+      setFotoPendente(true);
     }
   };
 
   const handlePublicar = async () => {
-    if (!fotoBase64) {
+    if (!fotoPendente || !fotoPreview) {
       Alert.alert("Foto obrigatória", "Escolha uma imagem para publicar na sua vitrine.");
       return;
     }
@@ -90,7 +89,7 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado.");
 
-      const imagemUrl = await uploadImagemVitrine(user.id, "feed", fotoBase64);
+      const imagemUrl = await uploadImagemVitrine(user.id, "feed", fotoPreview);
 
       const { error } = await supabase.from("personal_publicacoes").insert([
         {

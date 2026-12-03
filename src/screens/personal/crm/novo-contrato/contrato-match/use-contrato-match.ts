@@ -11,6 +11,7 @@ import {
     ResultadoAnaliseIA,
     uploadDocumentoContrato,
 } from "../../../../../services/contrato/contrato-documentos";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -65,6 +66,7 @@ async function carregarModalidadesPersonal() {
 }
 
 export function useCriarContratoMatch(route: any, navigation: any) {
+  const { canAddAluno } = useEntitlements();
   const { conexaoId, nomeAluno } = route?.params || {};
 
   const [modalidadesDisponiveis, setModalidadesDisponiveis] = useState<ModalidadeEfetiva[]>(["Consultoria"]);
@@ -76,6 +78,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
   const [vencimentoOutro, setVencimentoOutro] = useState("");
   const [observacoes, setObservacoes] = useState("");
 
+  const [limiteLockVisible, setLimiteLockVisible] = useState(false);
   const [documentoAnexo, setDocumentoAnexo] = useState<DocumentoContratoAnexo | null>(null);
   const [resultadoIA, setResultadoIA] = useState<ResultadoAnaliseIA | null>(null);
   const [modalRevisaoIAVisivel, setModalRevisaoIAVisivel] = useState(false);
@@ -314,6 +317,10 @@ export function useCriarContratoMatch(route: any, navigation: any) {
   };
 
   const handleEnviarProposta = async () => {
+    if (!canAddAluno()) {
+      setLimiteLockVisible(true);
+      return;
+    }
     if (!conexaoId) {
       return Alert.alert("Erro", "Conexão não identificada.");
     }
@@ -385,6 +392,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       modalUploadVisivel,
       modalSucessoVisivel,
       resumoPropostaEnviada,
+      limiteLockVisible,
     },
     actions: {
       setModalidade,
@@ -396,6 +404,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       setInputFocado,
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
+      setLimiteLockVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,

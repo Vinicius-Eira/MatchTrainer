@@ -4,20 +4,26 @@ import React, { useState, useEffect } from "react";
 import { ActivityIndicator, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { StatusBar } from "expo-status-bar";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
 import { CONSTANTS } from "./constants";
 import { styles } from "./styles";
 import { useDashboard } from "./use-dashboard";
 
 export function AlunoDashboard({ route, navigation }: any) {
-  const { conexaoId } = route.params || { conexaoId: "1" };
+  const params = route.params || {};
+  const conexaoId = params.conexaoId || "1";
+  const modoAutonomo = params.modoAutonomo === true;
   const {
     loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste,
+    isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
     modalLogoutVisivel, saindoConta, feedbackModal,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
-    handleWhatsApp, avisarBloqueio, handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat
-  } = useDashboard(navigation, conexaoId);
+    handleWhatsApp, avisarBloqueio, handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat,
+    mudarParaMatch, showProBloqueado, showEmBreve,
+  } = useDashboard(navigation, conexaoId, modoAutonomo);
+  const { hasFeature } = useEntitlements();
 
   const realConexaoId = conexao?.id || conexaoId;
 
@@ -153,7 +159,7 @@ export function AlunoDashboard({ route, navigation }: any) {
     return () => { isMounted = false; };
   }, [realConexaoId, refreshing]);
 
-  if (loading || !aluno || !personal) {
+  if (loading || !aluno || (!isAutonomo && !personal)) {
     return (
       <View style={styles.center}>
         <StatusBar style="light" />
@@ -256,6 +262,159 @@ export function AlunoDashboard({ route, navigation }: any) {
       </View>
     );
   };
+
+  if (isAutonomo) {
+    const proFeatures: { key: string; label: string; desc: string; icon: string; iconLib: "ion" | "mci"; locked: boolean }[] = [
+      { key: "treino_livre_manual", label: "Treino Livre", desc: "Registre seus treinos manualmente", icon: "barbell-outline", iconLib: "ion", locked: false },
+      { key: "treino_ia", label: "Gerar Treino com IA", desc: "Treino personalizado por inteligência artificial", icon: "sparkles", iconLib: "ion", locked: !hasFeature("treino_ia") },
+      { key: "importar_pdf_ia", label: "Importar Ficha PDF/Foto", desc: "Escaneie fichas de treino com IA", icon: "document-text-outline", iconLib: "ion", locked: !hasFeature("importar_pdf_ia") },
+      { key: "bioimpedancia_ia", label: "Bioimpedância com IA", desc: "Análise corporal inteligente", icon: "body-outline", iconLib: "ion", locked: !hasFeature("bioimpedancia_ia") },
+    ];
+
+    return (
+      <View style={styles.container}>
+        <StatusBar style="light" />
+
+        <View style={styles.studentHeader}>
+          <View style={styles.studentHeaderLeft}>
+            {aluno.foto_url && !imgErroAluno ? (
+              <Image source={{ uri: aluno.foto_url }} style={styles.studentAvatar} onError={() => setImgErroAluno(true)} />
+            ) : (
+              <View style={[styles.studentAvatar, { backgroundColor: "#1A1A1A", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "#333" }]}>
+                <Ionicons name="person" size={20} color="#666" />
+              </View>
+            )}
+            <View style={{ marginLeft: 12 }}>
+              <Text style={styles.studentGreeting}>Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text></Text>
+              <Text style={styles.studentSub}>Treinando por conta própria</Text>
+            </View>
+          </View>
+          <View style={styles.studentHeaderRight}>
+            <TouchableOpacity style={styles.btnIcon} onPress={irParaMeuPerfil}>
+              <Ionicons name="person-outline" size={22} color="#FF6B00" />
+            </TouchableOpacity>
+            <TouchableOpacity style={[styles.btnIcon, { marginLeft: 10, backgroundColor: "rgba(255, 59, 48, 0.1)" }]} onPress={handleLogout}>
+              <Ionicons name="log-out-outline" size={22} color="#FF3B30" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}>
+          <View style={styles.dashboardSection}>
+            <Text style={styles.sectionTitle}>SEUS RECURSOS</Text>
+
+            {proFeatures.map((feat) => (
+              <TouchableOpacity
+                key={feat.key}
+                style={[
+                  styles.autonomoFeatureCard,
+                  feat.locked && styles.autonomoFeatureCardLocked,
+                ]}
+                activeOpacity={0.85}
+                onPress={() => {
+                  if (feat.locked) {
+                    showProBloqueado();
+                  } else if (feat.key === "treino_livre_manual") {
+                    navigation.navigate("QuickWorkoutLog");
+                  } else {
+                    showEmBreve(feat.label);
+                  }
+                }}
+              >
+                <LinearGradient
+                  colors={feat.locked ? ["rgba(113, 113, 122, 0.05)", "transparent"] : ["rgba(255, 107, 0, 0.1)", "transparent"]}
+                  style={styles.absoluteFill}
+                />
+                <View style={[styles.autonomoFeatureIconBox, feat.locked && { backgroundColor: "rgba(113, 113, 122, 0.12)", borderColor: "rgba(113, 113, 122, 0.3)" }]}>
+                  {feat.iconLib === "ion" ? (
+                    <Ionicons name={feat.icon as any} size={22} color={feat.locked ? "#71717A" : "#FF6B00"} />
+                  ) : (
+                    <MaterialCommunityIcons name={feat.icon as any} size={22} color={feat.locked ? "#71717A" : "#FF6B00"} />
+                  )}
+                </View>
+                <View style={{ flex: 1, marginLeft: 14 }}>
+                  <Text style={[styles.autonomoFeatureTitle, feat.locked && { color: "#71717A" }]}>{feat.label}</Text>
+                  <Text style={styles.autonomoFeatureDesc}>{feat.desc}</Text>
+                </View>
+                {feat.locked ? (
+                  <View style={styles.autonomoProBadge}>
+                    <Ionicons name="lock-closed" size={10} color="#FFD700" />
+                    <Text style={styles.autonomoProBadgeText}>PRO</Text>
+                  </View>
+                ) : (
+                  <Ionicons name="chevron-forward" size={18} color="#FF6B00" />
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.dashboardSection}>
+            <Text style={styles.sectionTitle}>Sua Consistência</Text>
+            <View style={styles.calendarRow}>
+              {semanaAtual.map((dia, i) => {
+                const isConcluido = dia.status === "concluido";
+                const isHoje = dia.status === "hoje";
+                return (
+                  <View key={i} style={[styles.dayBox, isHoje && styles.dayBoxHoje, isConcluido && { borderColor: "rgba(0, 230, 118, 0.4)", backgroundColor: "rgba(0, 230, 118, 0.08)" }]}>
+                    <Text style={[styles.dayLabel, isHoje && { color: "#FF6B00" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>{dia.dia}</Text>
+                    <Text style={[styles.dayDate, isHoje && { color: "#FFF" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>{dia.data}</Text>
+                    {isConcluido ? (
+                      <View style={[styles.statusDot, { backgroundColor: "#00E676", shadowColor: "#00E676", shadowOpacity: 0.8, shadowRadius: 6, justifyContent: "center", alignItems: "center" }]}>
+                        <Ionicons name="checkmark-sharp" size={10} color="#000" />
+                      </View>
+                    ) : (
+                      <View style={[styles.statusDot, isHoje ? { backgroundColor: "#FF6B00", shadowColor: "#FF6B00", shadowOpacity: 0.8, shadowRadius: 5 } : { backgroundColor: "transparent" }]} />
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+            {!temTreinosNaSemana && (
+              <Text style={styles.emptyHintText}>Nenhum treino concluído nos últimos 7 dias. Vamos mudar isso?</Text>
+            )}
+          </View>
+
+          <View style={styles.dashboardSection}>
+            <TouchableOpacity style={styles.autonomoBannerMatch} activeOpacity={0.85} onPress={mudarParaMatch}>
+              <LinearGradient colors={["rgba(255, 107, 0, 0.12)", "transparent"]} style={styles.absoluteFill} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.autonomoBannerTitle}>Quer acompanhamento profissional?</Text>
+                <Text style={styles.autonomoBannerDesc}>Encontre o personal ideal para o seu objetivo.</Text>
+              </View>
+              <View style={styles.autonomoBannerBtn}>
+                <Text style={styles.autonomoBannerBtnText}>ENCONTRAR</Text>
+                <Ionicons name="arrow-forward" size={14} color="#FF6B00" />
+              </View>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+
+        <FeedbackModal
+          visible={modalLogoutVisivel}
+          variant="danger"
+          title="Sair da Conta"
+          message="Deseja realmente desconectar sua conta deste dispositivo?"
+          confirmText="SAIR"
+          cancelText="Cancelar"
+          loading={saindoConta}
+          onConfirm={confirmarLogout}
+          onCancel={fecharModalLogout}
+        />
+
+        <FeedbackModal
+          visible={feedbackModal.visible}
+          variant={feedbackModal.variant}
+          title={feedbackModal.title}
+          message={feedbackModal.message}
+          confirmText={feedbackModal.confirmText}
+          cancelText={feedbackModal.cancelText}
+          loading={feedbackModal.loading}
+          onConfirm={handleFeedbackConfirm}
+          onCancel={feedbackModal.cancelText ? closeFeedback : undefined}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

@@ -12,6 +12,7 @@ import {
     ResultadoAnaliseIA,
     uploadDocumentoContrato,
 } from "../../../../../services/contrato/contrato-documentos";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -70,6 +71,7 @@ async function carregarRegraModalidadePersonal() {
 }
 
 export function useAdicionarAluno(route: any, navigation: any) {
+  const { canAddAluno } = useEntitlements();
   const { leadInjetado, planoAtivo } = route?.params || {};
 
   let prefs: any = {};
@@ -113,6 +115,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       }
     : null;
 
+  const [limiteLockVisible, setLimiteLockVisible] = useState(false);
   const [modalUploadVisivel, setModalUploadVisivel] = useState(false);
   const [modalConviteVisivel, setModalConviteVisivel] = useState(false);
   const [codigoCopiado, setCodigoCopiado] = useState(false);
@@ -385,6 +388,11 @@ export function useAdicionarAluno(route: any, navigation: any) {
   };
 
   const handleAdicionarAluno = async () => {
+    if (!leadInjetado && !canAddAluno()) {
+      setLimiteLockVisible(true);
+      return;
+    }
+
     const nomeLimpo = nome.trim();
     const emailLimpo = email.trim().toLowerCase();
 
@@ -487,6 +495,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       codigoCopiado,
       leadInjetado,
       planoAtivo,
+      limiteLockVisible,
     },
     actions: {
       setNome,
@@ -498,6 +507,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       setInputFocado,
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
+      setLimiteLockVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,
