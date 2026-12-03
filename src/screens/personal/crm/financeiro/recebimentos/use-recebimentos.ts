@@ -583,17 +583,29 @@ export function useRecebimentos(navigation: any) {
     }
   };
 
-  const abrirWhatsApp = (telefone: string, nome: string, valor: number, status: string) => {
+  const abrirWhatsApp = async (telefone: string, nome: string, valor: number, status: string) => {
     if (!telefone) {
       mostrarFeedback("warning", "Sem Telefone", "Este aluno ainda não possui WhatsApp cadastrado.");
       return;
     }
     const num = telefone.replace(/\D/g, "");
+    const numFinal = num.startsWith("55") ? num : `55${num}`;
     const msg =
       status === "atrasado"
         ? `Olá ${nome.split(" ")[0]}, tudo bem? Passando para lembrar da mensalidade em aberto (R$ ${valor.toFixed(2).replace(".", ",")}). Consegue regularizar hoje para manter seu plano certinho? Qualquer dúvida estou à disposição! 💪`
         : `Olá ${nome.split(" ")[0]}, tudo bem? Passando para lembrar da renovação do nosso plano (R$ ${valor.toFixed(2).replace(".", ",")}). Qualquer dúvida, me avisa! 🚀`;
-    Linking.openURL(`whatsapp://send?phone=55${num}&text=${encodeURIComponent(msg)}`);
+    const encoded = encodeURIComponent(msg);
+    const deepLink = `whatsapp://send?phone=${numFinal}&text=${encoded}`;
+    try {
+      const supported = await Linking.canOpenURL(deepLink);
+      if (supported) {
+        await Linking.openURL(deepLink);
+      } else {
+        await Linking.openURL(`https://wa.me/${numFinal}?text=${encoded}`);
+      }
+    } catch {
+      mostrarFeedback("warning", "WhatsApp Indisponível", "Não foi possível abrir o WhatsApp. Verifique se o aplicativo está instalado.");
+    }
   };
 
   const abrirModalBaixa = (fatura: Fatura) => {
