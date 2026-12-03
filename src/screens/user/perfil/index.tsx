@@ -19,11 +19,13 @@ import { theme } from "../../../theme/theme";
 import { PrivacyModal } from "./modal";
 import { styles } from "./styles";
 import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import { usePerfilAluno } from "./use-perfil-aluno";
 
 const OPCOES_GENERO = ["Masculino", "Feminino", "Outro"];
 
 export function PerfilAluno({ navigation }: any) {
+  const ent = useEntitlements();
   const { state, actions } = usePerfilAluno(navigation);
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};
 
@@ -314,6 +316,21 @@ export function PerfilAluno({ navigation }: any) {
             </View>
           </View>
         </View>
+
+        <TouchableOpacity
+          style={[styles.actionCard, { borderColor: "rgba(255, 107, 0, 0.35)" }]}
+          onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "perfil_aluno" })}
+          activeOpacity={0.8}
+        >
+          <View style={[styles.actionIconBox, { backgroundColor: "rgba(255, 107, 0, 0.14)", borderColor: "rgba(255, 107, 0, 0.35)" }]}>
+            <Ionicons name="card-outline" size={20} color={theme.colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.actionTitle}>Planos</Text>
+            <Text style={styles.actionDesc}>Plano atual: {ent.planName || "Gratis"}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#666" />
+        </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionCard} onPress={actions.abrirRaioX} activeOpacity={0.8}>
           <View style={styles.actionIconBox}>

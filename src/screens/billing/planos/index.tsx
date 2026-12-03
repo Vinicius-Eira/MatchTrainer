@@ -49,7 +49,7 @@ export function PlanosScreen({ route, navigation }: any) {
         <View>
           <Text style={styles.headerKicker}>MATCHTRAINER</Text>
           <Text style={styles.headerTitle}>
-            {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos & Boost"}
+            {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}
           </Text>
         </View>
       </View>

@@ -573,6 +573,25 @@ export const styles = StyleSheet.create({
   },
   btnEmptySecondaryText: { color: "#E4E4E7", fontSize: moderateScale(12.5), fontWeight: "800" },
 
+  btnTreinarSozinho: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    marginTop: verticalScale(20),
+    marginBottom: verticalScale(30),
+    paddingVertical: verticalScale(14),
+    backgroundColor: "rgba(0, 230, 118, 0.06)",
+    borderRadius: moderateScale(14),
+    borderWidth: 1,
+    borderColor: "rgba(0, 230, 118, 0.2)",
+  },
+  btnTreinarSozinhoText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(12.5),
+    color: "#00E676",
+    letterSpacing: 0.3,
+  },
 
   modalOverlay: {
     flex: 1,

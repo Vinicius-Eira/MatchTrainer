@@ -54,15 +54,17 @@ export function PersonalPerfil({ navigation }: any) {
       onPress: () => navigation.navigate("PersonalSetup"),
       color: "#FF6B00",
       bg: "rgba(255, 107, 0, 0.14)",
+      border: "rgba(255, 107, 0, 0.35)",
     },
     {
       icon: "card-outline" as const,
       lib: "ion" as const,
-      label: "Planos e Boost",
+      label: "Planos",
       sub: `Plano atual: ${ent.planName || "Grátis"}`,
       onPress: () => navigation.navigate("PlanosScreen"),
       color: "#FF6B00",
       bg: "rgba(255, 107, 0, 0.14)",
+      border: "rgba(255, 107, 0, 0.35)",
     },
     {
       icon: "document-text-outline" as const,
@@ -72,6 +74,7 @@ export function PersonalPerfil({ navigation }: any) {
       onPress: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalPerfil" }),
       color: "#00E676",
       bg: "rgba(0, 230, 118, 0.14)",
+      border: "rgba(0, 230, 118, 0.35)",
     },
     {
       icon: "trash-outline" as const,
@@ -93,7 +96,11 @@ export function PersonalPerfil({ navigation }: any) {
         <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
           <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Meu Perfil</Text>
+        <View style={s.headerCenter}>
+          <Text style={s.headerTitle}>MEU </Text>
+          <Text style={s.headerTitleAccent}>PERFIL</Text>
+        </View>
+        <View style={{ width: moderateScale(36) }} />
       </View>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -176,6 +183,7 @@ const s = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
     paddingTop: verticalScale(54),
     paddingHorizontal: scale(16),
     paddingBottom: verticalScale(14),
@@ -190,9 +198,10 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.08)",
     justifyContent: "center",
     alignItems: "center",
-    marginRight: scale(12),
   },
+  headerCenter: { flexDirection: "row", alignItems: "center" },
   headerTitle: { fontFamily: "BebasNeue_400Regular", fontSize: moderateScale(24), color: "#FFF" },
+  headerTitleAccent: { fontFamily: "BebasNeue_400Regular", fontSize: moderateScale(24), color: "#FF6B00" },
   scroll: { paddingHorizontal: scale(16), paddingTop: verticalScale(24) },
   avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },
   avatarRing: {

@@ -156,6 +156,11 @@ export function FeedPersonal({ navigation }: any) {
             onTreinarSozinho={actions.treinarSozinho}
           />
         )}
+
+        <TouchableOpacity style={styles.btnTreinarSozinho} onPress={actions.treinarSozinho} activeOpacity={0.8}>
+          <MaterialCommunityIcons name="arm-flex" size={16} color="#00E676" />
+          <Text style={styles.btnTreinarSozinhoText}>Prefiro treinar por conta própria</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <MatchAnalysisModal
