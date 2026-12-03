@@ -26,3 +26,11 @@ export async function comprarBoost7Dias(): Promise<BillingResult> {
     mensagem: "O Boost será ativado assim que a integração com pagamentos estiver pronta. Fique ligado!",
   };
 }
+
+export async function restaurarCompras(): Promise<BillingResult> {
+  return {
+    ok: false,
+    pendenteIntegracao: true,
+    mensagem: "Assinaturas via loja serão ativadas na próxima atualização. Suas compras serão restauradas automaticamente.",
+  };
+}

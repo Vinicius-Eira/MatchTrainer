@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
 import {
   Image,
   KeyboardAvoidingView,
@@ -61,6 +62,7 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 };
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
+  const navigation = useNavigation<any>();
   const { hasFeature } = useEntitlements();
   const vitrinePro = hasFeature("vitrine_pro");
   const [proLockVisible, setProLockVisible] = useState(false);
@@ -1247,7 +1249,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         message="Personalize sua capa, cor, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos no Match."
         confirmText="VER PLANOS"
         cancelText="Voltar"
-        onConfirm={() => setProLockVisible(false)}
+        onConfirm={() => { setProLockVisible(false); navigation.navigate("PlanosScreen", { foco: "planos", origem: "vitrine_setup" }); }}
         onCancel={() => setProLockVisible(false)}
       />
     </View>

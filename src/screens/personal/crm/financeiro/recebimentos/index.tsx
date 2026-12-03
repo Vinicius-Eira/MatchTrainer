@@ -526,8 +526,10 @@ export function Recebimentos({ navigation }: any) {
         kicker="RECURSO PRO"
         title="Congelar Plano"
         message="Congele planos de alunos sem perder o vínculo com o plano Personal Pro (R$ 49,90/mês). Flexibilidade total na gestão dos seus contratos."
-        confirmText="ENTENDI"
-        onConfirm={() => setCongelarLockVisible(false)}
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => { setCongelarLockVisible(false); navigation.navigate("PlanosScreen", { foco: "planos", origem: "recebimentos" }); }}
+        onCancel={() => setCongelarLockVisible(false)}
       />
     </View>
   );

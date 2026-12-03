@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -32,11 +32,11 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 export function PersonalDashboard({ navigation }: any) {
   const ent = useEntitlements();
 
-  const diasTrialRestantes = (() => {
+  const diasTrialRestantes = useMemo(() => {
     if (!ent.isTrial || !ent.trialEndsAt) return 0;
     const diff = new Date(ent.trialEndsAt).getTime() - Date.now();
     return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  })();
+  }, [ent.isTrial, ent.trialEndsAt]);
 
   const {
     jornada,
