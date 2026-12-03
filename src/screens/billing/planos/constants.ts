@@ -21,6 +21,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
       "2 leads/mês no Match",
       "10 créditos IA/mês",
       "Vitrine básica",
+      "Controle financeiro manual sem taxas",
       "14 dias de Pro grátis (Reverse Trial)",
     ],
   },
@@ -40,6 +41,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
       "Extrato financeiro PDF",
       "Congelar plano do aluno",
       "Elegível ao Boost",
+      "0% de taxa sobre mensalidades (Pix direto na sua conta)",
     ],
   },
   {
@@ -55,6 +57,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
       "1 Boost incluso/mês",
       "Vídeo pitch na vitrine",
       "Alunos ganham Aluno Pro grátis",
+      "0% de taxa sobre mensalidades (Pix direto na sua conta)",
     ],
   },
 ];
