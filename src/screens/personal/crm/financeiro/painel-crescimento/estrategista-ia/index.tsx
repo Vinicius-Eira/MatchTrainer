@@ -3,7 +3,11 @@ import { ActivityIndicator, Alert, Modal, ScrollView, Share, StyleSheet, Text, T
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
+import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../../services/supabase";
+import { getAiCreditFeedback, parseAiCreditError } from "../../../../../../utils/ai-credits";
 import { styles } from "./styles";
 
 interface ModalEstrategistaIAProps {
@@ -12,11 +16,15 @@ interface ModalEstrategistaIAProps {
 }
 
 export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAProps) {
+    const navigation = useNavigation<any>();
+    const { refreshEntitlements } = useEntitlements();
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState(false);
     const [plano, setPlano] = useState<any | null>(null);
     const [origemIA, setOrigemIA] = useState<"gemini" | "fallback" | null>(null);
     const [copiadoIdx, setCopiadoIdx] = useState<number | null>(null);
+    const [creditFeedback, setCreditFeedback] = useState(false);
+    const [creditMsg, setCreditMsg] = useState({ title: "", message: "", confirmText: "" });
 
     const gerarPlano = useCallback(async () => {
         setLoading(true);
@@ -25,6 +33,19 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
             const { data, error } = await supabase.functions.invoke("consultor-business-ia", {
                 body: {},
             });
+
+            let parsedBody: any = data;
+            if (!parsedBody && error?.context && typeof error.context.json === "function") {
+                try { parsedBody = await error.context.json(); } catch {}
+            }
+            const creditErr = parseAiCreditError(parsedBody);
+            if (creditErr) {
+                refreshEntitlements();
+                const fb = getAiCreditFeedback(creditErr);
+                setCreditMsg(fb);
+                setCreditFeedback(true);
+                return;
+            }
 
             if (error) throw error;
             if (!data?.plano) throw new Error("Resposta vazia da IA.");
@@ -36,7 +57,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [refreshEntitlements]);
 
     const handleModalShow = () => {
         if (!plano && !loading) {
@@ -57,6 +78,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
     };
 
     return (
+        <>
         <Modal visible={visible} animationType="slide" onShow={handleModalShow} onRequestClose={onClose}>
             <View style={styles.overlay}>
                 <View style={styles.header}>
@@ -167,5 +189,22 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                 )}
             </View>
         </Modal>
+
+        <FeedbackModal
+            visible={creditFeedback}
+            variant="warning"
+            kicker="CREDITOS DE IA"
+            title={creditMsg.title}
+            message={creditMsg.message}
+            confirmText={creditMsg.confirmText}
+            cancelText="Fechar"
+            onConfirm={() => {
+                setCreditFeedback(false);
+                onClose();
+                navigation.navigate("PlanosScreen", { foco: "planos", origem: "estrategista_ia" });
+            }}
+            onCancel={() => setCreditFeedback(false)}
+        />
+        </>
     );
 }

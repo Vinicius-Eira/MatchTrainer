@@ -6,6 +6,11 @@ import {
   callGeminiWithFallback,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -145,6 +150,15 @@ serve(async (req) => {
       });
     }
 
+    const supabaseAdmin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     const { data: kpis, error: kpiError } = await supabase.rpc("get_business_kpis");
     if (kpiError || !kpis) {
       throw new Error("Não foi possível carregar os dados do seu negócio.");
@@ -209,6 +223,9 @@ Retorne APENAS um JSON válido exatamente neste formato:
 
     const { plano, erro } = await chamarGemini(geminiApiKey, prompt);
     if (!plano) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,
+      });
       return new Response(
         JSON.stringify({ plano: gerarFallbackInteligente(kpis), origem: "fallback", motivo: erro }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

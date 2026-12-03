@@ -2,6 +2,11 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -298,6 +303,16 @@ serve(async (req) => {
       });
     }
 
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const supabaseAdmin = createClient(supabaseUrl, serviceKey);
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role: "personal", operation: "AI-Treino", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     const body = await req.json();
     const {
       isImport = false,
@@ -490,7 +505,15 @@ ESTRUTURA JSON OBRIGATÓRIA:
       });
     }
 
-    const aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
+    let aiResult;
+    try {
+      aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
+    } catch (geminiErr) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role: "personal", operation: "AI-Treino", cost: 1, requestId,
+      });
+      throw geminiErr;
+    }
     const normalizedData = normalizeWorkoutPayload(
       aiResult.parsedJson,
       objetivo,

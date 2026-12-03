@@ -9,6 +9,7 @@ import {
     removerArquivoBioStorage,
 } from "../../../../../services/biopedancia/bioimpedancia-ia";
 import { supabase } from "../../../../../services/supabase";
+import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
 import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
 
 function parseNumeroOpcional(valor: string, nomeCampo: string): number | null {
@@ -235,12 +236,17 @@ export function useBioimpedancia(route: any, navigation: any) {
         },
       });
     } catch (err: any) {
-      mostrarFeedback(
-        "error",
-        "Falha na Leitura IA",
-        err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
-        "ERRO NA LEITURA"
-      );
+      if (err?.aiCreditError) {
+        const fb = getAiCreditFeedback(err.aiCreditError);
+        mostrarFeedback("warning", fb.title, fb.message, "CREDITOS DE IA");
+      } else {
+        mostrarFeedback(
+          "error",
+          "Falha na Leitura IA",
+          err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
+          "ERRO NA LEITURA"
+        );
+      }
     } finally {
       setAnalisandoIA(false);
       setEtapaIATexto("");

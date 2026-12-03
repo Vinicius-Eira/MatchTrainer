@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import type { AITrainingParams } from "../../../components/ai/ai-generator-modal";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/workout-service";
 import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
+import { getAiCreditFeedback, parseAiCreditError } from "../../../utils/ai-credits";
 
 interface FeedbackState {
   visible: boolean;
@@ -60,6 +62,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const isPresetMode = Boolean(params.isPresetMode);
 
   const store = useWorkoutCreatorStore();
+  const { refreshEntitlements } = useEntitlements();
 
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -290,6 +293,28 @@ export function useWorkoutCreator(navigation: any, route: any) {
       const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
 
       if (error || !data?.success || !data?.data) {
+        let parsedBody: any = data;
+        if (!parsedBody && error?.context && typeof error.context.json === "function") {
+          try { parsedBody = await error.context.json(); } catch {}
+        }
+        const creditErr = parseAiCreditError(parsedBody);
+        if (creditErr) {
+          const fb = getAiCreditFeedback(creditErr);
+          refreshEntitlements();
+          setFeedback({
+            visible: true,
+            variant: "warning",
+            kicker: "CREDITOS DE IA",
+            title: fb.title,
+            message: fb.message,
+            confirmText: fb.confirmText,
+            onConfirm: () => {
+              closeFeedback();
+              navigation.navigate("PlanosScreen", { foco: "planos", origem: "ai_treino" });
+            },
+          });
+          return;
+        }
         const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, data);
         setAIError(mensagemAmigavel);
         return;

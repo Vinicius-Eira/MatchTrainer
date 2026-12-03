@@ -10,6 +10,7 @@ import {
 } from "../../../services/cref/cref-verificacao";
 import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
+import { getAiCreditFeedback } from "../../../utils/ai-credits";
 import { FeedbackModalTipo } from "./components/setup-modals";
 
 export interface DestaqueStoryItem {
@@ -133,12 +134,17 @@ export function usePersonalCref(
         );
       }
     } catch (err: any) {
-      onFeedback(
-        "error",
-        "Erro na Verificação",
-        err?.message || "Não foi possível analisar o documento agora. Tente novamente em instantes.",
-        "FALHA NO ENVIO"
-      );
+      if (err?.aiCreditError) {
+        const fb = getAiCreditFeedback(err.aiCreditError);
+        onFeedback("warning", fb.title, fb.message, "CREDITOS DE IA");
+      } else {
+        onFeedback(
+          "error",
+          "Erro na Verificação",
+          err?.message || "Não foi possível analisar o documento agora. Tente novamente em instantes.",
+          "FALHA NO ENVIO"
+        );
+      }
     } finally {
       setVerificandoCrefIA(false);
     }

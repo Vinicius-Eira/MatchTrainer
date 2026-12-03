@@ -1,6 +1,7 @@
 import { decode } from "base64-arraybuffer";
 import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../../domain/avaliacao-fisica/types";
 import { supabase } from "../supabase";
+import { parseAiCreditError } from "../../utils/ai-credits";
 
 export const BUCKET_BIOIMPEDANCIA = "bioimpedancia-documentos";
 export const MAX_BIO_BYTES = 8 * 1024 * 1024;
@@ -147,6 +148,18 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
   );
 
   console.log("[BioIA] Retorno Edge Function:", { ok: data?.success, erro: data?.error || error?.message });
+
+  let parsedBody: any = data;
+  if (!parsedBody && error?.context && typeof error.context.json === "function") {
+    try { parsedBody = await error.context.json(); } catch {}
+  }
+  const creditErr = parseAiCreditError(parsedBody);
+  if (creditErr) {
+    await removerArquivoBioStorage(storagePath);
+    const err: any = new Error(creditErr.message);
+    err.aiCreditError = creditErr;
+    throw err;
+  }
 
   if (error) {
     await removerArquivoBioStorage(storagePath);

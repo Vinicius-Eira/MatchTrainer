@@ -14,6 +14,7 @@ import {
 } from "../../../../../services/contrato/contrato-documentos";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
+import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -71,7 +72,7 @@ async function carregarRegraModalidadePersonal() {
 }
 
 export function useAdicionarAluno(route: any, navigation: any) {
-  const { canAddAluno } = useEntitlements();
+  const { canAddAluno, refreshEntitlements } = useEntitlements();
   const { leadInjetado, planoAtivo } = route?.params || {};
 
   let prefs: any = {};
@@ -116,6 +117,8 @@ export function useAdicionarAluno(route: any, navigation: any) {
     : null;
 
   const [limiteLockVisible, setLimiteLockVisible] = useState(false);
+  const [creditFeedbackVisible, setCreditFeedbackVisible] = useState(false);
+  const [creditFeedbackData, setCreditFeedbackData] = useState({ title: "", message: "", confirmText: "" });
   const [modalUploadVisivel, setModalUploadVisivel] = useState(false);
   const [modalConviteVisivel, setModalConviteVisivel] = useState(false);
   const [codigoCopiado, setCodigoCopiado] = useState(false);
@@ -189,10 +192,16 @@ export function useAdicionarAluno(route: any, navigation: any) {
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {
-      Alert.alert(
-        "Falha na Leitura por IA",
-        `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`
-      );
+      if (err.aiCreditError) {
+        refreshEntitlements();
+        setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
+        setCreditFeedbackVisible(true);
+      } else {
+        Alert.alert(
+          "Falha na Leitura por IA",
+          `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`
+        );
+      }
     } finally {
       setIsProcessandoTexto(false);
       setStatusProcessamento("");
@@ -364,7 +373,13 @@ export function useAdicionarAluno(route: any, navigation: any) {
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {
-      Alert.alert("Erro na IA", err.message || "Não foi possível organizar o texto agora.");
+      if (err.aiCreditError) {
+        refreshEntitlements();
+        setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
+        setCreditFeedbackVisible(true);
+      } else {
+        Alert.alert("Erro na IA", err.message || "Não foi possível organizar o texto agora.");
+      }
     } finally {
       setIsProcessandoTexto(false);
       setStatusProcessamento("");
@@ -496,6 +511,8 @@ export function useAdicionarAluno(route: any, navigation: any) {
       leadInjetado,
       planoAtivo,
       limiteLockVisible,
+      creditFeedbackVisible,
+      creditFeedbackData,
     },
     actions: {
       setNome,
@@ -508,6 +525,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
       setLimiteLockVisible,
+      setCreditFeedbackVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,

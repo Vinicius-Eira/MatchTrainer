@@ -2,6 +2,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { encode as encodeBase64 } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -279,6 +284,16 @@ serve(async (req) => {
       return jsonResponse({ success: false, passo: step, error: "Sem permissão para analisar este vínculo." }, 403);
     }
 
+    const role = conexao.personal_id === user.id ? "personal" : "aluno";
+    const requestId = crypto.randomUUID();
+    step = "VALIDANDO_CREDITOS";
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     step = "BAIXANDO_STORAGE";
     const { data: blob, error: downErr } = await supabaseAdmin.storage.from(BUCKET_BIO).download(storagePath);
     if (downErr || !blob) {
@@ -299,7 +314,20 @@ serve(async (req) => {
     const base64Data = encodeBase64(bytes);
 
     step = "CHAMANDO_GEMINI";
-    const { texto, modelo, duracaoMs } = await chamarGeminiMultimodal(geminiKey, mimeType, base64Data);
+    let texto: string;
+    let modelo: string;
+    let duracaoMs: number;
+    try {
+      const geminiResult = await chamarGeminiMultimodal(geminiKey, mimeType, base64Data);
+      texto = geminiResult.texto;
+      modelo = geminiResult.modelo;
+      duracaoMs = geminiResult.duracaoMs;
+    } catch (geminiErr) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
+      });
+      throw geminiErr;
+    }
 
     step = "PARSEANDO_JSON";
     const jsonMatch = texto.match(/\{[\s\S]*\}/);
