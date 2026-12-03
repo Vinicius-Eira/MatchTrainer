@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "../services/supabase";
+import { initBilling, logoutBilling } from "../services/billing/billing-service";
 
 export type FeatureKey =
   | "vitrine_pro"
@@ -203,11 +204,15 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     fetchEntitlements();
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         fetchEntitlements();
+        if (event === "SIGNED_IN" && session?.user?.id) {
+          initBilling(session.user.id).catch(() => {});
+        }
       }
       if (event === "SIGNED_OUT") {
+        logoutBilling().catch(() => {});
         setData(DEFAULT_DATA);
         setSimulatedPlan(null);
       }

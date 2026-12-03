@@ -8,6 +8,8 @@ import {
 } from "../../../services/billing/billing-service";
 import { PLANOS_ALUNO, PLANOS_PERSONAL } from "./constants";
 
+type FeedbackVariant = "info" | "success" | "warning";
+
 export function usePlanos(navigation: any, focoInicial: string) {
   const ent = useEntitlements();
   const isPersonal = ent.role === "personal";
@@ -16,6 +18,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
   const [feedbackVisible, setFeedbackVisible] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
   const [feedbackTitle, setFeedbackTitle] = useState("");
+  const [feedbackVariant, setFeedbackVariant] = useState<FeedbackVariant>("info");
 
   const diasTrialRestantes = useMemo(() => {
     if (!ent.isTrial || !ent.trialEndsAt) return 0;
@@ -29,29 +32,55 @@ export function usePlanos(navigation: any, focoInicial: string) {
     return `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth() + 1).toString().padStart(2, "0")}`;
   }, [ent.boostExpiresAt]);
 
+  const showFeedback = (variant: FeedbackVariant, title: string, msg: string) => {
+    setFeedbackVariant(variant);
+    setFeedbackTitle(title);
+    setFeedbackMsg(msg);
+    setFeedbackVisible(true);
+  };
+
   const handleComprarPlano = async (code: PlanCode) => {
     const result = await comprarPlano(code);
-    if (!result.ok) {
-      setFeedbackTitle("Pagamentos em Breve");
-      setFeedbackMsg(result.mensagem || "Integração com pagamentos será ativada em breve.");
-      setFeedbackVisible(true);
+    if (result.ok) {
+      await ent.refreshEntitlements();
+      showFeedback("success", "Assinatura Ativada", result.mensagem || "Seu plano foi atualizado!");
+      return;
     }
+    if (result.canceled) return;
+    showFeedback(
+      result.fallback ? "info" : "warning",
+      result.fallback ? "Em Breve" : "Erro",
+      result.mensagem || "Não foi possível concluir a compra.",
+    );
   };
 
   const handleComprarBoost = async () => {
     const result = await comprarBoost7Dias();
-    if (!result.ok) {
-      setFeedbackTitle("Boost em Breve");
-      setFeedbackMsg(result.mensagem || "O Boost será ativado em breve.");
-      setFeedbackVisible(true);
+    if (result.ok) {
+      await ent.refreshEntitlements();
+      showFeedback("success", "Boost Ativado!", result.mensagem || "Seu perfil está em destaque!");
+      return;
     }
+    if (result.canceled) return;
+    showFeedback(
+      result.fallback ? "info" : "warning",
+      result.fallback ? "Em Breve" : "Erro",
+      result.mensagem || "Não foi possível ativar o Boost.",
+    );
   };
 
   const handleRestaurar = async () => {
     const result = await restaurarCompras();
-    setFeedbackTitle(result.ok ? "Compras Restauradas" : "Restaurar Compras");
-    setFeedbackMsg(result.mensagem || "Verificação concluída.");
-    setFeedbackVisible(true);
+    if (result.ok) {
+      await ent.refreshEntitlements();
+      showFeedback("success", "Compras Restauradas", result.mensagem || "Tudo certo!");
+      return;
+    }
+    showFeedback(
+      result.fallback ? "info" : "warning",
+      result.fallback ? "Em Breve" : "Restaurar Compras",
+      result.mensagem || "Verificação concluída.",
+    );
   };
 
   const closeFeedback = () => setFeedbackVisible(false);
@@ -63,6 +92,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
     feedbackVisible,
     feedbackMsg,
     feedbackTitle,
+    feedbackVariant,
     diasTrialRestantes,
     boostExpiresFormatted,
     handleComprarPlano,

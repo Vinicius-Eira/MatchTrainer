@@ -19,6 +19,7 @@ export function PlanosScreen({ route, navigation }: any) {
     feedbackVisible,
     feedbackMsg,
     feedbackTitle,
+    feedbackVariant,
     diasTrialRestantes,
     boostExpiresFormatted,
     handleComprarPlano,
@@ -181,7 +182,7 @@ export function PlanosScreen({ route, navigation }: any) {
                 )}
               </View>
               <Text style={styles.boostDesc}>
-                Seu perfil aparece no topo do Match com selo "Destaque" por 7 dias. Mais visibilidade, mais alunos.
+                Seu perfil aparece no topo do Match com selo Destaque por 7 dias. Mais visibilidade, mais alunos.
               </Text>
               {!ent.boostAtivo && (
                 <TouchableOpacity style={styles.boostBtn} activeOpacity={0.85} onPress={handleComprarBoost}>
@@ -202,7 +203,7 @@ export function PlanosScreen({ route, navigation }: any) {
 
       <FeedbackModal
         visible={feedbackVisible}
-        variant="info"
+        variant={feedbackVariant}
         title={feedbackTitle}
         message={feedbackMsg}
         confirmText="ENTENDI"
