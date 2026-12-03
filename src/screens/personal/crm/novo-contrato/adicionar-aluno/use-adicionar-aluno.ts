@@ -115,6 +115,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       }
     : null;
 
+  const [limiteLockVisible, setLimiteLockVisible] = useState(false);
   const [modalUploadVisivel, setModalUploadVisivel] = useState(false);
   const [modalConviteVisivel, setModalConviteVisivel] = useState(false);
   const [codigoCopiado, setCodigoCopiado] = useState(false);
@@ -388,14 +389,8 @@ export function useAdicionarAluno(route: any, navigation: any) {
 
   const handleAdicionarAluno = async () => {
     if (!leadInjetado && !canAddAluno()) {
-      return Alert.alert(
-        "Limite de Alunos Atingido",
-        "Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo.",
-        [
-          { text: "Cancelar", style: "cancel" },
-          { text: "VER PLANOS", onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar" }) },
-        ]
-      );
+      setLimiteLockVisible(true);
+      return;
     }
 
     const nomeLimpo = nome.trim();
@@ -500,6 +495,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       codigoCopiado,
       leadInjetado,
       planoAtivo,
+      limiteLockVisible,
     },
     actions: {
       setNome,
@@ -511,6 +507,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       setInputFocado,
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
+      setLimiteLockVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,

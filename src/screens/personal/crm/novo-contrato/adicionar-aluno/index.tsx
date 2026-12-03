@@ -17,6 +17,7 @@ import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { useAdicionarAluno } from "./use-adicionar-aluno";
 import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { conviteModalStyles, frequenciaList, styles } from "./styles";
@@ -541,6 +542,21 @@ export function AdicionarAluno({ route, navigation }: any) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={state.limiteLockVisible}
+        variant="warning"
+        kicker="LIMITE ATINGIDO"
+        title="Limite de Alunos"
+        message="Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo."
+        confirmText="VER PLANOS"
+        cancelText="Voltar"
+        onConfirm={() => {
+          actions.setLimiteLockVisible(false);
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar" });
+        }}
+        onCancel={() => actions.setLimiteLockVisible(false)}
+      />
     </View>
   );
 }

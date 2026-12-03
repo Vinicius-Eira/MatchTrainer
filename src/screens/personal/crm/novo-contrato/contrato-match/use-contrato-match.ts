@@ -78,6 +78,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
   const [vencimentoOutro, setVencimentoOutro] = useState("");
   const [observacoes, setObservacoes] = useState("");
 
+  const [limiteLockVisible, setLimiteLockVisible] = useState(false);
   const [documentoAnexo, setDocumentoAnexo] = useState<DocumentoContratoAnexo | null>(null);
   const [resultadoIA, setResultadoIA] = useState<ResultadoAnaliseIA | null>(null);
   const [modalRevisaoIAVisivel, setModalRevisaoIAVisivel] = useState(false);
@@ -317,14 +318,8 @@ export function useCriarContratoMatch(route: any, navigation: any) {
 
   const handleEnviarProposta = async () => {
     if (!canAddAluno()) {
-      return Alert.alert(
-        "Limite de Alunos Atingido",
-        "Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo.",
-        [
-          { text: "Cancelar", style: "cancel" },
-          { text: "VER PLANOS", onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "contrato" }) },
-        ]
-      );
+      setLimiteLockVisible(true);
+      return;
     }
     if (!conexaoId) {
       return Alert.alert("Erro", "Conexão não identificada.");
@@ -397,6 +392,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       modalUploadVisivel,
       modalSucessoVisivel,
       resumoPropostaEnviada,
+      limiteLockVisible,
     },
     actions: {
       setModalidade,
@@ -408,6 +404,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       setInputFocado,
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
+      setLimiteLockVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,

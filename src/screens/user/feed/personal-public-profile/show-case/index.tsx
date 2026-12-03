@@ -15,6 +15,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../components/ui/pro-badge";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
@@ -244,12 +245,7 @@ function ConteudoEditorVitrine({
           <View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Text style={styles.label}>Foto de Capa</Text>
-              {!vitrinePro && (
-                <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255, 215, 0, 0.14)", borderWidth: 1, borderColor: "rgba(255, 215, 0, 0.45)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 }}>
-                  <Ionicons name="lock-closed" size={9} color="#FFD700" />
-                  <Text style={{ color: "#FFD700", fontSize: 9, fontFamily: "DMSans_700Bold", marginLeft: 3, letterSpacing: 0.5 }}>PRO</Text>
-                </View>
-              )}
+              {!vitrinePro && <ProBadge tier="pro" />}
             </View>
             <TouchableOpacity style={styles.capaPreview} onPress={() => vitrinePro ? selecionarImagem("capa") : setProLockVisible(true)} activeOpacity={0.85}>
               {capaUrl ? (
