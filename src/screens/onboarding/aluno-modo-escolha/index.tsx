@@ -32,7 +32,7 @@ export function AlunoModoEscolha({ navigation }: any) {
       if (modo === "match") {
         navigation.replace("AlunoSetup");
       } else {
-        navigation.replace("AlunoDashboard", { modoAutonomo: true });
+        navigation.replace("PlanosScreen", { foco: "onboarding_autonomo", origem: "AlunoModoEscolha" });
       }
     } catch (error) {
       console.log("Erro ao salvar modo de uso:", error);

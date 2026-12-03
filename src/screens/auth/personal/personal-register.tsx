@@ -17,6 +17,7 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { validateStrongPassword } from "../../../utils/password-validation";
 
 export function PersonalCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
@@ -38,7 +39,8 @@ export function PersonalCadastro({ navigation }: any) {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) return setFeedback({ visible: true, variant: "warning", title: "E-mail Inválido", message: "Por favor, digite um e-mail válido." });
-    if (senha.length < 6) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "A senha deve ter no mínimo 6 caracteres." });
+    const pwdCheck = validateStrongPassword(senha);
+    if (!pwdCheck.valid) return setFeedback({ visible: true, variant: "warning", title: "Senha Fraca", message: pwdCheck.message });
     if (senha !== confirmarSenha) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "As senhas não coincidem." });
 
     setLoading(true);
@@ -119,12 +121,22 @@ export function PersonalCadastro({ navigation }: any) {
               <TouchableOpacity onPress={() => setMostrarSenha(!mostrarSenha)} style={styles.eyeIcon}><Ionicons name={mostrarSenha ? "eye-off-outline" : "eye-outline"} size={20} color={mostrarSenha ? theme.colors.primary : "#555"} /></TouchableOpacity>
             </View>
 
+            {senha.length > 0 && (
+              <View style={styles.passwordStrength}>
+                <View style={[styles.strengthBar, validateStrongPassword(senha).hasMinLength && styles.strengthBarActive]} />
+                <View style={[styles.strengthBar, validateStrongPassword(senha).hasSpecialChar && styles.strengthBarActive]} />
+                <Text style={styles.strengthText}>
+                  {!validateStrongPassword(senha).hasMinLength ? "Mínimo 8 caracteres" : !validateStrongPassword(senha).hasSpecialChar ? "Falta 1 caractere especial" : "Senha forte"}
+                </Text>
+              </View>
+            )}
+
             <View style={[styles.inputContainer, inputFocado === "confirmar" && styles.inputContainerFocused]}>
               <Ionicons name="shield-checkmark-outline" size={20} color={inputFocado === "confirmar" ? theme.colors.primary : "#555"} style={styles.icon} />
-              <TextInput 
-                style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} 
-                placeholder="Repita a senha" 
-                placeholderTextColor="#555" 
+              <TextInput
+                style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]}
+                placeholder="Repita a senha"
+                placeholderTextColor="#555"
                 secureTextEntry={!mostrarConfirmarSenha} 
                 value={confirmarSenha} 
                 onChangeText={setConfirmarSenha} 
@@ -232,6 +244,10 @@ const styles = StyleSheet.create({
   eyeIcon: { paddingHorizontal: scale(16), height: "100%", justifyContent: "center" },
   input: { flex: 1, color: "#FFF", fontFamily: theme.fonts.body, fontSize: moderateScale(15), height: "100%", backgroundColor: "transparent" },
 
+  passwordStrength: { flexDirection: "row", alignItems: "center", gap: scale(6), marginTop: verticalScale(-8), marginBottom: verticalScale(4), paddingHorizontal: scale(4) },
+  strengthBar: { width: scale(40), height: 3, borderRadius: 2, backgroundColor: "#1A1A1A" },
+  strengthBarActive: { backgroundColor: "#00E676" },
+  strengthText: { fontFamily: theme.fonts.body, fontSize: moderateScale(11), color: "#71717A", marginLeft: scale(4) },
   buttonContainer: { marginTop: verticalScale(10) },
   btnOutline: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(18), borderWidth: 1, borderColor: theme.colors.primary, justifyContent: "center", alignItems: "center", position: "relative", overflow: "hidden" },
   btnOutlineText: { color: theme.colors.primary, fontSize: moderateScale(16), fontWeight: "bold", letterSpacing: 0.5, textTransform: "uppercase" },

@@ -1,4 +1,3 @@
-import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -11,6 +10,7 @@ import { usePlanos } from "./use-planos";
 export function PlanosScreen({ route, navigation }: any) {
   const params = route?.params || {};
   const focoInicial = params.foco || "planos";
+  const isOnboardingAutonomo = focoInicial === "onboarding_autonomo";
 
   const {
     ent,
@@ -28,74 +28,98 @@ export function PlanosScreen({ route, navigation }: any) {
     closeFeedback,
   } = usePlanos(navigation, focoInicial);
 
+  const handleVoltar = () => {
+    if (isOnboardingAutonomo) {
+      navigation.replace("AlunoDashboard", { modoAutonomo: true });
+    } else {
+      navigation.goBack();
+    }
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-          <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
-        </TouchableOpacity>
+        {!isOnboardingAutonomo && (
+          <TouchableOpacity style={styles.btnVoltar} onPress={handleVoltar} activeOpacity={0.75}>
+            <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
+          </TouchableOpacity>
+        )}
         <View>
           <Text style={styles.headerKicker}>MATCHTRAINER</Text>
-          <Text style={styles.headerTitle}>Planos & Boost</Text>
+          <Text style={styles.headerTitle}>
+            {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos & Boost"}
+          </Text>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        <View style={styles.statusCard}>
-          <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
-          <View style={styles.statusRow}>
-            <View style={styles.statusIconBox}>
-              <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color="#FF6B00" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.statusLabel}>SEU PLANO ATUAL</Text>
-              <Text style={styles.statusValue}>{ent.planName || "Grátis"}</Text>
-            </View>
-            {ent.isTrial && (
-              <View style={styles.trialBadge}>
-                <Ionicons name="time-outline" size={12} color="#FFD700" />
-                <Text style={styles.trialBadgeText}>{diasTrialRestantes}d TRIAL</Text>
-              </View>
-            )}
+        {isOnboardingAutonomo && (
+          <View style={styles.onboardingBanner}>
+            <LinearGradient colors={["rgba(0, 230, 118, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <Ionicons name="sparkles" size={moderateScale(20)} color="#00E676" />
+            <Text style={styles.onboardingText}>
+              Comece gratis e desbloqueie recursos de IA quando quiser.
+            </Text>
           </View>
+        )}
 
-          <View style={styles.statusMetrics}>
-            {isPersonal && (
-              <View style={styles.metricItem}>
-                <Text style={styles.metricValue}>{ent.alunosAtivos}/{ent.maxAlunos === 999 ? "∞" : ent.maxAlunos}</Text>
-                <Text style={styles.metricLabel}>Alunos</Text>
+        {!isOnboardingAutonomo && (
+          <View style={styles.statusCard}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <View style={styles.statusRow}>
+              <View style={styles.statusIconBox}>
+                <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color="#FF6B00" />
               </View>
-            )}
-            <View style={styles.metricItem}>
-              <Text style={styles.metricValue}>{ent.aiCreditsRemaining}/{ent.aiCreditsMonthly === 0 ? "0" : ent.aiCreditsMonthly}</Text>
-              <Text style={styles.metricLabel}>Créditos IA</Text>
-            </View>
-            {isPersonal && (
-              <View style={styles.metricItem}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  {ent.boostAtivo ? (
-                    <Ionicons name="rocket" size={14} color="#00E676" />
-                  ) : (
-                    <Ionicons name="rocket-outline" size={14} color="#71717A" />
-                  )}
-                  <Text style={[styles.metricValue, { marginLeft: 4 }]}>
-                    {ent.boostAtivo ? "Ativo" : "Inativo"}
-                  </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.statusLabel}>SEU PLANO ATUAL</Text>
+                <Text style={styles.statusValue}>{ent.planName || "Grátis"}</Text>
+              </View>
+              {ent.isTrial && (
+                <View style={styles.trialBadge}>
+                  <Ionicons name="time-outline" size={12} color="#FFD700" />
+                  <Text style={styles.trialBadgeText}>{diasTrialRestantes}d TRIAL</Text>
                 </View>
-                <Text style={styles.metricLabel}>Boost</Text>
-              </View>
-            )}
-            {!isPersonal && ent.unlockedByPersonalElite && (
+              )}
+            </View>
+
+            <View style={styles.statusMetrics}>
+              {isPersonal && (
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricValue}>{ent.alunosAtivos}/{ent.maxAlunos === 999 ? "∞" : ent.maxAlunos}</Text>
+                  <Text style={styles.metricLabel}>Alunos</Text>
+                </View>
+              )}
               <View style={styles.metricItem}>
-                <Ionicons name="gift-outline" size={14} color="#00E676" />
-                <Text style={[styles.metricLabel, { color: "#00E676", marginTop: 2 }]}>Elite Gift</Text>
+                <Text style={styles.metricValue}>{ent.aiCreditsRemaining}/{ent.aiCreditsMonthly === 0 ? "0" : ent.aiCreditsMonthly}</Text>
+                <Text style={styles.metricLabel}>Créditos IA</Text>
               </View>
-            )}
+              {isPersonal && (
+                <View style={styles.metricItem}>
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    {ent.boostAtivo ? (
+                      <Ionicons name="rocket" size={14} color="#00E676" />
+                    ) : (
+                      <Ionicons name="rocket-outline" size={14} color="#71717A" />
+                    )}
+                    <Text style={[styles.metricValue, { marginLeft: 4 }]}>
+                      {ent.boostAtivo ? "Ativo" : "Inativo"}
+                    </Text>
+                  </View>
+                  <Text style={styles.metricLabel}>Boost</Text>
+                </View>
+              )}
+              {!isPersonal && ent.unlockedByPersonalElite && (
+                <View style={styles.metricItem}>
+                  <Ionicons name="gift-outline" size={14} color="#00E676" />
+                  <Text style={[styles.metricLabel, { color: "#00E676", marginTop: 2 }]}>Elite Gift</Text>
+                </View>
+              )}
+            </View>
           </View>
-        </View>
+        )}
 
         <Text style={styles.sectionTitle}>
           {isPersonal ? "PLANOS PARA PERSONAL" : "PLANOS PARA ALUNO"}
@@ -103,6 +127,7 @@ export function PlanosScreen({ route, navigation }: any) {
 
         {planos.map((plano) => {
           const isAtual = ent.planCode === plano.code;
+          const isAlunoPro = plano.code === "aluno_pro";
           const accent = plano.destaque ? "#FF6B00" : "#71717A";
           const bgCard = plano.destaque ? "rgba(255, 107, 0, 0.06)" : "#0B0B11";
           const borderCard = plano.destaque ? "rgba(255, 107, 0, 0.35)" : "#1E1E2B";
@@ -116,6 +141,13 @@ export function PlanosScreen({ route, navigation }: any) {
                 </View>
               )}
 
+              {isAlunoPro && (
+                <View style={styles.trialHighlight}>
+                  <Ionicons name="gift-outline" size={12} color="#FFD700" />
+                  <Text style={styles.trialHighlightText}>14 DIAS GRATIS PARA TESTAR</Text>
+                </View>
+              )}
+
               <View style={styles.planoHeader}>
                 <Text style={[styles.planoNome, plano.destaque && { color: "#FF6B00" }]}>{plano.nome}</Text>
                 <View style={{ flexDirection: "row", alignItems: "baseline" }}>
@@ -123,6 +155,14 @@ export function PlanosScreen({ route, navigation }: any) {
                   {plano.periodo ? <Text style={styles.planoPeriodo}>{plano.periodo}</Text> : null}
                 </View>
               </View>
+
+              {!isPersonal && plano.code === "aluno_free" && (
+                <Text style={styles.alunoFreeSubtitle}>Incluso para todos os alunos:</Text>
+              )}
+
+              {!isPersonal && isAlunoPro && (
+                <Text style={styles.alunoProSubtitle}>Tudo do Gratis, mais recursos com IA:</Text>
+              )}
 
               <View style={styles.planoFeatures}>
                 {plano.features.map((feat, i) => (
@@ -133,11 +173,28 @@ export function PlanosScreen({ route, navigation }: any) {
                 ))}
               </View>
 
-              {isAtual ? (
+              {isAtual && !isOnboardingAutonomo ? (
                 <View style={styles.planoAtualBadge}>
                   <Ionicons name="checkmark-done" size={16} color="#00E676" />
                   <Text style={styles.planoAtualText}>SEU PLANO ATUAL</Text>
                 </View>
+              ) : isOnboardingAutonomo && plano.preco === "R$ 0" ? (
+                <TouchableOpacity
+                  style={[styles.planoBtn, { backgroundColor: "rgba(0, 230, 118, 0.1)", borderColor: "#00E676" }]}
+                  activeOpacity={0.85}
+                  onPress={handleVoltar}
+                >
+                  <Text style={[styles.planoBtnText, { color: "#00E676" }]}>COMEÇAR COM PLANO GRÁTIS</Text>
+                </TouchableOpacity>
+              ) : isOnboardingAutonomo && isAlunoPro ? (
+                <TouchableOpacity
+                  style={[styles.planoBtn, { backgroundColor: "rgba(255, 107, 0, 0.14)", borderColor: "#FF6B00" }]}
+                  activeOpacity={0.85}
+                  onPress={() => handleComprarPlano(plano.code)}
+                >
+                  <Ionicons name="flash" size={14} color="#FF6B00" />
+                  <Text style={[styles.planoBtnText, { color: "#FF6B00", marginLeft: 6 }]}>TESTAR ALUNO PRO (14 DIAS GRÁTIS)</Text>
+                </TouchableOpacity>
               ) : (
                 <TouchableOpacity
                   style={[

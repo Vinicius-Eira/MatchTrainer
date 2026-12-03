@@ -1,0 +1,258 @@
+import { useEffect, useState } from "react";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { Ionicons } from "@expo/vector-icons";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { useDeleteAccount } from "../../../hooks/use-delete-account";
+import { supabase } from "../../../services/supabase";
+import { useEntitlements } from "../../../contexts/entitlements-context";
+import { theme } from "../../../theme/theme";
+import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+
+export function PersonalPerfil({ navigation }: any) {
+  const ent = useEntitlements();
+  const deleteAccount = useDeleteAccount();
+  const [saindo, setSaindo] = useState(false);
+  const [modalSairVisivel, setModalSairVisivel] = useState(false);
+  const [fotoUri, setFotoUri] = useState<string | null>(null);
+  const [nomePersonal, setNomePersonal] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from("personals").select("foto_url, nome").eq("id", user.id).maybeSingle();
+      if (data?.foto_url) setFotoUri(data.foto_url);
+      if (data?.nome) setNomePersonal(data.nome);
+    })();
+  }, []);
+
+  const confirmarLogout = async () => {
+    setSaindo(true);
+    try {
+      await supabase.auth.signOut();
+      setModalSairVisivel(false);
+      navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+    } finally {
+      setSaindo(false);
+    }
+  };
+
+  const menuItems = [
+    {
+      icon: "pencil-outline" as const,
+      lib: "ion" as const,
+      label: "Editar Perfil e Vitrine",
+      sub: "Foto, CREF, serviços, horários e valores",
+      onPress: () => navigation.navigate("PersonalSetup"),
+      color: "#FF6B00",
+      bg: "rgba(255, 107, 0, 0.14)",
+    },
+    {
+      icon: "card-outline" as const,
+      lib: "ion" as const,
+      label: "Planos e Boost",
+      sub: `Plano atual: ${ent.planName || "Grátis"}`,
+      onPress: () => navigation.navigate("PlanosScreen"),
+      color: "#FF6B00",
+      bg: "rgba(255, 107, 0, 0.14)",
+    },
+    {
+      icon: "document-text-outline" as const,
+      lib: "ion" as const,
+      label: "Termos de Uso e Privacidade",
+      sub: "Consulte seus direitos como titular (LGPD)",
+      onPress: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalPerfil" }),
+      color: "#00E676",
+      bg: "rgba(0, 230, 118, 0.14)",
+    },
+    {
+      icon: "trash-outline" as const,
+      lib: "ion" as const,
+      label: "Excluir Minha Conta",
+      sub: "Ação permanente e irreversível",
+      onPress: deleteAccount.openDeleteModal,
+      color: "#FF3B30",
+      bg: "rgba(255, 59, 48, 0.14)",
+      border: "rgba(255, 59, 48, 0.25)",
+    },
+  ];
+
+  return (
+    <View style={s.container}>
+      <StatusBar style="light" />
+
+      <View style={s.header}>
+        <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
+          <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
+        </TouchableOpacity>
+        <Text style={s.headerTitle}>Meu Perfil</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <View style={s.avatarSection}>
+          <View style={s.avatarRing}>
+            {fotoUri ? (
+              <Image source={{ uri: fotoUri }} style={s.avatar} />
+            ) : (
+              <View style={s.avatarFallback}>
+                <Ionicons name="person" size={moderateScale(36)} color="#A1A1AA" />
+              </View>
+            )}
+          </View>
+          {nomePersonal ? <Text style={s.nomeText}>{nomePersonal}</Text> : null}
+          <Text style={s.planBadgeText}>{ent.planName || "Grátis"}</Text>
+        </View>
+
+        {menuItems.map((item, i) => (
+          <TouchableOpacity
+            key={i}
+            style={[s.menuCard, item.border ? { borderColor: item.border } : {}]}
+            activeOpacity={0.8}
+            onPress={item.onPress}
+          >
+            <View style={[s.menuIcon, { backgroundColor: item.bg }]}>
+              <Ionicons name={item.icon} size={moderateScale(22)} color={item.color} />
+            </View>
+            <View style={s.menuText}>
+              <Text style={s.menuLabel}>{item.label}</Text>
+              <Text style={s.menuSub}>{item.sub}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={moderateScale(16)} color="#71717A" />
+          </TouchableOpacity>
+        ))}
+
+        <TouchableOpacity style={s.logoutBtn} activeOpacity={0.8} onPress={() => setModalSairVisivel(true)}>
+          <Ionicons name="log-out-outline" size={moderateScale(20)} color="#FF3B30" />
+          <Text style={s.logoutText}>Sair da Conta</Text>
+        </TouchableOpacity>
+
+        <View style={{ height: verticalScale(40) }} />
+      </ScrollView>
+
+      <FeedbackModal
+        visible={deleteAccount.showDeleteModal}
+        variant="danger"
+        title="Excluir sua conta?"
+        message="Essa ação é permanente. Todos os seus dados serão apagados e não poderão ser recuperados."
+        confirmText="EXCLUIR CONTA"
+        cancelText="Cancelar"
+        loading={deleteAccount.deletingAccount}
+        onConfirm={() => deleteAccount.confirmDeleteAccount(navigation)}
+        onCancel={deleteAccount.closeDeleteModal}
+      />
+      <FeedbackModal
+        visible={deleteAccount.showError}
+        variant="danger"
+        title="Erro ao excluir conta"
+        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
+        confirmText="Entendi"
+        onConfirm={deleteAccount.closeError}
+      />
+      <FeedbackModal
+        visible={modalSairVisivel}
+        variant="danger"
+        title="Sair da sua conta?"
+        message="Você precisará fazer login novamente para acessar o app."
+        confirmText="SAIR"
+        cancelText="Cancelar"
+        loading={saindo}
+        onConfirm={confirmarLogout}
+        onCancel={() => setModalSairVisivel(false)}
+      />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#040406" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: verticalScale(54),
+    paddingHorizontal: scale(16),
+    paddingBottom: verticalScale(14),
+    backgroundColor: "#0B0B11",
+    borderBottomWidth: 1,
+    borderBottomColor: "#1E1E2B",
+  },
+  btnVoltar: {
+    width: moderateScale(36),
+    height: moderateScale(36),
+    borderRadius: moderateScale(18),
+    backgroundColor: "rgba(255,255,255,0.08)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  headerTitle: { fontFamily: "BebasNeue_400Regular", fontSize: moderateScale(24), color: "#FFF" },
+  scroll: { paddingHorizontal: scale(16), paddingTop: verticalScale(24) },
+  avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },
+  avatarRing: {
+    width: scale(88),
+    height: scale(88),
+    borderRadius: scale(44),
+    borderWidth: 2,
+    borderColor: "#FF6B00",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: verticalScale(10),
+  },
+  avatar: { width: scale(80), height: scale(80), borderRadius: scale(40) },
+  avatarFallback: {
+    width: scale(80),
+    height: scale(80),
+    borderRadius: scale(40),
+    backgroundColor: "#14141D",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  nomeText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(18), color: "#FFF", marginBottom: verticalScale(2) },
+  planBadgeText: {
+    fontFamily: "DMSans_600SemiBold",
+    fontSize: moderateScale(12),
+    color: "#FF6B00",
+    letterSpacing: 0.5,
+  },
+  menuCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0B0B11",
+    borderRadius: moderateScale(14),
+    borderWidth: 1,
+    borderColor: "#1E1E2B",
+    padding: moderateScale(16),
+    marginBottom: verticalScale(10),
+  },
+  menuIcon: {
+    width: moderateScale(42),
+    height: moderateScale(42),
+    borderRadius: moderateScale(12),
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  menuText: { flex: 1 },
+  menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14), color: "#FFF" },
+  menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 2 },
+  logoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    marginTop: verticalScale(16),
+    paddingVertical: moderateScale(14),
+    backgroundColor: "rgba(255, 59, 48, 0.08)",
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: "rgba(255, 59, 48, 0.25)",
+  },
+  logoutText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(14), color: "#FF3B30" },
+});

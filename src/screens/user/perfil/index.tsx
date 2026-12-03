@@ -417,6 +417,16 @@ export function PerfilAluno({ navigation }: any) {
         onConfirm={actions.confirmarLogout}
         onCancel={actions.fecharModalSair}
       />
+      <FeedbackModal
+        visible={state.feedback.visible}
+        variant={state.feedback.variant}
+        title={state.feedback.title}
+        message={state.feedback.message}
+        confirmText={state.feedback.confirmText || "ENTENDI"}
+        cancelText={state.feedback.cancelText}
+        onConfirm={state.feedback.onConfirm || actions.closeFeedback}
+        onCancel={state.feedback.onCancel}
+      />
     </KeyboardAvoidingView>
   );
 }

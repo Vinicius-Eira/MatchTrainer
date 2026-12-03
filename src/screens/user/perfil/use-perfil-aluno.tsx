@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
 import * as ImagePicker from "expo-image-picker";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import * as Location from "expo-location";
 import {
   buscarMeusConsentimentosLGPD,
@@ -47,6 +47,10 @@ export function usePerfilAluno(navigation: any) {
   const [altura, setAltura] = useState("");
   const [metaPeso, setMetaPeso] = useState("");
   const [temPersonal, setTemPersonal] = useState(false);
+
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string; confirmText?: string; cancelText?: string; onConfirm?: () => void; onCancel?: () => void }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback((prev) => ({ ...prev, visible: false }));
+  const showFeedback = (variant: FeedbackModalVariant, title: string, message: string) => setFeedback({ visible: true, variant, title, message });
 
   const [modalPrivacidadeVisivel, setModalPrivacidadeVisivel] = useState(false);
   const [carregandoPrivacidade, setCarregandoPrivacidade] = useState(false);
@@ -139,7 +143,7 @@ export function usePerfilAluno(navigation: any) {
   const escolherFoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      return Alert.alert("Acesso Negado", "Precisamos de permissão para acessar suas fotos.");
+      return showFeedback("warning", "Acesso Negado", "Precisamos de permissão para acessar suas fotos.");
     }
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -157,7 +161,7 @@ export function usePerfilAluno(navigation: any) {
     setBuscandoLocal(true);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return Alert.alert("Permissão negada");
+      if (status !== "granted") return showFeedback("warning", "Permissão Negada", "Precisamos do acesso a localização para detectar sua cidade.");
       const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
       setLatitude(location.coords.latitude);
       setLongitude(location.coords.longitude);
@@ -170,7 +174,7 @@ export function usePerfilAluno(navigation: any) {
         if (geocode[0].district) setBairro(geocode[0].district);
       }
     } catch {
-      Alert.alert("Aviso", "Falha no GPS. Digite manualmente.");
+      showFeedback("warning", "Aviso", "Falha no GPS. Digite manualmente.");
     } finally {
       setBuscandoLocal(false);
     }
@@ -184,7 +188,7 @@ export function usePerfilAluno(navigation: any) {
 
   const abrirEditarPreferencias = () => {
     if (temPersonal) {
-      Alert.alert("Contrato Ativo", "Suas preferências de Match ficam protegidas enquanto você tiver um contrato ativo.");
+      showFeedback("warning", "Contrato Ativo", "Suas preferências de Match ficam protegidas enquanto você tiver um contrato ativo.");
       return;
     }
     navigation.navigate("AlunoSetup");
@@ -213,36 +217,35 @@ export function usePerfilAluno(navigation: any) {
   };
 
   const confirmarRevogarSaude = () => {
-    Alert.alert(
-      "Revogar dados de saúde?",
-      "Seus dados de lesões, gestação e condições clínicas serão removidos das preferências de Match imediatamente. Você poderá informá-los novamente quando quiser.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Revogar e Apagar",
-          style: "destructive",
-          onPress: async () => {
-            setRevogandoSaude(true);
-            try {
-              await revogarConsentimentoSaudeLGPD();
-              setConsentimentoSaudeAtivo(false);
-              const atualizados = await buscarMeusConsentimentosLGPD();
-              setConsentimentos(atualizados);
-              Alert.alert("Consentimento revogado", "Seus dados sensíveis de saúde foram removidos do Match.");
-            } catch (err: any) {
-              Alert.alert("Erro", err?.message || "Não foi possível revogar o consentimento agora.");
-            } finally {
-              setRevogandoSaude(false);
-            }
-          },
-        },
-      ]
-    );
+    setFeedback({
+      visible: true,
+      variant: "danger",
+      title: "Revogar dados de saúde?",
+      message: "Seus dados de lesões, gestação e condições clínicas serão removidos das preferências de Match imediatamente. Você poderá informá-los novamente quando quiser.",
+      confirmText: "REVOGAR E APAGAR",
+      cancelText: "CANCELAR",
+      onCancel: closeFeedback,
+      onConfirm: async () => {
+        closeFeedback();
+        setRevogandoSaude(true);
+        try {
+          await revogarConsentimentoSaudeLGPD();
+          setConsentimentoSaudeAtivo(false);
+          const atualizados = await buscarMeusConsentimentosLGPD();
+          setConsentimentos(atualizados);
+          showFeedback("success", "Consentimento Revogado", "Seus dados sensíveis de saúde foram removidos do Match.");
+        } catch (err: any) {
+          showFeedback("danger", "Erro", err?.message || "Não foi possível revogar o consentimento agora.");
+        } finally {
+          setRevogandoSaude(false);
+        }
+      },
+    });
   };
 
   const handleSalvar = async () => {
     if (dataNascimento.trim().length > 0 && !validarDataBr(dataNascimento.trim())) {
-      Alert.alert("Data inválida", "Informe uma data de nascimento real no formato DD/MM/AAAA.");
+      showFeedback("warning", "Data Inválida", "Informe uma data de nascimento real no formato DD/MM/AAAA.");
       return;
     }
 
@@ -297,7 +300,7 @@ export function usePerfilAluno(navigation: any) {
 
       setModalSucessoVisivel(true);
     } catch (error: any) {
-      Alert.alert("Erro ao Salvar", error.message);
+      showFeedback("danger", "Erro ao Salvar", error.message);
     } finally {
       setSalvando(false);
     }
@@ -343,6 +346,7 @@ export function usePerfilAluno(navigation: any) {
       modalSairVisivel,
       saindo,
       deleteAccount,
+      feedback,
     },
     actions: {
       setNome,
@@ -379,6 +383,7 @@ export function usePerfilAluno(navigation: any) {
       confirmarLogout,
       openDeleteModal: deleteAccount.openDeleteModal,
       confirmDeleteAccount: () => deleteAccount.confirmDeleteAccount(navigation),
+      closeFeedback,
     },
   };
 }

@@ -150,6 +150,12 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(true);
   const [simulatedPlan, setSimulatedPlan] = useState<SimulatedPlan>(null);
 
+  const detectRole = useCallback(async (userId: string, metaRole: string | null): Promise<string> => {
+    if (metaRole === "personal" || metaRole === "aluno") return metaRole;
+    const { data } = await supabase.from("personals").select("id").eq("id", userId).maybeSingle();
+    return data ? "personal" : "aluno";
+  }, []);
+
   const fetchEntitlements = useCallback(async () => {
     try {
       const {
@@ -162,10 +168,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       }
 
       const userMeta = user.user_metadata || {};
-      const role = (userMeta.role as string) || null;
+      const rawRole = (userMeta.role as string) || null;
+      const role = await detectRole(user.id, rawRole);
 
       const { data: rpcData, error } = await supabase.rpc("get_my_entitlements", {
-        p_role: role || "aluno",
+        p_role: role,
       });
 
       if (error) {
