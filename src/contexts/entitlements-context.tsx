@@ -56,22 +56,28 @@ interface EntitlementsContext extends EntitlementsData {
 const PLAN_MATRIX: Record<
   string,
   {
+    planName: string;
     maxAlunos: number;
     maxLeadsMes: number;
     aiCreditsRemaining: number;
+    aiCreditsMonthly: number;
     features: FeatureKey[];
   }
 > = {
   personal_free: {
+    planName: "Grátis",
     maxAlunos: 5,
     maxLeadsMes: 3,
     aiCreditsRemaining: 0,
+    aiCreditsMonthly: 0,
     features: ["treino_livre_manual"],
   },
   personal_pro: {
+    planName: "Pro",
     maxAlunos: 30,
     maxLeadsMes: 15,
     aiCreditsRemaining: 50,
+    aiCreditsMonthly: 50,
     features: [
       "vitrine_pro",
       "recebimento_pdf",
@@ -83,9 +89,11 @@ const PLAN_MATRIX: Record<
     ],
   },
   personal_elite: {
+    planName: "Elite",
     maxAlunos: 999,
     maxLeadsMes: 999,
     aiCreditsRemaining: 200,
+    aiCreditsMonthly: 200,
     features: [
       "vitrine_pro",
       "vitrine_video_pitch",
@@ -103,15 +111,19 @@ const PLAN_MATRIX: Record<
     ],
   },
   aluno_free: {
+    planName: "Aluno Grátis",
     maxAlunos: 0,
     maxLeadsMes: 0,
     aiCreditsRemaining: 0,
+    aiCreditsMonthly: 0,
     features: [],
   },
   aluno_pro: {
+    planName: "Aluno Pro",
     maxAlunos: 0,
     maxLeadsMes: 0,
     aiCreditsRemaining: 30,
+    aiCreditsMonthly: 30,
     features: ["treino_ia", "bioimpedancia_ia", "smartwatch_sync"],
   },
 };
@@ -239,9 +251,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
     return {
       ...data,
       planCode: simulatedPlan,
+      planName: matrix.planName,
       maxAlunos: matrix.maxAlunos,
       maxLeadsMes: matrix.maxLeadsMes,
       aiCreditsRemaining: matrix.aiCreditsRemaining,
+      aiCreditsMonthly: matrix.aiCreditsMonthly,
       features: matrix.features,
     };
   }, [data, simulatedPlan]);

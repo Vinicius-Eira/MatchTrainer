@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Image,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,6 +10,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
+import { BlurView } from "expo-blur";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import { supabase } from "../../../services/supabase";
@@ -48,7 +50,6 @@ export function PersonalPerfil({ navigation }: any) {
   const menuItems = [
     {
       icon: "pencil-outline" as const,
-      lib: "ion" as const,
       label: "Editar Perfil e Vitrine",
       sub: "Foto, CREF, serviços, horários e valores",
       onPress: () => navigation.navigate("PersonalSetup"),
@@ -58,7 +59,6 @@ export function PersonalPerfil({ navigation }: any) {
     },
     {
       icon: "card-outline" as const,
-      lib: "ion" as const,
       label: "Planos",
       sub: `Plano atual: ${ent.planName || "Grátis"}`,
       onPress: () => navigation.navigate("PlanosScreen"),
@@ -68,7 +68,6 @@ export function PersonalPerfil({ navigation }: any) {
     },
     {
       icon: "document-text-outline" as const,
-      lib: "ion" as const,
       label: "Termos de Uso e Privacidade",
       sub: "Consulte seus direitos como titular (LGPD)",
       onPress: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalPerfil" }),
@@ -78,7 +77,6 @@ export function PersonalPerfil({ navigation }: any) {
     },
     {
       icon: "trash-outline" as const,
-      lib: "ion" as const,
       label: "Excluir Minha Conta",
       sub: "Ação permanente e irreversível",
       onPress: deleteAccount.openDeleteModal,
@@ -92,16 +90,16 @@ export function PersonalPerfil({ navigation }: any) {
     <View style={s.container}>
       <StatusBar style="light" />
 
-      <View style={s.header}>
+      <View style={s.glowTopLeft} />
+      <View style={s.glowBottomRight} />
+
+      <BlurView intensity={80} tint="dark" style={s.header}>
         <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-          <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
+          <Ionicons name="chevron-back" size={24} color="#FFF" />
         </TouchableOpacity>
-        <View style={s.headerCenter}>
-          <Text style={s.headerTitle}>MEU </Text>
-          <Text style={s.headerTitleAccent}>PERFIL</Text>
-        </View>
-        <View style={{ width: moderateScale(36) }} />
-      </View>
+        <Text style={s.headerTitle}>MEU PERFIL</Text>
+        <View style={{ width: scale(40) }} />
+      </BlurView>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.avatarSection}>
@@ -121,7 +119,7 @@ export function PersonalPerfil({ navigation }: any) {
         {menuItems.map((item, i) => (
           <TouchableOpacity
             key={i}
-            style={[s.menuCard, item.border ? { borderColor: item.border } : {}]}
+            style={[s.menuCard, { borderColor: item.border }]}
             activeOpacity={0.8}
             onPress={item.onPress}
           >
@@ -179,30 +177,63 @@ export function PersonalPerfil({ navigation }: any) {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#040406" },
+  container: { flex: 1, backgroundColor: "#020202" },
+  glowTopLeft: {
+    position: "absolute",
+    top: verticalScale(-90),
+    left: scale(-90),
+    width: scale(280),
+    height: scale(280),
+    borderRadius: scale(140),
+    backgroundColor: theme.colors.primary,
+    opacity: 0.1,
+  },
+  glowBottomRight: {
+    position: "absolute",
+    bottom: verticalScale(-100),
+    right: scale(-90),
+    width: scale(280),
+    height: scale(280),
+    borderRadius: scale(140),
+    backgroundColor: theme.colors.primary,
+    opacity: 0.06,
+  },
   header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: verticalScale(54),
-    paddingHorizontal: scale(16),
+    paddingTop: Platform.OS === "ios" ? verticalScale(52) : verticalScale(38),
     paddingBottom: verticalScale(14),
-    backgroundColor: "#0B0B11",
+    paddingHorizontal: scale(18),
     borderBottomWidth: 1,
-    borderBottomColor: "#1E1E2B",
+    borderColor: "rgba(255, 255, 255, 0.06)",
   },
   btnVoltar: {
-    width: moderateScale(36),
-    height: moderateScale(36),
-    borderRadius: moderateScale(18),
-    backgroundColor: "rgba(255,255,255,0.08)",
+    width: scale(40),
+    height: scale(40),
+    borderRadius: moderateScale(12),
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
   },
-  headerCenter: { flexDirection: "row", alignItems: "center" },
-  headerTitle: { fontFamily: "BebasNeue_400Regular", fontSize: moderateScale(24), color: "#FFF" },
-  headerTitleAccent: { fontFamily: "BebasNeue_400Regular", fontSize: moderateScale(24), color: "#FF6B00" },
-  scroll: { paddingHorizontal: scale(16), paddingTop: verticalScale(24) },
+  headerTitle: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(13),
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  scroll: {
+    paddingHorizontal: scale(18),
+    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(102),
+    paddingBottom: verticalScale(50),
+  },
   avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },
   avatarRing: {
     width: scale(88),
@@ -233,7 +264,7 @@ const s = StyleSheet.create({
   menuCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#0B0B11",
+    backgroundColor: "#0A0A0F",
     borderRadius: moderateScale(14),
     borderWidth: 1,
     borderColor: "#1E1E2B",

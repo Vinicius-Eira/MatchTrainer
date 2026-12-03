@@ -45,6 +45,7 @@ import { FeedPersonal } from "../screens/user/feed";
 import { PersonalPublicProfile } from "../screens/user/feed/personal-public-profile";
 import { Finance } from "../screens/user/finance";
 import { PerfilAluno } from "../screens/user/perfil";
+import { EditarPerfilAluno } from "../screens/user/perfil/editar";
 import { RaioXTreino } from "../screens/user/perfil/raio-x-treino";
 import { Avaliar } from "../screens/user/rating/avaliar";
 import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
@@ -151,6 +152,7 @@ export function AppRoutes() {
       <RootStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} />
       <RootStack.Screen name="RaioXTreino" component={RaioXTreino} />
       <RootStack.Screen name="PerfilAluno" component={PerfilAluno} />
+      <RootStack.Screen name="EditarPerfilAluno" component={EditarPerfilAluno} />
       <RootStack.Screen name="AvaliarPersonal" component={AvaliarPersonal} />
       <RootStack.Screen name="Avaliar" component={Avaliar} options={{ presentation: "modal" }} />
       <RootStack.Screen name="UsuarioTabs" component={UsuarioTabNavigator} />

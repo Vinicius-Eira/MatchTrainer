@@ -41,17 +41,17 @@ export function PlanosScreen({ route, navigation }: any) {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        {!isOnboardingAutonomo && (
+        {!isOnboardingAutonomo ? (
           <TouchableOpacity style={styles.btnVoltar} onPress={handleVoltar} activeOpacity={0.75}>
             <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
           </TouchableOpacity>
+        ) : (
+          <View style={{ width: moderateScale(36) }} />
         )}
-        <View>
-          <Text style={styles.headerKicker}>MATCHTRAINER</Text>
-          <Text style={styles.headerTitle}>
-            {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}
-          </Text>
-        </View>
+        <Text style={styles.headerTitle}>
+          {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}
+        </Text>
+        <View style={{ width: moderateScale(36) }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>

@@ -1,4 +1,4 @@
--- =============================================================================
+﻿-- =============================================================================
 -- MatchTrainer: Script SQL Completo de Monetizacao
 -- Projeto: gqrctcdobltjvstpbftb
 -- Data: 2026-12-03
@@ -623,9 +623,9 @@ SELECT au.id, 'vini@gmail.com', 'admin'
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO public.admin_users (user_id, email, role)
-SELECT au.id, 'qui@gmail.com', 'admin'
+SELECT au.id, 'gui@gmail.com', 'admin'
   FROM auth.users au
- WHERE au.email = 'qui@gmail.com'
+ WHERE au.email = 'gui@gmail.com'
 ON CONFLICT (user_id) DO NOTHING;
 
 -- ---------------------------------------------------------------------------
