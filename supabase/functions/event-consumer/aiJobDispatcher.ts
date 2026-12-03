@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ContextPurpose } from "../_shared/types.ts";
 
 export async function dispatchAiJob(
