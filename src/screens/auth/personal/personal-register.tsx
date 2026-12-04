@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import * as Linking from "expo-linking";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
@@ -50,7 +51,7 @@ export function PersonalCadastro({ navigation }: any) {
         password: senha,
         options: {
           data: { nome: nome.trim(), tipo: "personal" },
-          emailRedirectTo: "exp://192.168.15.26:8081/--/PersonalLogin", 
+          emailRedirectTo: Linking.createURL("PersonalLogin"),
         },
       });
 
@@ -115,15 +116,18 @@ export function PersonalCadastro({ navigation }: any) {
               <TouchableOpacity onPress={() => setMostrarSenha(!mostrarSenha)} style={styles.eyeIcon}><Ionicons name={mostrarSenha ? "eye-off-outline" : "eye-outline"} size={20} color={mostrarSenha ? theme.colors.primary : "#555"} /></TouchableOpacity>
             </View>
 
-            {senha.length > 0 && (
-              <View style={styles.passwordStrength}>
-                <View style={[styles.strengthBar, validateStrongPassword(senha).hasMinLength && styles.strengthBarActive]} />
-                <View style={[styles.strengthBar, validateStrongPassword(senha).hasSpecialChar && styles.strengthBarActive]} />
-                <Text style={styles.strengthText}>
-                  {!validateStrongPassword(senha).hasMinLength ? "Mínimo 8 caracteres" : !validateStrongPassword(senha).hasSpecialChar ? "Falta 1 caractere especial" : "Senha forte"}
-                </Text>
-              </View>
-            )}
+            {senha.length > 0 && (() => {
+              const pw = validateStrongPassword(senha);
+              const labels = { fraca: "Mínimo 8 caracteres", media: "Senha boa", forte: "Senha forte" };
+              return (
+                <View style={styles.passwordStrength}>
+                  <View style={[styles.strengthBar, pw.hasMinLength && styles.strengthBarActive]} />
+                  <View style={[styles.strengthBar, pw.hasGoodLength && styles.strengthBarActive]} />
+                  <View style={[styles.strengthBar, pw.strength === "forte" && styles.strengthBarActive]} />
+                  <Text style={styles.strengthText}>{labels[pw.strength]}</Text>
+                </View>
+              );
+            })()}
 
             <View style={[styles.inputContainer, inputFocado === "confirmar" && styles.inputContainerFocused]}>
               <Ionicons name="shield-checkmark-outline" size={20} color={inputFocado === "confirmar" ? theme.colors.primary : "#555"} style={styles.icon} />
@@ -162,11 +166,11 @@ export function PersonalCadastro({ navigation }: any) {
 
             <View style={styles.benefitCard}>
               <View style={styles.benefitIconBg}>
-                <MaterialCommunityIcons name="check-decagram" size={22} color={theme.colors.primary} />
+                <MaterialCommunityIcons name="card-account-details-outline" size={22} color={theme.colors.primary} />
               </View>
               <View style={styles.benefitTextWrap}>
-                <Text style={styles.benefitTitle}>Selo de Verificação</Text>
-                <Text style={styles.benefitDesc}>Destaque-se na busca e transmita muito mais confiança aos alunos.</Text>
+                <Text style={styles.benefitTitle}>Perfil Profissional</Text>
+                <Text style={styles.benefitDesc}>Monte sua vitrine e destaque suas especialidades para atrair alunos.</Text>
               </View>
             </View>
 
@@ -200,10 +204,8 @@ export function PersonalCadastro({ navigation }: any) {
             </View>
             <Text style={styles.modalTitle}>Quase lá!</Text>
             <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
-            <TouchableOpacity style={styles.modalBtn} onPress={() => { setModalSucesso(false); navigation.navigate("PersonalLogin"); }} activeOpacity={0.8}>
-               <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.modalBtnGradient}>
-                <Text style={styles.modalBtnText}>Ir para o Login</Text>
-               </LinearGradient>
+            <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("PersonalLogin"); }} activeOpacity={0.8}>
+              <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -268,7 +270,6 @@ const styles = StyleSheet.create({
   modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
   modalText: { color: "#888", fontFamily: theme.fonts.body, fontSize: moderateScale(14), textAlign: "center", lineHeight: moderateScale(22), marginBottom: verticalScale(30) },
   modalEmail: { color: "#FFF", fontWeight: "900" },
-  modalBtn: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 8 },
-  modalBtnGradient: { flex: 1, borderRadius: moderateScale(16), justifyContent: "center", alignItems: "center" },
-  modalBtnText: { color: "#000", fontSize: moderateScale(15), fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
+  modalBtnOutline: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), backgroundColor: "rgba(255, 107, 0, 0.14)", borderWidth: 1.5, borderColor: "#FF6B00", justifyContent: "center", alignItems: "center" },
+  modalBtnOutlineText: { color: "#FF6B00", fontSize: moderateScale(15), fontFamily: "DMSans_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
 });

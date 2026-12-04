@@ -126,11 +126,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
               <Image source={{ uri: fotoPerfil }} style={styles.avatarImg} resizeMode="cover" />
             </View>
             <View style={styles.avatarStatusBadge}>
-              {personal.cref_verificado ? (
-                <MaterialCommunityIcons name="check-decagram" size={20} color="#00E676" />
-              ) : (
-                <View style={[styles.onlineDot, { backgroundColor: isPoucasVagas ? "#FF3B30" : "#00E676" }]} />
-              )}
+              <View style={[styles.onlineDot, { backgroundColor: isPoucasVagas ? "#FF3B30" : "#00E676" }]} />
             </View>
           </View>
 
@@ -150,17 +146,17 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 style={[
                   styles.quickInfoPill,
                   {
-                    borderColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.4)" : accentBorder,
-                    backgroundColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.08)" : accentSoft,
+                    borderColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.4)" : "#1E1E2B",
+                    backgroundColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.08)" : "rgba(113, 113, 122, 0.08)",
                   },
                 ]}
               >
                 <Ionicons
                   name={personal.cref_verificado ? "shield-checkmark" : "card-outline"}
                   size={13}
-                  color={personal.cref_verificado ? "#00E676" : accent}
+                  color={personal.cref_verificado ? "#00E676" : "#71717A"}
                 />
-                <Text style={styles.quickInfoText}>CREF {personal.cref}</Text>
+                <Text style={[styles.quickInfoText, !personal.cref_verificado && { color: "#71717A" }]}>CREF {personal.cref}</Text>
               </View>
             ) : null}
 

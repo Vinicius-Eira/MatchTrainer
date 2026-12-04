@@ -293,9 +293,9 @@ export function MatchCard({
                 <Ionicons
                   name={item.cref_verificado ? "shield-checkmark" : "card-outline"}
                   size={12}
-                  color={item.cref_verificado ? "#00E676" : "#A1A1AA"}
+                  color={item.cref_verificado ? "#00E676" : "#71717A"}
                 />
-                <Text style={[crefBadgeStyles.text, item.cref_verificado && { color: "#00E676" }]}>
+                <Text style={[crefBadgeStyles.text, item.cref_verificado ? { color: "#00E676" } : { color: "#71717A" }]}>
                   CREF {item.cref}
                 </Text>
               </View>
