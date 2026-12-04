@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import * as ImagePicker from "expo-image-picker";
-import * as Location from "expo-location";
 import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
+import { useLocationPicker, type GPSMotivo } from "../../../../hooks/use-location-picker";
 import { supabase } from "../../../../services/supabase";
 import { uploadImageToStorage } from "../../../../services/storage/media-service";
 
@@ -25,7 +25,6 @@ export function useEditarPerfil(navigation: any) {
   const [loading, setLoading] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
-  const [buscandoLocal, setBuscandoLocal] = useState(false);
   const [modalSucessoVisivel, setModalSucessoVisivel] = useState(false);
 
   const [nome, setNome] = useState("");
@@ -38,6 +37,7 @@ export function useEditarPerfil(navigation: any) {
   const [bairro, setBairro] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
+  const { buscando: buscandoLocal, buscarPorGPS, resolverCidadeDebounced } = useLocationPicker();
   const [peso, setPeso] = useState("");
   const [altura, setAltura] = useState("");
   const [metaPeso, setMetaPeso] = useState("");
@@ -119,23 +119,32 @@ export function useEditarPerfil(navigation: any) {
     }
   };
 
+  const GPS_MSGS: Record<GPSMotivo, string> = {
+    servico_desligado: "Ative os serviços de localização do dispositivo.",
+    permissao_negada: "Precisamos do acesso a localização para detectar sua cidade.",
+    timeout: "GPS demorou demais. Digite sua cidade manualmente.",
+    erro_gps: "Falha no GPS. Digite manualmente.",
+  };
+
   const buscarLocalizacao = async () => {
-    setBuscandoLocal(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return showFeedback("warning", "Permissão Negada", "Precisamos do acesso a localização para detectar sua cidade.");
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
-      setLatitude(location.coords.latitude);
-      setLongitude(location.coords.longitude);
-      const geocode = await Location.reverseGeocodeAsync({ latitude: location.coords.latitude, longitude: location.coords.longitude });
-      if (geocode.length > 0) {
-        if (geocode[0].city || geocode[0].subregion) setCidade(geocode[0].city || geocode[0].subregion || "");
-        if (geocode[0].district) setBairro(geocode[0].district);
-      }
-    } catch {
-      showFeedback("warning", "Aviso", "Falha no GPS. Digite manualmente.");
-    } finally {
-      setBuscandoLocal(false);
+    const result = await buscarPorGPS();
+    if (!result.ok) {
+      showFeedback("warning", "Localização", GPS_MSGS[result.motivo]);
+      return;
+    }
+    setLatitude(result.data.latitude);
+    setLongitude(result.data.longitude);
+    if (result.data.cidade) setCidade(result.data.cidade);
+    if (result.data.bairro) setBairro(result.data.bairro);
+  };
+
+  const handleCidadeManual = (texto: string) => {
+    setCidade(texto);
+    if (!latitude) {
+      resolverCidadeDebounced(texto, (lat, lon) => {
+        setLatitude(lat);
+        setLongitude(lon);
+      });
     }
   };
 
@@ -194,7 +203,7 @@ export function useEditarPerfil(navigation: any) {
       peso, altura, metaPeso, feedback,
     },
     actions: {
-      setNome, setGenero, setCidade, setBairro, setInputFocado,
+      setNome, setGenero, setCidade: handleCidadeManual, setBairro, setInputFocado,
       formatarData, formatarWhatsApp, formatarPeso, formatarMetaPeso, formatarAltura,
       escolherFoto, buscarLocalizacao, handleSalvar, closeFeedback,
       fecharModalSucesso: () => setModalSucessoVisivel(false),

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-import * as Location from "expo-location";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { useLocationPicker, type GPSMotivo } from "../../../hooks/use-location-picker";
 import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpd-service";
 import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
@@ -49,7 +49,7 @@ export function useClientSetup(navigation: any) {
   const [bairro, setBairro] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [buscandoLocal, setBuscandoLocal] = useState(false);
+  const { buscando: buscandoLocal, buscarPorGPS, resolverCidadeDebounced } = useLocationPicker();
   const [peso, setPeso] = useState("");
   const [altura, setAltura] = useState("");
   const [metaPeso, setMetaPeso] = useState("");
@@ -281,30 +281,32 @@ export function useClientSetup(navigation: any) {
     }
   };
 
+  const GPS_MSGS: Record<GPSMotivo, string> = {
+    servico_desligado: "Ative os serviços de localização do dispositivo.",
+    permissao_negada: "Você pode digitar sua cidade manualmente.",
+    timeout: "GPS demorou demais. Digite sua cidade manualmente.",
+    erro_gps: "Não foi possível obter o GPS agora. Informe sua cidade manualmente.",
+  };
+
   const buscarLocalizacao = async () => {
-    setBuscandoLocal(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        mostrarFeedback("warning", "Permissão negada", "Você pode digitar sua cidade manualmente.");
-        return;
-      }
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
-      setLatitude(location.coords.latitude);
-      setLongitude(location.coords.longitude);
-      const geocode = await Location.reverseGeocodeAsync({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
+    const result = await buscarPorGPS();
+    if (!result.ok) {
+      mostrarFeedback("warning", "Localização", GPS_MSGS[result.motivo]);
+      return;
+    }
+    setLatitude(result.data.latitude);
+    setLongitude(result.data.longitude);
+    if (result.data.cidade) setCidade(result.data.cidade);
+    if (result.data.bairro) setBairro(result.data.bairro);
+  };
+
+  const handleCidadeManual = (texto: string) => {
+    setCidade(texto);
+    if (!latitude) {
+      resolverCidadeDebounced(texto, (lat, lon) => {
+        setLatitude(lat);
+        setLongitude(lon);
       });
-      if (geocode.length > 0) {
-        const g = geocode[0];
-        if (g.city || g.subregion) setCidade(g.city || g.subregion || "");
-        if (g.district || g.name) setBairro(g.district || g.name || "");
-      }
-    } catch {
-      mostrarFeedback("info", "Aviso", "Não foi possível obter o GPS agora. Você pode informar sua cidade manualmente.");
-    } finally {
-      setBuscandoLocal(false);
     }
   };
 
@@ -598,7 +600,7 @@ export function useClientSetup(navigation: any) {
       setNome,
       setGenero,
       setTelefone,
-      setCidade,
+      setCidade: handleCidadeManual,
       setBairro,
       setPeso,
       setAltura,
