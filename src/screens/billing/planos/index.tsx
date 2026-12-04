@@ -22,8 +22,12 @@ export function PlanosScreen({ route, navigation }: any) {
     feedbackVariant,
     diasTrialRestantes,
     boostExpiresFormatted,
+    boostConfirmVisible,
+    boostLoading,
     handleComprarPlano,
     handleComprarBoost,
+    handleConfirmarBoost,
+    handleCancelarBoost,
     handleRestaurar,
     closeFeedback,
   } = usePlanos(navigation, focoInicial);
@@ -265,6 +269,19 @@ export function PlanosScreen({ route, navigation }: any) {
         message={feedbackMsg}
         confirmText="ENTENDI"
         onConfirm={closeFeedback}
+      />
+
+      <FeedbackModal
+        visible={boostConfirmVisible}
+        variant="warning"
+        kicker="BOOST DESTAQUE"
+        title="Ativar Boost por 7 dias?"
+        message="Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Deseja confirmar?"
+        confirmText="ATIVAR BOOST"
+        cancelText="CANCELAR"
+        loading={boostLoading}
+        onConfirm={handleConfirmarBoost}
+        onCancel={handleCancelarBoost}
       />
     </View>
   );

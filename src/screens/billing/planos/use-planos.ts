@@ -54,11 +54,29 @@ export function usePlanos(navigation: any, focoInicial: string) {
     );
   };
 
-  const handleComprarBoost = async () => {
+  const [boostConfirmVisible, setBoostConfirmVisible] = useState(false);
+  const [boostLoading, setBoostLoading] = useState(false);
+
+  const handleComprarBoost = () => {
+    if (!ent.hasFeature("elegivel_boost")) {
+      showFeedback("warning", "Plano Necessário", "O Boost está disponível para planos Pro e Elite.");
+      return;
+    }
+    if (ent.boostAtivo) {
+      showFeedback("info", "Boost Ativo", `Seu Boost já está ativo até ${boostExpiresFormatted}.`);
+      return;
+    }
+    setBoostConfirmVisible(true);
+  };
+
+  const handleConfirmarBoost = async () => {
+    setBoostLoading(true);
     const result = await comprarBoost7Dias();
+    setBoostLoading(false);
+    setBoostConfirmVisible(false);
     if (result.ok) {
       await ent.refreshEntitlements();
-      showFeedback("success", "Boost Ativado!", result.mensagem || "Seu perfil está em destaque!");
+      showFeedback("success", "Boost Ativado!", result.mensagem || "Seu perfil está em destaque por 7 dias!");
       return;
     }
     if (result.canceled) return;
@@ -68,6 +86,8 @@ export function usePlanos(navigation: any, focoInicial: string) {
       result.mensagem || "Não foi possível ativar o Boost.",
     );
   };
+
+  const handleCancelarBoost = () => setBoostConfirmVisible(false);
 
   const handleRestaurar = async () => {
     const result = await restaurarCompras();
@@ -95,8 +115,12 @@ export function usePlanos(navigation: any, focoInicial: string) {
     feedbackVariant,
     diasTrialRestantes,
     boostExpiresFormatted,
+    boostConfirmVisible,
+    boostLoading,
     handleComprarPlano,
     handleComprarBoost,
+    handleConfirmarBoost,
+    handleCancelarBoost,
     handleRestaurar,
     closeFeedback,
   };

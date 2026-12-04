@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import { PRODUCT_MAP, RC_API_KEY, planCodeToInternal } from "./billing-config";
+import { supabase } from "../supabase";
 
 export type PlanCode =
   | "personal_free"
@@ -107,33 +108,56 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
 }
 
 export async function comprarBoost7Dias(): Promise<BillingResult> {
-  if (!billingReady || !Purchases) return FALLBACK_RESULT;
+  if (billingReady && Purchases) {
+    const mapping = PRODUCT_MAP.boost_7d;
+    try {
+      const offerings = await Purchases.getOfferings();
+      const offering = offerings.all[mapping.offeringId] ?? offerings.current;
+      if (!offering) {
+        return { ok: false, mensagem: "Oferta do Boost não encontrada." };
+      }
+      const pkg = offering.availablePackages.find(
+        (p: any) => p.product.identifier === mapping.rcProductId
+      ) ?? offering.availablePackages[0];
+      if (!pkg) {
+        return { ok: false, mensagem: "Pacote Boost não disponível." };
+      }
+      await Purchases.purchasePackage(pkg);
+      return { ok: true, mensagem: "Boost ativado! Seu perfil já está em destaque." };
+    } catch (err: any) {
+      if (err.userCancelled) {
+        return { ok: false, canceled: true, mensagem: "Compra cancelada." };
+      }
+      console.log("[Billing] Erro no Boost:", err);
+      return { ok: false, mensagem: err.message || "Erro ao ativar Boost." };
+    }
+  }
 
-  const mapping = PRODUCT_MAP.boost_7d;
+  return activateBoostViaRpc();
+}
 
+export async function activateBoostViaRpc(): Promise<BillingResult> {
   try {
-    const offerings = await Purchases.getOfferings();
-    const offering = offerings.all[mapping.offeringId] ?? offerings.current;
-    if (!offering) {
-      return { ok: false, mensagem: "Oferta do Boost não encontrada." };
+    const { data, error } = await supabase.rpc("activate_boost");
+    if (error) {
+      console.log("[Billing] Erro RPC activate_boost:", error.message);
+      return { ok: false, mensagem: error.message || "Erro ao ativar Boost." };
     }
-
-    const pkg = offering.availablePackages.find(
-      (p: any) => p.product.identifier === mapping.rcProductId
-    ) ?? offering.availablePackages[0];
-
-    if (!pkg) {
-      return { ok: false, mensagem: "Pacote Boost não disponível." };
+    if (!data?.ok) {
+      return { ok: false, mensagem: data?.message || "Não foi possível ativar o Boost." };
     }
-
-    await Purchases.purchasePackage(pkg);
-    return { ok: true, mensagem: "Boost ativado! Seu perfil já está em destaque." };
+    const expiresAt = data.expires_at ? new Date(data.expires_at) : null;
+    const expLabel = expiresAt
+      ? `${expiresAt.getDate().toString().padStart(2, "0")}/${(expiresAt.getMonth() + 1).toString().padStart(2, "0")} às ${expiresAt.getHours().toString().padStart(2, "0")}:${expiresAt.getMinutes().toString().padStart(2, "0")}`
+      : "";
+    const restantes = data.boosts_restantes ?? 0;
+    return {
+      ok: true,
+      mensagem: `Boost ativado até ${expLabel}. ${restantes > 0 ? `Ainda restam ${restantes} Boost(s) este mês.` : "Você usou todos os Boosts do mês."}`,
+    };
   } catch (err: any) {
-    if (err.userCancelled) {
-      return { ok: false, canceled: true, mensagem: "Compra cancelada." };
-    }
-    console.log("[Billing] Erro no Boost:", err);
-    return { ok: false, mensagem: err.message || "Erro ao ativar Boost." };
+    console.log("[Billing] Erro inesperado no Boost:", err);
+    return { ok: false, mensagem: "Erro inesperado ao ativar o Boost." };
   }
 }
 

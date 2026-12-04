@@ -66,18 +66,18 @@ const PLAN_MATRIX: Record<
 > = {
   personal_free: {
     planName: "Grátis",
-    maxAlunos: 5,
-    maxLeadsMes: 3,
-    aiCreditsRemaining: 0,
-    aiCreditsMonthly: 0,
+    maxAlunos: 3,
+    maxLeadsMes: 2,
+    aiCreditsRemaining: 10,
+    aiCreditsMonthly: 10,
     features: ["treino_livre_manual"],
   },
   personal_pro: {
     planName: "Pro",
-    maxAlunos: 30,
-    maxLeadsMes: 15,
-    aiCreditsRemaining: 50,
-    aiCreditsMonthly: 50,
+    maxAlunos: 25,
+    maxLeadsMes: 10,
+    aiCreditsRemaining: 100,
+    aiCreditsMonthly: 100,
     features: [
       "vitrine_pro",
       "recebimento_pdf",
@@ -92,8 +92,8 @@ const PLAN_MATRIX: Record<
     planName: "Elite",
     maxAlunos: 999,
     maxLeadsMes: 999,
-    aiCreditsRemaining: 200,
-    aiCreditsMonthly: 200,
+    aiCreditsRemaining: 350,
+    aiCreditsMonthly: 350,
     features: [
       "vitrine_pro",
       "vitrine_video_pitch",
@@ -122,8 +122,8 @@ const PLAN_MATRIX: Record<
     planName: "Aluno Pro",
     maxAlunos: 0,
     maxLeadsMes: 0,
-    aiCreditsRemaining: 30,
-    aiCreditsMonthly: 30,
+    aiCreditsRemaining: 15,
+    aiCreditsMonthly: 15,
     features: ["treino_ia", "bioimpedancia_ia", "smartwatch_sync"],
   },
 };
