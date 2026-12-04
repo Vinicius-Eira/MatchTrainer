@@ -80,7 +80,7 @@ export function AlunoLogin({ navigation }: any) {
               const modoUso = userData.modo_uso;
               if (modoUso === "autonomo") {
                 navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-              } else if (!modoUso) {
+              } else if (!modoUso || modoUso === "indefinido") {
                 navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
               } else {
                 navigation.replace("UsuarioTabs");
@@ -92,7 +92,7 @@ export function AlunoLogin({ navigation }: any) {
             const modoUso = userData.modo_uso;
             if (modoUso === "autonomo") {
               navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-            } else if (!modoUso) {
+            } else if (!modoUso || modoUso === "indefinido") {
               navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
             } else {
               navigation.replace("UsuarioTabs");

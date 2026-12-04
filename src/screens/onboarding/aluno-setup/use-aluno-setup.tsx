@@ -541,7 +541,7 @@ export function useClientSetup(navigation: any) {
         mostrarFeedback("success", "Preferências atualizadas!", "Seu perfil do Match foi recalculado com as novas respostas.");
         navigation.goBack();
       } else {
-        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+        navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
       }
     } catch (error: any) {
       mostrarFeedback("danger", "Erro ao Salvar", error?.message || "Não foi possível salvar suas preferências agora.");

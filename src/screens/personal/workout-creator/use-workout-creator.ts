@@ -60,6 +60,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const studentId = params.alunoId || params.studentId || params.usuarioId;
   const programIdToEdit = params.programIdToEdit || params.programId || params.id || params.workoutId;
   const isPresetMode = Boolean(params.isPresetMode);
+  const isAutonomous = Boolean(params.isAutonomous);
 
   const store = useWorkoutCreatorStore();
   const { refreshEntitlements } = useEntitlements();
@@ -395,7 +396,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
       });
       return;
     }
-    if (!isPresetMode && !studentId) {
+    if (!isPresetMode && !isAutonomous && !studentId) {
       showFeedback({
         variant: "danger",
         title: "Aluno Não Identificado",
@@ -443,12 +444,13 @@ export function useWorkoutCreator(navigation: any, route: any) {
     });
 
     const result = await WorkoutService.publishWorkout(
-      isPresetMode ? null : studentId,
+      isPresetMode || isAutonomous ? null : studentId,
       store.programName,
       store.objective || "",
       cleanedWeeks as any,
       store.programId,
-      isPresetMode
+      isPresetMode,
+      isAutonomous
     );
     setIsPublishing(false);
 

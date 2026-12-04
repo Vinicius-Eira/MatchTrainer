@@ -35,6 +35,7 @@ export function PerfilAluno({ navigation }: any) {
   const [fotoUri, setFotoUri] = useState<string | null>(null);
   const [nomeAluno, setNomeAluno] = useState("");
   const [temPersonal, setTemPersonal] = useState(false);
+  const [modoUso, setModoUso] = useState<string>("indefinido");
 
   const [modalPrivacidadeVisivel, setModalPrivacidadeVisivel] = useState(false);
   const [carregandoPrivacidade, setCarregandoPrivacidade] = useState(false);
@@ -52,11 +53,12 @@ export function PerfilAluno({ navigation }: any) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const [resUser, resConexao] = await Promise.all([
-        supabase.from("usuarios").select("nome, foto_url, preferencias").eq("id", user.id).single(),
+        supabase.from("usuarios").select("nome, foto_url, preferencias, modo_uso").eq("id", user.id).single(),
         supabase.from("conexoes").select("id").eq("usuario_id", user.id).eq("status", "aluno_ativo").maybeSingle(),
       ]);
       if (resUser.data?.foto_url) setFotoUri(resUser.data.foto_url);
       if (resUser.data?.nome) setNomeAluno(resUser.data.nome);
+      if (resUser.data?.modo_uso) setModoUso(resUser.data.modo_uso);
       if (resConexao.data) setTemPersonal(true);
       const prefs = resUser.data?.preferencias || {};
       const temSaude = Array.isArray(prefs.limitacoes) && prefs.limitacoes.some((l: string) => !["nenhuma", "nao_informar"].includes(l));
@@ -116,6 +118,23 @@ export function PerfilAluno({ navigation }: any) {
     });
   };
 
+  const alternarModo = async () => {
+    const novoModo = modoUso === "autonomo" ? "match" : "autonomo";
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      await supabase.from("usuarios").update({ modo_uso: novoModo }).eq("id", user.id);
+      setModoUso(novoModo);
+      if (novoModo === "autonomo") {
+        navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+      } else {
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+      }
+    } catch (err) {
+      showFeedback("danger", "Erro", "Não foi possível alternar o modo agora.");
+    }
+  };
+
   const abrirRaioX = () => {
     if (temPersonal) {
       showFeedback("warning", "Contrato Ativo", "Suas preferências de Match ficam protegidas enquanto você tiver um contrato ativo.");
@@ -133,6 +152,15 @@ export function PerfilAluno({ navigation }: any) {
       color: "#FF6B00",
       bg: "rgba(255, 107, 0, 0.14)",
       border: "rgba(255, 107, 0, 0.35)",
+    },
+    {
+      icon: (modoUso === "autonomo" ? "people-outline" : "barbell-outline") as any,
+      label: modoUso === "autonomo" ? "Buscar Personal" : "Treinar Sozinho",
+      sub: modoUso === "autonomo" ? "Encontre um treinador com Match Inteligente" : "Treine por conta própria, sem vínculo",
+      onPress: alternarModo,
+      color: modoUso === "autonomo" ? "#FF6B00" : "#00E676",
+      bg: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.14)" : "rgba(0, 230, 118, 0.14)",
+      border: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.35)" : "rgba(0, 230, 118, 0.35)",
     },
     {
       icon: "card-outline" as const,
