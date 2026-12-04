@@ -156,7 +156,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 ]}
               >
                 <Ionicons
-                  name="shield-checkmark"
+                  name={personal.cref_verificado ? "shield-checkmark" : "card-outline"}
                   size={13}
                   color={personal.cref_verificado ? "#00E676" : accent}
                 />

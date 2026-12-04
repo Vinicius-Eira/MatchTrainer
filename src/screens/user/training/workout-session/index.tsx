@@ -16,6 +16,8 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { PainModal } from "../../../../components/training/pain-modal";
+import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
+import { isYouTubeUrl } from "../../../../utils/youtube";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 
@@ -136,7 +138,9 @@ export function WorkoutSession({ route, navigation }: any) {
               >
                 <TouchableOpacity style={styles.cardHeader} activeOpacity={0.75} onPress={() => toggleExpand(index)}>
                   <View style={styles.thumbnailContainer}>
-                    {ex.imagem_url ? (
+                    {ex.imagem_url && isYouTubeUrl(ex.imagem_url) ? (
+                      <YouTubeThumbnail url={ex.imagem_url} style={styles.thumbnail} />
+                    ) : ex.imagem_url ? (
                       <>
                         <Image source={{ uri: ex.imagem_url }} style={styles.thumbnail} />
                         <View style={styles.thumbnailPlayOverlay}>

@@ -46,6 +46,21 @@ const getEspecialidadeVisual = (obj: string): { label: string; icon: any } => {
   return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "sparkles" };
 };
 
+const crefBadgeStyles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+  text: {
+    color: "#A1A1AA",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+});
+
 const destaqueBadgeStyles = StyleSheet.create({
   pill: {
     flexDirection: "row",
@@ -272,6 +287,19 @@ export function MatchCard({
                 <MaterialCommunityIcons name="check-decagram" size={22} color="#00E676" />
               ) : null}
             </View>
+
+            {item.cref ? (
+              <View style={crefBadgeStyles.row}>
+                <Ionicons
+                  name={item.cref_verificado ? "shield-checkmark" : "card-outline"}
+                  size={12}
+                  color={item.cref_verificado ? "#00E676" : "#A1A1AA"}
+                />
+                <Text style={[crefBadgeStyles.text, item.cref_verificado && { color: "#00E676" }]}>
+                  CREF {item.cref}
+                </Text>
+              </View>
+            ) : null}
 
             <View style={styles.locationMetaRow}>
               <View style={styles.locationPill}>

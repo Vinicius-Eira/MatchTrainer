@@ -17,7 +17,7 @@ import { supabase } from "../../../../services/supabase";
 import { scale, verticalScale, moderateScale } from "../../../../utils/responsive";
 
 const MATCH_COLORS = {
-  primary: '#FF5100',
+  primary: '#FF6B00',
   surface: '#161619',
   surfaceDark: '#0D0D0F',
   border: '#2A2A32',

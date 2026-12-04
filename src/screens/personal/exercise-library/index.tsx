@@ -6,9 +6,11 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video'; 
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { CreateCustomExerciseModal } from '../../../components/exercise/create-custom-exercise-modal';
+import { YouTubeThumbnail } from '../../../components/exercise/youtube-thumbnail';
 import { LinearGradient } from 'expo-linear-gradient';
+import { isYouTubeUrl } from '../../../utils/youtube';
 
 import { useExerciseLibrary, MATCH_COLORS, MUSCLE_FILTERS } from './use-exercise-library';
 import { styles } from './styles';
@@ -49,7 +51,8 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
   const renderExerciseCard = ({ item }: any) => {
     const mediaUrl = (item.gif_url || item.video_url || '').trim();
     const hasMedia = mediaUrl.length > 0;
-    const isVideo = hasMedia && (mediaUrl.toLowerCase().includes('.mp4') || mediaUrl.toLowerCase().includes('.mov'));
+    const isYT = hasMedia && isYouTubeUrl(mediaUrl);
+    const isVideo = hasMedia && !isYT && (mediaUrl.toLowerCase().includes('.mp4') || mediaUrl.toLowerCase().includes('.mov'));
     const isPersonal = item.type === 'PERSONAL';
 
     return (
@@ -61,11 +64,13 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
         <View style={styles.card}>
           <View style={StyleSheet.absoluteFill}>
             {hasMedia ? (
-              isVideo ? (
+              isYT ? (
+                <YouTubeThumbnail url={mediaUrl} />
+              ) : isVideo ? (
                 <ReprodutorVideo url={mediaUrl} />
               ) : (
-                <Image 
-                  source={{ uri: mediaUrl, headers: { 'User-Agent': 'Mozilla/5.0' } }} 
+                <Image
+                  source={{ uri: mediaUrl, headers: { 'User-Agent': 'Mozilla/5.0' } }}
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
                   transition={200}

@@ -22,7 +22,6 @@ import { validateStrongPassword } from "../../../utils/password-validation";
 export function PersonalCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
-  const [cref, setCref] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,7 +34,7 @@ export function PersonalCadastro({ navigation }: any) {
   const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
   const handleCadastro = async () => {
-    if (!nome || !email || !senha || !confirmarSenha || !cref) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha todos os campos para continuar." });
+    if (!nome || !email || !senha || !confirmarSenha) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha todos os campos para continuar." });
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) return setFeedback({ visible: true, variant: "warning", title: "E-mail Inválido", message: "Por favor, digite um e-mail válido." });
@@ -50,7 +49,7 @@ export function PersonalCadastro({ navigation }: any) {
         email: email.trim().toLowerCase(),
         password: senha,
         options: {
-          data: { nome: nome.trim(), cref: cref.trim(), tipo: "personal" },
+          data: { nome: nome.trim(), tipo: "personal" },
           emailRedirectTo: "exp://192.168.15.26:8081/--/PersonalLogin", 
         },
       });
@@ -95,11 +94,6 @@ export function PersonalCadastro({ navigation }: any) {
             <View style={[styles.inputContainer, inputFocado === "email" && styles.inputContainerFocused]}>
               <Ionicons name="mail-outline" size={20} color={inputFocado === "email" ? theme.colors.primary : "#555"} style={styles.icon} />
               <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="E-mail profissional" placeholderTextColor="#555" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} value={email} onChangeText={setEmail} onFocus={() => setInputFocado("email")} onBlur={() => setInputFocado(null)} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
-            </View>
-
-            <View style={[styles.inputContainer, inputFocado === "cref" && styles.inputContainerFocused]}>
-              <Ionicons name="card-outline" size={20} color={inputFocado === "cref" ? theme.colors.primary : "#555"} style={styles.icon} />
-              <TextInput style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} placeholder="Número do Registro (CREF)" placeholderTextColor="#555" autoCapitalize="characters" value={cref} onChangeText={setCref} onFocus={() => setInputFocado("cref")} onBlur={() => setInputFocado(null)} cursorColor={theme.colors.primary} keyboardAppearance="dark" />
             </View>
 
             <View style={[styles.inputContainer, inputFocado === "senha" && styles.inputContainerFocused]}>

@@ -470,12 +470,14 @@ export function AlunoDashboard({ route, navigation }: any) {
               <View style={styles.trainerInfo}>
                 <Text style={styles.trainerName}>{personal.nome}</Text>
                 {personal.especialidade && <Text style={styles.trainerSpec}>{personal.especialidade}</Text>}
-                <View style={styles.crefBadge}>
-                  <MaterialCommunityIcons name={personal.cref_verificado ? "shield-check" : "shield-alert-outline"} size={14} color={personal.cref_verificado ? "#00E676" : "#888"} />
-                  <Text style={[styles.crefText, personal.cref_verificado && { color: "#00E676" }]}>
-                    {personal.cref ? `CREF: ${personal.cref}` : "CREF em Validação"}
-                  </Text>
-                </View>
+                {personal.cref ? (
+                  <View style={styles.crefBadge}>
+                    <Ionicons name={personal.cref_verificado ? "shield-checkmark" : "card-outline"} size={14} color={personal.cref_verificado ? "#00E676" : "#888"} />
+                    <Text style={[styles.crefText, personal.cref_verificado && { color: "#00E676" }]}>
+                      CREF {personal.cref}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </View>
 

@@ -5,7 +5,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image'; 
 import { useVideoPlayer, VideoView } from 'expo-video'; 
 import { useWorkoutCreatorStore } from '../../../store/use-workout-creator-store';
-import { ExerciseService } from '../../../services/exercise-service'; 
+import { ExerciseService } from '../../../services/exercise-service';
+import { YouTubeThumbnail } from '../youtube-thumbnail';
+import { isYouTubeUrl } from '../../../utils/youtube';
 import { styles } from './styles';
 
 const TECHNIQUE_OPTIONS = ['Normal', 'Bi-Set', 'Drop-Set', 'Superset', 'Rest-Pause'];
@@ -37,7 +39,8 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
   };
 
   const displayMedia = exercise.custom_media_url || exercise.video_url || exercise.gif_url || exercise.thumbnail_url;
-  const isVideo = displayMedia ? displayMedia.toLowerCase().includes('.mp4') || displayMedia.toLowerCase().includes('.mov') : false;
+  const isYT = displayMedia ? isYouTubeUrl(displayMedia) : false;
+  const isVideo = displayMedia && !isYT ? displayMedia.toLowerCase().includes('.mp4') || displayMedia.toLowerCase().includes('.mov') : false;
 
   const videoSource = isVideo && displayMedia ? displayMedia : null;
   const player = useVideoPlayer(videoSource, (player) => {
@@ -101,7 +104,7 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
           delayLongPress={150} 
           style={styles.dragHandle}
         >
-          <MaterialCommunityIcons name="drag-vertical" size={26} color={isActive ? "#FF5100" : "#555"} />
+          <MaterialCommunityIcons name="drag-vertical" size={26} color={isActive ? "#FF6B00" : "#555"} />
         </TouchableOpacity>
 
         <View style={styles.titleContainer}>
@@ -113,9 +116,9 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
             <TouchableOpacity
               onPress={handleCycleTechnique}
               activeOpacity={0.7}
-              style={[styles.badge, { backgroundColor: 'rgba(255, 81, 0, 0.1)', borderColor: 'rgba(255, 81, 0, 0.35)' }]}
+              style={[styles.badge, { backgroundColor: 'rgba(255, 107, 0, 0.1)', borderColor: 'rgba(255, 107, 0, 0.35)' }]}
             >
-              <Text style={[styles.badgeText, { color: '#FF5100' }]}>{currentTechnique}</Text>
+              <Text style={[styles.badgeText, { color: '#FF6B00' }]}>{currentTechnique}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -129,10 +132,12 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
         
         <View style={styles.mediaColumn}>
           {isUploading ? (
-            <ActivityIndicator size="small" color="#FF5100" />
+            <ActivityIndicator size="small" color="#FF6B00" />
           ) : displayMedia ? (
             <>
-              {isVideo ? (
+              {isYT ? (
+                <YouTubeThumbnail url={displayMedia} style={styles.image} />
+              ) : isVideo ? (
                 <VideoView
                   ref={videoViewRef}
                   player={player}
@@ -143,8 +148,8 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
               ) : (
                 <Image source={{ uri: displayMedia }} style={styles.image} contentFit="cover" transition={200} />
               )}
-              
-              {isVideo && (
+
+              {isVideo && !isYT && (
                 <TouchableOpacity style={styles.playOverlay} onPress={handlePlayFullscreen}>
                   <Feather name="play-circle" size={32} color="rgba(255,255,255,0.9)" />
                 </TouchableOpacity>
@@ -209,15 +214,15 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
 
       <TouchableOpacity style={styles.expandButton} onPress={toggleExpand} activeOpacity={0.8}>
         <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Anotações' : 'Anotações (Públicas/Privadas)'}</Text>
-        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF5100" />
+        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF6B00" />
       </TouchableOpacity>
 
       {isExpanded && (
         <View style={styles.expandedArea}>
           <View style={styles.detailGroup}>
             <View style={styles.detailHeader}>
-              <Ionicons name="flash" size={16} color="#FF5100" />
-              <Text style={[styles.detailLabel, { color: '#FF5100' }]}>Técnica (Bi-Set / Drop-Set / Superset)</Text>
+              <Ionicons name="flash" size={16} color="#FF6B00" />
+              <Text style={[styles.detailLabel, { color: '#FF6B00' }]}>Técnica (Bi-Set / Drop-Set / Superset)</Text>
             </View>
             <View style={styles.techniqueRow}>
               {TECHNIQUE_OPTIONS.map((tech) => {

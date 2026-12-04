@@ -242,35 +242,38 @@ export function usePersonalSetup(navigation: any) {
 
   const validarPasso = (passo: number): boolean => {
     if (passo === 1) {
-      if (!nome.trim() || !crefHook.cref.trim() || !telefone.trim() || !genero || !cidade.trim()) {
+      if (!nome.trim() || !telefone.trim() || !genero || !cidade.trim()) {
         mostrarFeedback(
           "warning",
           "Passo 1 incompleto",
-          "Preencha nome, gênero, CREF, WhatsApp e sincronize sua localização para continuar.",
+          "Preencha nome, gênero, WhatsApp e sincronize sua localização para continuar.",
           "DADOS OBRIGATÓRIOS"
         );
         return false;
       }
-      const checkCref = validarFormatoCref(crefHook.cref);
-      if (!checkCref.valido) {
-        mostrarFeedback(
-          "error",
-          "CREF Inválido",
-          checkCref.erro || "Informe seu CREF no padrão oficial: 000000-G/SP ou 000000-P/RJ.",
-          "VALIDAÇÃO CREF"
-        );
-        return false;
-      }
-      if (crefHook.crefDisponivel === false) {
-        mostrarFeedback(
-          "error",
-          "CREF Já Cadastrado",
-          "Este número de CREF já está vinculado a outra conta no MatchTrainer.",
-          "CREF DUPLICADO"
-        );
-        return false;
+      if (crefHook.cref.trim()) {
+        const checkCref = validarFormatoCref(crefHook.cref);
+        if (!checkCref.valido) {
+          mostrarFeedback(
+            "error",
+            "CREF Inválido",
+            checkCref.erro || "Informe seu CREF no padrão oficial: 000000-G/SP ou 000000-P/RJ.",
+            "VALIDAÇÃO CREF"
+          );
+          return false;
+        }
+        if (crefHook.crefDisponivel === false) {
+          mostrarFeedback(
+            "error",
+            "CREF Já Cadastrado",
+            "Este número de CREF já está vinculado a outra conta no MatchTrainer.",
+            "CREF DUPLICADO"
+          );
+          return false;
+        }
       }
       if (
+        crefHook.cref.trim() &&
         EXIGIR_CEDULA_CREF_NO_SETUP &&
         !crefHook.crefVerificacao.crefVerificado &&
         crefHook.crefVerificacao.status !== "em_analise"
@@ -549,7 +552,7 @@ export function usePersonalSetup(navigation: any) {
         id: user.id,
         email: user.email,
         nome: nome.trim(),
-        cref: crefHook.cref.trim().toUpperCase(),
+        cref: crefHook.cref.trim().toUpperCase() || null,
         telefone: telefone.trim(),
         cidade: cidade.trim(),
         bairro: bairro.trim(),

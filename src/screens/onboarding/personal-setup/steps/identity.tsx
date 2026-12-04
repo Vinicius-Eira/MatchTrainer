@@ -115,7 +115,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.inputLabel}>CREF Profissional *</Text>
+        <Text style={styles.inputLabel}>CREF (opcional)</Text>
         <View
           style={[
             styles.inputBox,
@@ -125,7 +125,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
         >
           <TextInput
             style={[styles.inputPremium, webOutline]}
-            placeholder="000000-G/SP"
+            placeholder="Ex: 123456-G/SP"
             placeholderTextColor="#666"
             autoCapitalize="characters"
             maxLength={11}
@@ -141,6 +141,12 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             <Ionicons name="close-circle" size={20} color="#FF3B30" />
           ) : null}
         </View>
+
+        {!state.cref?.length ? (
+          <Text style={styles.crefOptionalNote}>
+            Opcional. Se preenchido, aparece no seu perfil público no Match.
+          </Text>
+        ) : null}
 
         {state.cref?.length > 0 && checkCref && !checkCref.valido ? (
           <View style={styles.crefFeedbackRow}>
