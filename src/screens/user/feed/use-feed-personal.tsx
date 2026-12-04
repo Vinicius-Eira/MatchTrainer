@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
 import { supabase } from "../../../services/supabase";
+
+export const RAIO_PRESETS = [10, 25, 50, 100, 150] as const;
+
+function proximoPreset(atual: number): number | null {
+  return RAIO_PRESETS.find((p) => p > atual) ?? null;
+}
 
 export function useFeedPersonal(navigation: any) {
   const [loading, setLoading] = useState(true);
@@ -122,6 +128,18 @@ export function useFeedPersonal(navigation: any) {
     }, 280);
   };
 
+  const selecionarPreset = (km: number) => {
+    setDistanciaMaxima(km);
+    if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
+    executarBuscaMatches(km, true);
+  };
+
+  const proximoRaio = useMemo(() => proximoPreset(distanciaMaxima), [distanciaMaxima]);
+  const sugereExpandirRadar = !isAlunoConsultoria
+    && personalsExibidos.length < 3
+    && proximoRaio !== null
+    && !loading;
+
   return {
     state: {
       loading,
@@ -137,6 +155,8 @@ export function useFeedPersonal(navigation: any) {
       dadosNovaProposta,
       modalLogoutVisivel,
       saindoConta,
+      proximoRaio,
+      sugereExpandirRadar,
     },
     actions: {
       onRefresh: () => {
@@ -144,6 +164,7 @@ export function useFeedPersonal(navigation: any) {
         carregarFeed();
       },
       handleSliderChange,
+      selecionarPreset,
       nextPersonal: () => {
         setCurrentIndex((prev) => (prev < personalsExibidos.length - 1 ? prev + 1 : prev));
       },
