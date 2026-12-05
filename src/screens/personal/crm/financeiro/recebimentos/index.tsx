@@ -24,7 +24,7 @@ import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
   const v = useRecebimentos(navigation);
-  const { hasFeature, canAddAluno, alunosAtivos, maxAlunos, pdfExportsRemaining } = useEntitlements();
+  const { hasFeature, planState, canAddAluno, alunosAtivos, maxAlunos, pdfExportsRemaining } = useEntitlements();
   const [upgradeModal, setUpgradeModal] = React.useState<{
     visible: boolean;
     tier: UpgradeTier;
@@ -36,7 +36,11 @@ export function Recebimentos({ navigation }: any) {
   const podeCongelar = hasFeature("congelar_plano");
   const podeAdicionarAluno = canAddAluno();
   const limiteAlunosTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
-  const pdfSemCota = !hasFeature("recebimento_pdf") && typeof pdfExportsRemaining === "number" && pdfExportsRemaining <= 0;
+  const pdfSemCota =
+    planState !== "admin_livre" &&
+    !hasFeature("recebimento_pdf") &&
+    typeof pdfExportsRemaining === "number" &&
+    pdfExportsRemaining <= 0;
 
   const exibirFiltroModalidade = v.modalidadesPersonal.length > 1;
   const listaModalidadesUi = ["Todos", "Consultoria", "Presencial"];
@@ -457,13 +461,15 @@ export function Recebimentos({ navigation }: any) {
                 {pdfSemCota ? <ProBadge tier="pro" /> : null}
               </View>
               <Text style={styles.pdfExportSubtitle}>
-                {typeof pdfExportsRemaining === "number"
-                  ? `${pdfExportsRemaining} ${pdfExportsRemaining === 1 ? "exportação restante" : "exportações restantes"} • Ilimitado no Pro`
-                  : "Escolha uma data ou período para baixar o extrato"}
+                {pdfSemCota
+                  ? "Exclusivo Personal Pro • Extratos financeiros ilimitados em PDF"
+                  : typeof pdfExportsRemaining === "number"
+                    ? `${pdfExportsRemaining} ${pdfExportsRemaining === 1 ? "exportação restante" : "exportações restantes"} • Ilimitado no Pro`
+                    : "Escolha uma data ou período para baixar o extrato"}
               </Text>
             </View>
             <View style={styles.pdfExportArrowPill}>
-              <Ionicons name="download-outline" size={16} color="#FF6B00" />
+              <Ionicons name={pdfSemCota ? "lock-closed" : "download-outline"} size={16} color="#FF6B00" />
             </View>
           </TouchableOpacity>
         </View>

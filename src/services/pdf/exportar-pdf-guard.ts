@@ -5,7 +5,7 @@ import { supabase } from "../supabase";
  *
  * Chame ANTES de gerar/compartilhar um PDF financeiro ou de avaliação física.
  * A RPC `registrar_exportacao_pdf` valida a cota do plano no servidor e já contabiliza a exportação:
- *   - Personal Grátis: 2 por mês
+ *   - Personal Grátis: 0 (exportação é recurso Pro, Fase A)
  *   - Trial de 14 dias: 5 no trial inteiro
  *   - Pro, Elite e admin: ilimitado (remaining = null)
  *
@@ -29,7 +29,7 @@ export interface ResultadoCotaPdf {
 }
 
 export const MENSAGEM_BLOQUEIO_PDF: Record<MotivoBloqueioPdf, string> = {
-  LIMITE_PDF_MENSAL: "Você usou as 2 exportações de PDF do plano Grátis neste mês. Assine o Pro para exportar sem limite.",
+  LIMITE_PDF_MENSAL: "A exportação de PDF faz parte do plano Pro. Assine o Personal Pro para exportar extratos sem limite.",
   LIMITE_PDF_TRIAL: "Você usou as 5 exportações de PDF do seu período de teste. Assine o Pro para exportar sem limite.",
   NAO_AUTENTICADO: "Sua sessão expirou. Faça login novamente para exportar.",
   TIPO_INVALIDO: "Tipo de exportação inválido.",

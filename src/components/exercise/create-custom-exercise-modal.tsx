@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { FeedbackModal, type FeedbackModalVariant } from '../ui/feedback-modal';
 import { ExerciseService } from '../../services/exercise-service';
 import { supabase } from '../../services/supabase';
 import { isYouTubeUrl, validarYouTubeUrl, getYouTubeThumbnailUrl } from '../../utils/youtube';
+import { buildExerciseUploadOptions, pickExerciseVideoFromGallery, validarDuracaoVideoExercicio } from './video-picker-helper';
 import { CUSTOM_EX_COLORS as C, styles as s } from './create-custom-exercise-modal.styles';
 
 const MUSCLE_OPTIONS = ['Peito', 'Costas', 'Pernas', 'Ombros', 'Tríceps', 'Bíceps', 'CORE'] as const;
@@ -25,8 +25,10 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
   const [equipment, setEquipment] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [mediaUri, setMediaUri] = useState<string | null>(null);
-  const [mediaMeta, setMediaMeta] = useState<{ fileSize?: number | null; mimeType?: string | null }>({});
+  const [mediaMeta, setMediaMeta] = useState<{ fileSize?: number | null; mimeType?: string | null; duration?: number | null }>({});
   const [existingMediaUrl, setExistingMediaUrl] = useState('');
+  const [isPickingVideo, setIsPickingVideo] = useState(false);
+  const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'warning', title: '', message: '' });
 
@@ -58,21 +60,21 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
   const ytThumb = ytCheck?.videoId ? getYouTubeThumbnailUrl(ytCheck.videoId) : null;
 
   const pickMedia = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      setFeedback({ visible: true, variant: 'warning', title: 'Permissão Necessária', message: 'Libere o acesso à galeria para selecionar vídeos.' });
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['videos'],
-      allowsEditing: true,
-      quality: 0.5,
-    });
-    if (!result.canceled && result.assets && result.assets.length > 0) {
-      const asset = result.assets[0];
-      setMediaUri(asset.uri);
-      setMediaMeta({ fileSize: asset.fileSize, mimeType: asset.mimeType });
+    setIsPickingVideo(true);
+    setUploadStatusText('Preparando vídeo...');
+    try {
+      const picked = await pickExerciseVideoFromGallery();
+      if (picked.status === 'canceled') return;
+      if (picked.status === 'error') {
+        setFeedback({ visible: true, variant: 'warning', title: picked.title, message: picked.message });
+        return;
+      }
+      setMediaUri(picked.video.uri);
+      setMediaMeta({ fileSize: picked.video.fileSize, mimeType: picked.video.mimeType, duration: picked.video.duration });
       setYoutubeUrl('');
+    } finally {
+      setIsPickingVideo(false);
+      setUploadStatusText(null);
     }
   };
 
@@ -97,36 +99,25 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       if (youtubeUrl.trim() && ytCheck?.valido) {
         finalMediaUrl = youtubeUrl.trim();
       } else if (mediaUri) {
-        const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true, {
-          fileSize: mediaMeta.fileSize,
-          mimeType: mediaMeta.mimeType,
-        });
-        if (!uploadResult.success) {
-          throw new Error(uploadResult.error || 'Falha ao subir o vídeo. Tente novamente.');
-        }
+        const erroDuracao = validarDuracaoVideoExercicio(mediaMeta.duration);
+        if (erroDuracao) throw new Error(erroDuracao);
+        setUploadStatusText('Baixando vídeo do iCloud e enviando...');
+        const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true, buildExerciseUploadOptions(mediaMeta));
+        if (!uploadResult.success) throw new Error(uploadResult.error || 'Falha ao subir o vídeo. Tente novamente.');
         finalMediaUrl = uploadResult.url || '';
       }
 
       if (isEditing && initialData?.id) {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) throw new Error('Usuário não autenticado.');
-        const { error } = await supabase
-          .from('exercises')
-          .update({
-            name: name.trim(),
-            muscle_group: muscle.trim(),
-            equipment: equipment.trim() || 'Geral',
-            video_url: finalMediaUrl || null,
-            gif_url: finalMediaUrl || null,
-          })
-          .eq('id', initialData.id)
-          .eq('personal_id', session.user.id);
+        const { error } = await supabase.from('exercises').update({
+          name: name.trim(), muscle_group: muscle.trim(), equipment: equipment.trim() || 'Geral',
+          video_url: finalMediaUrl || null, gif_url: finalMediaUrl || null,
+        }).eq('id', initialData.id).eq('personal_id', session.user.id);
         if (error) throw new Error(error.message);
       } else {
         const result = await ExerciseService.createCustomExercise(name, muscle, equipment, finalMediaUrl);
-        if (!result.success) {
-          throw new Error(result.error || 'Não foi possível salvar o exercício.');
-        }
+        if (!result.success) throw new Error(result.error || 'Não foi possível salvar o exercício.');
       }
 
       resetForm();
@@ -136,6 +127,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       setFeedback({ visible: true, variant: 'danger', title: 'Erro ao Salvar', message: error?.message || 'Não foi possível salvar o exercício.' });
     } finally {
       setIsSaving(false);
+      setUploadStatusText(null);
     }
   };
 
@@ -208,20 +200,24 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
                 </View>
 
                 <TouchableOpacity
-                  style={[s.uploadBox, mediaUri ? s.uploadBoxActive : null, youtubeUrl.trim() ? { opacity: 0.4 } : null]}
+                  style={[s.uploadBox, mediaUri ? s.uploadBoxActive : null, youtubeUrl.trim() || isPickingVideo ? { opacity: 0.55 } : null]}
                   activeOpacity={0.8}
-                  onPress={!youtubeUrl.trim() ? pickMedia : undefined}
-                  disabled={!!youtubeUrl.trim()}
+                  onPress={!youtubeUrl.trim() && !isPickingVideo ? pickMedia : undefined}
+                  disabled={!!youtubeUrl.trim() || isPickingVideo || isSaving}
                 >
                   <View style={[s.iconWrapper, mediaUri ? { backgroundColor: 'rgba(0, 230, 118, 0.15)' } : null]}>
-                    <Feather name={mediaUri ? 'video' : 'upload-cloud'} size={28} color={mediaUri ? '#00E676' : C.primary} />
+                    {isPickingVideo ? (
+                      <ActivityIndicator size="small" color={C.primary} />
+                    ) : (
+                      <Feather name={mediaUri ? 'video' : 'upload-cloud'} size={28} color={mediaUri ? '#00E676' : C.primary} />
+                    )}
                   </View>
                   <View style={s.uploadTextContainer}>
                     <Text style={[s.uploadTitle, mediaUri ? { color: '#00E676' } : null]}>
-                      {mediaUri ? 'Novo Vídeo Selecionado!' : existingMediaUrl && !isYouTubeUrl(existingMediaUrl) ? 'Trocar Vídeo da Galeria' : 'Subir Vídeo da Galeria'}
+                      {isPickingVideo ? uploadStatusText || 'Preparando vídeo...' : mediaUri ? 'Novo Vídeo Selecionado!' : existingMediaUrl && !isYouTubeUrl(existingMediaUrl) ? 'Trocar Vídeo da Galeria' : 'Subir Vídeo da Galeria'}
                     </Text>
                     <Text style={s.uploadSubtitle}>
-                      {mediaUri ? 'Toque para trocar' : 'Limite de 30 MB no Storage'}
+                      {isPickingVideo ? 'Baixando e comprimindo vídeo...' : mediaUri ? 'Toque para trocar (até 15s)' : 'Até 15s • compressão automática (máx. 50 MB)'}
                     </Text>
                   </View>
                 </TouchableOpacity>
@@ -264,9 +260,14 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
             </ScrollView>
 
             <View style={s.footer}>
-              <TouchableOpacity style={[s.saveBtn, isSaving && { opacity: 0.6 }]} onPress={handleSave} disabled={isSaving} activeOpacity={0.8}>
+              <TouchableOpacity style={[s.saveBtn, (isSaving || isPickingVideo) && { opacity: 0.6 }]} onPress={handleSave} disabled={isSaving || isPickingVideo} activeOpacity={0.8}>
                 {isSaving ? (
-                  <ActivityIndicator color={C.primary} />
+                  <>
+                    <ActivityIndicator color={C.primary} />
+                    {uploadStatusText ? (
+                      <Text style={[s.saveBtnText, { fontSize: 12 }]}>{uploadStatusText}</Text>
+                    ) : null}
+                  </>
                 ) : (
                   <>
                     <Feather name="check" size={22} color={C.primary} />

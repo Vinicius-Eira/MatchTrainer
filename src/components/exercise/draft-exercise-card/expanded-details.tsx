@@ -10,6 +10,7 @@ interface DraftExerciseExpandedDetailsProps {
   exercise: any;
   currentTechnique: string;
   isUploading: boolean;
+  uploadStatusText?: string | null;
   onUpdate: (field: string, value: string | number) => void;
   onUploadGallery: () => void;
   onFeedback: (variant: "success" | "warning", title: string, message: string) => void;
@@ -19,6 +20,7 @@ export function DraftExerciseExpandedDetails({
   exercise,
   currentTechnique,
   isUploading,
+  uploadStatusText,
   onUpdate,
   onUploadGallery,
   onFeedback,
@@ -94,7 +96,9 @@ export function DraftExerciseExpandedDetails({
             activeOpacity={0.75}
           >
             <Feather name="upload-cloud" size={13} color="#FF6B00" />
-            <Text style={styles.galleryLinkText}>Ou enviar vídeo da galeria</Text>
+            <Text style={styles.galleryLinkText}>
+              {isUploading ? uploadStatusText || "Preparando vídeo..." : "Ou enviar vídeo da galeria (até 15s)"}
+            </Text>
           </TouchableOpacity>
         )}
       </View>

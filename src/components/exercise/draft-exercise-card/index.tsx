@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, LayoutAnimation, ActivityIndicator } from 'react-native';
-import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useWorkoutCreatorStore } from '../../../store/use-workout-creator-store';
 import { ExerciseService } from '../../../services/exercise-service';
 import { FeedbackModal, type FeedbackModalVariant } from '../../ui/feedback-modal';
 import { YouTubeThumbnail } from '../youtube-thumbnail';
+import { buildExerciseUploadOptions, pickExerciseVideoFromGallery } from '../video-picker-helper';
 import { isYouTubeUrl } from '../../../utils/youtube';
 import { DraftExerciseExpandedDetails } from './expanded-details';
 import { styles } from './styles';
@@ -18,6 +18,7 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
   const store = useWorkoutCreatorStore((state: any) => state);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'info', title: '', message: '' });
   const videoViewRef = useRef(null);
 
@@ -59,38 +60,34 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
 
   const handleUploadVideo = async () => {
     try {
-      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      setIsUploading(true);
+      setUploadStatusText('Preparando vídeo...');
+      const picked = await pickExerciseVideoFromGallery();
 
-      if (!permissionResult.granted) {
-        setFeedback({ visible: true, variant: 'warning', title: 'Permissão Necessária', message: 'Precisamos de permissão para acessar a galeria do celular.' });
+      if (picked.status === 'canceled') return;
+      if (picked.status === 'error') {
+        setFeedback({ visible: true, variant: 'warning', title: picked.title, message: picked.message });
         return;
       }
 
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['videos'],
-        allowsEditing: true,
-        quality: 0.5,
-      });
+      setUploadStatusText('Baixando vídeo do iCloud e enviando...');
+      const uploadResult = await ExerciseService.uploadExerciseMedia(
+        picked.video.uri,
+        true,
+        buildExerciseUploadOptions(picked.video)
+      );
 
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        setIsUploading(true);
-        const asset = result.assets[0];
-        const uploadResult = await ExerciseService.uploadExerciseMedia(asset.uri, true, {
-          fileSize: asset.fileSize,
-          mimeType: asset.mimeType,
-        });
-
-        if (uploadResult.success && uploadResult.url) {
-          handleUpdate('custom_media_url', uploadResult.url);
-          setFeedback({ visible: true, variant: 'success', title: 'Vídeo Adicionado', message: 'Vídeo exclusivo adicionado para este exercício!' });
-        } else {
-          throw new Error(uploadResult.error || 'Não foi possível concluir o upload do vídeo.');
-        }
+      if (uploadResult.success && uploadResult.url) {
+        handleUpdate('custom_media_url', uploadResult.url);
+        setFeedback({ visible: true, variant: 'success', title: 'Vídeo Adicionado', message: 'Vídeo exclusivo adicionado para este exercício!' });
+      } else {
+        throw new Error(uploadResult.error || 'Não foi possível concluir o upload do vídeo.');
       }
     } catch (error: any) {
       setFeedback({ visible: true, variant: 'danger', title: 'Erro no Upload', message: error?.message || 'Ocorreu um problema durante o upload do vídeo.' });
     } finally {
       setIsUploading(false);
+      setUploadStatusText(null);
     }
   };
 
@@ -137,7 +134,12 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
         
         <View style={styles.mediaColumn}>
           {isUploading ? (
-            <ActivityIndicator size="small" color="#FF6B00" />
+            <View style={{ alignItems: 'center', paddingHorizontal: 6, gap: 6 }}>
+              <ActivityIndicator size="small" color="#FF6B00" />
+              <Text style={[styles.noMediaText, { textAlign: 'center', fontSize: 10 }]} numberOfLines={3}>
+                {uploadStatusText || 'Preparando vídeo...'}
+              </Text>
+            </View>
           ) : displayMedia ? (
             <>
               {isYT ? (
@@ -227,6 +229,7 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
           exercise={exercise}
           currentTechnique={currentTechnique}
           isUploading={isUploading}
+          uploadStatusText={uploadStatusText}
           onUpdate={handleUpdate}
           onUploadGallery={handleUploadVideo}
           onFeedback={(variant, title, message) => setFeedback({ visible: true, variant, title, message })}

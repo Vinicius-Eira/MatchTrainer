@@ -44,7 +44,7 @@ export interface ConfirmModalState {
 }
 
 export function useRecebimentos(navigation: any) {
-  const { hasFeature, pdfExportsRemaining, refreshEntitlements } = useEntitlements();
+  const { hasFeature, planState, pdfExportsMax, pdfExportsRemaining, refreshEntitlements } = useEntitlements();
   const { completarMissao } = useOnboarding();
   const hoje = new Date();
   const exportandoPdfLock = useRef(false);
@@ -294,15 +294,18 @@ export function useRecebimentos(navigation: any) {
 
   const abrirModalPdf = () => {
     const semCotaPdf =
+      planState !== "admin_livre" &&
       !hasFeature("recebimento_pdf") &&
       typeof pdfExportsRemaining === "number" &&
       pdfExportsRemaining <= 0;
 
     if (semCotaPdf) {
+      const isPlanoGratis = planState === "free" || pdfExportsMax === 0;
       setPdfUpgradeModal({
         visible: true,
-        message:
-          "Você atingiu o limite de exportações de PDF do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para exportar extratos ilimitados.",
+        message: isPlanoGratis
+          ? "A exportação de relatórios financeiros em PDF faz parte do plano Personal Pro (R$ 39,90/mês) com extratos ilimitados."
+          : "Você atingiu o limite de exportações de PDF do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para exportar extratos ilimitados.",
       });
       return;
     }

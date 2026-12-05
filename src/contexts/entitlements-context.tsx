@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../services/supabase";
 import { initBilling, logoutBilling } from "../services/billing/billing-service";
 
@@ -49,6 +49,8 @@ interface EntitlementsData {
   planTier: PlanTier | null;
   isTrial: boolean;
   trialEndsAt: string | null;
+  /** Trial de 14 dias terminou e a conta caiu no Grátis (get_my_entitlements.trial_expired). */
+  trialExpired: boolean;
   isRealAdmin: boolean;
   unlockedByPersonalElite: boolean;
   alunosAtivos: number;
@@ -140,7 +142,7 @@ const PLAN_MATRIX: Record<
     maxAlunos: 3,
     maxLeadsMes: 2,
     aiCreditsMonthly: 3,
-    pdfExportsMax: 2,
+    pdfExportsMax: 0,
     features: ["treino_livre_manual"],
   },
   personal_trial: {
@@ -207,6 +209,7 @@ const DEFAULT_DATA: EntitlementsData = {
   planTier: null,
   isTrial: false,
   trialEndsAt: null,
+  trialExpired: false,
   isRealAdmin: false,
   unlockedByPersonalElite: false,
   alunosAtivos: 0,
@@ -217,9 +220,10 @@ const DEFAULT_DATA: EntitlementsData = {
   boostExpiresAt: null,
   aiCreditsRemaining: 0,
   aiCreditsMonthly: 0,
-  pdfExportsMax: null,
+  // Falha fechada: sem dados do servidor (carregando, erro, troca de conta) o PDF fica bloqueado na UI.
+  pdfExportsMax: 0,
   pdfExportsUsed: 0,
-  pdfExportsRemaining: null,
+  pdfExportsRemaining: 0,
   accountCreatedAt: null,
   features: [],
 };
@@ -263,6 +267,13 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   const [data, setData] = useState<EntitlementsData>(DEFAULT_DATA);
   const [loading, setLoading] = useState(true);
   const [simulatedPlan, setSimulatedPlan] = useState<SimulatedPlan>(null);
+  /** Dono dos dados em `data`. Troca de conta = reset imediato (zero vazamento da sessão anterior). */
+  const userIdAtualRef = useRef<string | null>(null);
+
+  const resetarEstado = useCallback(() => {
+    setData(DEFAULT_DATA);
+    setSimulatedPlan(null);
+  }, []);
 
   const detectRole = useCallback(async (userId: string, metaRole: string | null): Promise<string> => {
     if (metaRole === "personal" || metaRole === "aluno") return metaRole;
@@ -276,23 +287,34 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        setData(DEFAULT_DATA);
-        setLoading(false);
+        userIdAtualRef.current = null;
+        resetarEstado();
         return;
       }
 
+      // Outra conta: descarta dados, admin e simulação da anterior antes de buscar os novos
+      if (userIdAtualRef.current !== user.id) {
+        userIdAtualRef.current = user.id;
+        resetarEstado();
+      }
+      const userIdDaBusca = user.id;
+
+      // Cadastro grava `tipo`; `role` fica como alternativa
       const userMeta = user.user_metadata || {};
-      const rawRole = (userMeta.role as string) || null;
+      const rawRole = ((userMeta.tipo as string) || (userMeta.role as string) || null)?.toLowerCase() ?? null;
       const role = await detectRole(user.id, rawRole);
 
       const { data: rpcData, error } = await supabase.rpc("get_my_entitlements", {
         p_role: role,
       });
 
-      if (error) {
-        console.log("Erro ao buscar entitlements:", error.message);
+      // Resposta de uma conta que já não é a logada: ignora
+      if (userIdAtualRef.current !== userIdDaBusca) return;
+
+      if (error || !rpcData || rpcData.error) {
+        console.log("Erro ao buscar entitlements:", error?.message || rpcData?.error);
         setData({ ...DEFAULT_DATA, role });
-        setLoading(false);
+        setSimulatedPlan(null);
         return;
       }
 
@@ -307,6 +329,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         planTier,
         isTrial: Boolean(row.is_trial),
         trialEndsAt: row.trial_ends_at ?? null,
+        trialExpired: Boolean(row.trial_expired),
         isRealAdmin: Boolean(row.is_real_admin),
         unlockedByPersonalElite: Boolean(row.unlocked_by_personal_elite),
         alunosAtivos: Number(row.alunos_ativos ?? 0),
@@ -325,16 +348,22 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       });
     } catch (err) {
       console.log("Erro inesperado em entitlements:", err);
+      resetarEstado();
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [detectRole, resetarEstado]);
 
   useEffect(() => {
     fetchEntitlements();
 
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        const novoUserId = session?.user?.id ?? null;
+        if (novoUserId && userIdAtualRef.current !== novoUserId) {
+          userIdAtualRef.current = novoUserId;
+          resetarEstado();
+        }
         fetchEntitlements();
         if (event === "SIGNED_IN" && session?.user?.id) {
           initBilling(session.user.id).catch(() => {});
@@ -342,15 +371,15 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       }
       if (event === "SIGNED_OUT") {
         logoutBilling().catch(() => {});
-        setData(DEFAULT_DATA);
-        setSimulatedPlan(null);
+        userIdAtualRef.current = null;
+        resetarEstado();
       }
     });
 
     return () => {
       listener.subscription.unsubscribe();
     };
-  }, [fetchEntitlements]);
+  }, [fetchEntitlements, resetarEstado]);
 
   const effective = useMemo<EntitlementsData>(() => {
     if (!simulatedPlan || !data.isRealAdmin) return data;
@@ -367,6 +396,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       planTier: matrix.planTier,
       isTrial: matrix.isTrial,
       trialEndsAt,
+      trialExpired: false,
       maxAlunos: matrix.maxAlunos,
       maxLeadsMes: matrix.maxLeadsMes,
       aiCreditsRemaining: matrix.aiCreditsMonthly,

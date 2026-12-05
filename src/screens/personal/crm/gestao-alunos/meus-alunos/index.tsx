@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -15,6 +15,8 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
 import { theme } from "../../../../../theme/theme";
 import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
@@ -65,6 +67,16 @@ function formatarDataCurta(iso?: string | null) {
 
 export function MeusAlunos({ navigation }: MeusAlunosProps) {
   const { state, actions } = useMeusAlunos(navigation);
+  const { limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
+  const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+
+  const handleAdicionarAluno = () => {
+    if (limiteAlunosAtingido) {
+      setUpgradeLimiteVisivel(true);
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const renderCardAlunoAtivo = (aluno: AlunoAtivoItem) => (
     <TouchableOpacity
@@ -222,8 +234,15 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>CRM Alunos</Text>
-        <TouchableOpacity style={styles.btnAdd} onPress={() => navigation.navigate("AdicionarAluno")}>
-          <Ionicons name="add" size={24} color="#000" />
+        <TouchableOpacity
+          style={[styles.btnAdd, limiteAlunosAtingido && { backgroundColor: "#27272A", borderWidth: 1, borderColor: "#FF6B00" }]}
+          onPress={handleAdicionarAluno}
+        >
+          <Ionicons
+            name={limiteAlunosAtingido ? "lock-closed" : "add"}
+            size={limiteAlunosAtingido ? 18 : 24}
+            color={limiteAlunosAtingido ? "#FF6B00" : "#000"}
+          />
         </TouchableOpacity>
       </View>
 
@@ -422,6 +441,14 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
         loading={Boolean(state.acaoLoadingId)}
         onConfirm={actions.handleConfirmarFeedback}
         onCancel={state.feedback.cancelText ? actions.fecharFeedback : undefined}
+      />
+      <UpgradeModal
+        visible={upgradeLimiteVisivel}
+        tier="pro"
+        title="Limite de Alunos Atingido"
+        description={mensagemLimiteAlunos}
+        origin="meus_alunos_header"
+        onClose={() => setUpgradeLimiteVisivel(false)}
       />
     </View>
   );

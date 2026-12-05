@@ -11,8 +11,9 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
-import { useEntitlements } from "../../../../../contexts/entitlements-context";
+import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
 import { Marca } from "./marca";
@@ -29,7 +30,7 @@ const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
 ];
 
 export function PainelCrescimento({ navigation }: any) {
-  const { hasFeature } = useEntitlements();
+  const { hasFeature, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
   const [estrategistaVisivel, setEstrategistaVisivel] = React.useState(false);
   const [upgradeModal, setUpgradeModal] = useState<{
@@ -42,6 +43,20 @@ export function PainelCrescimento({ navigation }: any) {
 
   const podeEstudio = hasFeature("estudio_cards");
   const podeEstrategista = hasFeature("estrategista_ia");
+
+  const handleNovoConvite = () => {
+    if (limiteAlunosAtingido) {
+      setUpgradeModal({
+        visible: true,
+        tier: "pro",
+        title: "Limite de Alunos Atingido",
+        description: mensagemLimiteAlunos,
+        origin: "matchbusiness_convite",
+      });
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const {
     abaAtiva,
@@ -61,6 +76,8 @@ export function PainelCrescimento({ navigation }: any) {
     setModalInfoVisivel,
     infoDados,
     abrirInfo,
+    feedback,
+    fecharFeedback,
     indicacaoCopiada,
     handleCompartilharIndicacao,
     handleCopiarIndicacao,
@@ -68,7 +85,7 @@ export function PainelCrescimento({ navigation }: any) {
     executarAcaoInsight,
     insightAtual,
     metricas,
-  } = usePainelCrescimento(navigation);
+  } = usePainelCrescimento(navigation, { onNovoConvite: handleNovoConvite });
 
   const handleAbrirEstudio = () => {
     if (!podeEstudio) {
@@ -167,6 +184,7 @@ export function PainelCrescimento({ navigation }: any) {
             kpis={kpis}
             metricas={metricas}
             insightAtual={insightAtual}
+            limiteAlunosAtingido={limiteAlunosAtingido}
             onExecutarInsight={executarAcaoInsight}
             onAbrirModalMeta={abrirModalMeta}
             onAbrirInfo={abrirInfo}
@@ -192,6 +210,8 @@ export function PainelCrescimento({ navigation }: any) {
             kpis={kpis}
             onAbrirInfo={abrirInfo}
             onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
+            onNovoConvite={handleNovoConvite}
+            limiteAlunosAtingido={limiteAlunosAtingido}
             estrategistaBloqueado={!podeEstrategista}
             navigation={navigation}
           />
@@ -227,6 +247,14 @@ export function PainelCrescimento({ navigation }: any) {
         description={upgradeModal.description}
         origin={upgradeModal.origin}
         onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
+      />
+
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        onConfirm={fecharFeedback}
       />
     </View>
   );

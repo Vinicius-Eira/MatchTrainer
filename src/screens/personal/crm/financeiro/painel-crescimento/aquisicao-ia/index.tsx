@@ -10,6 +10,8 @@ interface AbaAquisicaoIAProps {
   kpis: BusinessKPIs | null;
   onAbrirInfo: (titulo: string, texto: string, dica: string) => void;
   onAbrirEstrategistaIA: () => void;
+  onNovoConvite?: () => void;
+  limiteAlunosAtingido?: boolean;
   estrategistaBloqueado?: boolean;
   navigation: any;
 }
@@ -18,6 +20,8 @@ export function AbaAquisicaoIA({
   kpis,
   onAbrirInfo,
   onAbrirEstrategistaIA,
+  onNovoConvite,
+  limiteAlunosAtingido = false,
   estrategistaBloqueado = false,
   navigation,
 }: AbaAquisicaoIAProps) {
@@ -239,11 +243,16 @@ export function AbaAquisicaoIA({
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.btnPri}
-            onPress={() => navigation.navigate("AdicionarAluno")}
+            onPress={() => (onNovoConvite ? onNovoConvite() : navigation.navigate("AdicionarAluno"))}
             activeOpacity={0.85}
           >
-            <Ionicons name="person-add-outline" size={16} color="#FF6B00" />
+            <Ionicons
+              name={limiteAlunosAtingido ? "lock-closed" : "person-add-outline"}
+              size={16}
+              color="#FF6B00"
+            />
             <Text style={styles.btnPriText}>Novo Convite</Text>
+            {limiteAlunosAtingido ? <ProBadge tier="pro" /> : null}
           </TouchableOpacity>
         </View>
       </View>

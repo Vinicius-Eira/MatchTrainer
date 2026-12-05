@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -13,10 +13,15 @@ import {
   UIManager,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useEntitlementsView } from "../../../../components/planos/entitlements-view";
+import { TrialExpiredModal } from "../../../../components/planos/trial-expired-modal";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../components/ui/pro-badge";
+import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
@@ -61,6 +66,46 @@ export function PersonalDashboard({ navigation }: any) {
     confirmarLogout,
     getListaAtiva,
   } = useDashboard(navigation);
+  const ent = useEntitlementsView();
+  const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+  const [trialExpiredModalVisivel, setTrialExpiredModalVisivel] = useState(false);
+  const trialModalChecadoRef = useRef(false);
+
+  const storageKeyTrialExpired = `@matchtrainer:trial_expired_dismissed:${personal?.id || "anon"}`;
+
+  useEffect(() => {
+    if (ent.loading || !personal?.id || trialModalChecadoRef.current) return;
+    if (ent.trialExpired === true && ent.planState === "free") {
+      trialModalChecadoRef.current = true;
+      AsyncStorage.getItem(storageKeyTrialExpired)
+        .then((dismissed) => {
+          if (!dismissed) setTrialExpiredModalVisivel(true);
+        })
+        .catch(() => {
+          setTrialExpiredModalVisivel(true);
+        });
+    }
+  }, [ent.loading, ent.trialExpired, ent.planState, personal?.id, storageKeyTrialExpired]);
+
+  const dispensarModalTrialExpirado = async () => {
+    setTrialExpiredModalVisivel(false);
+    try {
+      await AsyncStorage.setItem(storageKeyTrialExpired, "1");
+    } catch {}
+  };
+
+  const handleVerPlanosTrialExpirado = async () => {
+    await dispensarModalTrialExpirado();
+    navigation.navigate("PlanosScreen", { origin: "trial_expired_modal" });
+  };
+
+  const handleConvidarAluno = () => {
+    if (ent.limiteAlunosAtingido) {
+      setUpgradeLimiteVisivel(true);
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const fotoPersonalValida =
     personal?.foto_url && typeof personal.foto_url === "string" && personal.foto_url.trim().length > 5
@@ -282,7 +327,7 @@ export function PersonalDashboard({ navigation }: any) {
             <View style={styles.iconWrapperPrimary}>
               <MaterialCommunityIcons name="star" size={moderateScale(20)} color={theme.colors.primary} />
             </View>
-            <Text style={styles.statValue}>{Number(notaMedia).toFixed(1)}</Text>
+            <Text style={styles.statValue}>{Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "Novo"}</Text>
             <Text style={styles.statLabel}>Sua Nota</Text>
           </TouchableOpacity>
 
@@ -391,11 +436,16 @@ export function PersonalDashboard({ navigation }: any) {
           <View style={styles.headerActions}>
             <TouchableOpacity
               style={styles.actionHeaderBtn}
-              onPress={() => navigation.navigate("AdicionarAluno")}
+              onPress={handleConvidarAluno}
               activeOpacity={0.8}
             >
-              <Ionicons name="person-add-outline" size={moderateScale(16)} color={theme.colors.primary} />
+              <Ionicons
+                name={ent.limiteAlunosAtingido ? "lock-closed" : "person-add-outline"}
+                size={moderateScale(15)}
+                color={theme.colors.primary}
+              />
               <Text style={styles.actionHeaderBtnText}>Convidar</Text>
+              {ent.limiteAlunosAtingido ? <ProBadge tier="pro" /> : null}
             </TouchableOpacity>
           </View>
         </View>
@@ -588,6 +638,21 @@ export function PersonalDashboard({ navigation }: any) {
         loading={saindo}
         onConfirm={confirmarLogout}
         onCancel={() => setModalSairVisivel(false)}
+      />
+
+      <UpgradeModal
+        visible={upgradeLimiteVisivel}
+        tier="pro"
+        title="Limite de Alunos Atingido"
+        description={ent.mensagemLimiteAlunos}
+        origin="personal_dashboard_convidar"
+        onClose={() => setUpgradeLimiteVisivel(false)}
+      />
+
+      <TrialExpiredModal
+        visible={trialExpiredModalVisivel}
+        onVerPlanos={handleVerPlanosTrialExpirado}
+        onContinuarGratis={dispensarModalTrialExpirado}
       />
     </View>
   );

@@ -9,9 +9,24 @@ export function useEntitlementsView() {
     ent.planState === "pro" ||
     ent.planState === "elite";
 
+  const limiteAlunosAtingido =
+    ent.planState !== "admin_livre" &&
+    ent.maxAlunos !== null &&
+    (ent.alunosAtivos >= ent.maxAlunos || !ent.canAddAluno());
+
+  const limiteAlunosTexto = ent.maxAlunos === null ? "∞" : String(ent.maxAlunos);
+
+  const mensagemLimiteAlunos =
+    ent.maxAlunos !== null
+      ? `Você já atingiu o limite de ${ent.alunosAtivos}/${ent.maxAlunos} alunos ativos do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`
+      : "Assine o Personal Pro (R$ 39,90/mês) ou Elite (R$ 79,90/mês) para ampliar sua capacidade de alunos ativos.";
+
   return {
     ...ent,
     isPaidPlan,
     trialDaysSafe: ent.trialDaysRemaining ?? 0,
+    limiteAlunosAtingido,
+    limiteAlunosTexto,
+    mensagemLimiteAlunos,
   };
 }
