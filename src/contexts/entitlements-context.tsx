@@ -124,7 +124,7 @@ const PLAN_MATRIX: Record<
     maxLeadsMes: 0,
     aiCreditsRemaining: 15,
     aiCreditsMonthly: 15,
-    features: ["treino_ia", "bioimpedancia_ia", "smartwatch_sync"],
+    features: ["treino_ia", "importar_pdf_ia", "bioimpedancia_ia", "smartwatch_sync"],
   },
 };
 

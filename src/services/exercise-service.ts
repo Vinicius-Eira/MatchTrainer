@@ -1,58 +1,23 @@
 import { supabase } from './supabase';
-import 'react-native-get-random-values';
-import { v4 as uuidv4 } from 'uuid';
-import * as FileSystem from 'expo-file-system/legacy';
-import { decode } from 'base64-arraybuffer';
+import {
+  ExerciseMediaUploadOptions,
+  ExerciseMediaUploadResult,
+  uploadExerciseMediaFile,
+} from './storage/exercise-media-upload';
 
 export class ExerciseService {
-  
-  static async uploadExerciseMedia(fileUri: string, isVideo: boolean = true) {
-    try {
-      const uriLower = fileUri.toLowerCase();
-      let extension = isVideo ? 'mp4' : 'gif';
-      let contentType = isVideo ? 'video/mp4' : 'image/gif';
 
-      if (uriLower.endsWith('.gif')) {
-        extension = 'gif';
-        contentType = 'image/gif';
-      } else if (uriLower.endsWith('.png')) {
-        extension = 'png';
-        contentType = 'image/png';
-      } else if (uriLower.endsWith('.jpg') || uriLower.endsWith('.jpeg')) {
-        extension = 'jpg';
-        contentType = 'image/jpeg';
-      } else if (uriLower.endsWith('.mov')) {
-        extension = 'mov';
-        contentType = 'video/quicktime';
-      }
-
-      const fileName = `${uuidv4()}-${Date.now()}.${extension}`;
-      const filePath = `midias/${fileName}`; 
-
-      const base64 = await FileSystem.readAsStringAsync(fileUri, {
-        encoding: 'base64',
-      });
-
-      const arrayBuffer = decode(base64);
-
-      const { error: uploadError } = await supabase.storage
-        .from('exercise-media')
-        .upload(filePath, arrayBuffer, {
-          contentType,
-          upsert: true,
-        });
-
-      if (uploadError) throw new Error(uploadError.message);
-
-      const { data: publicUrlData } = supabase
-        .storage
-        .from('exercise-media')
-        .getPublicUrl(filePath);
-
-      return { success: true, url: publicUrlData.publicUrl };
-    } catch (error: any) {
-      return { success: false, error: error.message };
-    }
+  /**
+   * Envia vídeo/imagem de exercício para `exercise-media/${user.id}/...`.
+   * Valida o limite de 30 MB antes do envio, não carrega o arquivo em base64 na memória
+   * e devolve em `error` a mensagem real (traduzida) do Supabase Storage.
+   */
+  static async uploadExerciseMedia(
+    fileUri: string,
+    isVideo: boolean = true,
+    options: ExerciseMediaUploadOptions = {}
+  ): Promise<ExerciseMediaUploadResult> {
+    return uploadExerciseMediaFile(fileUri, isVideo, options);
   }
 
   static async updateExerciseMedia(exerciseId: string, mediaUrl: string) {
