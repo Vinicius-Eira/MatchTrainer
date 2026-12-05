@@ -235,7 +235,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
           Sua <Text style={[styles.titleHighlight, { color: accent }]}>Vitrine.</Text>
         </Text>
         <Text style={styles.subTitle}>
-          Personalize sua cor, Stories com foto e autoridade — e veja ao vivo como o aluno vai te enxergar.
+          Personalize sua cor, fotos e autoridade, e veja ao vivo como o aluno vai te enxergar.
         </Text>
       </View>
 

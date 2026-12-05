@@ -30,7 +30,7 @@ const OPCOES_MODALIDADE_ALUNO = [
 ];
 
 export function AdicionarAluno({ route, navigation }: any) {
-  const { state, actions } = useAdicionarAluno(route, navigation);
+  const { state, actions, feedbackModal } = useAdicionarAluno(route, navigation);
   const { alunosAtivos, maxAlunos } = useEntitlements();
   const limiteTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
 
@@ -551,7 +551,7 @@ export function AdicionarAluno({ route, navigation }: any) {
         visible={state.limiteLockVisible}
         tier="pro"
         title="Limite de Alunos Atingido"
-        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} alunos ativos do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 25 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`}
+        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} alunos ativos do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`}
         origin="adicionar_aluno"
         onClose={() => actions.setLimiteLockVisible(false)}
       />
@@ -570,6 +570,7 @@ export function AdicionarAluno({ route, navigation }: any) {
         }}
         onCancel={() => actions.setCreditFeedbackVisible(false)}
       />
+      <FeedbackModal {...feedbackModal} />
     </View>
   );
 }

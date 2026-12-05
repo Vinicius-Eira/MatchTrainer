@@ -17,21 +17,21 @@ interface DownsellOfferModalProps {
 
 const OFFER_CONFIG = {
   personal: {
-    planCode: "personal_pro" as const,
+    planCode: "personal_pro_anual_oferta" as const,
     kicker: "OFERTA DE BOAS-VINDAS (48H) • 50% OFF",
     title: "Personal Pro Anual pela metade do preço",
     annualPrice: "R$ 238,80/ano",
     monthlyEquivalent: "Equivalente a R$ 19,90/mês (50% OFF)",
     bullets: [
-      "Até 25 alunos ativos + 10 leads/mês no Match",
-      "100 créditos de IA/mês (Treino IA e Importar PDF)",
+      "Até 15 alunos ativos + 10 leads/mês no Match",
+      "80 créditos de IA/mês (Treino IA, Importar PDF e Bioimpedância)",
       "Vitrine Pro completa + Extrato Financeiro PDF",
     ],
     cta: "Assinar Personal Pro Anual",
     dismiss: "Continuar sem assinar",
   },
   aluno: {
-    planCode: "aluno_pro" as const,
+    planCode: "aluno_pro_anual_oferta" as const,
     kicker: "OFERTA EXCLUSIVA • 50% OFF",
     title: "Aluno Pro Anual por R$ 8,32/mês",
     annualPrice: "R$ 99,90/ano",

@@ -7,9 +7,10 @@ import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbn
 import { isYouTubeUrl } from "../../../../utils/youtube";
 import { styles } from "./styles";
 import { useWorkoutPreview } from "./use-workout-preview";
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 
 export function WorkoutPreview({ route, navigation }: any) {
-  const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar } = useWorkoutPreview(navigation, route);
+  const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar, feedbackModal } = useWorkoutPreview(navigation, route);
 
   if (loading && !refreshing) {
     return (
@@ -191,6 +192,7 @@ export function WorkoutPreview({ route, navigation }: any) {
           <Ionicons name="arrow-forward" size={18} color="#FF6B00" style={{ marginLeft: 8 }} />
         </TouchableOpacity>
       </View>
+      <FeedbackModal {...feedbackModal} />
     </SafeAreaView>
   );
 }

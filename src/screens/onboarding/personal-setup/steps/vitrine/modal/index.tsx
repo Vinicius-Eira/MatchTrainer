@@ -3,7 +3,7 @@ import { Dimensions, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacit
 import { FontAwesome5, Ionicons, MaterialCommunityIcons, Octicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { hexToRgba } from "../../../constants";
-import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../../use-personal-setup";
+import { FormacaoSetupItem, PublicacaoSetupItem } from "../../../use-personal-setup";
 import { vStyles } from "../styles";
 
 const { width } = Dimensions.get("window");
@@ -63,7 +63,6 @@ function getEspecialidadeInfoLocal(tag: string) {
 export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLivePreviewModalProps) {
   const [aba, setAba] = useState<AbaPreview>("resultados");
   const [filtroCat, setFiltroCat] = useState<FiltroCat>("todos");
-  const [storyAtivo, setStoryAtivo] = useState<DestaqueStoryItem | null>(null);
   const [postLightbox, setPostLightbox] = useState<PublicacaoSetupItem | null>(null);
 
   const accent = state.corDestaque || "#FF6B00";
@@ -85,41 +84,6 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
 
   const isPoucasVagas = state.statusAgenda === "Poucas Vagas" || state.statusAgenda === "Lotada";
 
-  const destaquesExibidos: DestaqueStoryItem[] =
-    state.destaques.length > 0
-      ? state.destaques
-      : [
-          {
-            id: "auto-metodo",
-            titulo: "Meu Método",
-            icone: "flame",
-            subtitulo: "Como eu trabalho",
-            conteudo:
-              state.metodoDescricao ||
-              state.bio ||
-              "Treinamento individualizado focado na sua rotina, segurança articular e evolução progressiva.",
-          },
-          {
-            id: "auto-planos",
-            titulo: "Planos",
-            icone: "wallet",
-            subtitulo: "Formatos de Atendimento",
-            conteudo: `Atendimento via ${modalidades.join(" e ")}.\n\n${
-              modalidades.includes("Consultoria") ? `• Consultoria Online: R$ ${state.precoConsultoria}/mês\n` : ""
-            }${modalidades.includes("Presencial") ? `• Presencial: R$ ${state.precoPresencial}/aula` : ""}`,
-          },
-          ...(state.locaisAtendidos?.length > 0
-            ? [
-                {
-                  id: "auto-locais",
-                  titulo: "Locais",
-                  icone: "location",
-                  subtitulo: localizacao,
-                  conteudo: `Atendimento presencial em: ${state.locaisAtendidos.join(", ")}.`,
-                },
-              ]
-            : []),
-        ];
 
   const publicacoesOrdenadas: PublicacaoSetupItem[] = [...state.publicacoes].sort(
     (a, b) => (b.fixado ? 1 : 0) - (a.fixado ? 1 : 0)
@@ -328,27 +292,6 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
             </View>
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={vStyles.pubHighlightsScroll}>
-            {destaquesExibidos.map((dest) => (
-              <TouchableOpacity
-                key={dest.id}
-                style={vStyles.pubHighlightItem}
-                onPress={() => setStoryAtivo(dest)}
-                activeOpacity={0.8}
-              >
-                <View style={[vStyles.pubHighlightCircle, { borderColor: accent }]}>
-                  {dest.imagem_url ? (
-                    <Image source={{ uri: dest.imagem_url }} style={vStyles.pubHighlightImg} resizeMode="cover" />
-                  ) : (
-                    <Ionicons name={(dest.icone as any) || "flame"} size={22} color={accent} />
-                  )}
-                </View>
-                <Text style={vStyles.storyBubbleLabel} numberOfLines={1}>
-                  {dest.titulo}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
 
           <View style={vStyles.pubTabsBar}>
             {[
@@ -610,38 +553,6 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
           </View>
         </View>
 
-        <Modal visible={Boolean(storyAtivo)} transparent animationType="fade" onRequestClose={() => setStoryAtivo(null)}>
-          <View style={vStyles.storyPopupOverlay}>
-            <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setStoryAtivo(null)} />
-            <View style={[vStyles.storyPopupCard, { borderColor: accentBorder }]}>
-              {storyAtivo?.imagem_url ? (
-                <View style={vStyles.storyPopupHero}>
-                  <Image source={{ uri: storyAtivo.imagem_url }} style={vStyles.storyPopupHeroImg} resizeMode="cover" />
-                  <LinearGradient colors={["transparent", "#101016"]} style={vStyles.storyPopupHeroFade} />
-                </View>
-              ) : null}
-
-              <View style={vStyles.storyPopupBody}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                  <View style={[vStyles.itemIconCircle, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                    <Ionicons name={(storyAtivo?.icone as any) || "flame"} size={18} color={accent} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={vStyles.blockTitle}>{storyAtivo?.titulo}</Text>
-                    <Text style={{ color: accent, fontSize: 11, fontWeight: "800" }}>{storyAtivo?.subtitulo}</Text>
-                  </View>
-                </View>
-                <Text style={[vStyles.pubHeadlineText, { marginBottom: 18 }]}>{storyAtivo?.conteudo}</Text>
-                <TouchableOpacity
-                  style={[vStyles.btnOutlineAccent, { backgroundColor: accentSoft, borderColor: accent }]}
-                  onPress={() => setStoryAtivo(null)}
-                >
-                  <Text style={[vStyles.btnOutlineAccentText, { color: accent }]}>Entendi</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
 
         <Modal visible={Boolean(postLightbox)} animationType="fade" onRequestClose={() => setPostLightbox(null)}>
           <View style={vStyles.modalOverlay}>

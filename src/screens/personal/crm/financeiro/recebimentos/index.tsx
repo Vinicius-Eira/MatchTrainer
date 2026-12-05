@@ -485,7 +485,7 @@ export function Recebimentos({ navigation }: any) {
                   visible: true,
                   tier: "pro",
                   title: "Limite de Alunos Atingido",
-                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} alunos ativos no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 25 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`,
+                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} alunos ativos no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`,
                   origin: "recebimentos_novo_contrato",
                 });
                 return;

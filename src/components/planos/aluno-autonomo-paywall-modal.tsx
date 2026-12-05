@@ -34,7 +34,7 @@ export function AlunoAutonomoPaywallModal({
   const handleAssinar = async () => {
     setLoading(true);
     try {
-      const res = await comprarPlano("aluno_pro");
+      const res = await comprarPlano(ciclo === "anual" ? "aluno_pro_anual" : "aluno_pro");
       if (res.ok) {
         await refreshEntitlements();
         setFeedback({

@@ -2,7 +2,8 @@ import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
-import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
+import { LayoutAnimation, Platform, UIManager } from "react-native";
+import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import {
     abrirDocumentoContrato,
     analisarDocumentoComIA,
@@ -73,6 +74,7 @@ async function carregarRegraModalidadePersonal() {
 
 export function useAdicionarAluno(route: any, navigation: any) {
   const { canAddAluno, refreshEntitlements } = useEntitlements();
+  const feedback = useFeedbackModal();
   const { leadInjetado, planoAtivo } = route?.params || {};
 
   let prefs: any = {};
@@ -177,11 +179,13 @@ export function useAdicionarAluno(route: any, navigation: any) {
   };
 
   const mostrarAjudaFinanceiro = () => {
-    Alert.alert(
-      "Como funciona o Fechamento?",
-      "O valor definido aqui será a base do seu contrato.\n\nO aluno só terá acesso às planilhas de treino após aceitar formalmente os termos no aplicativo.\nO ciclo de cobrança determina a periodicidade das renovações.",
-      [{ text: "Entendi", style: "default" }]
-    );
+    feedback.mostrar({
+      variant: "info",
+      kicker: "FECHAMENTO",
+      title: "Como funciona o Fechamento?",
+      message:
+        "O valor definido aqui será a base do seu contrato.\n\nO aluno só terá acesso às planilhas de treino após aceitar formalmente os termos no aplicativo.\nO ciclo de cobrança determina a periodicidade das renovações.",
+    });
   };
 
   const executarAnaliseDocumento = async (anexo: DocumentoContratoAnexo) => {
@@ -198,10 +202,11 @@ export function useAdicionarAluno(route: any, navigation: any) {
         setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
         setCreditFeedbackVisible(true);
       } else {
-        Alert.alert(
-          "Falha na Leitura por IA",
-          `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`
-        );
+        feedback.mostrar({
+          variant: "danger",
+          title: "Falha na Leitura por IA",
+          message: `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`,
+        });
       }
     } finally {
       setIsProcessandoTexto(false);
@@ -227,19 +232,20 @@ export function useAdicionarAluno(route: any, navigation: any) {
       if (perguntarIA) {
         setIsProcessandoTexto(false);
         setStatusProcessamento("");
-        Alert.alert(
-          "Documento Anexado!",
-          `"${novoAnexo.nomeArquivo}" foi salvo com segurança.\n\nDeseja que a IA leia e organize as cláusulas para sua revisão?`,
-          [
-            { text: "Não, apenas anexar", style: "cancel" },
-            { text: "Analisar com IA", onPress: () => executarAnaliseDocumento(novoAnexo) },
-          ]
-        );
+        feedback.mostrar({
+          variant: "success",
+          kicker: "DOCUMENTO ANEXADO",
+          title: "Documento Anexado!",
+          message: `"${novoAnexo.nomeArquivo}" foi salvo com segurança.\n\nDeseja que a IA leia e organize as cláusulas para sua revisão?`,
+          confirmText: "Analisar com IA",
+          cancelText: "Apenas anexar",
+          onConfirm: () => executarAnaliseDocumento(novoAnexo),
+        });
       } else {
         await executarAnaliseDocumento(novoAnexo);
       }
     } catch (err: any) {
-      Alert.alert("Erro ao Importar", err.message || "Não foi possível salvar o documento.");
+      feedback.mostrar({ variant: "danger", title: "Erro ao Importar", message: err.message || "Não foi possível salvar o documento." });
       setIsProcessandoTexto(false);
       setStatusProcessamento("");
     }
@@ -266,7 +272,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
           );
         }
       } catch (err: any) {
-        Alert.alert("Erro no Documento", err.message);
+        feedback.mostrar({ variant: "danger", title: "Erro no Documento", message: err.message });
       }
     }, 400);
   };
@@ -277,7 +283,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       try {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-          return Alert.alert("Permissão Bloqueada", "Precisamos de acesso à Galeria.");
+          return feedback.mostrar({ variant: "warning", title: "Permissão Bloqueada", message: "Precisamos de acesso à Galeria." });
         }
         const result = await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -298,7 +304,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
           );
         }
       } catch (err: any) {
-        Alert.alert("Erro na Galeria", err.message);
+        feedback.mostrar({ variant: "danger", title: "Erro na Galeria", message: err.message });
       }
     }, 400);
   };
@@ -309,7 +315,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       try {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          return Alert.alert("Permissão Bloqueada", "Precisamos de acesso à Câmera.");
+          return feedback.mostrar({ variant: "warning", title: "Permissão Bloqueada", message: "Precisamos de acesso à Câmera." });
         }
         const result = await ImagePicker.launchCameraAsync({
           quality: 0.75,
@@ -329,7 +335,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
           );
         }
       } catch (err: any) {
-        Alert.alert("Erro na Câmera", err.message);
+        feedback.mostrar({ variant: "danger", title: "Erro na Câmera", message: err.message });
       }
     }, 400);
   };
@@ -348,7 +354,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
     try {
       await abrirDocumentoContrato(documentoAnexo.storagePath);
     } catch (err: any) {
-      Alert.alert("Erro", err.message || "Não foi possível abrir o arquivo.");
+      feedback.mostrar({ variant: "danger", title: "Erro", message: err.message || "Não foi possível abrir o arquivo." });
     }
   };
 
@@ -359,10 +365,11 @@ export function useAdicionarAluno(route: any, navigation: any) {
 
   const handleMelhorarTextoManual = async () => {
     if (observacoes.trim().length < 15) {
-      return Alert.alert(
-        "Atenção",
-        "Escreva pelo menos algumas condições no editor ou importe um PDF/imagem antes de usar a IA."
-      );
+      return feedback.mostrar({
+        variant: "warning",
+        title: "Atenção",
+        message: "Escreva pelo menos algumas condições no editor ou importe um PDF/imagem antes de usar a IA.",
+      });
     }
 
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -380,7 +387,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
         setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
         setCreditFeedbackVisible(true);
       } else {
-        Alert.alert("Erro na IA", err.message || "Não foi possível organizar o texto agora.");
+        feedback.mostrar({ variant: "danger", title: "Erro na IA", message: err.message || "Não foi possível organizar o texto agora." });
       }
     } finally {
       setIsProcessandoTexto(false);
@@ -414,23 +421,23 @@ export function useAdicionarAluno(route: any, navigation: any) {
     const emailLimpo = email.trim().toLowerCase();
 
     if (!nomeLimpo || !emailLimpo || !mensalidade) {
-      return Alert.alert("Atenção", "Nome, e-mail e valor são obrigatórios para continuar.");
+      return feedback.mostrar({ variant: "warning", title: "Atenção", message: "Nome, e-mail e valor são obrigatórios para continuar." });
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(emailLimpo)) {
-      return Alert.alert("E-mail Inválido", "Digite um e-mail válido para vincular o convite.");
+      return feedback.mostrar({ variant: "warning", title: "E-mail Inválido", message: "Digite um e-mail válido para vincular o convite." });
     }
 
     const valorFloat = parseFloat(mensalidade.replace(",", "."));
     if (isNaN(valorFloat) || valorFloat <= 0) {
-      return Alert.alert("Atenção", "Informe um valor maior que zero.");
+      return feedback.mostrar({ variant: "warning", title: "Atenção", message: "Informe um valor maior que zero." });
     }
 
     const diaFinal = vencimento === "Outro" ? vencimentoOutro : vencimento;
     const diaInt = parseInt(diaFinal, 10);
     if (isNaN(diaInt) || diaInt < 1 || diaInt > 31) {
-      return Alert.alert("Atenção", "Insira um dia de vencimento válido (1 a 31).");
+      return feedback.mostrar({ variant: "warning", title: "Atenção", message: "Insira um dia de vencimento válido (1 a 31)." });
     }
 
     setLoading(true);
@@ -451,8 +458,13 @@ export function useAdicionarAluno(route: any, navigation: any) {
 
         if (errUpdate) throw errUpdate;
 
-        Alert.alert("Sucesso!", "O contrato do aluno foi atualizado.");
-        navigation.goBack();
+        feedback.mostrar({
+          variant: "success",
+          title: "Contrato atualizado",
+          message: "O contrato do aluno foi atualizado.",
+          confirmText: "Concluir",
+          onConfirm: () => navigation.goBack(),
+        });
       } else {
         const { data: conviteRes, error: rpcError } = await supabase.rpc("gerar_convite_aluno", {
           p_nome: nomeLimpo,
@@ -482,7 +494,17 @@ export function useAdicionarAluno(route: any, navigation: any) {
         setModalConviteVisivel(true);
       }
     } catch (error: any) {
-      Alert.alert("Erro", error.message || "Não foi possível concluir a operação.");
+      // Trava do servidor (trigger de limite de alunos, Fase 4)
+      if (error?.hint === "LIMITE_ALUNOS") {
+        refreshEntitlements().catch(() => {});
+        setLimiteLockVisible(true);
+      } else {
+        feedback.mostrar({
+          variant: "danger",
+          title: "Erro",
+          message: error.message || "Não foi possível concluir a operação.",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -516,6 +538,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
       creditFeedbackVisible,
       creditFeedbackData,
     },
+    feedbackModal: feedback.props,
     actions: {
       setNome,
       setEmail,

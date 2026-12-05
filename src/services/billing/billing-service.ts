@@ -7,7 +7,10 @@ export type PlanCode =
   | "personal_pro"
   | "personal_elite"
   | "aluno_free"
-  | "aluno_pro";
+  | "aluno_pro"
+  | "personal_pro_anual_oferta"
+  | "aluno_pro_anual"
+  | "aluno_pro_anual_oferta";
 
 export interface BillingResult {
   ok: boolean;
@@ -83,17 +86,17 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
 
   try {
     const offerings = await Purchases.getOfferings();
-    const offering = offerings.current ?? offerings.all[mapping.offeringId];
-    if (!offering) {
-      return { ok: false, mensagem: "Oferta não encontrada. Tente novamente." };
+    // Procura o produto EXATO em todas as ofertas. Nunca cair no "primeiro pacote disponível":
+    // isso cobraria um produto diferente do preço exibido (rejeição na loja e cobrança errada).
+    const ofertas = [offerings.all?.[mapping.offeringId], offerings.current, ...Object.values(offerings.all ?? {})].filter(Boolean);
+    let pkg: any = null;
+    for (const oferta of ofertas as any[]) {
+      pkg = oferta.availablePackages?.find((p: any) => p.product.identifier === mapping.rcProductId) ?? null;
+      if (pkg) break;
     }
 
-    const pkg = offering.availablePackages.find(
-      (p: any) => p.product.identifier === mapping.rcProductId
-    ) ?? offering.availablePackages[0];
-
     if (!pkg) {
-      return { ok: false, mensagem: "Pacote não disponível. Tente novamente." };
+      return { ok: false, mensagem: "Este plano ainda não está disponível na loja. Tente novamente mais tarde." };
     }
 
     await Purchases.purchasePackage(pkg);
@@ -118,7 +121,7 @@ export async function comprarBoost7Dias(): Promise<BillingResult> {
       }
       const pkg = offering.availablePackages.find(
         (p: any) => p.product.identifier === mapping.rcProductId
-      ) ?? offering.availablePackages[0];
+      );
       if (!pkg) {
         return { ok: false, mensagem: "Pacote Boost não disponível." };
       }
