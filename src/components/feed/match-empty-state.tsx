@@ -7,6 +7,7 @@ import { styles } from "../../screens/user/feed/styles";
 interface MatchEmptyStateProps {
   isAlunoConsultoria: boolean;
   distanciaMaxima: number;
+  proximoRaio: number | null;
   onExpandirRadar: () => void;
   onAjustarPreferencias: () => void;
   onTreinarSozinho?: () => void;
@@ -15,11 +16,12 @@ interface MatchEmptyStateProps {
 export function MatchEmptyState({
   isAlunoConsultoria,
   distanciaMaxima,
+  proximoRaio,
   onExpandirRadar,
   onAjustarPreferencias,
   onTreinarSozinho,
 }: MatchEmptyStateProps) {
-  const podeExpandirRadar = !isAlunoConsultoria && distanciaMaxima < 100;
+  const podeExpandirRadar = !isAlunoConsultoria && proximoRaio !== null;
 
   return (
     <View style={styles.emptyCard}>
@@ -37,7 +39,7 @@ export function MatchEmptyState({
         {podeExpandirRadar ? (
           <TouchableOpacity style={styles.btnEmptyPrimary} onPress={onExpandirRadar} activeOpacity={0.85}>
             <MaterialCommunityIcons name="map-marker-radius" size={18} color={theme.colors.primary} />
-            <Text style={styles.btnActionTextNeon}>Expandir Radar para 50 km</Text>
+            <Text style={styles.btnActionTextNeon}>Expandir Radar para {proximoRaio} km</Text>
           </TouchableOpacity>
         ) : null}
 

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import type { AITrainingParams } from "../../../components/ai/ai-generator-modal";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/workout-service";
 import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
+import { getAiCreditFeedback, parseAiCreditError } from "../../../utils/ai-credits";
 
 interface FeedbackState {
   visible: boolean;
@@ -58,8 +60,12 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const studentId = params.alunoId || params.studentId || params.usuarioId;
   const programIdToEdit = params.programIdToEdit || params.programId || params.id || params.workoutId;
   const isPresetMode = Boolean(params.isPresetMode);
+  const isAutonomous = Boolean(params.isAutonomous);
+  const openAIOnMount = Boolean(params.openAI);
+  const openImportOnMount = Boolean(params.openImport);
 
   const store = useWorkoutCreatorStore();
+  const { refreshEntitlements } = useEntitlements();
 
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -133,6 +139,14 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
     loadWorkout();
   }, [programIdToEdit]);
+
+  const aiInitialMode: "import" | "manual" = openImportOnMount ? "import" : "manual";
+
+  useEffect(() => {
+    if ((openAIOnMount || openImportOnMount) && !programIdToEdit) {
+      setIsAIModalVisible(true);
+    }
+  }, [openAIOnMount, openImportOnMount, programIdToEdit]);
 
   const handleOpenImportModal = async () => {
     try {
@@ -290,6 +304,28 @@ export function useWorkoutCreator(navigation: any, route: any) {
       const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
 
       if (error || !data?.success || !data?.data) {
+        let parsedBody: any = data;
+        if (!parsedBody && error?.context && typeof error.context.json === "function") {
+          try { parsedBody = await error.context.json(); } catch {}
+        }
+        const creditErr = parseAiCreditError(parsedBody);
+        if (creditErr) {
+          const fb = getAiCreditFeedback(creditErr);
+          refreshEntitlements();
+          setFeedback({
+            visible: true,
+            variant: "warning",
+            kicker: "CREDITOS DE IA",
+            title: fb.title,
+            message: fb.message,
+            confirmText: fb.confirmText,
+            onConfirm: () => {
+              closeFeedback();
+              navigation.navigate("PlanosScreen", { foco: "planos", origem: "ai_treino" });
+            },
+          });
+          return;
+        }
         const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, data);
         setAIError(mensagemAmigavel);
         return;
@@ -370,7 +406,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
       });
       return;
     }
-    if (!isPresetMode && !studentId) {
+    if (!isPresetMode && !isAutonomous && !studentId) {
       showFeedback({
         variant: "danger",
         title: "Aluno Não Identificado",
@@ -418,12 +454,13 @@ export function useWorkoutCreator(navigation: any, route: any) {
     });
 
     const result = await WorkoutService.publishWorkout(
-      isPresetMode ? null : studentId,
+      isPresetMode || isAutonomous ? null : studentId,
       store.programName,
       store.objective || "",
       cleanedWeeks as any,
       store.programId,
-      isPresetMode
+      isPresetMode,
+      isAutonomous
     );
     setIsPublishing(false);
 
@@ -563,6 +600,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
     setIsAIModalVisible,
     isGeneratingAI,
     aiError,
+    aiInitialMode,
     clearAIError,
     showSuccessModal,
     setShowSuccessModal,

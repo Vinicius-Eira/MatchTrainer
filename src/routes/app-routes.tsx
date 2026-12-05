@@ -45,6 +45,7 @@ import { FeedPersonal } from "../screens/user/feed";
 import { PersonalPublicProfile } from "../screens/user/feed/personal-public-profile";
 import { Finance } from "../screens/user/finance";
 import { PerfilAluno } from "../screens/user/perfil";
+import { EditarPerfilAluno } from "../screens/user/perfil/editar";
 import { RaioXTreino } from "../screens/user/perfil/raio-x-treino";
 import { Avaliar } from "../screens/user/rating/avaliar";
 import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
@@ -55,6 +56,7 @@ import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
 import { PlanosScreen } from "../screens/billing/planos";
+import { PersonalPerfil } from "../screens/personal/perfil";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
@@ -150,6 +152,7 @@ export function AppRoutes() {
       <RootStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} />
       <RootStack.Screen name="RaioXTreino" component={RaioXTreino} />
       <RootStack.Screen name="PerfilAluno" component={PerfilAluno} />
+      <RootStack.Screen name="EditarPerfilAluno" component={EditarPerfilAluno} />
       <RootStack.Screen name="AvaliarPersonal" component={AvaliarPersonal} />
       <RootStack.Screen name="Avaliar" component={Avaliar} options={{ presentation: "modal" }} />
       <RootStack.Screen name="UsuarioTabs" component={UsuarioTabNavigator} />
@@ -166,6 +169,7 @@ export function AppRoutes() {
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
+      <RootStack.Screen name="PersonalPerfil" component={PersonalPerfil} />
       <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
     </RootStack.Navigator>
   );

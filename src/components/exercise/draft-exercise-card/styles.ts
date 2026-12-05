@@ -12,10 +12,10 @@ export const styles = StyleSheet.create({
     marginHorizontal: scale(16),
   },
   activeCard: {
-    borderColor: '#FF5100',
+    borderColor: '#FF6B00',
     backgroundColor: '#121214',
     transform: [{ scale: 1.02 }],
-    shadowColor: '#FF5100',
+    shadowColor: '#FF6B00',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.2,
     shadowRadius: 15,
@@ -110,7 +110,7 @@ export const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 6,
     right: 6,
-    backgroundColor: 'rgba(255, 81, 0, 0.9)',
+    backgroundColor: 'rgba(255, 107, 0, 0.9)',
     padding: 6,
     borderRadius: 12,
     zIndex: 10,
@@ -176,7 +176,7 @@ export const styles = StyleSheet.create({
     borderTopColor: '#1A1A20',
   },
   expandButtonText: {
-    color: '#FF5100',
+    color: '#FF6B00',
     fontSize: scale(12),
     fontWeight: '900',
     marginRight: scale(6),
@@ -226,8 +226,8 @@ export const styles = StyleSheet.create({
     borderColor: '#1E1E24',
   },
   techPillActive: {
-    backgroundColor: 'rgba(255, 81, 0, 0.15)',
-    borderColor: '#FF5100',
+    backgroundColor: 'rgba(255, 107, 0, 0.15)',
+    borderColor: '#FF6B00',
   },
   techPillText: {
     color: '#888',
@@ -235,7 +235,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   techPillTextActive: {
-    color: '#FF5100',
+    color: '#FF6B00',
     fontWeight: '900',
   },
 });

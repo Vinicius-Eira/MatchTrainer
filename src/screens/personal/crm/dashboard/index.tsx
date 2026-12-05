@@ -21,7 +21,6 @@ import { WidgetOnboarding } from "../../../../components/widget-onboarding";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
-import { useEntitlements } from "../../../../contexts/entitlements-context";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -30,14 +29,6 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export function PersonalDashboard({ navigation }: any) {
-  const ent = useEntitlements();
-
-  const diasTrialRestantes = (() => {
-    if (!ent.isTrial || !ent.trialEndsAt) return 0;
-    const diff = new Date(ent.trialEndsAt).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  })();
-
   const {
     jornada,
     progressoPct,
@@ -69,9 +60,6 @@ export function PersonalDashboard({ navigation }: any) {
     handleLogout,
     confirmarLogout,
     getListaAtiva,
-    deleteAccount,
-    abrirTermos,
-    confirmDeleteAccount,
   } = useDashboard(navigation);
 
   const fotoPersonalValida =
@@ -258,7 +246,7 @@ export function PersonalDashboard({ navigation }: any) {
 
             <TouchableOpacity
               style={styles.settingsBtn}
-              onPress={() => navigation.navigate("PersonalSetup")}
+              onPress={() => navigation.navigate("PersonalPerfil")}
               activeOpacity={0.8}
             >
               <View style={styles.headerAvatarRing}>
@@ -332,26 +320,6 @@ export function PersonalDashboard({ navigation }: any) {
           navigation={navigation}
           completarMissao={completarMissao}
         />
-
-        <TouchableOpacity
-          style={[styles.fullWidthCard, { borderColor: "rgba(255, 107, 0, 0.25)", overflow: "hidden" }]}
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard" })}
-        >
-          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 107, 0, 0.14)" }]}>
-            <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color={theme.colors.primary} />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>
-              {ent.planName || "Plano Grátis"}
-              {ent.isTrial ? ` (${diasTrialRestantes}d trial)` : ""}
-            </Text>
-            <Text style={styles.fullWidthCardSubtitle}>
-              {ent.aiCreditsRemaining} créditos IA {ent.boostAtivo ? "• Boost ativo" : "• Planos & Boost"}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
 
         <View style={styles.quickAccessGrid}>
           <TouchableOpacity
@@ -543,39 +511,6 @@ export function PersonalDashboard({ navigation }: any) {
           }
         />
 
-        <View style={styles.crmHeader}>
-          <View style={styles.sectionTitleRow}>
-            <View style={styles.sectionBar} />
-            <Text style={styles.sectionTitle}>Conta e Privacidade</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity style={styles.fullWidthCard} activeOpacity={0.8} onPress={abrirTermos}>
-          <View style={styles.fullWidthCardIconBg}>
-            <Ionicons name="document-text-outline" size={moderateScale(22)} color="#00E676" />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>Termos de Uso e Privacidade</Text>
-            <Text style={styles.fullWidthCardSubtitle}>Consulte seus direitos como titular (LGPD)</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.fullWidthCard, { borderColor: "rgba(255, 59, 48, 0.25)" }]}
-          activeOpacity={0.8}
-          onPress={deleteAccount.openDeleteModal}
-        >
-          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 59, 48, 0.14)" }]}>
-            <Ionicons name="trash-outline" size={moderateScale(22)} color="#FF3B30" />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>Excluir Minha Conta</Text>
-            <Text style={styles.fullWidthCardSubtitle}>Ação permanente e irreversível</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
-
         <AdminPlanSwitcher />
       </ScrollView>
 
@@ -642,27 +577,6 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
         </View>
       </Modal>
-
-      <FeedbackModal
-        visible={deleteAccount.showDeleteModal}
-        variant="danger"
-        title="Excluir sua conta?"
-        message="Essa ação é permanente. Todos os dados do seu perfil, alunos e histórico serão apagados e não poderão ser recuperados."
-        confirmText="EXCLUIR CONTA"
-        cancelText="Cancelar"
-        loading={deleteAccount.deletingAccount}
-        onConfirm={confirmDeleteAccount}
-        onCancel={deleteAccount.closeDeleteModal}
-      />
-
-      <FeedbackModal
-        visible={deleteAccount.showError}
-        variant="danger"
-        title="Erro ao excluir conta"
-        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
-        confirmText="Entendi"
-        onConfirm={deleteAccount.closeError}
-      />
 
       <FeedbackModal
         visible={Boolean(modalSairVisivel)}

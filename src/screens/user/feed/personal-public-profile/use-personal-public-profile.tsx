@@ -461,7 +461,7 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
             id: "auto-exp",
             titulo: "Carreira",
             icone: "ribbon",
-            subtitulo: personal?.cref ? `CREF ${personal.cref}` : "Profissional Registrado",
+            subtitulo: personal?.cref ? `CREF ${personal.cref}` : "Personal Trainer",
             conteudo: `${personal?.tempo_experiencia || "Experiência comprovada"} ajudando alunos a alcançarem resultados reais com consistência.`,
           },
         ];

@@ -442,6 +442,21 @@ export function ContratoMatch({ route, navigation }: any) {
         }}
         onCancel={() => actions.setLimiteLockVisible(false)}
       />
+
+      <FeedbackModal
+        visible={state.creditFeedbackVisible}
+        variant="warning"
+        kicker="CREDITOS DE IA"
+        title={state.creditFeedbackData.title}
+        message={state.creditFeedbackData.message}
+        confirmText={state.creditFeedbackData.confirmText}
+        cancelText="Fechar"
+        onConfirm={() => {
+          actions.setCreditFeedbackVisible(false);
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "contrato_ia" });
+        }}
+        onCancel={() => actions.setCreditFeedbackVisible(false)}
+      />
     </View>
   );
 }

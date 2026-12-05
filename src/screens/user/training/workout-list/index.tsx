@@ -1,5 +1,5 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
@@ -59,11 +59,11 @@ export function WorkoutList({ route, navigation }: any) {
 
   const semanaAtualObj = semanas.find((s) => s.id === currentAutoWeekId) || semanas[0] || null;
 
-  const dataDeHoje = new Date().toLocaleDateString("pt-BR", {
+  const dataDeHoje = useMemo(() => new Date().toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-  });
+  }), []);
 
   const renderHeader = () => (
     <View style={styles.topNav}>

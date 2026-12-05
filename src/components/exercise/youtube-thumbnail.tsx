@@ -1,0 +1,39 @@
+import React from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import * as WebBrowser from "expo-web-browser";
+import { extrairYouTubeVideoId, getYouTubeThumbnailUrl, getYouTubeWatchUrl } from "../../utils/youtube";
+
+interface Props {
+  url: string;
+  style?: any;
+}
+
+export function YouTubeThumbnail({ url, style }: Props) {
+  const videoId = extrairYouTubeVideoId(url);
+  if (!videoId) return null;
+
+  const thumb = getYouTubeThumbnailUrl(videoId);
+
+  const handlePress = () => {
+    WebBrowser.openBrowserAsync(getYouTubeWatchUrl(videoId));
+  };
+
+  return (
+    <TouchableOpacity activeOpacity={0.85} onPress={handlePress} style={[styles.container, style]}>
+      <Image source={{ uri: thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+      <View style={styles.overlay}>
+        <View style={styles.playBtn}>
+          <Ionicons name="logo-youtube" size={32} color="#FF0000" />
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { width: "100%", height: "100%", borderRadius: 8, overflow: "hidden", backgroundColor: "#111" },
+  overlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.25)" },
+  playBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "center", alignItems: "center" },
+});

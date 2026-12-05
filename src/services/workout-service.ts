@@ -4,14 +4,15 @@ import { DraftWeek } from '../store/use-workout-creator-store';
 export class WorkoutService {
 
   static async publishWorkout(
-    studentId: string | null, programName: string, objective: string, 
-    weeks: DraftWeek[], existingProgramId: string | null = null, isTemplate: boolean = false
+    studentId: string | null, programName: string, objective: string,
+    weeks: DraftWeek[], existingProgramId: string | null = null, isTemplate: boolean = false,
+    isAutonomous: boolean = false
   ) {
     try {
       const { data: { session }, error: authError } = await supabase.auth.getSession();
       if (authError || !session?.user) throw new Error("Usuário não autenticado.");
-      
-      const personalId = session.user.id;
+
+      const userId = session.user.id;
       let programId = existingProgramId;
 
       const allExerciseIds = weeks
@@ -37,16 +38,23 @@ export class WorkoutService {
         if (updateError) throw updateError;
         await supabase.from('training_weeks').delete().eq('program_id', programId);
       } else {
+        const programPayload: Record<string, any> = {
+          name: programName || 'Novo Treino',
+          objective: objective || '',
+          is_active: true,
+          is_template: isTemplate,
+        };
+        if (isAutonomous) {
+          programPayload.user_id = userId;
+          programPayload.personal_id = null;
+          programPayload.student_id = null;
+        } else {
+          programPayload.personal_id = userId;
+          programPayload.student_id = studentId;
+        }
         const { data: programData, error: programError } = await supabase
           .from('training_programs')
-          .insert({
-            personal_id: personalId,
-            student_id: studentId,
-            name: programName || 'Novo Treino',
-            objective: objective || '',
-            is_active: true,
-            is_template: isTemplate
-          })
+          .insert(programPayload)
           .select('id')
           .single();
         if (programError) throw new Error(programError.message);

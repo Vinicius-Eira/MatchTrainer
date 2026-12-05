@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
   
   customBadge: { 
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', 
-    backgroundColor: 'rgba(255, 81, 0, 0.8)', paddingHorizontal: scale(10), 
+    backgroundColor: 'rgba(255, 107, 0, 0.8)', paddingHorizontal: scale(10), 
     paddingVertical: verticalScale(6), borderRadius: moderateScale(8), gap: scale(6),
     borderWidth: 1, borderColor: MATCH_COLORS.primary
   },

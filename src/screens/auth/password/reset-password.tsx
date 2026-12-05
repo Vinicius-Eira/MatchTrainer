@@ -19,6 +19,7 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { validateStrongPassword } from "../../../utils/password-validation";
 
 export function RedefinirSenha({ navigation }: any) {
   const [novaSenha, setNovaSenha] = useState("");
@@ -88,7 +89,8 @@ export function RedefinirSenha({ navigation }: any) {
   const handleAtualizarSenha = async () => {
     if (!novaSenha.trim() || !confirmarSenha.trim()) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "Preencha os dois campos de senha." });
     if (novaSenha !== confirmarSenha) return setFeedback({ visible: true, variant: "danger", title: "Erro", message: "As senhas não coincidem." });
-    if (novaSenha.length < 6) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "A senha deve ter pelo menos 6 caracteres." });
+    const pwdCheck = validateStrongPassword(novaSenha);
+    if (!pwdCheck.valid) return setFeedback({ visible: true, variant: "warning", title: "Senha Fraca", message: pwdCheck.message });
 
     setLoading(true);
 

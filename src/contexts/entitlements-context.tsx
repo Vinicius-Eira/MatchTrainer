@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "../services/supabase";
+import { initBilling, logoutBilling } from "../services/billing/billing-service";
 
 export type FeatureKey =
   | "vitrine_pro"
@@ -55,22 +56,28 @@ interface EntitlementsContext extends EntitlementsData {
 const PLAN_MATRIX: Record<
   string,
   {
+    planName: string;
     maxAlunos: number;
     maxLeadsMes: number;
     aiCreditsRemaining: number;
+    aiCreditsMonthly: number;
     features: FeatureKey[];
   }
 > = {
   personal_free: {
-    maxAlunos: 5,
-    maxLeadsMes: 3,
-    aiCreditsRemaining: 0,
+    planName: "Grátis",
+    maxAlunos: 3,
+    maxLeadsMes: 2,
+    aiCreditsRemaining: 10,
+    aiCreditsMonthly: 10,
     features: ["treino_livre_manual"],
   },
   personal_pro: {
-    maxAlunos: 30,
-    maxLeadsMes: 15,
-    aiCreditsRemaining: 50,
+    planName: "Pro",
+    maxAlunos: 25,
+    maxLeadsMes: 10,
+    aiCreditsRemaining: 100,
+    aiCreditsMonthly: 100,
     features: [
       "vitrine_pro",
       "recebimento_pdf",
@@ -82,9 +89,11 @@ const PLAN_MATRIX: Record<
     ],
   },
   personal_elite: {
+    planName: "Elite",
     maxAlunos: 999,
     maxLeadsMes: 999,
-    aiCreditsRemaining: 200,
+    aiCreditsRemaining: 350,
+    aiCreditsMonthly: 350,
     features: [
       "vitrine_pro",
       "vitrine_video_pitch",
@@ -102,15 +111,19 @@ const PLAN_MATRIX: Record<
     ],
   },
   aluno_free: {
+    planName: "Aluno Grátis",
     maxAlunos: 0,
     maxLeadsMes: 0,
     aiCreditsRemaining: 0,
+    aiCreditsMonthly: 0,
     features: [],
   },
   aluno_pro: {
+    planName: "Aluno Pro",
     maxAlunos: 0,
     maxLeadsMes: 0,
-    aiCreditsRemaining: 30,
+    aiCreditsRemaining: 15,
+    aiCreditsMonthly: 15,
     features: ["treino_ia", "bioimpedancia_ia", "smartwatch_sync"],
   },
 };
@@ -149,6 +162,12 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(true);
   const [simulatedPlan, setSimulatedPlan] = useState<SimulatedPlan>(null);
 
+  const detectRole = useCallback(async (userId: string, metaRole: string | null): Promise<string> => {
+    if (metaRole === "personal" || metaRole === "aluno") return metaRole;
+    const { data } = await supabase.from("personals").select("id").eq("id", userId).maybeSingle();
+    return data ? "personal" : "aluno";
+  }, []);
+
   const fetchEntitlements = useCallback(async () => {
     try {
       const {
@@ -161,10 +180,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       }
 
       const userMeta = user.user_metadata || {};
-      const role = (userMeta.role as string) || null;
+      const rawRole = (userMeta.role as string) || null;
+      const role = await detectRole(user.id, rawRole);
 
       const { data: rpcData, error } = await supabase.rpc("get_my_entitlements", {
-        p_role: role || "aluno",
+        p_role: role,
       });
 
       if (error) {
@@ -203,11 +223,15 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     fetchEntitlements();
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         fetchEntitlements();
+        if (event === "SIGNED_IN" && session?.user?.id) {
+          initBilling(session.user.id).catch(() => {});
+        }
       }
       if (event === "SIGNED_OUT") {
+        logoutBilling().catch(() => {});
         setData(DEFAULT_DATA);
         setSimulatedPlan(null);
       }
@@ -227,9 +251,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
     return {
       ...data,
       planCode: simulatedPlan,
+      planName: matrix.planName,
       maxAlunos: matrix.maxAlunos,
       maxLeadsMes: matrix.maxLeadsMes,
       aiCreditsRemaining: matrix.aiCreditsRemaining,
+      aiCreditsMonthly: matrix.aiCreditsMonthly,
       features: matrix.features,
     };
   }, [data, simulatedPlan]);

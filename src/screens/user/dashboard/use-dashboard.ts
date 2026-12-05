@@ -81,6 +81,10 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
           .eq("id", user.id)
           .maybeSingle();
 
+        if (alunoData?.modo_uso !== "autonomo") {
+          await supabase.from("usuarios").update({ modo_uso: "autonomo" }).eq("id", user.id);
+        }
+
         setAluno(alunoData);
         setPersonal(null);
         setConexao(null);
@@ -551,7 +555,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       await supabase.from("usuarios").update({ modo_uso: "match" }).eq("id", user.id);
-      navigation.replace("AlunoSetup");
+      navigation.navigate("AlunoSetup");
     } catch (error) {
       console.log("Erro ao mudar para modo match:", error);
     }

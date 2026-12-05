@@ -35,6 +35,7 @@ interface AIGeneratorModalProps {
   isLoading: boolean;
   errorMessage?: string | null;
   onClearError?: () => void;
+  initialMode?: "import" | "manual";
 }
 
 export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
@@ -44,8 +45,9 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
   isLoading,
   errorMessage,
   onClearError,
+  initialMode,
 }) => {
-  const v = useAIGeneratorModal({ isLoading, onClose, onGenerate, onClearError });
+  const v = useAIGeneratorModal({ isLoading, onClose, onGenerate, onClearError, initialMode });
   const hasAttachment = Boolean(v.imageUri || v.pdfName || v.csvName);
 
   return (

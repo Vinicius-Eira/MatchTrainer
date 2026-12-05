@@ -1,6 +1,7 @@
 import { decode } from "base64-arraybuffer";
 import * as WebBrowser from "expo-web-browser";
 import { supabase } from "../supabase";
+import { parseAiCreditError } from "../../utils/ai-credits";
 
 export const BUCKET_CONTRATOS = "contratos-documentos";
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
@@ -144,6 +145,17 @@ export async function analisarDocumentoComIA(anexo: DocumentoContratoAnexo): Pro
     },
   });
 
+  let parsedBody: any = data;
+  if (!parsedBody && error?.context && typeof error.context.json === "function") {
+    try { parsedBody = await error.context.json(); } catch {}
+  }
+  const creditErr = parseAiCreditError(parsedBody);
+  if (creditErr) {
+    const err: any = new Error(creditErr.message);
+    err.aiCreditError = creditErr;
+    throw err;
+  }
+
   if (error) {
     throw new Error(error.message || "Falha ao chamar o serviço de análise por IA.");
   }
@@ -164,6 +176,17 @@ export async function organizarTextoContratoComIA(texto: string): Promise<Result
       texto,
     },
   });
+
+  let parsedBody: any = data;
+  if (!parsedBody && error?.context && typeof error.context.json === "function") {
+    try { parsedBody = await error.context.json(); } catch {}
+  }
+  const creditErr = parseAiCreditError(parsedBody);
+  if (creditErr) {
+    const err: any = new Error(creditErr.message);
+    err.aiCreditError = creditErr;
+    throw err;
+  }
 
   if (error) {
     throw new Error(error.message || "Falha ao chamar o serviço de organização por IA.");

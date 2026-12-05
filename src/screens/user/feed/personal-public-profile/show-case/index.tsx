@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigation } from "@react-navigation/native";
 import {
   ActivityIndicator,
   Alert,
@@ -50,6 +51,7 @@ function ConteudoEditorVitrine({
   onClose,
   onSalvo,
 }: ConteudoEditorProps) {
+  const navigation = useNavigation<any>();
   const { hasFeature } = useEntitlements();
   const vitrinePro = hasFeature("vitrine_pro");
   const [proLockVisible, setProLockVisible] = useState(false);
@@ -560,7 +562,7 @@ function ConteudoEditorVitrine({
         message="Personalize sua capa, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos."
         confirmText="VER PLANOS"
         cancelText="Voltar"
-        onConfirm={() => { setProLockVisible(false); onClose(); }}
+        onConfirm={() => { setProLockVisible(false); onClose(); navigation.navigate("PlanosScreen", { foco: "planos", origem: "showcase" }); }}
         onCancel={() => setProLockVisible(false)}
       />
     </KeyboardAvoidingView>

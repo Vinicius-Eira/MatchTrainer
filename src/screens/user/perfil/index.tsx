@@ -1,422 +1,440 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
-import { theme } from "../../../theme/theme";
-import { PrivacyModal } from "./modal";
-import { styles } from "./styles";
+import { useDeleteAccount } from "../../../hooks/use-delete-account";
+import { supabase } from "../../../services/supabase";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
-import { usePerfilAluno } from "./use-perfil-aluno";
-
-const OPCOES_GENERO = ["Masculino", "Feminino", "Outro"];
+import { PrivacyModal } from "./modal";
+import {
+  buscarMeusConsentimentosLGPD,
+  buscarPersonalsComAcesso,
+  CompartilhamentoPersonal,
+  RegistroConsentimento,
+  revogarConsentimentoSaudeLGPD,
+} from "../../../services/lgpd/lgpd-service";
+import { theme } from "../../../theme/theme";
+import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 export function PerfilAluno({ navigation }: any) {
-  const { state, actions } = usePerfilAluno(navigation);
-  const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};
+  const ent = useEntitlements();
+  const deleteAccount = useDeleteAccount();
+  const [saindo, setSaindo] = useState(false);
+  const [modalSairVisivel, setModalSairVisivel] = useState(false);
+  const [fotoUri, setFotoUri] = useState<string | null>(null);
+  const [nomeAluno, setNomeAluno] = useState("");
+  const [temPersonal, setTemPersonal] = useState(false);
+  const [modoUso, setModoUso] = useState<string>("indefinido");
 
-  if (state.loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </View>
-    );
-  }
+  const [modalPrivacidadeVisivel, setModalPrivacidadeVisivel] = useState(false);
+  const [carregandoPrivacidade, setCarregandoPrivacidade] = useState(false);
+  const [revogandoSaude, setRevogandoSaude] = useState(false);
+  const [consentimentoSaudeAtivo, setConsentimentoSaudeAtivo] = useState(false);
+  const [consentimentos, setConsentimentos] = useState<RegistroConsentimento[]>([]);
+  const [personalsComAcesso, setPersonalsComAcesso] = useState<CompartilhamentoPersonal[]>([]);
+
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: any; title: string; message: string; confirmText?: string; cancelText?: string; onConfirm?: () => void; onCancel?: () => void }>({ visible: false, variant: "warning", title: "", message: "" });
+  const closeFeedback = () => setFeedback((p) => ({ ...p, visible: false }));
+  const showFeedback = (variant: any, title: string, message: string) => setFeedback({ visible: true, variant, title, message });
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const [resUser, resConexao] = await Promise.all([
+        supabase.from("usuarios").select("nome, foto_url, preferencias, modo_uso").eq("id", user.id).single(),
+        supabase.from("conexoes").select("id").eq("usuario_id", user.id).eq("status", "aluno_ativo").maybeSingle(),
+      ]);
+      if (resUser.data?.foto_url) setFotoUri(resUser.data.foto_url);
+      if (resUser.data?.nome) setNomeAluno(resUser.data.nome);
+      if (resUser.data?.modo_uso) setModoUso(resUser.data.modo_uso);
+      if (resConexao.data) setTemPersonal(true);
+      const prefs = resUser.data?.preferencias || {};
+      const temSaude = Array.isArray(prefs.limitacoes) && prefs.limitacoes.some((l: string) => !["nenhuma", "nao_informar"].includes(l));
+      setConsentimentoSaudeAtivo(Boolean(prefs.consentimento_saude || temSaude));
+    })();
+  }, []);
+
+  const confirmarLogout = async () => {
+    setSaindo(true);
+    try {
+      await supabase.auth.signOut();
+      setModalSairVisivel(false);
+      navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+    } finally {
+      setSaindo(false);
+    }
+  };
+
+  const abrirPrivacidade = async () => {
+    setModalPrivacidadeVisivel(true);
+    setCarregandoPrivacidade(true);
+    try {
+      const [listaConsent, listaCompartilhamento] = await Promise.all([buscarMeusConsentimentosLGPD(), buscarPersonalsComAcesso()]);
+      setConsentimentos(listaConsent);
+      setPersonalsComAcesso(listaCompartilhamento);
+      const ultimoSaude = listaConsent.find((c) => c.tipo_consentimento === "dados_saude_match");
+      if (ultimoSaude) setConsentimentoSaudeAtivo(Boolean(ultimoSaude.concedido && !ultimoSaude.revogado_em));
+    } catch (err) {
+      console.log("Erro ao carregar privacidade:", err);
+    } finally {
+      setCarregandoPrivacidade(false);
+    }
+  };
+
+  const confirmarRevogarSaude = () => {
+    setFeedback({
+      visible: true, variant: "danger",
+      title: "Revogar dados de saúde?",
+      message: "Seus dados de lesões, gestação e condições clínicas serão removidos das preferências de Match imediatamente.",
+      confirmText: "REVOGAR E APAGAR", cancelText: "CANCELAR",
+      onCancel: closeFeedback,
+      onConfirm: async () => {
+        closeFeedback();
+        setRevogandoSaude(true);
+        try {
+          await revogarConsentimentoSaudeLGPD();
+          setConsentimentoSaudeAtivo(false);
+          const atualizados = await buscarMeusConsentimentosLGPD();
+          setConsentimentos(atualizados);
+          showFeedback("success", "Consentimento Revogado", "Seus dados sensíveis de saúde foram removidos do Match.");
+        } catch (err: any) {
+          showFeedback("danger", "Erro", err?.message || "Não foi possível revogar o consentimento agora.");
+        } finally {
+          setRevogandoSaude(false);
+        }
+      },
+    });
+  };
+
+  const alternarModo = async () => {
+    const novoModo = modoUso === "autonomo" ? "match" : "autonomo";
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      await supabase.from("usuarios").update({ modo_uso: novoModo }).eq("id", user.id);
+      setModoUso(novoModo);
+      if (novoModo === "autonomo") {
+        navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+      } else {
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+      }
+    } catch (err) {
+      showFeedback("danger", "Erro", "Não foi possível alternar o modo agora.");
+    }
+  };
+
+  const abrirRaioX = () => {
+    if (temPersonal) {
+      showFeedback("warning", "Contrato Ativo", "Suas preferências de Match ficam protegidas enquanto você tiver um contrato ativo.");
+      return;
+    }
+    navigation.navigate("RaioXTreino");
+  };
+
+  const menuItems = [
+    {
+      icon: "pencil-outline" as const,
+      label: "Editar Perfil",
+      sub: "Foto, dados pessoais, biometria e localização",
+      onPress: () => navigation.navigate("EditarPerfilAluno"),
+      color: "#FF6B00",
+      bg: "rgba(255, 107, 0, 0.14)",
+      border: "rgba(255, 107, 0, 0.35)",
+    },
+    {
+      icon: (modoUso === "autonomo" ? "people-outline" : "barbell-outline") as any,
+      label: modoUso === "autonomo" ? "Buscar Personal" : "Treinar Sozinho",
+      sub: modoUso === "autonomo" ? "Encontre um treinador com Match Inteligente" : "Treine por conta própria, sem vínculo",
+      onPress: alternarModo,
+      color: modoUso === "autonomo" ? "#FF6B00" : "#00E676",
+      bg: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.14)" : "rgba(0, 230, 118, 0.14)",
+      border: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.35)" : "rgba(0, 230, 118, 0.35)",
+    },
+    {
+      icon: "card-outline" as const,
+      label: "Planos",
+      sub: `Plano atual: ${ent.planName || "Grátis"}`,
+      onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "perfil_aluno" }),
+      color: "#FF6B00",
+      bg: "rgba(255, 107, 0, 0.14)",
+      border: "rgba(255, 107, 0, 0.35)",
+    },
+    {
+      icon: "analytics" as const,
+      label: "Meu Raio-X de Treino",
+      sub: temPersonal ? "Preferências blindadas (Contrato Ativo)" : "Objetivos, logística e preferências do Match",
+      onPress: abrirRaioX,
+      color: "#FF6B00",
+      bg: "rgba(255, 107, 0, 0.14)",
+      border: "rgba(255, 107, 0, 0.35)",
+    },
+    {
+      icon: "shield-checkmark-outline" as const,
+      label: "Privacidade de Dados (LGPD)",
+      sub: "Gerencie consentimentos e veja quem acessa seus dados",
+      onPress: abrirPrivacidade,
+      color: "#00E676",
+      bg: "rgba(0, 230, 118, 0.14)",
+      border: "rgba(0, 230, 118, 0.35)",
+    },
+    {
+      icon: "document-text-outline" as const,
+      label: "Termos de Uso e Privacidade",
+      sub: "Consulte seus direitos como titular",
+      onPress: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PerfilAluno" }),
+      color: "#00E676",
+      bg: "rgba(0, 230, 118, 0.14)",
+      border: "rgba(0, 230, 118, 0.35)",
+    },
+    {
+      icon: "trash-outline" as const,
+      label: "Excluir Minha Conta",
+      sub: "Ação permanente e irreversível",
+      onPress: deleteAccount.openDeleteModal,
+      color: "#FF3B30",
+      bg: "rgba(255, 59, 48, 0.14)",
+      border: "rgba(255, 59, 48, 0.25)",
+    },
+  ];
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={s.container}>
       <StatusBar style="light" />
 
-      <View style={styles.glowTopLeft} />
-      <View style={styles.glowBottomRight} />
+      <View style={s.glowTopLeft} />
+      <View style={s.glowBottomRight} />
 
-      <BlurView intensity={80} tint="dark" style={styles.header}>
+      <BlurView intensity={80} tint="dark" style={s.header}>
         {navigation.canGoBack() ? (
-          <TouchableOpacity style={styles.btnVoltar} onPress={actions.voltarSeguro} activeOpacity={0.7}>
+          <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={24} color="#FFF" />
           </TouchableOpacity>
         ) : (
-          <View style={{ width: 40 }} />
+          <View style={{ width: scale(40) }} />
         )}
-        <Text style={styles.headerTitle}>MEU PERFIL</Text>
-        <TouchableOpacity style={styles.btnSair} onPress={actions.logout} activeOpacity={0.7}>
-          <Ionicons name="log-out-outline" size={22} color="#FF3B30" />
-        </TouchableOpacity>
+        <Text style={s.headerTitle}>MEU PERFIL</Text>
+        <View style={{ width: scale(40) }} />
       </BlurView>
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.photoSection}>
-          <TouchableOpacity onPress={actions.escolherFoto} style={styles.avatarContainer} activeOpacity={0.8}>
-            <LinearGradient colors={[theme.colors.primary, "rgba(255, 107, 0, 0.2)"]} style={styles.avatarRing}>
-              {state.fotoUri ? (
-                <Image source={{ uri: state.fotoUri }} style={styles.avatarImage} />
-              ) : (
-                <View style={[styles.avatarImage, { justifyContent: "center", alignItems: "center" }]}>
-                  <Ionicons name="person" size={44} color="#666" />
-                </View>
-              )}
-            </LinearGradient>
-            <View style={styles.cameraBadge}>
-              <Ionicons name="camera" size={16} color="#000" />
-            </View>
-          </TouchableOpacity>
-          <Text style={styles.userNameDisplay}>{state.nome || "Seu Nome"}</Text>
-        </View>
-
-        <View style={styles.cardGeral}>
-          <View style={styles.cardHeaderBox}>
-            <View style={styles.iconHeaderWrapper}>
-              <Ionicons name="person" size={16} color={theme.colors.primary} />
-            </View>
-            <Text style={styles.cardHeaderTitle}>Identificação</Text>
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Nome Completo</Text>
-            <View style={[styles.inputContainer, state.inputFocado === "nome" && styles.inputContainerFocused]}>
-              <Ionicons
-                name="person-outline"
-                size={20}
-                color={state.inputFocado === "nome" ? theme.colors.primary : "#FF6B00"}
-                style={styles.inputIcon}
-              />
-              <TextInput
-                style={[styles.input, webOutline]}
-                value={state.nome}
-                onChangeText={(texto: string) => actions.setNome(actions.formatarNome(texto))}
-                placeholderTextColor="#666"
-                placeholder="Como quer ser chamado?"
-                onFocus={() => actions.setInputFocado("nome")}
-                onBlur={() => actions.setInputFocado(null)}
-                keyboardAppearance="dark"
-              />
-            </View>
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text style={styles.label}>Seu Gênero</Text>
-            <View style={styles.chipsRow}>
-              {OPCOES_GENERO.map((op) => {
-                const ativo = state.genero === op;
-                return (
-                  <TouchableOpacity
-                    key={op}
-                    style={[styles.chip, ativo && styles.chipAtivo]}
-                    onPress={() => actions.setGenero(op)}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={[styles.chipText, ativo && styles.chipTextAtivo]}>{op}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
-              <Text style={styles.label}>Nascimento</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "nasc" && styles.inputContainerFocused]}>
-                <Ionicons
-                  name="calendar-outline"
-                  size={18}
-                  color={state.inputFocado === "nasc" ? theme.colors.primary : "#FF6B00"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.inputHalf, webOutline]}
-                  keyboardType="number-pad"
-                  maxLength={10}
-                  value={state.dataNascimento}
-                  placeholder="DD/MM/AAAA"
-                  placeholderTextColor="#666"
-                  onChangeText={actions.formatarData}
-                  onFocus={() => actions.setInputFocado("nasc")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
-
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
-              <Text style={styles.label}>WhatsApp</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "whats" && styles.inputContainerFocused]}>
-                <MaterialCommunityIcons
-                  name="whatsapp"
-                  size={18}
-                  color={state.inputFocado === "whats" ? theme.colors.primary : "#FF6B00"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.inputHalf, webOutline]}
-                  keyboardType="number-pad"
-                  value={state.telefone}
-                  onChangeText={actions.formatarWhatsApp}
-                  placeholder="(00) 00000"
-                  placeholderTextColor="#666"
-                  onFocus={() => actions.setInputFocado("whats")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.cardHeaderBox}>
-            <View style={styles.iconHeaderWrapper}>
-              <MaterialCommunityIcons name="radar" size={18} color={theme.colors.primary} />
-            </View>
-            <Text style={styles.cardHeaderTitle}>Radar GPS</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.btnLocationPremium}
-            onPress={actions.buscarLocalizacao}
-            disabled={state.buscandoLocal}
-            activeOpacity={0.8}
-          >
-            {state.buscandoLocal ? (
-              <ActivityIndicator size="small" color={theme.colors.primary} />
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <View style={s.avatarSection}>
+          <View style={s.avatarRing}>
+            {fotoUri ? (
+              <Image source={{ uri: fotoUri }} style={s.avatar} />
             ) : (
-              <>
-                <MaterialCommunityIcons name="map-marker-radius" size={20} color={theme.colors.primary} />
-                <Text style={styles.btnLocationText}>Sincronizar Localização Atual</Text>
-              </>
+              <View style={s.avatarFallback}>
+                <Ionicons name="person" size={moderateScale(36)} color="#A1A1AA" />
+              </View>
             )}
-          </TouchableOpacity>
-
-          <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
-              <Text style={styles.label}>Cidade</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "cidade" && styles.inputContainerFocused]}>
-                <TextInput
-                  style={[styles.inputLocation, webOutline]}
-                  value={state.cidade}
-                  onChangeText={actions.setCidade}
-                  placeholder="Sua cidade"
-                  placeholderTextColor="#666"
-                  onFocus={() => actions.setInputFocado("cidade")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
-
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
-              <Text style={styles.label}>Bairro</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "bairro" && styles.inputContainerFocused]}>
-                <TextInput
-                  style={[styles.inputLocation, webOutline]}
-                  value={state.bairro}
-                  onChangeText={actions.setBairro}
-                  placeholder="Seu bairro"
-                  placeholderTextColor="#666"
-                  onFocus={() => actions.setInputFocado("bairro")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
           </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.cardHeaderBox}>
-            <View style={styles.iconHeaderWrapper}>
-              <Ionicons name="body" size={16} color={theme.colors.primary} />
-            </View>
-            <Text style={styles.cardHeaderTitle}>Biometria Básica</Text>
-          </View>
-
-          <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
-              <Text style={styles.label}>Peso (kg)</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "peso" && styles.inputContainerFocused]}>
-                <MaterialCommunityIcons
-                  name="scale-bathroom"
-                  size={18}
-                  color={state.inputFocado === "peso" ? theme.colors.primary : "#FF6B00"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.inputHalf, webOutline]}
-                  keyboardType="decimal-pad"
-                  maxLength={6}
-                  value={state.peso}
-                  onChangeText={actions.formatarPeso}
-                  placeholder="Ex: 80.5"
-                  placeholderTextColor="#666"
-                  onFocus={() => actions.setInputFocado("peso")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
-
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
-              <Text style={styles.label}>Altura (cm)</Text>
-              <View style={[styles.inputContainer, state.inputFocado === "altura" && styles.inputContainerFocused]}>
-                <MaterialCommunityIcons
-                  name="human-male-height"
-                  size={18}
-                  color={state.inputFocado === "altura" ? theme.colors.primary : "#FF6B00"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.inputHalf, webOutline]}
-                  keyboardType="number-pad"
-                  maxLength={3}
-                  value={state.altura}
-                  onChangeText={actions.formatarAltura}
-                  placeholder="Ex: 180"
-                  placeholderTextColor="#666"
-                  onFocus={() => actions.setInputFocado("altura")}
-                  onBlur={() => actions.setInputFocado(null)}
-                  keyboardAppearance="dark"
-                />
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.targetWeightBox}>
-            <View style={styles.targetIconBox}>
-              <Ionicons name="flag" size={20} color={theme.colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.targetTitle}>Sua Meta de Peso (kg)</Text>
-              <TextInput
-                style={[styles.targetInput, webOutline]}
-                placeholder="Ex: 70.0"
-                placeholderTextColor="#555"
-                keyboardType="decimal-pad"
-                maxLength={5}
-                value={state.metaPeso}
-                onChangeText={actions.formatarMetaPeso}
-                keyboardAppearance="dark"
-              />
-            </View>
-          </View>
+          {nomeAluno ? <Text style={s.nomeText}>{nomeAluno}</Text> : null}
+          <Text style={s.planBadgeText}>{ent.planName || "Grátis"}</Text>
         </View>
 
-        <TouchableOpacity style={styles.actionCard} onPress={actions.abrirRaioX} activeOpacity={0.8}>
-          <View style={styles.actionIconBox}>
-            <Ionicons
-              name={state.temPersonal ? "lock-closed" : "analytics"}
-              size={20}
-              color={state.temPersonal ? "#FF3B30" : theme.colors.primary}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.actionTitle}>Meu Raio-X de Treino</Text>
-            <Text style={styles.actionDesc}>
-              {state.temPersonal
-                ? "Preferências de Match blindadas (Contrato Ativo)"
-                : "Edite sua logística, objetivos e preferências do Match"}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#666" />
-        </TouchableOpacity>
+        {menuItems.map((item, i) => (
+          <TouchableOpacity key={i} style={[s.menuCard, { borderColor: item.border }]} activeOpacity={0.8} onPress={item.onPress}>
+            <View style={[s.menuIcon, { backgroundColor: item.bg }]}>
+              <Ionicons name={item.icon} size={moderateScale(22)} color={item.color} />
+            </View>
+            <View style={s.menuText}>
+              <Text style={s.menuLabel}>{item.label}</Text>
+              <Text style={s.menuSub}>{item.sub}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={moderateScale(16)} color="#71717A" />
+          </TouchableOpacity>
+        ))}
 
-        <TouchableOpacity style={styles.actionCard} onPress={actions.abrirPrivacidade} activeOpacity={0.8}>
-          <View style={styles.actionIconBox}>
-            <Ionicons name="shield-checkmark-outline" size={20} color="#00E676" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.actionTitle}>Privacidade e Dados (LGPD)</Text>
-            <Text style={styles.actionDesc}>Gerencie consentimento de saúde e veja quem tem acesso ao seu perfil.</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#666" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.btnSalvar, state.salvando && { opacity: 0.6 }]}
-          onPress={actions.handleSalvar}
-          disabled={state.salvando}
-          activeOpacity={0.85}
-        >
-          {state.salvando ? (
-            <ActivityIndicator size="small" color={theme.colors.primary} />
-          ) : (
-            <>
-              <Ionicons name="checkmark-circle-outline" size={20} color={theme.colors.primary} />
-              <Text style={styles.btnSalvarText}>Atualizar Perfil</Text>
-            </>
-          )}
+        <TouchableOpacity style={s.logoutBtn} activeOpacity={0.8} onPress={() => setModalSairVisivel(true)}>
+          <Ionicons name="log-out-outline" size={moderateScale(20)} color="#FF3B30" />
+          <Text style={s.logoutText}>Sair da Conta</Text>
         </TouchableOpacity>
 
         <AdminPlanSwitcher />
+
+        <View style={{ height: verticalScale(40) }} />
       </ScrollView>
 
       <PrivacyModal
-        visible={state.modalPrivacidadeVisivel}
-        onClose={actions.fecharPrivacidade}
-        carregando={state.carregandoPrivacidade}
-        consentimentoSaudeAtivo={state.consentimentoSaudeAtivo}
-        consentimentos={state.consentimentos}
-        personalsComAcesso={state.personalsComAcesso}
-        revogandoSaude={state.revogandoSaude}
-        onRevogarSaude={actions.confirmarRevogarSaude}
-        onAbrirTermos={actions.abrirTermos}
-        onDeleteAccount={actions.handleDeleteFromPrivacy}
+        visible={modalPrivacidadeVisivel}
+        onClose={() => setModalPrivacidadeVisivel(false)}
+        carregando={carregandoPrivacidade}
+        consentimentoSaudeAtivo={consentimentoSaudeAtivo}
+        consentimentos={consentimentos}
+        personalsComAcesso={personalsComAcesso}
+        revogandoSaude={revogandoSaude}
+        onRevogarSaude={confirmarRevogarSaude}
+        onAbrirTermos={() => { setModalPrivacidadeVisivel(false); navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PerfilAluno" }); }}
+        onDeleteAccount={() => { setModalPrivacidadeVisivel(false); setTimeout(() => deleteAccount.openDeleteModal(), 400); }}
       />
 
       <FeedbackModal
-        visible={state.deleteAccount.showDeleteModal}
+        visible={deleteAccount.showDeleteModal}
         variant="danger"
         title="Excluir sua conta?"
         message="Essa ação é permanente. Todos os seus treinos, avaliações e dados do perfil serão apagados e não poderão ser recuperados."
         confirmText="EXCLUIR CONTA"
         cancelText="Cancelar"
-        loading={state.deleteAccount.deletingAccount}
-        onConfirm={actions.confirmDeleteAccount}
-        onCancel={state.deleteAccount.closeDeleteModal}
+        loading={deleteAccount.deletingAccount}
+        onConfirm={() => deleteAccount.confirmDeleteAccount(navigation)}
+        onCancel={deleteAccount.closeDeleteModal}
       />
-
       <FeedbackModal
-        visible={state.deleteAccount.showError}
+        visible={deleteAccount.showError}
         variant="danger"
         title="Erro ao excluir conta"
-        message={state.deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
+        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
         confirmText="Entendi"
-        onConfirm={state.deleteAccount.closeError}
-      />
-
-      <FeedbackModal
-        visible={Boolean(state.modalSucessoVisivel)}
-        variant="success"
-        title="Perfil salvo com sucesso!"
-        message="Suas informações e localização foram atualizadas no MatchTrainer."
-        confirmText="CONTINUAR"
-        onConfirm={actions.fecharModalSucesso}
+        onConfirm={deleteAccount.closeError}
       />
       <FeedbackModal
-        visible={Boolean(state.modalSairVisivel)}
+        visible={modalSairVisivel}
         variant="danger"
         title="Sair da sua conta?"
         message="Você precisará fazer login novamente para acompanhar seus treinos e matches."
         confirmText="SAIR"
         cancelText="Cancelar"
-        loading={state.saindo}
-        onConfirm={actions.confirmarLogout}
-        onCancel={actions.fecharModalSair}
+        loading={saindo}
+        onConfirm={confirmarLogout}
+        onCancel={() => setModalSairVisivel(false)}
       />
-    </KeyboardAvoidingView>
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        confirmText={feedback.confirmText || "ENTENDI"}
+        cancelText={feedback.cancelText}
+        onConfirm={feedback.onConfirm || closeFeedback}
+        onCancel={feedback.onCancel}
+      />
+    </View>
   );
 }
+
+const s = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#020202" },
+  glowTopLeft: {
+    position: "absolute",
+    top: verticalScale(-90),
+    left: scale(-90),
+    width: scale(280),
+    height: scale(280),
+    borderRadius: scale(140),
+    backgroundColor: theme.colors.primary,
+    opacity: 0.1,
+  },
+  glowBottomRight: {
+    position: "absolute",
+    bottom: verticalScale(-100),
+    right: scale(-90),
+    width: scale(280),
+    height: scale(280),
+    borderRadius: scale(140),
+    backgroundColor: theme.colors.primary,
+    opacity: 0.06,
+  },
+  header: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingTop: Platform.OS === "ios" ? verticalScale(52) : verticalScale(38),
+    paddingBottom: verticalScale(14),
+    paddingHorizontal: scale(18),
+    borderBottomWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.06)",
+  },
+  btnVoltar: {
+    width: scale(40),
+    height: scale(40),
+    borderRadius: moderateScale(12),
+    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.1)",
+  },
+  headerTitle: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(13),
+    fontWeight: "900",
+    letterSpacing: 1.5,
+  },
+  scroll: {
+    paddingHorizontal: scale(18),
+    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(102),
+    paddingBottom: verticalScale(50),
+  },
+  avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },
+  avatarRing: {
+    width: scale(88),
+    height: scale(88),
+    borderRadius: scale(44),
+    borderWidth: 2,
+    borderColor: "#FF6B00",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: verticalScale(10),
+  },
+  avatar: { width: scale(80), height: scale(80), borderRadius: scale(40) },
+  avatarFallback: {
+    width: scale(80),
+    height: scale(80),
+    borderRadius: scale(40),
+    backgroundColor: "#14141D",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  nomeText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(18), color: "#FFF", marginBottom: verticalScale(2) },
+  planBadgeText: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(12), color: "#FF6B00", letterSpacing: 0.5 },
+  menuCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#0A0A0F",
+    borderRadius: moderateScale(14),
+    borderWidth: 1,
+    borderColor: "#1E1E2B",
+    padding: moderateScale(16),
+    marginBottom: verticalScale(10),
+  },
+  menuIcon: {
+    width: moderateScale(42),
+    height: moderateScale(42),
+    borderRadius: moderateScale(12),
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: scale(12),
+  },
+  menuText: { flex: 1 },
+  menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14), color: "#FFF" },
+  menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 2 },
+  logoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    marginTop: verticalScale(16),
+    paddingVertical: moderateScale(14),
+    backgroundColor: "rgba(255, 59, 48, 0.08)",
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: "rgba(255, 59, 48, 0.25)",
+  },
+  logoutText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(14), color: "#FF3B30" },
+});

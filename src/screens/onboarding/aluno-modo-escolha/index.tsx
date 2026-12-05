@@ -30,7 +30,7 @@ export function AlunoModoEscolha({ navigation }: any) {
       await supabase.from("usuarios").update({ modo_uso: modo }).eq("id", user.id);
 
       if (modo === "match") {
-        navigation.replace("AlunoSetup");
+        navigation.replace("UsuarioTabs");
       } else {
         navigation.replace("AlunoDashboard", { modoAutonomo: true });
       }

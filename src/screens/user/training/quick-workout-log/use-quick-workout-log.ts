@@ -240,47 +240,48 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
 
     setSaving(true);
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Usuário não autenticado.");
+
       let cidFinal = conexaoId || null;
 
       if (!cidFinal) {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (user) {
-          const { data: con } = await supabase
-            .from("conexoes")
-            .select("id")
-            .eq("usuario_id", user.id)
-            .in("status", ["aluno_ativo", "aguardando_assinatura", "pendente"])
-            .order("criado_em", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (con?.id) cidFinal = con.id;
-        }
-      }
-
-      if (!cidFinal) {
-        throw new Error("Não foi possível identificar sua conexão ativa para salvar este treino.");
+        const { data: con } = await supabase
+          .from("conexoes")
+          .select("id")
+          .eq("usuario_id", user.id)
+          .in("status", ["aluno_ativo", "aguardando_assinatura", "pendente"])
+          .order("criado_em", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (con?.id) cidFinal = con.id;
       }
 
       const fimIso = new Date().toISOString();
       const inicioIso = new Date(Date.now() - durationMinutes * 60 * 1000).toISOString();
 
-      const { error } = await supabase.from("treinos_execucoes").insert([
-        {
-          conexao_id: cidFinal,
-          treino_id: null,
-          origem: "registro_rapido",
-          data_inicio: inicioIso,
-          data_fim: fimIso,
-          tempo_total_segundos: durationMinutes * 60,
-          volume_total_kg: liveSummary.volumeKg,
-          esforco_rpe: selectedRpe,
-          sentiu_dor: false,
-          observacao_geral: notes.trim() || null,
-          dados_execucao: normalizedPayload,
-        },
-      ]);
+      const payload: Record<string, any> = {
+        treino_id: null,
+        origem: "registro_rapido",
+        data_inicio: inicioIso,
+        data_fim: fimIso,
+        tempo_total_segundos: durationMinutes * 60,
+        volume_total_kg: liveSummary.volumeKg,
+        esforco_rpe: selectedRpe,
+        sentiu_dor: false,
+        observacao_geral: notes.trim() || null,
+        dados_execucao: normalizedPayload,
+      };
+
+      if (cidFinal) {
+        payload.conexao_id = cidFinal;
+      } else {
+        payload.user_id = user.id;
+      }
+
+      const { error } = await supabase.from("treinos_execucoes").insert([payload]);
 
       if (error) throw error;
 

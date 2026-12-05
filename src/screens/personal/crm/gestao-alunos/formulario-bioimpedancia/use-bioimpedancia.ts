@@ -9,6 +9,7 @@ import {
     removerArquivoBioStorage,
 } from "../../../../../services/biopedancia/bioimpedancia-ia";
 import { supabase } from "../../../../../services/supabase";
+import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
 import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
 
 function parseNumeroOpcional(valor: string, nomeCampo: string): number | null {
@@ -96,7 +97,7 @@ const REVISAO_INICIAL: RevisaoIAState = {
 };
 
 export function useBioimpedancia(route: any, navigation: any) {
-  const { conexaoId } = route.params || {};
+  const { conexaoId, autonomo } = route.params || {};
 
   const [loading, setLoading] = useState(false);
   const [analisandoIA, setAnalisandoIA] = useState(false);
@@ -156,7 +157,7 @@ export function useBioimpedancia(route: any, navigation: any) {
     tamanhoBytes?: number | null;
     base64?: string | null;
   }) => {
-    if (!conexaoId) {
+    if (!conexaoId && !autonomo) {
       mostrarFeedback("error", "Vínculo Ausente", "Volte para a ficha do aluno e abra a avaliação novamente.");
       return;
     }
@@ -170,7 +171,7 @@ export function useBioimpedancia(route: any, navigation: any) {
 
     try {
       const res = await enviarEAnalisarBioimpedanciaIA({
-        conexaoId,
+        conexaoId: conexaoId || null,
         ...payload,
         onProgresso: (texto) => setEtapaIATexto(texto),
       });
@@ -235,12 +236,17 @@ export function useBioimpedancia(route: any, navigation: any) {
         },
       });
     } catch (err: any) {
-      mostrarFeedback(
-        "error",
-        "Falha na Leitura IA",
-        err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
-        "ERRO NA LEITURA"
-      );
+      if (err?.aiCreditError) {
+        const fb = getAiCreditFeedback(err.aiCreditError);
+        mostrarFeedback("warning", fb.title, fb.message, "CREDITOS DE IA");
+      } else {
+        mostrarFeedback(
+          "error",
+          "Falha na Leitura IA",
+          err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
+          "ERRO NA LEITURA"
+        );
+      }
     } finally {
       setAnalisandoIA(false);
       setEtapaIATexto("");
@@ -348,7 +354,7 @@ export function useBioimpedancia(route: any, navigation: any) {
   };
 
   const salvarAvaliacao = async () => {
-    if (!conexaoId) {
+    if (!conexaoId && !autonomo) {
       mostrarFeedback("error", "Vínculo não encontrado", "Volte para a ficha do aluno e tente novamente.");
       return;
     }
@@ -406,10 +412,22 @@ export function useBioimpedancia(route: any, navigation: any) {
         campos_nao_reconhecidos: revisaoIA.ativa ? revisaoIA.camposNaoReconhecidos : undefined,
       };
 
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
+
+      const insertPayload: Record<string, any> = {
+        data_registro: dataIso,
+      };
+      if (conexaoId) {
+        insertPayload.conexao_id = conexaoId;
+      } else if (currentUser) {
+        insertPayload.user_id = currentUser.id;
+      }
+
       const { error } = await supabase.from("aluno_evolucao").insert([
         {
-          conexao_id: conexaoId,
-          data_registro: dataIso,
+          ...insertPayload,
           tipo_avaliacao: "bioimpedancia",
           origem_leitura: revisaoIA.ativa ? revisaoIA.origemLeitura : "manual",
           arquivo_bioimpedancia_url: revisaoIA.storagePath || null,
