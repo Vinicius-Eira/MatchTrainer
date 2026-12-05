@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, LayoutAnimation, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, LayoutAnimation, ActivityIndicator } from 'react-native';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image'; 
-import { useVideoPlayer, VideoView } from 'expo-video'; 
+import { Image } from 'expo-image';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { useWorkoutCreatorStore } from '../../../store/use-workout-creator-store';
 import { ExerciseService } from '../../../services/exercise-service';
+import { FeedbackModal, type FeedbackModalVariant } from '../../ui/feedback-modal';
 import { YouTubeThumbnail } from '../youtube-thumbnail';
 import { isYouTubeUrl } from '../../../utils/youtube';
 import { styles } from './styles';
@@ -16,6 +17,7 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
   const store = useWorkoutCreatorStore((state: any) => state);
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'info', title: '', message: '' });
   const videoViewRef = useRef(null);
 
   const currentTechnique = exercise.technique || 'Normal';
@@ -57,14 +59,14 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
   const handleUploadVideo = async () => {
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
-      if (permissionResult.granted === false) {
-        Alert.alert('Ops!', 'Precisamos de permissão para acessar a galeria do celular.');
+
+      if (!permissionResult.granted) {
+        setFeedback({ visible: true, variant: 'warning', title: 'Permissão Necessária', message: 'Precisamos de permissão para acessar a galeria do celular.' });
         return;
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Videos, 
+        mediaTypes: ['videos'],
         allowsEditing: true,
         quality: 0.5,
       });
@@ -72,18 +74,17 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setIsUploading(true);
         const uri = result.assets[0].uri;
-        
         const uploadResult = await ExerciseService.uploadExerciseMedia(uri, true);
-        
+
         if (uploadResult.success && uploadResult.url) {
           handleUpdate('custom_media_url', uploadResult.url);
-          Alert.alert("Sucesso", "Vídeo exclusivo adicionado para este aluno!");
+          setFeedback({ visible: true, variant: 'success', title: 'Vídeo Adicionado', message: 'Vídeo exclusivo adicionado para este exercício!' });
         } else {
-          throw new Error('Falha ao subir o vídeo.');
+          throw new Error(uploadResult.error || 'Não foi possível concluir o upload do vídeo.');
         }
       }
-    } catch (error) {
-      Alert.alert('Erro', 'Ocorreu um problema durante o upload do vídeo.');
+    } catch (error: any) {
+      setFeedback({ visible: true, variant: 'danger', title: 'Erro no Upload', message: error?.message || 'Ocorreu um problema durante o upload do vídeo.' });
     } finally {
       setIsUploading(false);
     }
@@ -274,6 +275,13 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
         </View>
       )}
 
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        onConfirm={() => setFeedback((prev) => ({ ...prev, visible: false }))}
+      />
     </View>
   );
 };

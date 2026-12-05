@@ -14,6 +14,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { theme } from "../../../../../theme/theme";
 import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
@@ -409,6 +410,19 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={state.feedback.visible}
+        variant={state.feedback.variant}
+        kicker={state.feedback.kicker}
+        title={state.feedback.title}
+        message={state.feedback.message}
+        confirmText={state.feedback.confirmText}
+        cancelText={state.feedback.cancelText}
+        loading={Boolean(state.acaoLoadingId)}
+        onConfirm={actions.handleConfirmarFeedback}
+        onCancel={state.feedback.cancelText ? actions.fecharFeedback : undefined}
+      />
     </View>
   );
 }

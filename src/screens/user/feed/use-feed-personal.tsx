@@ -29,6 +29,7 @@ export function useFeedPersonal(navigation: any) {
   const [saindoConta, setSaindoConta] = useState(false);
 
   const radarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const distanciaMaximaRef = useRef(distanciaMaxima);
 
   const executarBuscaMatches = useCallback(async (maxKm: number, silencioso = false) => {
     if (silencioso) setBuscandoRadar(true);
@@ -77,22 +78,25 @@ export function useFeedPersonal(navigation: any) {
 
       setIsAlunoConsultoria(prefsAluno.servico_buscado === "Consultoria");
 
-      await executarBuscaMatches(distanciaMaxima, false);
+      await executarBuscaMatches(distanciaMaximaRef.current, false);
     } catch (error) {
       console.log("Erro no Feed:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [distanciaMaxima, navigation, executarBuscaMatches]);
+  }, [navigation, executarBuscaMatches]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", carregarFeed);
+    return unsubscribe;
+  }, [navigation, carregarFeed]);
+
+  useEffect(() => {
     return () => {
-      unsubscribe();
       if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
     };
-  }, [navigation, carregarFeed]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -121,6 +125,7 @@ export function useFeedPersonal(navigation: any) {
   );
 
   const handleSliderChange = (valor: number) => {
+    distanciaMaximaRef.current = valor;
     setDistanciaMaxima(valor);
     if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
     radarTimeoutRef.current = setTimeout(() => {
@@ -129,6 +134,7 @@ export function useFeedPersonal(navigation: any) {
   };
 
   const selecionarPreset = (km: number) => {
+    distanciaMaximaRef.current = km;
     setDistanciaMaxima(km);
     if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
     executarBuscaMatches(km, true);

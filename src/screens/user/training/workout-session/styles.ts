@@ -428,7 +428,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  fullScreenMedia: { width: "100%", height: "75%", resizeMode: "contain", borderRadius: 16 },
+  fullScreenMedia: { width: "100%", height: "75%", borderRadius: 16, overflow: "hidden" },
 
   cancelModalOverlay: {
     flex: 1,

@@ -44,7 +44,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Videos,
+      mediaTypes: ['videos'],
       allowsEditing: true,
       quality: 0.5,
     });
@@ -73,7 +73,9 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
         finalMediaUrl = youtubeUrl.trim();
       } else if (mediaUri) {
         const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true);
-        if (!uploadResult.success) throw new Error('Falha ao subir o vídeo. Tente novamente.');
+        if (!uploadResult.success) {
+          throw new Error(uploadResult.error || 'Falha ao subir o vídeo. Tente novamente.');
+        }
         finalMediaUrl = uploadResult.url || '';
       }
 
@@ -86,7 +88,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
         throw new Error(result.error || 'Não foi possível salvar o exercício.');
       }
     } catch (error: any) {
-      setFeedback({ visible: true, variant: 'danger', title: 'Erro ao Salvar', message: error.message });
+      setFeedback({ visible: true, variant: 'danger', title: 'Erro ao Salvar', message: error?.message || 'Não foi possível salvar o exercício.' });
     } finally {
       setIsSaving(false);
     }

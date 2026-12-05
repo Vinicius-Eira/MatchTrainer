@@ -111,7 +111,7 @@ export function Bioimpedancia({ route, navigation }: any) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-=          <View style={styles.iaHeroCard}>
+          <View style={styles.iaHeroCard}>
             <View style={styles.iaHeroTop}>
               <View style={styles.iaHeroIconBox}>
                 <MaterialCommunityIcons name="file-document-outline" size={22} color={theme.colors.primary} />
@@ -137,7 +137,7 @@ export function Bioimpedancia({ route, navigation }: any) {
             </TouchableOpacity>
           </View>
 
-=          {v.revisaoIA.ativa ? (
+          {v.revisaoIA.ativa ? (
             <View style={styles.reviewCard}>
               <View style={styles.reviewTopRow}>
                 <View style={styles.reviewBadge}>

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,8 +15,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { PainModal } from "../../../../components/training/pain-modal";
-import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
-import { isYouTubeUrl } from "../../../../utils/youtube";
+import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 
@@ -138,18 +136,7 @@ export function WorkoutSession({ route, navigation }: any) {
               >
                 <TouchableOpacity style={styles.cardHeader} activeOpacity={0.75} onPress={() => toggleExpand(index)}>
                   <View style={styles.thumbnailContainer}>
-                    {ex.imagem_url && isYouTubeUrl(ex.imagem_url) ? (
-                      <YouTubeThumbnail url={ex.imagem_url} style={styles.thumbnail} />
-                    ) : ex.imagem_url ? (
-                      <>
-                        <Image source={{ uri: ex.imagem_url }} style={styles.thumbnail} />
-                        <View style={styles.thumbnailPlayOverlay}>
-                          <Ionicons name="play" size={14} color="#FFF" style={{ marginLeft: 2 }} />
-                        </View>
-                      </>
-                    ) : (
-                      <MaterialCommunityIcons name="weight-lifter" size={26} color="#52525B" />
-                    )}
+                    <ExerciseMediaPlayer url={ex.imagem_url} mode="thumbnail" />
                   </View>
 
                   <View style={styles.cardInfo}>
@@ -185,16 +172,13 @@ export function WorkoutSession({ route, navigation }: any) {
                     <View style={styles.divider} />
 
                     {ex.imagem_url ? (
-                      <TouchableOpacity
-                        style={styles.expandedMediaContainer}
-                        activeOpacity={0.85}
-                        onPress={() => setFullScreenMedia(ex.imagem_url)}
-                      >
-                        <Image source={{ uri: ex.imagem_url }} style={styles.expandedMedia} />
-                        <View style={styles.expandedPlayOverlay}>
-                          <Ionicons name="play" size={28} color="#FFF" style={{ marginLeft: 3 }} />
-                        </View>
-                      </TouchableOpacity>
+                      <View style={styles.expandedMediaContainer}>
+                        <ExerciseMediaPlayer
+                          url={ex.imagem_url}
+                          mode="expanded"
+                          onPressExpand={() => setFullScreenMedia(ex.imagem_url)}
+                        />
+                      </View>
                     ) : null}
 
                     {ex.observacao_personal ? (
@@ -441,7 +425,9 @@ export function WorkoutSession({ route, navigation }: any) {
           <TouchableOpacity style={styles.btnCloseFullScreen} onPress={() => setFullScreenMedia(null)}>
             <Ionicons name="close" size={24} color="#FFF" />
           </TouchableOpacity>
-          {fullScreenMedia ? <Image source={{ uri: fullScreenMedia }} style={styles.fullScreenMedia} /> : null}
+          {fullScreenMedia ? (
+            <ExerciseMediaPlayer url={fullScreenMedia} mode="fullscreen" style={styles.fullScreenMedia} />
+          ) : null}
         </View>
       </Modal>
 
