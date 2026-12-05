@@ -66,6 +66,8 @@ export function FeedbackModal({
   onCancel,
 }: FeedbackModalProps) {
   const cfg = VARIANT_CONFIG[variant];
+  // Rótulo longo não cabe em meio cartão: empilha os botões (confirmar em cima) em vez de cortar letras
+  const empilharBotoes = Math.max(confirmText.length, cancelText?.length ?? 0) > 14;
   const handleClose = () => {
     if (loading) return;
     if (onCancel) onCancel();
@@ -86,20 +88,20 @@ export function FeedbackModal({
           <Text style={styles.message}>{message}</Text>
 
           {cancelText ? (
-            <View style={styles.buttonsRow}>
+            <View style={[styles.buttonsRow, empilharBotoes && styles.buttonsStack]}>
               <TouchableOpacity
-                style={styles.btnSecondary}
+                style={[styles.btnSecondary, empilharBotoes && styles.btnStacked]}
                 onPress={handleClose}
                 disabled={loading}
                 activeOpacity={0.8}
               >
-                <Text style={styles.btnSecondaryText} numberOfLines={1}>
+                <Text style={styles.btnSecondaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
                   {cancelText}
                 </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
+                style={[styles.btnPrimary, empilharBotoes && styles.btnStacked, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
                 onPress={onConfirm}
                 disabled={loading}
                 activeOpacity={0.82}
@@ -107,7 +109,7 @@ export function FeedbackModal({
                 {loading ? (
                   <ActivityIndicator size="small" color={cfg.color} />
                 ) : (
-                  <Text style={[styles.btnPrimaryText, { color: cfg.color }]} numberOfLines={1}>
+                  <Text style={[styles.btnPrimaryText, { color: cfg.color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
                     {confirmText}
                   </Text>
                 )}

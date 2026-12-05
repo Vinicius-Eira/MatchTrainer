@@ -73,40 +73,47 @@ export function AlunoSetup({ navigation, route }: any) {
         style={styles.headerAbsolute}
       >
         <View style={styles.stepperHeader}>
-          <View style={styles.headerBackCol}>
-            {navigation.canGoBack() ? (
-              <TouchableOpacity
-                onPress={() => navigation.goBack()}
-                activeOpacity={0.7}
-                style={{ paddingVertical: 4, paddingRight: 8 }}
-              >
-                <Ionicons name="arrow-back" size={23} color="#FFF" />
-              </TouchableOpacity>
-            ) : mostrarSair ? (
-              <TouchableOpacity
-                onPress={() => setConfirmarSaida(true)}
-                activeOpacity={0.7}
-                accessibilityLabel="Sair / Trocar conta"
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                style={{ flexDirection: "row", alignItems: "center", paddingVertical: 4, paddingRight: 8, opacity: 0.75 }}
-              >
-                <Ionicons name="log-out-outline" size={17} color="#AAA" />
-                <Text style={{ color: "#AAA", fontSize: 12, marginLeft: 4 }}>Sair</Text>
-              </TouchableOpacity>
-            ) : null}
-          </View>
+          {navigation.canGoBack() ? (
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={styles.headerBackBtn}
+              accessibilityLabel="Voltar"
+            >
+              <Ionicons name="arrow-back" size={22} color="#FFF" />
+            </TouchableOpacity>
+          ) : null}
 
-          <View style={styles.headerStepCol}>
+          <View style={styles.headerTextCol}>
             <Text style={styles.stepCounterText} numberOfLines={1}>
               {stepCounterLabel}
             </Text>
-          </View>
-
-          <View style={styles.headerTitleCol}>
-            <Text style={styles.stepTitleText} numberOfLines={1} adjustsFontSizeToFit>
+            <Text
+              style={styles.stepTitleText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
               {ALUNO_STEP_TITLES[state.currentStep - 1]}
             </Text>
           </View>
+
+          {mostrarSair ? (
+            <TouchableOpacity
+              onPress={() => setConfirmarSaida(true)}
+              activeOpacity={0.75}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={styles.btnSair}
+              accessibilityRole="button"
+              accessibilityLabel="Sair / Trocar conta"
+            >
+              <Ionicons name="log-out-outline" size={16} color={styles.btnSairText.color} />
+              <Text style={styles.btnSairText} numberOfLines={1}>
+                Sair
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         <View style={styles.stepDotsRow}>
@@ -215,11 +222,12 @@ export function AlunoSetup({ navigation, route }: any) {
 
       <FeedbackModal
         visible={confirmarSaida}
-        variant="warning"
-        title="Sair / Trocar conta"
-        message="Você vai sair desta conta e voltar para a tela inicial. O que ainda não foi salvo nesta etapa será perdido."
-        confirmText="SAIR"
-        cancelText="CONTINUAR CADASTRO"
+        variant="danger"
+        kicker="TROCAR CONTA"
+        title="Sair desta conta?"
+        message="Você volta para a tela inicial. O que ainda não foi salvo nesta etapa será perdido."
+        confirmText="Sair"
+        cancelText="Cancelar"
         onConfirm={sairETrocarConta}
         onCancel={() => setConfirmarSaida(false)}
       />
