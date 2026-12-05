@@ -18,6 +18,8 @@ import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { useAdicionarAluno } from "./use-adicionar-aluno";
 import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { conviteModalStyles, frequenciaList, styles } from "./styles";
@@ -29,6 +31,8 @@ const OPCOES_MODALIDADE_ALUNO = [
 
 export function AdicionarAluno({ route, navigation }: any) {
   const { state, actions } = useAdicionarAluno(route, navigation);
+  const { alunosAtivos, maxAlunos } = useEntitlements();
+  const limiteTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
 
   return (
     <View style={styles.mainContainer}>
@@ -543,19 +547,13 @@ export function AdicionarAluno({ route, navigation }: any) {
         </View>
       </Modal>
 
-      <FeedbackModal
+      <UpgradeModal
         visible={state.limiteLockVisible}
-        variant="warning"
-        kicker="LIMITE ATINGIDO"
-        title="Limite de Alunos"
-        message="Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => {
-          actions.setLimiteLockVisible(false);
-          navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar" });
-        }}
-        onCancel={() => actions.setLimiteLockVisible(false)}
+        tier="pro"
+        title="Limite de Alunos Atingido"
+        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} alunos ativos do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 25 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`}
+        origin="adicionar_aluno"
+        onClose={() => actions.setLimiteLockVisible(false)}
       />
 
       <FeedbackModal

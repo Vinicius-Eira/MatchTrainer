@@ -14,7 +14,8 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { RecebimentosModals } from "./components/recebimentos-modals";
 import { STATUS_FILTROS, StatusFiltro } from "./constants";
@@ -23,8 +24,19 @@ import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
   const v = useRecebimentos(navigation);
-  const { hasFeature } = useEntitlements();
-  const [congelarLockVisible, setCongelarLockVisible] = React.useState(false);
+  const { hasFeature, canAddAluno, alunosAtivos, maxAlunos, pdfExportsRemaining } = useEntitlements();
+  const [upgradeModal, setUpgradeModal] = React.useState<{
+    visible: boolean;
+    tier: UpgradeTier;
+    title: string;
+    description: string;
+    origin: string;
+  }>({ visible: false, tier: "pro", title: "", description: "", origin: "recebimentos" });
+
+  const podeCongelar = hasFeature("congelar_plano");
+  const podeAdicionarAluno = canAddAluno();
+  const limiteAlunosTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
+  const pdfSemCota = !hasFeature("recebimento_pdf") && typeof pdfExportsRemaining === "number" && pdfExportsRemaining <= 0;
 
   const exibirFiltroModalidade = v.modalidadesPersonal.length > 1;
   const listaModalidadesUi = ["Todos", "Consultoria", "Presencial"];
@@ -440,8 +452,15 @@ export function Recebimentos({ navigation }: any) {
               <Ionicons name="document-text-outline" size={21} color="#FF6B00" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.pdfExportTitle}>Exportar Relatório (PDF)</Text>
-              <Text style={styles.pdfExportSubtitle}>Escolha uma data ou período para baixar o extrato</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={styles.pdfExportTitle}>Exportar Relatório (PDF)</Text>
+                {pdfSemCota ? <ProBadge tier="pro" /> : null}
+              </View>
+              <Text style={styles.pdfExportSubtitle}>
+                {typeof pdfExportsRemaining === "number"
+                  ? `${pdfExportsRemaining} ${pdfExportsRemaining === 1 ? "exportação restante" : "exportações restantes"} • Ilimitado no Pro`
+                  : "Escolha uma data ou período para baixar o extrato"}
+              </Text>
             </View>
             <View style={styles.pdfExportArrowPill}>
               <Ionicons name="download-outline" size={16} color="#FF6B00" />
@@ -461,10 +480,25 @@ export function Recebimentos({ navigation }: any) {
             style={styles.fabMenuItem}
             onPress={() => {
               v.setFabAberto(false);
+              if (!podeAdicionarAluno) {
+                setUpgradeModal({
+                  visible: true,
+                  tier: "pro",
+                  title: "Limite de Alunos Atingido",
+                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} alunos ativos no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 25 alunos ou Elite (R$ 79,90/mês) para alunos ilimitados.`,
+                  origin: "recebimentos_novo_contrato",
+                });
+                return;
+              }
               navigation.navigate("AdicionarAluno");
             }}
           >
-            <Text style={styles.fabMenuText}>Novo Contrato</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.fabMenuText}>
+                Novo Contrato ({alunosAtivos}/{limiteAlunosTexto})
+              </Text>
+              {!podeAdicionarAluno ? <ProBadge tier="pro" /> : null}
+            </View>
             <View style={[styles.fabMenuIcon, { backgroundColor: "#0A84FF" }]}>
               <Ionicons name="person-add" size={18} color="#FFF" />
             </View>
@@ -474,8 +508,15 @@ export function Recebimentos({ navigation }: any) {
             style={styles.fabMenuItem}
             onPress={() => {
               v.setFabAberto(false);
-              if (!hasFeature("congelar_plano")) {
-                setCongelarLockVisible(true);
+              if (!podeCongelar) {
+                setUpgradeModal({
+                  visible: true,
+                  tier: "elite",
+                  title: "Congelar Plano",
+                  description:
+                    "Congele planos de alunos sem perder o vínculo nem o histórico financeiro com o plano Personal Elite (R$ 79,90/mês).",
+                  origin: "recebimentos_congelar",
+                });
                 return;
               }
               v.setAlunoSelecionadoId(null);
@@ -484,7 +525,10 @@ export function Recebimentos({ navigation }: any) {
               v.setModalCongelarVisivel(true);
             }}
           >
-            <Text style={styles.fabMenuText}>Congelar Plano{!hasFeature("congelar_plano") ? " (Elite)" : ""}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.fabMenuText}>Congelar Plano</Text>
+              {!podeCongelar ? <ProBadge tier="elite" /> : null}
+            </View>
             <View style={[styles.fabMenuIcon, { backgroundColor: "#00B4D8" }]}>
               <Ionicons name="snow" size={18} color="#FFF" />
             </View>
@@ -520,16 +564,22 @@ export function Recebimentos({ navigation }: any) {
 
       <RecebimentosModals v={v} />
 
-      <FeedbackModal
-        visible={congelarLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
-        title="Congelar Plano"
-        message="Congele planos de alunos sem perder o vínculo com o plano Personal Pro (R$ 49,90/mês). Flexibilidade total na gestão dos seus contratos."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => { setCongelarLockVisible(false); navigation.navigate("PlanosScreen", { foco: "planos", origem: "recebimentos" }); }}
-        onCancel={() => setCongelarLockVisible(false)}
+      <UpgradeModal
+        visible={upgradeModal.visible}
+        tier={upgradeModal.tier}
+        title={upgradeModal.title}
+        description={upgradeModal.description}
+        origin={upgradeModal.origin}
+        onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
+      />
+
+      <UpgradeModal
+        visible={v.pdfUpgradeModal.visible}
+        tier="pro"
+        title="Limite de Exportações PDF"
+        description={v.pdfUpgradeModal.message}
+        origin="recebimentos_pdf"
+        onClose={v.fecharPdfUpgradeModal}
       />
     </View>
   );

@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react";
-import { useNavigation } from "@react-navigation/native";
 import {
   Image,
   KeyboardAvoidingView,
@@ -14,16 +13,18 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
-import { CATEGORIAS_PUBLICACAO, hexToRgba, ICONES_DESTAQUE, PALETAS_VITRINE } from "../../constants";
+import { CATEGORIAS_PUBLICACAO, hexToRgba, PALETAS_VITRINE } from "../../constants";
 import { styles } from "../../styles";
-import { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem } from "../../use-personal-setup";
+import { FormacaoSetupItem, PublicacaoSetupItem } from "../../use-personal-setup";
 import { vStyles } from "./styles";
 import { VitrineLivePreviewModal } from "./modal";
 
-type SubAbaVitrine = "visual" | "destaques" | "formacao" | "resultados";
+type SubAbaVitrine = "visual" | "formacao" | "resultados";
 
 const SUGESTOES_DIFERENCIAIS = [
   "Correção de execução por vídeo",
@@ -31,27 +32,6 @@ const SUGESTOES_DIFERENCIAIS = [
   "Suporte direto no WhatsApp",
   "Treino adaptado à sua rotina",
   "Avaliação física e metas claras",
-];
-
-const TEMPLATES_DESTAQUE = [
-  {
-    titulo: "Meu Método",
-    icone: "flame",
-    subtitulo: "Como eu trabalho",
-    conteudo: "Avaliação completa, treino individualizado para a sua rotina e ajustes semanais focados em evolução real.",
-  },
-  {
-    titulo: "Planos",
-    icone: "wallet",
-    subtitulo: "Consultoria & Presencial",
-    conteudo: "Planos mensais e trimestrais com acompanhamento pelo MatchTrainer, registro de cargas e suporte próximo.",
-  },
-  {
-    titulo: "Como Começar",
-    icone: "sparkles",
-    subtitulo: "Passo a passo",
-    conteudo: "Me chame no chat, alinhamos seus objetivos e limitações e em até 48h seu primeiro treino já está liberado no app.",
-  },
 ];
 
 const LABEL_CAT_CURTA: Record<string, string> = {
@@ -62,10 +42,21 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 };
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
-  const navigation = useNavigation<any>();
   const { hasFeature } = useEntitlements();
-  const vitrinePro = hasFeature("vitrine_pro");
-  const [proLockVisible, setProLockVisible] = useState(false);
+  const hasPersonalizacao = hasFeature("vitrine_personalizacao");
+  const hasFotosExtras = hasFeature("vitrine_fotos_extras");
+  const hasVideoPitch = hasFeature("video_pitch_vitrine");
+  const [upgradeModal, setUpgradeModal] = useState<{
+    visible: boolean;
+    tier: UpgradeTier;
+    title: string;
+    description: string;
+    origin: string;
+  }>({ visible: false, tier: "pro", title: "", description: "", origin: "vitrine_setup" });
+
+  const openUpgrade = (tier: UpgradeTier, title: string, description: string, origin: string) => {
+    setUpgradeModal({ visible: true, tier, title, description, origin });
+  };
 
   const [fotoParaExcluir, setFotoParaExcluir] = useState<string | null>(null);
   const [subAba, setSubAba] = useState<SubAbaVitrine>("visual");
@@ -73,14 +64,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const [campoFocado, setCampoFocado] = useState<string | null>(null);
 
   const [novoDif, setNovoDif] = useState("");
-
-  const [editandoDestaqueId, setEditandoDestaqueId] = useState<string | null>(null);
-  const [destIcone, setDestIcone] = useState("flame");
-  const [destTitulo, setDestTitulo] = useState("");
-  const [destSub, setDestSub] = useState("");
-  const [destConteudo, setDestConteudo] = useState("");
-  const [destFotoUri, setDestFotoUri] = useState<string | null>(null);
-  const [destFotoBase64, setDestFotoBase64] = useState<string | null>(null);
 
   const [formTitulo, setFormTitulo] = useState("");
   const [formInst, setFormInst] = useState("");
@@ -102,19 +85,19 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const paletaAtiva = PALETAS_VITRINE.find((p) => p.hex.toLowerCase() === accent.toLowerCase()) || PALETAS_VITRINE[0];
 
   const pontosVitrine =
-    (state.capaUrl ? 20 : 0) +
+    (state.capaUrl ? 25 : 0) +
     (state.headline?.trim().length >= 10 ? 15 : 0) +
-    (state.bio?.trim().length >= 30 ? 15 : 0) +
-    (state.metodoDescricao?.trim().length >= 15 || state.diferenciaisLista.length > 0 ? 15 : 0) +
-    (state.destaques.length > 0 ? 15 : 0) +
+    (state.bio?.trim().length >= 30 ? 20 : 0) +
+    (state.metodoDescricao?.trim().length >= 15 || state.diferenciaisLista.length > 0 ? 20 : 0) +
     (state.publicacoes.length > 0 ? 20 : 0);
 
   const corForca = pontosVitrine >= 80 ? "#00E676" : accent;
+  const isCrefVerificado = Boolean(state.crefVerificacao?.crefVerificado || state.crefVerificacao?.status === "aprovado");
+  const fotosExtrasBloqueado = state.publicacoes.length >= 1 && !hasFotosExtras;
 
   const subAbas: { id: SubAbaVitrine; label: string; icon: string }[] = [
     { id: "visual", label: "Bio", icon: "sparkles-outline" },
-    { id: "destaques", label: state.destaques.length > 0 ? `Stories (${state.destaques.length})` : "Stories", icon: "albums-outline" },
-    { id: "formacao", label: state.formacoes.length > 0 ? `Pro (${state.formacoes.length})` : "Autoridade", icon: "ribbon-outline" },
+    { id: "formacao", label: state.formacoes.length > 0 ? `Autoridade (${state.formacoes.length})` : "Autoridade", icon: "ribbon-outline" },
     { id: "resultados", label: state.publicacoes.length > 0 ? `Fotos (${state.publicacoes.length})` : "Fotos", icon: "grid-outline" },
   ];
 
@@ -140,76 +123,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
     if (!textoSugestao) setNovoDif("");
   };
 
-  const limparFormDestaque = () => {
-    setEditandoDestaqueId(null);
-    setDestIcone("flame");
-    setDestTitulo("");
-    setDestSub("");
-    setDestConteudo("");
-    setDestFotoUri(null);
-    setDestFotoBase64(null);
-  };
-
-  const iniciarEdicaoDestaque = (d: DestaqueStoryItem) => {
-    setEditandoDestaqueId(d.id);
-    setDestIcone(d.icone || "flame");
-    setDestTitulo(d.titulo);
-    setDestSub(d.subtitulo || "");
-    setDestConteudo(d.conteudo);
-    setDestFotoUri(d.imagem_url || null);
-    setDestFotoBase64(null);
-  };
-
-  const escolherFotoDestaque = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      actions.mostrarFeedback("warning", "Permissão necessária", "Libere o acesso à galeria para adicionar uma foto ao destaque.");
-      return;
-    }
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 5],
-      quality: 0.7,
-    });
-    if (!res.canceled && res.assets && res.assets[0]) {
-      setDestFotoUri(res.assets[0].uri);
-      setDestFotoBase64("pending");
-    }
-  };
-
-  const handleSalvarDestaque = () => {
-    if (!vitrinePro) { setProLockVisible(true); return; }
-    if (!destTitulo.trim() || !destConteudo.trim()) {
-      actions.mostrarFeedback("warning", "Campos obrigatórios", "Preencha o título curto da bolinha e o texto que abre ao tocar.");
-      return;
-    }
-
-    const payloadBase = {
-      titulo: destTitulo.trim(),
-      icone: destIcone,
-      subtitulo: destSub.trim() || "Destaque do Treinador",
-      conteudo: destConteudo.trim(),
-      imagem_url: destFotoUri || null,
-      pendenteUpload: Boolean(destFotoBase64),
-    };
-
-    if (editandoDestaqueId && actions.editarDestaque) {
-      actions.editarDestaque({ id: editandoDestaqueId, ...payloadBase });
-    } else {
-      actions.adicionarDestaque(payloadBase);
-    }
-    limparFormDestaque();
-  };
-
-  const aplicarTemplateDestaque = (tpl: { titulo: string; icone: string; subtitulo: string; conteudo: string }) => {
-    setEditandoDestaqueId(null);
-    setDestIcone(tpl.icone);
-    setDestTitulo(tpl.titulo);
-    setDestSub(tpl.subtitulo);
-    setDestConteudo(tpl.conteudo);
-  };
-
   const handleAddFormacao = () => {
     if (!formTitulo.trim() || !formInst.trim()) {
       actions.mostrarFeedback("warning", "Campos obrigatórios", "Informe o curso/graduação e a instituição.");
@@ -226,7 +139,15 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const abrirModalNovoPost = () => {
-    if (!vitrinePro) { setProLockVisible(true); return; }
+    if (fotosExtrasBloqueado) {
+      openUpgrade(
+        "pro",
+        "Fotos Extras na Vitrine",
+        "No plano Grátis você pode exibir 1 foto na vitrine. Assine o Personal Pro (R$ 39,90/mês) para publicar resultados, treinos e espaço sem limitações.",
+        "vitrine_fotos_extras"
+      );
+      return;
+    }
     setEditandoPost(null);
     setPostUri(null);
     setPostBase64(null);
@@ -257,7 +178,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       return;
     }
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [4, 5],
       quality: 0.7,
@@ -339,15 +260,29 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               <Text style={vStyles.previewBadgeLiveText}>MINI-INSTAGRAM</Text>
             </View>
             <TouchableOpacity
-              style={[vStyles.previewCoverBtn, { borderColor: vitrinePro ? accent : "#71717A" }]}
-              onPress={() => vitrinePro ? actions.selecionarFotoCapa() : setProLockVisible(true)}
+              style={[vStyles.previewCoverBtn, { borderColor: hasPersonalizacao ? accent : "#71717A" }]}
+              onPress={() =>
+                hasPersonalizacao
+                  ? actions.selecionarFotoCapa()
+                  : openUpgrade(
+                      "pro",
+                      "Foto de Capa na Vitrine",
+                      "Destaque sua marca com uma foto de capa personalizada no topo do seu perfil com o plano Personal Pro (R$ 39,90/mês).",
+                      "vitrine_capa"
+                    )
+              }
               activeOpacity={0.85}
             >
-              {!vitrinePro && <Ionicons name="lock-closed" size={11} color="#FFD700" style={{ marginRight: 3 }} />}
-              <Ionicons name="camera-outline" size={13} color={vitrinePro ? accent : "#71717A"} />
-              <Text style={[vStyles.previewCoverBtnText, { color: vitrinePro ? accent : "#71717A" }]}>
-                {!vitrinePro ? "PRO" : state.capaUrl ? "Trocar Capa" : "Add Capa"}
-              </Text>
+              {!hasPersonalizacao ? (
+                <ProBadge tier="pro" />
+              ) : (
+                <>
+                  <Ionicons name="camera-outline" size={13} color={accent} />
+                  <Text style={[vStyles.previewCoverBtnText, { color: accent }]}>
+                    {state.capaUrl ? "Trocar Capa" : "Add Capa"}
+                  </Text>
+                </>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -377,10 +312,6 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
                 <Text style={vStyles.previewCounterLabel}>Fotos</Text>
               </View>
               <View style={vStyles.previewCounterItem}>
-                <Text style={vStyles.previewCounterVal}>{state.destaques.length}</Text>
-                <Text style={vStyles.previewCounterLabel}>Stories</Text>
-              </View>
-              <View style={vStyles.previewCounterItem}>
                 <Text style={vStyles.previewCounterVal}>{state.formacoes.length}</Text>
                 <Text style={vStyles.previewCounterLabel}>Títulos</Text>
               </View>
@@ -400,8 +331,14 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
             </View>
             {state.cref ? (
               <View style={vStyles.previewMetaItem}>
-                <MaterialCommunityIcons name="shield-check-outline" size={12} color={accent} />
-                <Text style={vStyles.previewMetaText}>CREF {state.cref}</Text>
+                <MaterialCommunityIcons
+                  name={isCrefVerificado ? "shield-check" : "card-account-details-outline"}
+                  size={12}
+                  color={isCrefVerificado ? "#00E676" : "#A1A1AA"}
+                />
+                <Text style={[vStyles.previewMetaText, isCrefVerificado && { color: "#00E676" }]}>
+                  {isCrefVerificado ? "CREF verificado" : "CREF informado"}
+                </Text>
               </View>
             ) : null}
           </View>
@@ -412,7 +349,10 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
 
           <View style={vStyles.paletteSection}>
             <View style={vStyles.paletteHeaderRow}>
-              <Text style={vStyles.paletteTitle}>Cor da Sua Marca</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={vStyles.paletteTitle}>Cor da Sua Marca</Text>
+                {!hasPersonalizacao ? <ProBadge tier="pro" /> : null}
+              </View>
               <Text style={[vStyles.paletteActiveName, { color: accent }]}>{paletaAtiva.nome}</Text>
             </View>
             <View style={vStyles.paletteRow}>
@@ -422,7 +362,16 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
                   <TouchableOpacity
                     key={pal.id}
                     style={[vStyles.paletteDotWrap, selecionada && { borderColor: pal.hex }]}
-                    onPress={() => vitrinePro ? actions.setCorDestaque(pal.hex) : setProLockVisible(true)}
+                    onPress={() =>
+                      hasPersonalizacao
+                        ? actions.setCorDestaque(pal.hex)
+                        : openUpgrade(
+                            "pro",
+                            "Paleta de Cores da Marca",
+                            "Personalize a cor de destaque da sua vitrine com o plano Personal Pro (R$ 39,90/mês).",
+                            "vitrine_paleta"
+                          )
+                    }
                     activeOpacity={0.8}
                   >
                     <View style={[vStyles.paletteDot, { backgroundColor: pal.hex }]} />
@@ -652,238 +601,41 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
-      )}
 
-
-      {subAba === "destaques" && (
-        <View style={vStyles.cardBlock}>
-          <View style={vStyles.blockHeaderRow}>
-            <View style={[vStyles.blockIconBadge, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-              <Ionicons name="albums-outline" size={18} color={accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={vStyles.blockTitle}>Destaques (Stories com Foto)</Text>
-              <Text style={vStyles.blockDesc}>Coloque foto na bolinha igual ao Instagram ou use ícone.</Text>
-            </View>
-          </View>
-
-          {state.destaques.length > 0 && (
-            <>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={vStyles.storiesStrip}>
-                {state.destaques.map((d: DestaqueStoryItem) => (
-                  <TouchableOpacity
-                    key={d.id}
-                    style={vStyles.storyBubbleBtn}
-                    onPress={() => iniciarEdicaoDestaque(d)}
-                    activeOpacity={0.8}
-                  >
-                    <View
-                      style={[
-                        vStyles.storyBubbleCircle,
-                        { borderColor: accent },
-                        editandoDestaqueId === d.id && { backgroundColor: accentSoft },
-                      ]}
-                    >
-                      {d.imagem_url ? (
-                        <Image source={{ uri: d.imagem_url }} style={vStyles.storyBubbleImg} resizeMode="cover" />
-                      ) : (
-                        <Ionicons name={(d.icone as any) || "flame"} size={21} color={accent} />
-                      )}
-                    </View>
-                    <Text style={vStyles.storyBubbleLabel} numberOfLines={1}>
-                      {d.titulo}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-
-              <View style={{ marginBottom: 14 }}>
-                {state.destaques.map((d: DestaqueStoryItem) => (
-                  <View
-                    key={d.id}
-                    style={[
-                      vStyles.itemRow,
-                      editandoDestaqueId === d.id && { borderColor: accent, backgroundColor: hexToRgba(accent, 0.08) },
-                    ]}
-                  >
-                    <View style={[vStyles.itemIconCircle, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                      {d.imagem_url ? (
-                        <Image source={{ uri: d.imagem_url }} style={vStyles.itemThumb} resizeMode="cover" />
-                      ) : (
-                        <Ionicons name={(d.icone as any) || "flame"} size={17} color={accent} />
-                      )}
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={vStyles.itemTitle}>{d.titulo}</Text>
-                      <Text style={vStyles.itemSub} numberOfLines={2}>
-                        {d.conteudo}
-                      </Text>
-                    </View>
-                    <View style={vStyles.rowActions}>
-                      <TouchableOpacity
-                        style={[vStyles.btnEditMini, { backgroundColor: accentSoft, borderColor: accentBorder }]}
-                        onPress={() => iniciarEdicaoDestaque(d)}
-                      >
-                        <Ionicons name="create-outline" size={15} color={accent} />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={vStyles.btnTrash}
-                        onPress={() => {
-                          if (editandoDestaqueId === d.id) limparFormDestaque();
-                          actions.removerDestaque(d.id);
-                        }}
-                      >
-                        <Ionicons name="trash-outline" size={15} color="#FF3B30" />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                ))}
+          <View style={vStyles.cardBlock}>
+            <View style={vStyles.blockHeaderRow}>
+              <View style={[vStyles.blockIconBadge, { backgroundColor: "rgba(139, 92, 246, 0.14)", borderColor: "rgba(139, 92, 246, 0.45)" }]}>
+                <Ionicons name="videocam-outline" size={18} color="#8B5CF6" />
               </View>
-            </>
-          )}
-
-          <Text style={vStyles.label}>Modelos prontos (preenche em 1 toque)</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={vStyles.quickChipsScroll}>
-            {TEMPLATES_DESTAQUE.map((tpl) => (
-              <TouchableOpacity
-                key={tpl.titulo}
-                style={vStyles.quickChip}
-                onPress={() => aplicarTemplateDestaque(tpl)}
-                activeOpacity={0.75}
-              >
-                <Ionicons name={tpl.icone as any} size={13} color={accent} />
-                <Text style={vStyles.quickChipText}>{tpl.titulo}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          <Text style={vStyles.label}>Foto de Capa do Destaque (Opcional)</Text>
-          <TouchableOpacity
-            style={[vStyles.storyPhotoPicker, { borderColor: accentBorder }]}
-            onPress={escolherFotoDestaque}
-            activeOpacity={0.85}
-          >
-            {destFotoUri ? (
-              <>
-                <Image source={{ uri: destFotoUri }} style={vStyles.storyPhotoPreview} resizeMode="cover" />
-                <View style={vStyles.storyPhotoActions}>
-                  <TouchableOpacity
-                    style={[vStyles.storyPhotoBadgeBtn, { borderColor: accent }]}
-                    onPress={escolherFotoDestaque}
-                  >
-                    <Ionicons name="camera-outline" size={13} color={accent} />
-                    <Text style={{ color: accent, fontSize: 10.5, fontWeight: "900" }}>Trocar</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[vStyles.storyPhotoBadgeBtn, { borderColor: "rgba(255,59,48,0.6)" }]}
-                    onPress={() => {
-                      setDestFotoUri(null);
-                      setDestFotoBase64(null);
-                    }}
-                  >
-                    <Ionicons name="trash-outline" size={13} color="#FF3B30" />
-                  </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Text style={vStyles.blockTitle}>Vídeo Pitch na Vitrine</Text>
+                  {!hasVideoPitch ? <ProBadge tier="elite" /> : null}
                 </View>
-              </>
-            ) : (
-              <>
-                <Ionicons name="image-outline" size={28} color={accent} />
-                <Text style={[vStyles.btnOutlineAccentText, { color: accent, marginTop: 6 }]}>
-                  Adicionar Foto ao Story
-                </Text>
-                <Text style={[vStyles.itemSub, { marginTop: 2 }]}>Aparece na bolinha e em tela cheia ao abrir</Text>
-              </>
-            )}
-          </TouchableOpacity>
+                <Text style={vStyles.blockDesc}>Apresente seu método em vídeo curto direto no topo do seu perfil.</Text>
+              </View>
+            </View>
 
-          <Text style={vStyles.label}>Ícone do Destaque (fallback ou selo)</Text>
-          <View style={vStyles.iconesGrid}>
-            {ICONES_DESTAQUE.map((ic) => {
-              const ativo = destIcone === ic;
-              return (
-                <TouchableOpacity
-                  key={ic}
-                  style={[vStyles.iconeOption, ativo && { backgroundColor: accentSoft, borderColor: accent }]}
-                  onPress={() => setDestIcone(ic)}
-                  activeOpacity={0.8}
-                >
-                  <Ionicons name={ic as any} size={19} color={ativo ? accent : "#888"} />
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <Text style={vStyles.label}>Título Curto</Text>
-          <View style={[vStyles.inputShell, getFocusStyle("destTitulo")]}>
-            <Ionicons name="bookmark-outline" size={17} color={campoFocado === "destTitulo" ? accent : "#666"} />
-            <TextInput
-              style={vStyles.inputField}
-              value={destTitulo}
-              onChangeText={setDestTitulo}
-              onFocus={() => setCampoFocado("destTitulo")}
-              onBlur={() => setCampoFocado(null)}
-              placeholder="Ex: Meu Método, Planos ou Espaço"
-              placeholderTextColor="#555"
-              maxLength={18}
-              keyboardAppearance="dark"
-            />
-          </View>
-
-          <Text style={vStyles.label}>Subtítulo (Opcional)</Text>
-          <View style={[vStyles.inputShell, getFocusStyle("destSub")]}>
-            <Ionicons name="pricetag-outline" size={17} color={campoFocado === "destSub" ? accent : "#666"} />
-            <TextInput
-              style={vStyles.inputField}
-              value={destSub}
-              onChangeText={setDestSub}
-              onFocus={() => setCampoFocado("destSub")}
-              onBlur={() => setCampoFocado(null)}
-              placeholder="Ex: Como funciona a consultoria online"
-              placeholderTextColor="#555"
-              maxLength={45}
-              keyboardAppearance="dark"
-            />
-          </View>
-
-          <Text style={vStyles.label}>Texto exibido ao abrir</Text>
-          <View style={[vStyles.inputShellArea, getFocusStyle("destConteudo")]}>
-            <Ionicons
-              name="chatbubble-ellipses-outline"
-              size={17}
-              color={campoFocado === "destConteudo" ? accent : "#666"}
-              style={{ marginTop: 2 }}
-            />
-            <TextInput
-              style={vStyles.inputTextArea}
-              value={destConteudo}
-              onChangeText={setDestConteudo}
-              onFocus={() => setCampoFocado("destConteudo")}
-              onBlur={() => setCampoFocado(null)}
-              placeholder="Escreva o que o aluno verá ao tocar neste destaque..."
-              placeholderTextColor="#555"
-              multiline
-              maxLength={400}
-              keyboardAppearance="dark"
-            />
-          </View>
-
-          <TouchableOpacity
-            style={[vStyles.btnOutlineAccent, { backgroundColor: accentSoft, borderColor: accent }]}
-            onPress={handleSalvarDestaque}
-            activeOpacity={0.85}
-          >
-            <Ionicons name={editandoDestaqueId ? "checkmark-circle-outline" : "add-circle-outline"} size={17} color={accent} />
-            <Text style={[vStyles.btnOutlineAccentText, { color: accent }]}>
-              {editandoDestaqueId ? "Salvar Alteração do Destaque" : "Adicionar Destaque"}
-            </Text>
-          </TouchableOpacity>
-
-          {editandoDestaqueId && (
-            <TouchableOpacity style={vStyles.btnCancelGhost} onPress={limparFormDestaque}>
-              <Text style={vStyles.btnCancelGhostText}>Cancelar edição</Text>
+            <TouchableOpacity
+              style={[vStyles.btnOutlineAccent, { backgroundColor: "rgba(139, 92, 246, 0.12)", borderColor: "#8B5CF6" }]}
+              onPress={() =>
+                hasVideoPitch
+                  ? actions.mostrarFeedback("info", "Vídeo Pitch Elite", "Seu plano Elite libera o Vídeo Pitch. Em breve você poderá enviar o vídeo direto aqui.")
+                  : openUpgrade(
+                      "elite",
+                      "Vídeo Pitch na Vitrine",
+                      "Grave ou envie um vídeo de apresentação no topo da sua vitrine para aumentar sua conversão no Match. Exclusivo do Personal Elite (R$ 79,90/mês).",
+                      "vitrine_video_pitch"
+                    )
+              }
+              activeOpacity={0.85}
+            >
+              <Ionicons name={hasVideoPitch ? "videocam" : "lock-closed"} size={16} color="#8B5CF6" />
+              <Text style={[vStyles.btnOutlineAccentText, { color: "#8B5CF6" }]}>
+                {hasVideoPitch ? "Configurar Vídeo Pitch" : "Desbloquear Vídeo Pitch (Elite)"}
+              </Text>
             </TouchableOpacity>
-          )}
+          </View>
         </View>
       )}
 
@@ -1047,6 +799,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
           >
             <Ionicons name="add-circle-outline" size={21} color={accent} />
             <Text style={[vStyles.gridHeaderActionText, { color: accent }]}>Adicionar Foto / Resultado</Text>
+            {fotosExtrasBloqueado ? <ProBadge tier="pro" /> : null}
           </TouchableOpacity>
 
           {state.publicacoes.length === 0 ? (
@@ -1241,16 +994,13 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
         onCancel={() => setFotoParaExcluir(null)}
       />
 
-      <FeedbackModal
-        visible={proLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
-        title="Vitrine Completa"
-        message="Personalize sua capa, cor, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos no Match."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => { setProLockVisible(false); navigation.navigate("PlanosScreen", { foco: "planos", origem: "vitrine_setup" }); }}
-        onCancel={() => setProLockVisible(false)}
+      <UpgradeModal
+        visible={upgradeModal.visible}
+        tier={upgradeModal.tier}
+        title={upgradeModal.title}
+        description={upgradeModal.description}
+        origin={upgradeModal.origin}
+        onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
       />
     </View>
   );

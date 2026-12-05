@@ -1,7 +1,9 @@
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { moderateScale, verticalScale } from "../../../utils/responsive";
 import { styles } from "./styles";
@@ -16,6 +18,7 @@ export function PlanosScreen({ route, navigation }: any) {
     ent,
     isPersonal,
     planos,
+    assinouNestaSessao,
     feedbackVisible,
     feedbackMsg,
     feedbackTitle,
@@ -32,12 +35,29 @@ export function PlanosScreen({ route, navigation }: any) {
     closeFeedback,
   } = usePlanos(navigation, focoInicial);
 
-  const handleVoltar = () => {
+  const [downsellVisivel, setDownsellVisivel] = useState(false);
+  const [downsellExibido, setDownsellExibido] = useState(false);
+
+  const podeMostrarDownsellPersonal =
+    isPersonal && ent.isWithin48hWelcome && !ent.isPaidPlan && !assinouNestaSessao;
+
+  const sairDaTela = () => {
     if (isOnboardingAutonomo) {
       navigation.replace("AlunoDashboard", { modoAutonomo: true });
-    } else {
+    } else if (navigation.canGoBack()) {
       navigation.goBack();
+    } else {
+      navigation.replace(isPersonal ? "PersonalDashboard" : "AlunoDashboard");
     }
+  };
+
+  const handleVoltar = () => {
+    if (podeMostrarDownsellPersonal && !downsellExibido) {
+      setDownsellExibido(true);
+      setDownsellVisivel(true);
+      return;
+    }
+    sairDaTela();
   };
 
   return (
@@ -59,6 +79,15 @@ export function PlanosScreen({ route, navigation }: any) {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {podeMostrarDownsellPersonal ? (
+          <View style={styles.onboardingBanner}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.16)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <Ionicons name="time-outline" size={moderateScale(20)} color="#FF6B00" />
+            <Text style={styles.onboardingText}>
+              Janela de boas-vindas (48h) ativa: condições especiais no plano anual • {diasTrialRestantes}d restantes de teste.
+            </Text>
+          </View>
+        ) : null}
 
         {isOnboardingAutonomo && (
           <View style={styles.onboardingBanner}>
@@ -92,7 +121,9 @@ export function PlanosScreen({ route, navigation }: any) {
             <View style={styles.statusMetrics}>
               {isPersonal && (
                 <View style={styles.metricItem}>
-                  <Text style={styles.metricValue}>{ent.alunosAtivos}/{ent.maxAlunos === 999 ? "∞" : ent.maxAlunos}</Text>
+                  <Text style={styles.metricValue}>
+                    {ent.alunosAtivos}/{ent.maxAlunos === null || ent.maxAlunos === 999 ? "∞" : ent.maxAlunos}
+                  </Text>
                   <Text style={styles.metricLabel}>Alunos</Text>
                 </View>
               )}
@@ -259,8 +290,41 @@ export function PlanosScreen({ route, navigation }: any) {
           <Text style={styles.restaurarText}>Restaurar compras anteriores</Text>
         </TouchableOpacity>
 
+        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 10, marginTop: 10 }}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}
+          >
+            <Text style={{ color: "#71717A", fontSize: 11.5, textDecorationLine: "underline" }}>Termos de Uso</Text>
+          </TouchableOpacity>
+          <Text style={{ color: "#52525B", fontSize: 11 }}>•</Text>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}
+          >
+            <Text style={{ color: "#71717A", fontSize: 11.5, textDecorationLine: "underline" }}>
+              Política de Privacidade
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={{ color: "#52525B", fontSize: 10.5, textAlign: "center", marginTop: 8, lineHeight: 15 }}>
+          Assinaturas renovam automaticamente pela App Store ou Google Play. Cancele quando quiser nas configurações da
+          sua conta até 24h antes do término do período atual.
+        </Text>
+
         <View style={{ height: verticalScale(40) }} />
       </ScrollView>
+
+      <DownsellOfferModal
+        visible={downsellVisivel}
+        audience="personal"
+        onDismiss={() => {
+          setDownsellVisivel(false);
+          sairDaTela();
+        }}
+        onSuccess={() => {
+          setDownsellVisivel(false);
+          sairDaTela();
+        }}
+      />
 
       <FeedbackModal
         visible={feedbackVisible}

@@ -22,7 +22,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
       "10 créditos IA/mês",
       "Vitrine básica",
       "0% de taxa sobre mensalidades (Pix direto)",
-      "14 dias de Pro grátis ao criar conta",
+      "Teste Limitado de 14 dias ao criar conta (12 créditos IA e até 5 alunos)",
     ],
   },
   {
@@ -79,10 +79,10 @@ export const PLANOS_ALUNO: PlanoCard[] = [
   {
     code: "aluno_pro",
     nome: "Aluno Pro",
-    preco: "R$ 14,90",
+    preco: "R$ 19,90",
     periodo: "/mês",
     destaque: true,
-    badge: "14 DIAS GRÁTIS",
+    badge: "OU R$ 149,90/ANO",
     features: [
       "Tudo do Grátis +",
       "15 créditos IA/mês",

@@ -5,8 +5,15 @@ import { initBilling, logoutBilling } from "../services/billing/billing-service"
 export type FeatureKey =
   | "vitrine_pro"
   | "vitrine_video_pitch"
+  | "video_pitch_vitrine"
+  | "vitrine_redes_sociais"
+  | "vitrine_fotos_extras"
+  | "vitrine_personalizacao"
   | "recebimento_pdf"
   | "congelar_plano"
+  | "estrategista_ia"
+  | "estudio_cards"
+  | "match_boost"
   | "lembretes_automaticos"
   | "treino_ia"
   | "importar_pdf_ia"
@@ -20,32 +27,55 @@ export type FeatureKey =
 export type SimulatedPlan =
   | null
   | "personal_free"
+  | "personal_trial"
   | "personal_pro"
   | "personal_elite"
   | "aluno_free"
   | "aluno_pro";
 
+/** Nível do plano calculado no servidor (get_my_entitlements.plan_state). */
+export type PlanTier = "trial" | "free" | "pro" | "elite";
+
+/**
+ * Estado exposto às telas: o nível do plano, ou o modo do admin
+ * (admin_livre = admin sem simulação, tudo liberado; simulacao_admin = admin simulando um plano).
+ */
+export type PlanState = PlanTier | "admin_livre" | "simulacao_admin";
+
 interface EntitlementsData {
   role: string | null;
   planCode: string | null;
   planName: string | null;
+  planTier: PlanTier | null;
   isTrial: boolean;
   trialEndsAt: string | null;
   isRealAdmin: boolean;
   unlockedByPersonalElite: boolean;
   alunosAtivos: number;
-  maxAlunos: number;
+  /** null = ilimitado */
+  maxAlunos: number | null;
   leadsMes: number;
   maxLeadsMes: number;
   boostAtivo: boolean;
   boostExpiresAt: string | null;
   aiCreditsRemaining: number;
   aiCreditsMonthly: number;
+  /** null = ilimitado */
+  pdfExportsMax: number | null;
+  pdfExportsUsed: number;
+  /** null = ilimitado */
+  pdfExportsRemaining: number | null;
+  accountCreatedAt: string | null;
   features: FeatureKey[];
 }
 
 interface EntitlementsContext extends EntitlementsData {
   loading: boolean;
+  planState: PlanState | null;
+  /** Dias restantes do trial (arredondado para cima); null fora do trial. */
+  trialDaysRemaining: number | null;
+  /** Primeiras 48h da conta (gatilho do Downsell). */
+  isWithin48hWelcome: boolean;
   hasFeature: (key: FeatureKey) => boolean;
   canAddAluno: () => boolean;
   refreshEntitlements: () => Promise<void>;
@@ -53,77 +83,119 @@ interface EntitlementsContext extends EntitlementsData {
   setSimulatedPlan: (plan: SimulatedPlan) => void;
 }
 
+const FEATURES_TRIAL: FeatureKey[] = [
+  "treino_livre_manual",
+  "treino_ia",
+  "importar_pdf_ia",
+  "bioimpedancia_ia",
+  "vitrine_redes_sociais",
+  "vitrine_fotos_extras",
+];
+
+const FEATURES_PRO: FeatureKey[] = [
+  ...FEATURES_TRIAL,
+  "vitrine_pro",
+  "vitrine_personalizacao",
+  "recebimento_pdf",
+  "lembretes_automaticos",
+  "elegivel_boost",
+];
+
+const FEATURES_ELITE: FeatureKey[] = [
+  ...FEATURES_PRO,
+  "congelar_plano",
+  "estrategista_ia",
+  "estudio_cards",
+  "match_boost",
+  "video_pitch_vitrine",
+  "vitrine_video_pitch",
+  "marca_propria_pdf",
+  "libera_aluno_pro",
+  "smartwatch_sync",
+];
+
+/**
+ * Espelho da matriz do banco (get_my_entitlements / ai_cota_mensal / limite_alunos_personal / pdf_cota),
+ * usado SÓ na simulação de plano do admin. A regra que vale é a do servidor.
+ */
 const PLAN_MATRIX: Record<
-  string,
+  Exclude<SimulatedPlan, null>,
   {
+    planCode: string;
     planName: string;
-    maxAlunos: number;
+    planTier: PlanTier;
+    isTrial: boolean;
+    maxAlunos: number | null;
     maxLeadsMes: number;
-    aiCreditsRemaining: number;
     aiCreditsMonthly: number;
+    pdfExportsMax: number | null;
     features: FeatureKey[];
   }
 > = {
   personal_free: {
+    planCode: "personal_free",
     planName: "Grátis",
+    planTier: "free",
+    isTrial: false,
     maxAlunos: 3,
     maxLeadsMes: 2,
-    aiCreditsRemaining: 10,
-    aiCreditsMonthly: 10,
+    aiCreditsMonthly: 3,
+    pdfExportsMax: 2,
     features: ["treino_livre_manual"],
   },
-  personal_pro: {
+  personal_trial: {
+    planCode: "personal_pro",
     planName: "Pro",
-    maxAlunos: 25,
+    planTier: "trial",
+    isTrial: true,
+    maxAlunos: 5,
     maxLeadsMes: 10,
-    aiCreditsRemaining: 100,
-    aiCreditsMonthly: 100,
-    features: [
-      "vitrine_pro",
-      "recebimento_pdf",
-      "lembretes_automaticos",
-      "treino_ia",
-      "importar_pdf_ia",
-      "treino_livre_manual",
-      "elegivel_boost",
-    ],
+    aiCreditsMonthly: 12,
+    pdfExportsMax: 5,
+    features: FEATURES_TRIAL,
+  },
+  personal_pro: {
+    planCode: "personal_pro",
+    planName: "Pro",
+    planTier: "pro",
+    isTrial: false,
+    maxAlunos: 15,
+    maxLeadsMes: 10,
+    aiCreditsMonthly: 80,
+    pdfExportsMax: null,
+    features: FEATURES_PRO,
   },
   personal_elite: {
+    planCode: "personal_elite",
     planName: "Elite",
-    maxAlunos: 999,
+    planTier: "elite",
+    isTrial: false,
+    maxAlunos: null,
     maxLeadsMes: 999,
-    aiCreditsRemaining: 350,
-    aiCreditsMonthly: 350,
-    features: [
-      "vitrine_pro",
-      "vitrine_video_pitch",
-      "recebimento_pdf",
-      "congelar_plano",
-      "lembretes_automaticos",
-      "treino_ia",
-      "importar_pdf_ia",
-      "bioimpedancia_ia",
-      "marca_propria_pdf",
-      "elegivel_boost",
-      "libera_aluno_pro",
-      "treino_livre_manual",
-      "smartwatch_sync",
-    ],
+    aiCreditsMonthly: 250,
+    pdfExportsMax: null,
+    features: FEATURES_ELITE,
   },
   aluno_free: {
+    planCode: "aluno_free",
     planName: "Aluno Grátis",
+    planTier: "free",
+    isTrial: false,
     maxAlunos: 0,
     maxLeadsMes: 0,
-    aiCreditsRemaining: 0,
     aiCreditsMonthly: 0,
+    pdfExportsMax: null,
     features: [],
   },
   aluno_pro: {
+    planCode: "aluno_pro",
     planName: "Aluno Pro",
+    planTier: "pro",
+    isTrial: false,
     maxAlunos: 0,
     maxLeadsMes: 0,
-    aiCreditsRemaining: 15,
     aiCreditsMonthly: 15,
+    pdfExportsMax: null,
     features: ["treino_ia", "importar_pdf_ia", "bioimpedancia_ia", "smartwatch_sync"],
   },
 };
@@ -132,6 +204,7 @@ const DEFAULT_DATA: EntitlementsData = {
   role: null,
   planCode: null,
   planName: null,
+  planTier: null,
   isTrial: false,
   trialEndsAt: null,
   isRealAdmin: false,
@@ -144,12 +217,41 @@ const DEFAULT_DATA: EntitlementsData = {
   boostExpiresAt: null,
   aiCreditsRemaining: 0,
   aiCreditsMonthly: 0,
+  pdfExportsMax: null,
+  pdfExportsUsed: 0,
+  pdfExportsRemaining: null,
+  accountCreatedAt: null,
   features: [],
 };
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+function numeroOuNulo(valor: unknown): number | null {
+  if (valor === null || valor === undefined) return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+}
+
+function calcularTrialDaysRemaining(isTrial: boolean, trialEndsAt: string | null): number | null {
+  if (!isTrial || !trialEndsAt) return null;
+  const fim = new Date(trialEndsAt).getTime();
+  if (!Number.isFinite(fim)) return null;
+  return Math.max(0, Math.ceil((fim - Date.now()) / DIA_MS));
+}
+
+function calcularDentroDe48h(accountCreatedAt: string | null): boolean {
+  if (!accountCreatedAt) return false;
+  const criado = new Date(accountCreatedAt).getTime();
+  if (!Number.isFinite(criado)) return false;
+  return Date.now() - criado < 2 * DIA_MS;
+}
 
 const EntitlementsCtx = createContext<EntitlementsContext>({
   ...DEFAULT_DATA,
   loading: true,
+  planState: null,
+  trialDaysRemaining: null,
+  isWithin48hWelcome: false,
   hasFeature: () => false,
   canAddAluno: () => false,
   refreshEntitlements: async () => {},
@@ -195,22 +297,30 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       }
 
       const row = rpcData;
+      const planTier = ["trial", "free", "pro", "elite"].includes(row.plan_state)
+        ? (row.plan_state as PlanTier)
+        : null;
       setData({
         role,
         planCode: row.plan_code ?? null,
         planName: row.plan_name ?? null,
+        planTier,
         isTrial: Boolean(row.is_trial),
         trialEndsAt: row.trial_ends_at ?? null,
         isRealAdmin: Boolean(row.is_real_admin),
         unlockedByPersonalElite: Boolean(row.unlocked_by_personal_elite),
         alunosAtivos: Number(row.alunos_ativos ?? 0),
-        maxAlunos: Number(row.max_alunos ?? 0),
+        maxAlunos: numeroOuNulo(row.max_alunos),
         leadsMes: Number(row.leads_mes ?? 0),
         maxLeadsMes: Number(row.max_leads_mes ?? 0),
         boostAtivo: Boolean(row.boost_ativo),
         boostExpiresAt: row.boost_expires_at ?? null,
         aiCreditsRemaining: Number(row.ai_credits_remaining ?? 0),
         aiCreditsMonthly: Number(row.ai_credits_monthly ?? 0),
+        pdfExportsMax: numeroOuNulo(row.pdf_exports_max),
+        pdfExportsUsed: Number(row.pdf_exports_used ?? 0),
+        pdfExportsRemaining: numeroOuNulo(row.pdf_exports_remaining),
+        accountCreatedAt: row.account_created_at ?? user.created_at ?? null,
         features: Array.isArray(row.features) ? row.features : [],
       });
     } catch (err) {
@@ -248,42 +358,81 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
     const matrix = PLAN_MATRIX[simulatedPlan];
     if (!matrix) return data;
 
+    const trialEndsAt = matrix.isTrial ? new Date(Date.now() + 14 * DIA_MS).toISOString() : null;
+
     return {
       ...data,
-      planCode: simulatedPlan,
+      planCode: matrix.planCode,
       planName: matrix.planName,
+      planTier: matrix.planTier,
+      isTrial: matrix.isTrial,
+      trialEndsAt,
       maxAlunos: matrix.maxAlunos,
       maxLeadsMes: matrix.maxLeadsMes,
-      aiCreditsRemaining: matrix.aiCreditsRemaining,
+      aiCreditsRemaining: matrix.aiCreditsMonthly,
       aiCreditsMonthly: matrix.aiCreditsMonthly,
+      pdfExportsMax: matrix.pdfExportsMax,
+      pdfExportsUsed: 0,
+      pdfExportsRemaining: matrix.pdfExportsMax,
       features: matrix.features,
     };
   }, [data, simulatedPlan]);
 
+  const adminLivre = effective.isRealAdmin && !simulatedPlan;
+
+  const planState = useMemo<PlanState | null>(() => {
+    if (data.isRealAdmin) return simulatedPlan ? "simulacao_admin" : "admin_livre";
+    return effective.planTier;
+  }, [data.isRealAdmin, simulatedPlan, effective.planTier]);
+
+  const trialDaysRemaining = useMemo(
+    () => calcularTrialDaysRemaining(effective.isTrial, effective.trialEndsAt),
+    [effective.isTrial, effective.trialEndsAt]
+  );
+
+  const isWithin48hWelcome = useMemo(
+    () => calcularDentroDe48h(effective.accountCreatedAt),
+    [effective.accountCreatedAt]
+  );
+
   const hasFeature = useCallback(
     (key: FeatureKey): boolean => {
-      if (effective.isRealAdmin && !simulatedPlan) return true;
+      if (adminLivre) return true;
       return effective.features.includes(key);
     },
-    [effective, simulatedPlan]
+    [effective, adminLivre]
   );
 
   const canAddAluno = useCallback((): boolean => {
-    if (effective.isRealAdmin && !simulatedPlan) return true;
+    if (adminLivre) return true;
+    if (effective.maxAlunos === null) return true; // ilimitado
     return effective.alunosAtivos < effective.maxAlunos;
-  }, [effective, simulatedPlan]);
+  }, [effective, adminLivre]);
 
   const value = useMemo<EntitlementsContext>(
     () => ({
       ...effective,
       loading,
+      planState,
+      trialDaysRemaining,
+      isWithin48hWelcome,
       hasFeature,
       canAddAluno,
       refreshEntitlements: fetchEntitlements,
       simulatedPlan,
       setSimulatedPlan,
     }),
-    [effective, loading, hasFeature, canAddAluno, fetchEntitlements, simulatedPlan]
+    [
+      effective,
+      loading,
+      planState,
+      trialDaysRemaining,
+      isWithin48hWelcome,
+      hasFeature,
+      canAddAluno,
+      fetchEntitlements,
+      simulatedPlan,
+    ]
   );
 
   return <EntitlementsCtx.Provider value={value}>{children}</EntitlementsCtx.Provider>;

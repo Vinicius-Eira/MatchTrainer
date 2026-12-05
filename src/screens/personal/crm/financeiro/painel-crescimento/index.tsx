@@ -11,6 +11,8 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
 import { Marca } from "./marca";
@@ -27,8 +29,19 @@ const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
 ];
 
 export function PainelCrescimento({ navigation }: any) {
+  const { hasFeature } = useEntitlements();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
   const [estrategistaVisivel, setEstrategistaVisivel] = React.useState(false);
+  const [upgradeModal, setUpgradeModal] = useState<{
+    visible: boolean;
+    tier: UpgradeTier;
+    title: string;
+    description: string;
+    origin: string;
+  }>({ visible: false, tier: "elite", title: "", description: "", origin: "matchbusiness" });
+
+  const podeEstudio = hasFeature("estudio_cards");
+  const podeEstrategista = hasFeature("estrategista_ia");
 
   const {
     abaAtiva,
@@ -57,10 +70,35 @@ export function PainelCrescimento({ navigation }: any) {
     metricas,
   } = usePainelCrescimento(navigation);
 
-  const handleAbrirEstudio = () => setEstudioVisivel(true);
+  const handleAbrirEstudio = () => {
+    if (!podeEstudio) {
+      setUpgradeModal({
+        visible: true,
+        tier: "elite",
+        title: "Estúdio de Autoridade",
+        description:
+          "Crie cards profissionais da sua marca, depoimentos 5 estrelas e marcos de resultados prontos para Stories e WhatsApp no plano Personal Elite (R$ 79,90/mês).",
+        origin: "matchbusiness_estudio",
+      });
+      return;
+    }
+    setEstudioVisivel(true);
+  };
 
-
-  const handleAbrirEstrategistaIA = () => setEstrategistaVisivel(true);
+  const handleAbrirEstrategistaIA = () => {
+    if (!podeEstrategista) {
+      setUpgradeModal({
+        visible: true,
+        tier: "elite",
+        title: "Estrategista MatchBusiness IA",
+        description:
+          "Receba planos semanais de crescimento, metas e scripts prontos de vendas com IA no plano Personal Elite (R$ 79,90/mês).",
+        origin: "matchbusiness_estrategista",
+      });
+      return;
+    }
+    setEstrategistaVisivel(true);
+  };
 
   if (loading) {
     return (
@@ -144,6 +182,7 @@ export function PainelCrescimento({ navigation }: any) {
             onCompartilharIndicacao={handleCompartilharIndicacao}
             onCopiarIndicacao={handleCopiarIndicacao}
             onAbrirEstudio={handleAbrirEstudio}
+            estudioBloqueado={!podeEstudio}
             navigation={navigation}
           />
         )}
@@ -153,6 +192,7 @@ export function PainelCrescimento({ navigation }: any) {
             kpis={kpis}
             onAbrirInfo={abrirInfo}
             onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
+            estrategistaBloqueado={!podeEstrategista}
             navigation={navigation}
           />
         )}
@@ -178,6 +218,15 @@ export function PainelCrescimento({ navigation }: any) {
       <ModalEstrategistaIA
         visible={estrategistaVisivel}
         onClose={() => setEstrategistaVisivel(false)}
+      />
+
+      <UpgradeModal
+        visible={upgradeModal.visible}
+        tier={upgradeModal.tier}
+        title={upgradeModal.title}
+        description={upgradeModal.description}
+        origin={upgradeModal.origin}
+        onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
       />
     </View>
   );

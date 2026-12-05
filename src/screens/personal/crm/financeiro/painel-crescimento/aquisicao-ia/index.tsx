@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -9,10 +10,17 @@ interface AbaAquisicaoIAProps {
   kpis: BusinessKPIs | null;
   onAbrirInfo: (titulo: string, texto: string, dica: string) => void;
   onAbrirEstrategistaIA: () => void;
+  estrategistaBloqueado?: boolean;
   navigation: any;
 }
 
-export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navigation }: AbaAquisicaoIAProps) {
+export function AbaAquisicaoIA({
+  kpis,
+  onAbrirInfo,
+  onAbrirEstrategistaIA,
+  estrategistaBloqueado = false,
+  navigation,
+}: AbaAquisicaoIAProps) {
   const funil = kpis?.funil;
   const totalLeads = Number(funil?.leads || 0);
   const totalContatos = Number(funil?.em_contato || 0);
@@ -68,6 +76,7 @@ export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navig
         <View style={styles.aiHeaderRow}>
           <Ionicons name="sparkles" size={15} color="#FF6B00" />
           <Text style={styles.aiTitle}>ESTRATEGISTA MATCHBUSINESS IA</Text>
+          {estrategistaBloqueado ? <ProBadge tier="elite" /> : null}
         </View>
         <Text style={styles.aiHeadline}>Plano de Ação & Scripts de Venda</Text>
         <Text style={styles.aiText}>

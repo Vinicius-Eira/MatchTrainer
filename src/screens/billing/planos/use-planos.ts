@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useEntitlements } from "../../../contexts/entitlements-context";
+import { useEntitlementsView } from "../../../components/planos/entitlements-view";
 import {
   comprarBoost7Dias,
   comprarPlano,
@@ -11,20 +11,17 @@ import { PLANOS_ALUNO, PLANOS_PERSONAL } from "./constants";
 type FeedbackVariant = "info" | "success" | "warning";
 
 export function usePlanos(navigation: any, focoInicial: string) {
-  const ent = useEntitlements();
+  const ent = useEntitlementsView();
   const isPersonal = ent.role === "personal";
   const planos = isPersonal ? PLANOS_PERSONAL : PLANOS_ALUNO;
 
+  const [assinouNestaSessao, setAssinouNestaSessao] = useState(false);
   const [feedbackVisible, setFeedbackVisible] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
   const [feedbackTitle, setFeedbackTitle] = useState("");
   const [feedbackVariant, setFeedbackVariant] = useState<FeedbackVariant>("info");
 
-  const diasTrialRestantes = useMemo(() => {
-    if (!ent.isTrial || !ent.trialEndsAt) return 0;
-    const diff = new Date(ent.trialEndsAt).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  }, [ent.isTrial, ent.trialEndsAt]);
+  const diasTrialRestantes = ent.trialDaysSafe;
 
   const boostExpiresFormatted = useMemo(() => {
     if (!ent.boostExpiresAt) return "";
@@ -42,6 +39,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
   const handleComprarPlano = async (code: PlanCode) => {
     const result = await comprarPlano(code);
     if (result.ok) {
+      setAssinouNestaSessao(true);
       await ent.refreshEntitlements();
       showFeedback("success", "Assinatura Ativada", result.mensagem || "Seu plano foi atualizado!");
       return;
@@ -109,6 +107,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
     ent,
     isPersonal,
     planos,
+    assinouNestaSessao,
     feedbackVisible,
     feedbackMsg,
     feedbackTitle,

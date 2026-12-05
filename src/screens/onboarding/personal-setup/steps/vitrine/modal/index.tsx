@@ -222,7 +222,9 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
 
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Text style={vStyles.pubNomeText}>{state.nome || "Seu Nome Profissional"}</Text>
-              <MaterialCommunityIcons name="check-decagram" size={19} color="#00E676" />
+              {state.crefStatus === "aprovado" || state.crefVerificado === true ? (
+                <MaterialCommunityIcons name="check-decagram" size={19} color="#00E676" />
+              ) : null}
             </View>
 
             <Text style={vStyles.pubHeadlineText}>
@@ -234,10 +236,24 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
                 <Octicons name="location" size={12} color={accent} />
                 <Text style={vStyles.previewMetaText}>{localizacao}</Text>
               </View>
-              {state.cref ? (
+              {state.cref?.trim() ? (
                 <View style={vStyles.previewMetaItem}>
-                  <MaterialCommunityIcons name="shield-check-outline" size={13} color={accent} />
-                  <Text style={vStyles.previewMetaText}>CREF {state.cref}</Text>
+                  <MaterialCommunityIcons
+                    name={
+                      state.crefStatus === "aprovado" || state.crefVerificado === true
+                        ? "shield-check"
+                        : "card-account-details-outline"
+                    }
+                    size={13}
+                    color={
+                      state.crefStatus === "aprovado" || state.crefVerificado === true ? "#00E676" : accent
+                    }
+                  />
+                  <Text style={vStyles.previewMetaText}>
+                    {state.crefStatus === "aprovado" || state.crefVerificado === true
+                      ? `CREF verificado • ${state.cref}`
+                      : `CREF informado • ${state.cref}`}
+                  </Text>
                 </View>
               ) : null}
             </View>

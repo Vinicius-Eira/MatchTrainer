@@ -33,6 +33,7 @@ export function usePersonalSetup(navigation: any) {
     mensagem: "",
   });
   const [modalSalvoVisivel, setModalSalvoVisivel] = useState(false);
+  const [modalBoasVindasTrialVisivel, setModalBoasVindasTrialVisivel] = useState(false);
   const [savedUserId, setSavedUserId] = useState<string | null>(null);
 
   const mostrarFeedback = (
@@ -581,7 +582,11 @@ export function usePersonalSetup(navigation: any) {
       await vitrine.sincronizarPublicacoesNoBanco(user.id);
 
       setSavedUserId(user.id);
-      setModalSalvoVisivel(true);
+      if (isEditing) {
+        setModalSalvoVisivel(true);
+      } else {
+        setModalBoasVindasTrialVisivel(true);
+      }
     } catch (err: any) {
       mostrarFeedback(
         "error",
@@ -596,8 +601,20 @@ export function usePersonalSetup(navigation: any) {
 
   const irParaPainelPosSalvar = () => {
     setModalSalvoVisivel(false);
+    setModalBoasVindasTrialVisivel(false);
     if (isEditing) navigation.goBack();
     else navigation.replace("PersonalDashboard");
+  };
+
+  const irParaPlanosPosSalvar = () => {
+    setModalBoasVindasTrialVisivel(false);
+    navigation.reset({
+      index: 1,
+      routes: [
+        { name: "PersonalDashboard" },
+        { name: "PlanosScreen", params: { foco: "planos", origem: "boas_vindas_trial" } },
+      ],
+    });
   };
 
   const verVitrinePosSalvar = () => {
@@ -619,6 +636,7 @@ export function usePersonalSetup(navigation: any) {
       inputFocado,
       feedbackModal,
       modalSalvoVisivel,
+      modalBoasVindasTrialVisivel,
       nome,
       fotoUri,
       cref: crefHook.cref,
@@ -678,6 +696,7 @@ export function usePersonalSetup(navigation: any) {
       fecharFeedback,
       setModalSalvoVisivel,
       irParaPainelPosSalvar,
+      irParaPlanosPosSalvar,
       verVitrinePosSalvar,
       setNome,
       setCref: crefHook.setCref,

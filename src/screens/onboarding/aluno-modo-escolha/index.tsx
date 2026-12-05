@@ -11,6 +11,8 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { AlunoAutonomoPaywallModal } from "../../../components/planos/aluno-autonomo-paywall-modal";
+import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { hasPreferenciasMatchAluno } from "../aluno-setup/aluno-onboarding-routing";
 import { supabase } from "../../../services/supabase";
@@ -20,10 +22,18 @@ const STATUSBAR_HEIGHT = Platform.OS === "android" ? RNStatusBar.currentHeight :
 
 export function AlunoModoEscolha({ navigation }: any) {
   const [salvando, setSalvando] = useState(false);
+  const [paywallAutonomoVisivel, setPaywallAutonomoVisivel] = useState(false);
+  const [downsellAlunoVisivel, setDownsellAlunoVisivel] = useState(false);
   const [erroModal, setErroModal] = useState<{ visible: boolean; message: string }>({
     visible: false,
     message: "",
   });
+
+  const entrarDashboardAutonomo = () => {
+    setPaywallAutonomoVisivel(false);
+    setDownsellAlunoVisivel(false);
+    navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+  };
 
   const escolherModo = async (modo: "match" | "autonomo") => {
     setSalvando(true);
@@ -45,7 +55,7 @@ export function AlunoModoEscolha({ navigation }: any) {
       if (updateErr) throw updateErr;
 
       if (modo === "autonomo") {
-        navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+        setPaywallAutonomoVisivel(true);
         return;
       }
 
@@ -137,6 +147,22 @@ export function AlunoModoEscolha({ navigation }: any) {
         title="Ops!"
         message={erroModal.message}
         onConfirm={() => setErroModal({ visible: false, message: "" })}
+      />
+
+      <AlunoAutonomoPaywallModal
+        visible={paywallAutonomoVisivel}
+        onContinueFree={() => {
+          setPaywallAutonomoVisivel(false);
+          setTimeout(() => setDownsellAlunoVisivel(true), 180);
+        }}
+        onSubscribed={entrarDashboardAutonomo}
+      />
+
+      <DownsellOfferModal
+        visible={downsellAlunoVisivel}
+        audience="aluno"
+        onDismiss={entrarDashboardAutonomo}
+        onSuccess={entrarDashboardAutonomo}
       />
     </View>
   );

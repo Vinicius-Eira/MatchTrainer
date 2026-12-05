@@ -4,6 +4,11 @@ import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { useOnboarding } from "../../../../../hooks/use-onboarding";
+import {
+  consumirCotaExportacaoPdf,
+  MENSAGEM_BLOQUEIO_PDF,
+  type MotivoBloqueioPdf,
+} from "../../../../../services/pdf/exportar-pdf-guard";
 import { supabase } from "../../../../../services/supabase";
 import { MESES_NOME, PdfPreset, StatusFiltro } from "./constants";
 import {
@@ -39,10 +44,16 @@ export interface ConfirmModalState {
 }
 
 export function useRecebimentos(navigation: any) {
-  const { hasFeature } = useEntitlements();
+  const { hasFeature, pdfExportsRemaining, refreshEntitlements } = useEntitlements();
   const { completarMissao } = useOnboarding();
   const hoje = new Date();
   const exportandoPdfLock = useRef(false);
+
+  const [pdfUpgradeModal, setPdfUpgradeModal] = useState<{ visible: boolean; message: string }>({
+    visible: false,
+    message: "",
+  });
+  const fecharPdfUpgradeModal = () => setPdfUpgradeModal({ visible: false, message: "" });
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -282,8 +293,17 @@ export function useRecebimentos(navigation: any) {
   };
 
   const abrirModalPdf = () => {
-    if (!hasFeature("recebimento_pdf")) {
-      mostrarFeedback("warning", "Recurso Pro", "O extrato em PDF está disponível a partir do plano Pro. Acompanhe seus planos e faça upgrade.", "PRO");
+    const semCotaPdf =
+      !hasFeature("recebimento_pdf") &&
+      typeof pdfExportsRemaining === "number" &&
+      pdfExportsRemaining <= 0;
+
+    if (semCotaPdf) {
+      setPdfUpgradeModal({
+        visible: true,
+        message:
+          "Você atingiu o limite de exportações de PDF do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para exportar extratos ilimitados.",
+      });
       return;
     }
     setPdfPreset("mes_atual");
@@ -383,6 +403,31 @@ export function useRecebimentos(navigation: any) {
           "Não encontramos faturas com vencimento ou pagamento no período escolhido.",
           "EXTRATO VAZIO"
         );
+        return;
+      }
+
+      setEtapaPdfTexto("Validando cota de exportação...");
+      const cotaPdf = await consumirCotaExportacaoPdf("financeiro");
+      refreshEntitlements().catch(() => {});
+
+      if (!cotaPdf.allowed) {
+        setGerandoPdf(false);
+        setEtapaPdfTexto("");
+        const motivo = cotaPdf.reason as MotivoBloqueioPdf | undefined;
+        if (motivo === "LIMITE_PDF_MENSAL" || motivo === "LIMITE_PDF_TRIAL") {
+          setPdfUpgradeModal({
+            visible: true,
+            message: MENSAGEM_BLOQUEIO_PDF[motivo],
+          });
+        } else {
+          mostrarFeedback(
+            "error",
+            "Exportação Indisponível",
+            (motivo && MENSAGEM_BLOQUEIO_PDF[motivo]) ||
+              "Não foi possível validar sua cota de exportação agora.",
+            "FALHA NO PDF"
+          );
+        }
         return;
       }
 
@@ -706,6 +751,8 @@ export function useRecebimentos(navigation: any) {
     fecharFeedback,
     fecharConfirm,
     executarConfirm,
+    pdfUpgradeModal,
+    fecharPdfUpgradeModal,
     onRefresh,
     textoHeaderData,
   };
