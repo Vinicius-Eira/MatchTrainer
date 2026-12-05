@@ -1,7 +1,19 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import type { FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
+import { encerrarParceria } from "../../../../../services/contrato/encerrar-parceria";
 import { supabase } from "../../../../../services/supabase";
 import { theme } from "../../../../../theme/theme";
+
+export interface VisaoAlunoFeedbackState {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  kicker?: string;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  onConfirmAction?: () => Promise<void> | void;
+}
 
 const NIVEIS_MAP: Record<string, string> = {
   Iniciante: "Iniciante Total",
@@ -67,6 +79,20 @@ export function useVisaoAluno(route: any, navigation: any) {
   const [alertaTreino, setAlertaTreino] = useState<string | null>(null);
 
   const [dadosBio, setDadosBio] = useState<any>(null);
+  const [feedbackModal, setFeedbackModal] = useState<VisaoAlunoFeedbackState>({
+    visible: false,
+    variant: "info",
+    title: "",
+    message: "",
+  });
+
+  const fecharFeedback = () => {
+    setFeedbackModal((prev) => ({ ...prev, visible: false, onConfirmAction: undefined }));
+  };
+
+  const abrirFeedback = (cfg: Omit<VisaoAlunoFeedbackState, "visible">) => {
+    setFeedbackModal({ ...cfg, visible: true });
+  };
 
   let prefs: any = {};
   try {
@@ -467,45 +493,45 @@ export function useVisaoAluno(route: any, navigation: any) {
   const atualizarStatusBasico = async (novoStatus: string) => {
     setLoading(true);
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      await supabase.from("conexoes").update({ status: novoStatus }).eq("id", conexaoId);
-      setStatus(novoStatus);
-
       if (novoStatus === "inativo") {
-        const { data: planosAbertos } = await supabase
-          .from("planos")
-          .select("id")
-          .eq("conexao_id", conexaoId)
-          .neq("status", "cancelado");
-
-        const idsPlanos = (planosAbertos || []).map((p) => p.id);
-
-        if (idsPlanos.length > 0) {
-          await supabase.from("planos").update({ status: "cancelado" }).in("id", idsPlanos);
-          await supabase
-            .from("mensalidades")
-            .update({ status: "cancelada" })
-            .in("plano_id", idsPlanos)
-            .neq("status", "pago");
-
-          await supabase.from("historico_financeiro_logs").insert([
-            {
-              personal_id: session?.user.id,
-              aluno_id: aluno.id,
-              referencia_id: idsPlanos[0],
-              tipo_evento: "CONTRATO_CANCELADO",
-              descricao: "Contrato encerrado e parceria movida para inativos.",
-              metadados: { acao: "cancelamento" },
-            },
-          ]);
+        const res = await encerrarParceria(conexaoId);
+        if (!res.ok) {
+          abrirFeedback({
+            variant: "danger",
+            kicker: "ERRO",
+            title: "Não foi possível encerrar",
+            message: res.error,
+            confirmText: "Entendi",
+          });
+          return;
         }
-        Alert.alert("Ciclo Encerrado", "O aluno foi movido para inativos.");
-        navigation.goBack();
+
+        setStatus("inativo");
+        abrirFeedback({
+          variant: "success",
+          kicker: "CICLO ENCERRADO",
+          title: "Parceria encerrada",
+          message: "O aluno foi movido para o arquivo de inativos e as cobranças futuras foram canceladas.",
+          confirmText: "Concluir",
+          onConfirmAction: () => {
+            fecharFeedback();
+            navigation.goBack();
+          },
+        });
+        return;
       }
-    } catch {
-      Alert.alert("Erro", "Falha ao processar.");
+
+      const { error } = await supabase.from("conexoes").update({ status: novoStatus }).eq("id", conexaoId);
+      if (error) throw error;
+      setStatus(novoStatus);
+    } catch (err: any) {
+      abrirFeedback({
+        variant: "danger",
+        kicker: "ERRO",
+        title: "Falha ao processar",
+        message: err?.message || "Não foi possível atualizar o status agora.",
+        confirmText: "Entendi",
+      });
     } finally {
       setLoading(false);
     }
@@ -516,11 +542,32 @@ export function useVisaoAluno(route: any, navigation: any) {
     const diffDays = Math.floor(Math.abs(new Date().getTime() - dataInicio.getTime()) / (1000 * 60 * 60 * 24));
     let msg =
       "Tem certeza que deseja encerrar o contrato e pausar as cobranças?\n\nO aluno irá para o seu arquivo de inativos.";
-    if (diffDays <= 7) msg = "Este contrato foi iniciado há menos de 7 dias.\nDeseja encerrar?";
-    Alert.alert("Encerrar Parceria", msg, [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Sim, Encerrar", style: "destructive", onPress: () => atualizarStatusBasico("inativo") },
-    ]);
+    if (planoAtivo?.status === "congelado") {
+      msg =
+        "Este plano está congelado no momento. Encerrar a parceria cancelará o congelamento e moverá o aluno para inativos. Deseja continuar?";
+    } else if (diffDays <= 7) {
+      msg = "Este contrato foi iniciado há menos de 7 dias.\nDeseja realmente encerrar a parceria?";
+    }
+
+    abrirFeedback({
+      variant: "danger",
+      kicker: "ENCERRAR PARCERIA",
+      title: "Encerrar Parceria?",
+      message: msg,
+      confirmText: "Sim, Encerrar",
+      cancelText: "Cancelar",
+      onConfirmAction: async () => {
+        await atualizarStatusBasico("inativo");
+      },
+    });
+  };
+
+  const handleConfirmarFeedback = async () => {
+    if (feedbackModal.onConfirmAction) {
+      await feedbackModal.onConfirmAction();
+      return;
+    }
+    fecharFeedback();
   };
 
   const abrirChat = () =>
@@ -564,10 +611,25 @@ export function useVisaoAluno(route: any, navigation: any) {
   };
 
   const mostrarAjudaAdesao = () => {
-    Alert.alert(
-      "O que é isso?",
-      "Esta barra compara quantas vezes o aluno completou cada ficha.\n\nSe ele faz muito o 'Treino A' e pouco o 'Treino C', a barra do Treino C ficará menor e vermelha, indicando que ele pode estar pulando esse treino."
-    );
+    abrirFeedback({
+      variant: "info",
+      kicker: "ADESÃO DE TREINOS",
+      title: "O que é isso?",
+      message:
+        "Esta barra compara quantas vezes o aluno completou cada ficha.\n\nSe ele faz muito o 'Treino A' e pouco o 'Treino C', a barra do Treino C ficará menor e vermelha, indicando que ele pode estar pulando esse treino.",
+      confirmText: "Entendi",
+    });
+  };
+
+  const mostrarAguardandoAssinatura = () => {
+    abrirFeedback({
+      variant: "info",
+      kicker: "PROPOSTA ENVIADA",
+      title: "Aguardando Assinatura",
+      message:
+        "A proposta já foi enviada. Converse com o aluno pelo chat para tirar dúvidas e ajudar no fechamento.",
+      confirmText: "Entendi",
+    });
   };
 
   const fotoUrlRaw = aluno?.foto_url;
@@ -625,6 +687,10 @@ export function useVisaoAluno(route: any, navigation: any) {
     dadosBio,
     calcularIdade,
     mostrarAjudaAdesao,
+    mostrarAguardandoAssinatura,
+    feedbackModal,
+    fecharFeedback,
+    handleConfirmarFeedback,
     orcamentoAluno,
   };
 }

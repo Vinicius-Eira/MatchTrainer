@@ -12,6 +12,11 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import {
+  AlunoOnboardingSnapshot,
+  hasDadosBasicosAluno,
+  hasPreferenciasMatchAluno,
+} from "../../onboarding/aluno-setup/aluno-onboarding-routing";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import { supabase } from "../../../services/supabase";
 import { useEntitlements } from "../../../contexts/entitlements-context";
@@ -36,6 +41,7 @@ export function PerfilAluno({ navigation }: any) {
   const [nomeAluno, setNomeAluno] = useState("");
   const [temPersonal, setTemPersonal] = useState(false);
   const [modoUso, setModoUso] = useState<string>("indefinido");
+  const [dadosOnboarding, setDadosOnboarding] = useState<AlunoOnboardingSnapshot | null>(null);
 
   const [modalPrivacidadeVisivel, setModalPrivacidadeVisivel] = useState(false);
   const [carregandoPrivacidade, setCarregandoPrivacidade] = useState(false);
@@ -53,9 +59,14 @@ export function PerfilAluno({ navigation }: any) {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const [resUser, resConexao] = await Promise.all([
-        supabase.from("usuarios").select("nome, foto_url, preferencias, modo_uso").eq("id", user.id).single(),
+        supabase
+          .from("usuarios")
+          .select("nome, cidade, telefone, foto_url, preferencias, modo_uso, setup_completo")
+          .eq("id", user.id)
+          .single(),
         supabase.from("conexoes").select("id").eq("usuario_id", user.id).eq("status", "aluno_ativo").maybeSingle(),
       ]);
+      if (resUser.data) setDadosOnboarding(resUser.data);
       if (resUser.data?.foto_url) setFotoUri(resUser.data.foto_url);
       if (resUser.data?.nome) setNomeAluno(resUser.data.nome);
       if (resUser.data?.modo_uso) setModoUso(resUser.data.modo_uso);
@@ -123,10 +134,15 @@ export function PerfilAluno({ navigation }: any) {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      await supabase.from("usuarios").update({ modo_uso: novoModo }).eq("id", user.id);
+      const { error } = await supabase.from("usuarios").update({ modo_uso: novoModo }).eq("id", user.id);
+      if (error) throw error;
       setModoUso(novoModo);
       if (novoModo === "autonomo") {
         navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+      } else if (!hasDadosBasicosAluno(dadosOnboarding)) {
+        navigation.reset({ index: 0, routes: [{ name: "AlunoSetup", params: { etapa: "basico" } }] });
+      } else if (!hasPreferenciasMatchAluno(dadosOnboarding)) {
+        navigation.reset({ index: 0, routes: [{ name: "AlunoSetup", params: { etapa: "match" } }] });
       } else {
         navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
       }
@@ -153,15 +169,19 @@ export function PerfilAluno({ navigation }: any) {
       bg: "rgba(255, 107, 0, 0.14)",
       border: "rgba(255, 107, 0, 0.35)",
     },
-    {
-      icon: (modoUso === "autonomo" ? "people-outline" : "barbell-outline") as any,
-      label: modoUso === "autonomo" ? "Buscar Personal" : "Treinar Sozinho",
-      sub: modoUso === "autonomo" ? "Encontre um treinador com Match Inteligente" : "Treine por conta própria, sem vínculo",
-      onPress: alternarModo,
-      color: modoUso === "autonomo" ? "#FF6B00" : "#00E676",
-      bg: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.14)" : "rgba(0, 230, 118, 0.14)",
-      border: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.35)" : "rgba(0, 230, 118, 0.35)",
-    },
+    ...(!temPersonal
+      ? [
+          {
+            icon: (modoUso === "autonomo" ? "people-outline" : "barbell-outline") as any,
+            label: modoUso === "autonomo" ? "Buscar Personal" : "Treinar Sozinho",
+            sub: modoUso === "autonomo" ? "Encontre um treinador com Match Inteligente" : "Treine por conta própria, sem vínculo",
+            onPress: alternarModo,
+            color: modoUso === "autonomo" ? "#FF6B00" : "#00E676",
+            bg: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.14)" : "rgba(0, 230, 118, 0.14)",
+            border: modoUso === "autonomo" ? "rgba(255, 107, 0, 0.35)" : "rgba(0, 230, 118, 0.35)",
+          },
+        ]
+      : []),
     {
       icon: "card-outline" as const,
       label: "Planos",

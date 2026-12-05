@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
 import { abrirDocumentoContrato } from "../../../../../services/contrato/contrato-documentos";
+import { limparInteresseFuturoMatch } from "../../../../../services/match/interesse-match";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -138,6 +139,8 @@ export function usePropostaAluno(route: any, navigation: any) {
       });
 
       if (error) throw error;
+
+      await limparInteresseFuturoMatch("match").catch(() => {});
 
       setProposta((prev: any) => (prev ? { ...prev, status: "ativo" } : prev));
       setModalSucessoVisivel(true);

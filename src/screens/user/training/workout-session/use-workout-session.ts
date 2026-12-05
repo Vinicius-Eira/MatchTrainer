@@ -9,6 +9,7 @@ import {
 } from "../../../../domain/training-engine/volume-engine";
 import { HistoricoExercicioAnalise, SessaoTreinoRecord } from "../../../../domain/training-engine/types";
 import { supabase } from "../../../../services/supabase";
+import { listarExecucoesDoAluno, resolverEscopoAluno } from "../../../../services/treino/aluno-treinos-service";
 
 const formatarCargaInput = (val?: number | string | null): string => {
   if (val === null || val === undefined || val === "") return "";
@@ -105,15 +106,12 @@ export function useWorkoutSession(navigation: any, route: any) {
       globalExerciseIds.length > 0
         ? supabase.from("global_exercises").select("*").in("id", globalExerciseIds)
         : Promise.resolve({ data: [] }),
-      cid
-        ? supabase
-            .from("treinos_execucoes")
-            .select(
-              "id, conexao_id, treino_id, data_inicio, criado_em, volume_total_kg, tempo_total_segundos, esforco_rpe, sentiu_dor, origem, dados_execucao"
-            )
-            .eq("conexao_id", cid)
-            .order("data_inicio", { ascending: false })
-            .limit(25)
+      user?.id
+        ? listarExecucoesDoAluno(resolverEscopoAluno(user.id, cid), {
+            select:
+              "id, conexao_id, treino_id, data_inicio, criado_em, volume_total_kg, tempo_total_segundos, esforco_rpe, sentiu_dor, origem, dados_execucao",
+            limit: 25,
+          })
         : Promise.resolve({ data: [] }),
     ]);
 

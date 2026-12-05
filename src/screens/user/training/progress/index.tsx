@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
 import { MeuCorpoAluno } from "./body";
@@ -125,28 +126,30 @@ export function Progress({ route, navigation }: any) {
         </View>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, { paddingTop: 6 }]}>
-          <View style={styles.coachCardWrapper}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.absoluteFill} />
-            <View style={styles.coachHeader}>
-              <View style={styles.coachTitleRow}>
-                <View style={styles.coachIconBadge}>
-                  <Ionicons name="chatbubble-ellipses" size={15} color="#FF6B00" />
+          {v.conexaoIdReal ? (
+            <View style={styles.coachCardWrapper}>
+              <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.absoluteFill} />
+              <View style={styles.coachHeader}>
+                <View style={styles.coachTitleRow}>
+                  <View style={styles.coachIconBadge}>
+                    <Ionicons name="chatbubble-ellipses" size={15} color="#FF6B00" />
+                  </View>
+                  <View>
+                    <Text style={styles.coachTitle}>Feedback do Treinador</Text>
+                    <Text style={styles.coachSubTitle}>Orientação sobre o seu acompanhamento</Text>
+                  </View>
                 </View>
-                <View>
-                  <Text style={styles.coachTitle}>Feedback do Treinador</Text>
-                  <Text style={styles.coachSubTitle}>Orientação sobre o seu acompanhamento</Text>
+                <View style={styles.coachDateBadge}>
+                  <Text style={styles.coachDate}>{v.mensagemPersonal.data}</Text>
                 </View>
               </View>
-              <View style={styles.coachDateBadge}>
-                <Text style={styles.coachDate}>{v.mensagemPersonal.data}</Text>
+              <View style={styles.coachQuoteBox}>
+                <Text style={[styles.coachMessage, !v.mensagemPersonal.temRecado && { color: "#71717A", fontStyle: "italic" }]}>
+                  {v.mensagemPersonal.texto}
+                </Text>
               </View>
             </View>
-            <View style={styles.coachQuoteBox}>
-              <Text style={[styles.coachMessage, !v.mensagemPersonal.temRecado && { color: "#71717A", fontStyle: "italic" }]}>
-                {v.mensagemPersonal.texto}
-              </Text>
-            </View>
-          </View>
+          ) : null}
 
           {v.abaAtiva === "evolucao" && (
             <>
@@ -439,6 +442,7 @@ export function Progress({ route, navigation }: any) {
               setTipoSegmentar={v.setTipoSegmentar}
               onImportarBio={v.abrirImportarBio}
               onAbrirLaudoOriginal={v.abrirLaudoOriginal}
+              isAutonomo={!v.conexaoIdReal}
             />
           )}
 
@@ -451,6 +455,14 @@ export function Progress({ route, navigation }: any) {
           )}
         </ScrollView>
       )}
+
+      <FeedbackModal
+        visible={v.feedbackModal.visible}
+        variant={v.feedbackModal.variant}
+        title={v.feedbackModal.title}
+        message={v.feedbackModal.message}
+        onConfirm={v.fecharFeedback}
+      />
     </SafeAreaView>
   );
 }

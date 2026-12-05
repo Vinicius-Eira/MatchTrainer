@@ -89,6 +89,7 @@ export function MeuCorpoAluno({
   setTipoSegmentar,
   onImportarBio,
   onAbrirLaudoOriginal,
+  isAutonomo = false,
 }: any) {
   const temTmb = parseNumeroBr(bioAtual?.taxa_metabolica_basal) !== null;
 
@@ -118,7 +119,11 @@ export function MeuCorpoAluno({
         </View>
         <View style={{ flex: 1 }}>
           <Text style={cs.btnEnviarBioTitle}>Enviar minha Bioimpedância (IA)</Text>
-          <Text style={cs.btnEnviarBioSub}>Importe PDF ou foto do exame e compartilhe com seu personal</Text>
+          <Text style={cs.btnEnviarBioSub}>
+            {isAutonomo
+              ? "Importe PDF ou foto do exame para acompanhar sua evolução corporal"
+              : "Importe PDF ou foto do exame e compartilhe com seu personal"}
+          </Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={theme.colors.primary} />
       </TouchableOpacity>
@@ -163,7 +168,9 @@ export function MeuCorpoAluno({
           <Ionicons name="body-outline" size={28} color={theme.colors.primary} />
           <Text style={cs.emptyTitle}>Nenhuma avaliação corporal ainda</Text>
           <Text style={cs.emptySub}>
-            Você pode importar seu exame de bioimpedância acima ou aguardar a avaliação do seu personal.
+            {isAutonomo
+              ? "Importe seu exame de bioimpedância acima para iniciar seu histórico corporal."
+              : "Você pode importar seu exame de bioimpedância acima ou aguardar a avaliação do seu personal."}
           </Text>
         </View>
       )}

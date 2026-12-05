@@ -23,13 +23,24 @@ import { Match } from "./steps/match";
 import { styles } from "./styles";
 import { useClientSetup } from "./use-aluno-setup";
 
-export function AlunoSetup({ navigation }: any) {
-  const { state, actions } = useClientSetup(navigation);
+export function AlunoSetup({ navigation, route }: any) {
+  const { state, actions } = useClientSetup(navigation, route);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, [state.currentStep]);
+
+  const isEtapaBasica = state.etapaMode === "basico";
+  const isEtapaMatch = state.etapaMode === "match";
+  const visibleSteps = isEtapaBasica ? [1, 2] : isEtapaMatch ? [2, 3, 4] : [1, 2, 3, 4];
+  const minStep = isEtapaMatch ? 2 : 1;
+  const maxStep = isEtapaBasica ? 1 : 4;
+  const stepCounterLabel = isEtapaBasica
+    ? "Etapa 1 de 2"
+    : isEtapaMatch
+      ? `Passo ${state.currentStep - 1} de 3`
+      : `Passo ${state.currentStep} de 4`;
 
   if (state.loadingDados) {
     return (
@@ -66,7 +77,7 @@ export function AlunoSetup({ navigation }: any) {
 
           <View style={styles.headerStepCol}>
             <Text style={styles.stepCounterText} numberOfLines={1}>
-              Passo {state.currentStep} de 4
+              {stepCounterLabel}
             </Text>
           </View>
 
@@ -78,7 +89,7 @@ export function AlunoSetup({ navigation }: any) {
         </View>
 
         <View style={styles.stepDotsRow}>
-          {[1, 2, 3, 4].map((stepNum) => {
+          {visibleSteps.map((stepNum) => {
             const ativo = state.currentStep === stepNum;
             const concluido = state.currentStep > stepNum;
             return (
@@ -89,8 +100,8 @@ export function AlunoSetup({ navigation }: any) {
                   concluido && styles.stepDotDone,
                   ativo && styles.stepDotActive,
                 ]}
-                onPress={() => actions.irParaPasso(stepNum)}
-                disabled={!state.isEditing && stepNum > state.currentStep}
+                onPress={() => !isEtapaBasica && actions.irParaPasso(stepNum)}
+                disabled={isEtapaBasica || (!state.isEditing && stepNum > state.currentStep)}
                 activeOpacity={0.7}
               />
             );
@@ -112,7 +123,7 @@ export function AlunoSetup({ navigation }: any) {
 
       <BlurView intensity={90} tint="dark" style={styles.footerBlur}>
         <View style={styles.stepperControls}>
-          {state.currentStep > 1 ? (
+          {state.currentStep > minStep ? (
             <TouchableOpacity style={styles.btnVoltarStep} onPress={actions.passoAnterior} activeOpacity={0.7}>
               <Ionicons name="arrow-back" size={20} color="#888" />
               <Text style={styles.btnVoltarStepText}>Voltar</Text>
@@ -121,7 +132,27 @@ export function AlunoSetup({ navigation }: any) {
             <View style={{ flex: 1 }} />
           )}
 
-          {state.currentStep < 4 ? (
+          {isEtapaBasica ? (
+            <TouchableOpacity
+              style={styles.btnAvancarStep}
+              onPress={actions.handleSalvarBasico}
+              disabled={state.loading}
+              activeOpacity={0.8}
+            >
+              {state.loading ? (
+                <ActivityIndicator size="small" color={theme.colors.primary} />
+              ) : (
+                <>
+                  <LinearGradient
+                    colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Text style={styles.btnAvancarStepText}>Continuar</Text>
+                  <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 6 }} />
+                </>
+              )}
+            </TouchableOpacity>
+          ) : state.currentStep < maxStep ? (
             <TouchableOpacity style={styles.btnAvancarStep} onPress={actions.proximoPasso} activeOpacity={0.8}>
               <LinearGradient
                 colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]}

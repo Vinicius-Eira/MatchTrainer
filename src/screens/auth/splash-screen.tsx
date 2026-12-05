@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { resolverRotaAlunoPosLogin } from "../onboarding/aluno-setup/aluno-onboarding-routing";
 import { supabase } from "../../services/supabase";
 import { scale, verticalScale } from "../../utils/responsive";
 
@@ -37,7 +38,7 @@ export function SplashScreen({ navigation }: any) {
         else {
           const { data: alunoData } = await supabase
             .from("usuarios")
-            .select("setup_completo, preferencias, telefone, peso, modo_uso")
+            .select("nome, cidade, setup_completo, preferencias, telefone, peso, modo_uso")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -71,30 +72,11 @@ export function SplashScreen({ navigation }: any) {
             }
           }
 
-          const temConexaoAtiva = conexoesAtivas?.some(
-            (c) => c.status === "aluno_ativo" || c.status === "pendente"
-          );
-
-          if (!temConexaoAtiva) {
-            const modoUso = alunoData.modo_uso || "indefinido";
-
-            if (modoUso === "indefinido") {
-              navigation.replace("AlunoModoEscolha");
-              return;
-            }
-
-            if (modoUso === "autonomo") {
-              navigation.replace("AlunoDashboard", { modoAutonomo: true });
-              return;
-            }
-          }
-
-          const isSetupFinalizado = alunoData.setup_completo === true || alunoData.preferencias?.setup_completo === true;
-
-          if (isSetupFinalizado) {
-            navigation.replace("UsuarioTabs");
+          const destino = resolverRotaAlunoPosLogin(alunoData);
+          if (destino.params) {
+            navigation.replace(destino.name, destino.params);
           } else {
-            navigation.replace("AlunoSetup");
+            navigation.replace(destino.name);
           }
           return;
         }

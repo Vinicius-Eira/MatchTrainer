@@ -73,8 +73,11 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
         setIsUploading(true);
-        const uri = result.assets[0].uri;
-        const uploadResult = await ExerciseService.uploadExerciseMedia(uri, true);
+        const asset = result.assets[0];
+        const uploadResult = await ExerciseService.uploadExerciseMedia(asset.uri, true, {
+          fileSize: asset.fileSize,
+          mimeType: asset.mimeType,
+        });
 
         if (uploadResult.success && uploadResult.url) {
           handleUpdate('custom_media_url', uploadResult.url);

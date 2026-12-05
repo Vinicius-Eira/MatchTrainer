@@ -20,6 +20,7 @@ export function WorkoutList({ route, navigation }: any) {
     loading,
     refreshing,
     onRefresh,
+    isAutonomo,
     programName,
     programObjective,
     programLevel,
@@ -100,7 +101,7 @@ export function WorkoutList({ route, navigation }: any) {
           <Text style={styles.quickLogTitle}>Registrar Treino Livre</Text>
           <Text style={styles.quickLogSub} numberOfLines={2}>
             {qtdTreinosLivres > 0
-              ? `${qtdTreinosLivres} ${qtdTreinosLivres === 1 ? "treino livre registrado" : "treinos livres registrados"} • Envia ao personal`
+              ? `${qtdTreinosLivres} ${qtdTreinosLivres === 1 ? "treino livre registrado" : "treinos livres registrados"} • ${isAutonomo ? "Salvo no seu histórico" : "Envia ao personal"}`
               : "Anote cargas extras em segundos e atualize sua evolução"}
           </Text>
         </View>
@@ -231,8 +232,9 @@ export function WorkoutList({ route, navigation }: any) {
             <MaterialCommunityIcons name="clipboard-text-off-outline" size={56} color={MATCH_COLORS.textDim} />
             <Text style={styles.emptyTitle}>Sua rotina está vazia</Text>
             <Text style={styles.emptySubtitle}>
-              Seu personal trainer ainda não adicionou treinos a este programa. Enquanto aguarda, você já pode registrar
-              um treino livre acima.
+              {isAutonomo
+                ? "Você ainda não criou nenhuma ficha de treino. Monte sua rotina no painel inicial ou registre um treino livre acima."
+                : "Seu personal trainer ainda não adicionou treinos a este programa. Enquanto aguarda, você já pode registrar um treino livre acima."}
             </Text>
           </View>
         ) : (
@@ -583,7 +585,7 @@ export function WorkoutList({ route, navigation }: any) {
                           letterSpacing: 1,
                         }}
                       >
-                        Orientações do Personal
+                        {isAutonomo ? "Anotações da Semana" : "Orientações do Personal"}
                       </Text>
                     </View>
                     <Text style={{ color: "#DDD", fontSize: 14, lineHeight: 22, fontWeight: "500" }}>

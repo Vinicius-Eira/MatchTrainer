@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as WebBrowser from "expo-web-browser";
+import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 import {
   calcularIMC,
   calcularRCQ,
@@ -58,7 +58,16 @@ const calcularStreak = (execucoes: any[]) => {
 
 export function useProgress(navigation: any, routeConexaoId?: string) {
   const [loading, setLoading] = useState(true);
-  const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(routeConexaoId || null);
+  const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(
+    routeConexaoId && routeConexaoId !== "1" ? routeConexaoId : null
+  );
+  const [feedbackModal, setFeedbackModal] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "info", title: "", message: "" });
+  const fecharFeedback = () => setFeedbackModal((prev) => ({ ...prev, visible: false }));
 
   const [abaAtiva, setAbaAtiva] = useState<"evolucao" | "corpo" | "cargas">("evolucao");
   const [tipoSegmentar, setTipoSegmentar] = useState<"gordura" | "massa">("massa");
@@ -95,7 +104,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      let connId = routeConexaoId || null;
+      let connId = routeConexaoId && routeConexaoId !== "1" ? routeConexaoId : null;
       const { data: conexao } = await supabase
         .from("conexoes")
         .select("id, recado_evolucao, data_recado")
@@ -315,10 +324,20 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
       if (signed) {
         await WebBrowser.openBrowserAsync(signed);
       } else {
-        Alert.alert("Indisponível", "Não foi possível abrir o documento original agora.");
+        setFeedbackModal({
+          visible: true,
+          variant: "warning",
+          title: "Indisponível",
+          message: "Não foi possível abrir o documento original agora.",
+        });
       }
     } catch {
-      Alert.alert("Erro", "Falha ao abrir o laudo original.");
+      setFeedbackModal({
+        visible: true,
+        variant: "danger",
+        title: "Erro",
+        message: "Falha ao abrir o laudo original.",
+      });
     }
   };
 
@@ -364,6 +383,8 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     pesoInicialFormatado: pesoInicialResumo > 0 ? formatarNumeroBR(pesoInicialResumo) : "--",
     abrirImportarBio,
     abrirLaudoOriginal,
+    feedbackModal,
+    fecharFeedback,
     voltar,
   };
 }

@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { resolverRotaAlunoPosLogin } from "../../onboarding/aluno-setup/aluno-onboarding-routing";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -74,33 +75,11 @@ export function AlunoLogin({ navigation }: any) {
           }
         }
 
-        if (userData) {
-          if (!userData.nome || !userData.cidade || !userData.telefone || !userData.preferencias) {
-            if (userData.preferencias?.setup_completo === true || userData.setup_completo === true) {
-              const modoUso = userData.modo_uso;
-              if (modoUso === "autonomo") {
-                navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-              } else if (!modoUso || modoUso === "indefinido") {
-                navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
-              } else {
-                navigation.replace("UsuarioTabs");
-              }
-            } else {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoSetup" }] });
-            }
-          } else {
-            const modoUso = userData.modo_uso;
-            if (modoUso === "autonomo") {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-            } else if (!modoUso || modoUso === "indefinido") {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
-            } else {
-              navigation.replace("UsuarioTabs");
-            }
-          }
-        } else {
-          navigation.reset({ index: 0, routes: [{ name: "AlunoSetup" }] });
-        }
+        const destino = resolverRotaAlunoPosLogin(userData);
+        navigation.reset({
+          index: 0,
+          routes: [destino.params ? { name: destino.name, params: destino.params } : { name: destino.name }],
+        });
       }
     } catch (error) {
       setFeedback({ visible: true, variant: "danger", title: "Ops!", message: "E-mail ou senha incorretos. Tente novamente." });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
+import { registrarInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
 
 export const RAIO_PRESETS = [10, 25, 50, 100, 150] as const;
@@ -15,7 +16,7 @@ export function useFeedPersonal(navigation: any) {
   const [buscandoRadar, setBuscandoRadar] = useState(false);
 
   const [personalsExibidos, setPersonalsExibidos] = useState<PersonalMatchItem[]>([]);
-  const [distanciaMaxima, setDistanciaMaxima] = useState(20);
+  const [distanciaMaxima, setDistanciaMaxima] = useState(25);
   const [isAlunoConsultoria, setIsAlunoConsultoria] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -235,6 +236,19 @@ export function useFeedPersonal(navigation: any) {
           navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
         } catch (error) {
           console.log("Erro ao mudar para modo autônomo:", error);
+        }
+      },
+      continuarAutonomoEnquantoBusca: async () => {
+        try {
+          const res = await registrarInteresseFuturoMatch({
+            preferenciasExtras: { raio_km: distanciaMaximaRef.current },
+          });
+          if (!res.ok) {
+            console.log("Aviso ao registrar interesse futuro no Match:", res.error);
+          }
+          navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+        } catch (error) {
+          console.log("Erro ao continuar por conta própria:", error);
         }
       },
     },

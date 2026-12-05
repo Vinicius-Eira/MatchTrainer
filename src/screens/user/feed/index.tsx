@@ -171,7 +171,7 @@ export function FeedPersonal({ navigation }: any) {
             proximoRaio={state.proximoRaio}
             onExpandirRadar={() => state.proximoRaio && actions.selecionarPreset(state.proximoRaio)}
             onAjustarPreferencias={abrirRaioX}
-            onTreinarSozinho={actions.treinarSozinho}
+            onTreinarSozinho={actions.continuarAutonomoEnquantoBusca}
           />
         )}
 
@@ -198,10 +198,12 @@ export function FeedPersonal({ navigation }: any) {
           </View>
         ) : null}
 
-        <TouchableOpacity style={styles.btnTreinarSozinho} onPress={actions.treinarSozinho} activeOpacity={0.8}>
-          <MaterialCommunityIcons name="arm-flex" size={16} color="#00E676" />
-          <Text style={styles.btnTreinarSozinhoText}>Prefiro treinar por conta própria</Text>
-        </TouchableOpacity>
+        {currentItem ? (
+          <TouchableOpacity style={styles.btnTreinarSozinho} onPress={actions.treinarSozinho} activeOpacity={0.8}>
+            <MaterialCommunityIcons name="arm-flex" size={16} color="#00E676" />
+            <Text style={styles.btnTreinarSozinhoText}>Prefiro treinar por conta própria</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
 
       <MatchAnalysisModal

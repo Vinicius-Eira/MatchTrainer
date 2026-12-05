@@ -31,6 +31,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
   const [equipment, setEquipment] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [mediaUri, setMediaUri] = useState<string | null>(null);
+  const [mediaMeta, setMediaMeta] = useState<{ fileSize?: number | null; mimeType?: string | null }>({});
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'warning', title: '', message: '' });
 
@@ -48,11 +49,15 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
       allowsEditing: true,
       quality: 0.5,
     });
-    if (!result.canceled) setMediaUri(result.assets[0].uri);
+    if (!result.canceled && result.assets && result.assets.length > 0) {
+      const asset = result.assets[0];
+      setMediaUri(asset.uri);
+      setMediaMeta({ fileSize: asset.fileSize, mimeType: asset.mimeType });
+    }
   };
 
   const resetForm = () => {
-    setName(''); setMuscle(''); setEquipment(''); setYoutubeUrl(''); setMediaUri(null);
+    setName(''); setMuscle(''); setEquipment(''); setYoutubeUrl(''); setMediaUri(null); setMediaMeta({});
   };
 
   const handleSave = async () => {
@@ -72,7 +77,10 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
       if (youtubeUrl.trim() && ytCheck?.valido) {
         finalMediaUrl = youtubeUrl.trim();
       } else if (mediaUri) {
-        const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true);
+        const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true, {
+          fileSize: mediaMeta.fileSize,
+          mimeType: mediaMeta.mimeType,
+        });
         if (!uploadResult.success) {
           throw new Error(uploadResult.error || 'Falha ao subir o vídeo. Tente novamente.');
         }
@@ -127,7 +135,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess }: Props
                       placeholder="Cole o link do YouTube aqui"
                       placeholderTextColor={C.textDim}
                       value={youtubeUrl}
-                      onChangeText={(t) => { setYoutubeUrl(t); if (t.trim()) setMediaUri(null); }}
+                      onChangeText={(t) => { setYoutubeUrl(t); if (t.trim()) { setMediaUri(null); setMediaMeta({}); } }}
                       autoCapitalize="none"
                       autoCorrect={false}
                       keyboardType="url"

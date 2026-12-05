@@ -76,7 +76,8 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
     volumeKg: number;
     totalSets: number;
     exercisesCount: number;
-  }>({ visible: false, volumeKg: 0, totalSets: 0, exercisesCount: 0 });
+    conexaoIdSalva: string | null;
+  }>({ visible: false, volumeKg: 0, totalSets: 0, exercisesCount: 0, conexaoIdSalva: null });
 
   const showFeedback = (type: "warning" | "error", title: string, message: string) => {
     setFeedbackModal({ visible: true, type, title, message });
@@ -290,6 +291,7 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
         volumeKg: liveSummary.volumeKg,
         totalSets: liveSummary.validSets,
         exercisesCount: exercises.length,
+        conexaoIdSalva: cidFinal || null,
       });
     } catch (err: any) {
       showFeedback("error", "Erro ao Salvar", err?.message || "Não foi possível salvar seu treino livre agora.");
@@ -299,8 +301,9 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
   };
 
   const finishSuccess = () => {
+    const cidSalva = successModal.conexaoIdSalva;
     setSuccessModal((prev) => ({ ...prev, visible: false }));
-    navigation.goBack();
+    navigation.replace("Progress", cidSalva ? { conexaoId: cidSalva } : { modoAutonomo: true });
   };
 
   return {

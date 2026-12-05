@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Linking } from "react-native";
+import { limparInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
+import {
+  buscarProgramaAtivoDoAluno,
+  listarExecucoesDoAluno,
+  resolverEscopoAluno,
+} from "../../../services/treino/aluno-treinos-service";
+import {
+  hasDadosBasicosAluno,
+  hasPreferenciasMatchAluno,
+} from "../../onboarding/aluno-setup/aluno-onboarding-routing";
 import { DiaSemana, Modality } from "./constants";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 
@@ -75,11 +85,14 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       if (!user) return;
 
       if (isAutonomo) {
-        const { data: alunoData } = await supabase
-          .from("usuarios")
-          .select("*")
-          .eq("id", user.id)
-          .maybeSingle();
+        const [{ data: alunoData }, execResAutonomo] = await Promise.all([
+          supabase.from("usuarios").select("*").eq("id", user.id).maybeSingle(),
+          listarExecucoesDoAluno(resolverEscopoAluno(user.id, null), {
+            select: "treino_id, data_inicio",
+            limit: 60,
+          }),
+        ]);
+        const execucoesAutonomo = execResAutonomo.data;
 
         if (alunoData?.modo_uso !== "autonomo") {
           await supabase.from("usuarios").update({ modo_uso: "autonomo" }).eq("id", user.id);
@@ -89,6 +102,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         setPersonal(null);
         setConexao(null);
 
+        const treinosConcluidosAutonomo = execucoesAutonomo || [];
         const ultimos7Dias: Date[] = [];
         const hojeData = new Date();
         for (let i = 6; i >= 0; i--) {
@@ -99,20 +113,35 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         const hojeLocal = new Date(hojeData.getTime() - (hojeData.getTimezoneOffset() * 60000));
         const todayStr = hojeLocal.toISOString().split('T')[0];
 
+        let treinouNosUltimos7Dias = false;
         const calendarioFormatado = ultimos7Dias.map(d => {
           const dataLocal = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
           const dateStr = dataLocal.toISOString().split('T')[0];
           const isToday = dateStr === todayStr;
           const diaStr = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
 
+          const treinouNesteDia = treinosConcluidosAutonomo.some(exec => {
+            if (!exec.data_inicio) return false;
+            const dExec = new Date(exec.data_inicio);
+            const dExecLocal = new Date(dExec.getTime() - (dExec.getTimezoneOffset() * 60000));
+            return dExecLocal.toISOString().split('T')[0] === dateStr;
+          });
+
+          if (treinouNesteDia) treinouNosUltimos7Dias = true;
+
+          let statusDia = 'pendente';
+          if (treinouNesteDia) statusDia = 'concluido';
+          else if (isToday) statusDia = 'hoje';
+          else if (dateStr > todayStr) statusDia = 'futuro';
+
           return {
             dia: diaStr.charAt(0).toUpperCase() + diaStr.slice(1),
             data: d.getDate().toString().padStart(2, '0'),
-            status: (isToday ? 'hoje' : dateStr > todayStr ? 'futuro' : 'pendente') as any
+            status: statusDia as any
           };
         });
         setSemanaAtual(calendarioFormatado);
-        setTemTreinosNaSemana(false);
+        setTemTreinosNaSemana(treinouNosUltimos7Dias);
         setTreinoHoje(null);
         setStatusTreinoDia('sem_programa');
         setDiasTreino(1);
@@ -144,6 +173,10 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       setPersonal(conexaoData.personals);
       setAluno(conexaoData.usuarios);
 
+      if (conexaoData.status === "aluno_ativo" && conexaoData.usuarios?.aguardando_match) {
+        limparInteresseFuturoMatch().catch(() => {});
+      }
+
       setRecadoPersonal(conexaoData.recado_evolucao || null);
       setDataRecadoPersonal(
         conexaoData.data_recado 
@@ -168,24 +201,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         .limit(1);
       setAnamnesePendente(quests && quests.length > 0 ? quests[0] : null);
 
-      const { data: programaTreino, error: errProg } = await supabase
-        .from('training_programs')
-        .select(`
-          id, name, objective, general_observation,
-          training_weeks (
-            id, name, general_notes, start_date, end_date,
-            workout_days ( id, name, order_index, planned_exercises ( id, public_note ) )
-          ),
-          workout_days (
-            id, name, order_index,
-            planned_exercises ( id, public_note )
-          )
-        `)
-        .eq('student_id', user.id)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { data: programaTreino, error: errProg } = await buscarProgramaAtivoDoAluno(user.id);
 
       if (errProg && errProg.code !== 'PGRST116') {
         console.log("Aviso ao consultar programa de treino:", errProg);
@@ -193,17 +209,11 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
 
       setRecadoPersonal(conexaoData.recado_evolucao || programaTreino?.general_observation || null);
 
-      let treinosConcluidosGeral: any[] = [];
-      if (realConexaoId) {
-        const { data: execucoesHistorico } = await supabase
-          .from('treinos_execucoes')
-          .select('treino_id, data_inicio')
-          .eq('conexao_id', realConexaoId);
-        
-        if (execucoesHistorico) {
-          treinosConcluidosGeral = execucoesHistorico;
-        }
-      }
+      const { data: execucoesHistorico } = await listarExecucoesDoAluno(
+        resolverEscopoAluno(user.id, realConexaoId),
+        { select: 'treino_id, data_inicio' }
+      );
+      const treinosConcluidosGeral: any[] = execucoesHistorico || [];
 
       const ultimos7Dias: Date[] = [];
       for (let i = 6; i >= 0; i--) {
@@ -554,8 +564,22 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      await supabase.from("usuarios").update({ modo_uso: "match" }).eq("id", user.id);
-      navigation.navigate("AlunoSetup");
+
+      const { data: userRow } = await supabase
+        .from("usuarios")
+        .select("nome, cidade, telefone, setup_completo, preferencias")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      await limparInteresseFuturoMatch("match");
+
+      if (!hasDadosBasicosAluno(userRow)) {
+        navigation.navigate("AlunoSetup", { etapa: "basico" });
+      } else if (!hasPreferenciasMatchAluno(userRow)) {
+        navigation.navigate("AlunoSetup", { etapa: "match" });
+      } else {
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+      }
     } catch (error) {
       console.log("Erro ao mudar para modo match:", error);
     }
@@ -574,7 +598,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     showFeedback(
       "warning",
       "Recurso Exclusivo",
-      "Este recurso faz parte do plano Aluno Pro (R $ 14,90/mês). Em breve você poderá assinar diretamente pelo app.",
+      "Este recurso faz parte do plano Aluno Pro (R$ 14,90/mês). Confira os benefícios e desbloqueie agora.",
       { confirmText: "VER PLANOS", cancelText: "Voltar", actionKey: "pro_planos" },
     );
   };

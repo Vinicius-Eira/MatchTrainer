@@ -1,5 +1,6 @@
 import { supabase } from './supabase'; 
 import { DraftWeek } from '../store/use-workout-creator-store';
+import { filtroProgramasDoAluno } from './treino/aluno-treinos-service';
 
 export class WorkoutService {
 
@@ -130,7 +131,8 @@ export class WorkoutService {
       const { data, error } = await supabase
         .from('training_programs')
         .select(`*, training_weeks (id, name, workout_days (id, planned_exercises ( id )))`)
-        .eq('student_id', studentId)
+        // Fichas recebidas do personal OU criadas pelo próprio aluno autônomo
+        .or(filtroProgramasDoAluno(studentId))
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
