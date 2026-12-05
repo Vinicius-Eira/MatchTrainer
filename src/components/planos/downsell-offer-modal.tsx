@@ -32,10 +32,10 @@ const OFFER_CONFIG = {
   },
   aluno: {
     planCode: "aluno_pro_anual_oferta" as const,
-    kicker: "OFERTA EXCLUSIVA • 50% OFF",
+    kicker: "OFERTA EXCLUSIVA • 58% OFF",
     title: "Aluno Pro Anual por R$ 8,32/mês",
     annualPrice: "R$ 99,90/ano",
-    monthlyEquivalent: "Equivalente a R$ 8,32/mês (50% OFF)",
+    monthlyEquivalent: "Equivalente a R$ 8,32/mês (58% OFF sobre 12 × R$ 19,90)",
     bullets: [
       "Treinos sob medida com Inteligência Artificial",
       "Importação automática de fichas em PDF ou foto",

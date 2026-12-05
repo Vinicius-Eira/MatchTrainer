@@ -165,6 +165,24 @@ serve(async (req) => {
       );
     }
 
+    // Trava de plano no servidor (Fase 5): Estrategista IA é recurso Elite.
+    // Fonte única = get_my_entitlements (mesma matriz do app). Admin passa sempre (admin_livre).
+    // Checado ANTES de consumir crédito; se a RPC falhar, bloqueia (falha fechada).
+    const { data: ent, error: entError } = await supabase.rpc("get_my_entitlements", { p_role: "personal" });
+    const features: string[] = Array.isArray(ent?.features) ? ent.features : [];
+    const liberado = !entError && (ent?.is_real_admin === true || features.includes("estrategista_ia"));
+    if (!liberado) {
+      return new Response(
+        JSON.stringify({
+          error: "O Estrategista IA é exclusivo do plano Personal Elite. Faça upgrade para liberar seu plano de ação semanal.",
+          code: "FEATURE_NAO_LIBERADA",
+          feature: "estrategista_ia",
+          plano_necessario: "personal_elite",
+        }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const requestId = crypto.randomUUID();
     const creditCheck = await consumirCreditoIA(supabaseAdmin, {
       userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,

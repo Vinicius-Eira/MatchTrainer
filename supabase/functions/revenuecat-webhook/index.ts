@@ -9,6 +9,10 @@ const RC_TO_PLAN: Record<string, string> = {
   rc_personal_pro_mensal: "personal_pro",
   rc_personal_elite_mensal: "personal_elite",
   rc_aluno_pro_mensal: "aluno_pro",
+  // Anuais (Fase 5): mesmo plano, ciclo anual
+  rc_personal_pro_anual_oferta: "personal_pro",
+  rc_aluno_pro_anual: "aluno_pro",
+  rc_aluno_pro_anual_oferta: "aluno_pro",
   rc_boost_7_dias: "boost_7d",
 };
 
