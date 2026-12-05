@@ -424,6 +424,7 @@ export function WorkoutCreator({ navigation, route }: any) {
             isLoading={v.isGeneratingAI}
             errorMessage={v.aiError}
             onClearError={v.clearAIError}
+            initialMode={v.aiInitialMode}
           />
 
           <Modal

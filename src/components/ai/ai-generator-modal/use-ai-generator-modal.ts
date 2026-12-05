@@ -48,6 +48,7 @@ interface UseAIGeneratorModalParams {
   onClose: () => void;
   onGenerate: (params: AITrainingParams) => void;
   onClearError?: () => void;
+  initialMode?: "import" | "manual";
 }
 
 function cleanBase64(raw?: string | null): string | null {
@@ -71,8 +72,9 @@ export function useAIGeneratorModal({
   onClose,
   onGenerate,
   onClearError,
+  initialMode,
 }: UseAIGeneratorModalParams) {
-  const [mode, setMode] = useState<"import" | "manual">("manual");
+  const [mode, setMode] = useState<"import" | "manual">(initialMode || "manual");
 
   const [nivel, setNivel] = useState("Iniciante");
   const [objetivo, setObjetivo] = useState("Hipertrofia");

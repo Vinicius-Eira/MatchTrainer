@@ -251,15 +251,15 @@ serve(async (req) => {
 
     step = "VALIDANDO_PAYLOAD";
     const body = await req.json();
-    const conexaoId = String(body?.conexao_id || "").trim();
+    const conexaoId = String(body?.conexao_id || "").trim() || null;
     const storagePath = String(body?.storage_path || "").trim();
     const mimeType = String(body?.mime_type || "application/pdf").trim().toLowerCase();
 
-    if (!conexaoId || !storagePath) {
-      return jsonResponse({ success: false, passo: step, error: "Informe conexao_id e storage_path." }, 400);
+    if (!storagePath) {
+      return jsonResponse({ success: false, passo: step, error: "Informe storage_path." }, 400);
     }
 
-    if (storagePath.includes("..") || !storagePath.startsWith(`${conexaoId}/`)) {
+    if (storagePath.includes("..")) {
       return jsonResponse({ success: false, passo: step, error: "Caminho de arquivo não autorizado." }, 403);
     }
 
@@ -270,21 +270,33 @@ serve(async (req) => {
 
     step = "VALIDANDO_VINCULO";
     const supabaseAdmin = createClient(supabaseUrl, serviceKey);
-    const { data: conexao, error: connErr } = await supabaseAdmin
-      .from("conexoes")
-      .select("id, personal_id, usuario_id")
-      .eq("id", conexaoId)
-      .maybeSingle();
+    let role: "personal" | "aluno" = "aluno";
 
-    if (connErr || !conexao) {
-      return jsonResponse({ success: false, passo: step, error: "Vínculo não encontrado." }, 404);
+    if (conexaoId) {
+      if (!storagePath.startsWith(`${conexaoId}/`)) {
+        return jsonResponse({ success: false, passo: step, error: "Caminho de arquivo não autorizado." }, 403);
+      }
+      const { data: conexao, error: connErr } = await supabaseAdmin
+        .from("conexoes")
+        .select("id, personal_id, usuario_id")
+        .eq("id", conexaoId)
+        .maybeSingle();
+
+      if (connErr || !conexao) {
+        return jsonResponse({ success: false, passo: step, error: "Vínculo não encontrado." }, 404);
+      }
+      if (conexao.personal_id !== user.id && conexao.usuario_id !== user.id) {
+        return jsonResponse({ success: false, passo: step, error: "Sem permissão para analisar este vínculo." }, 403);
+      }
+      role = conexao.personal_id === user.id ? "personal" : "aluno";
+    } else {
+      const expectedPrefix = `user_${user.id}/`;
+      if (!storagePath.startsWith(expectedPrefix)) {
+        return jsonResponse({ success: false, passo: step, error: "Caminho de arquivo não autorizado para aluno autônomo." }, 403);
+      }
+      role = "aluno";
     }
 
-    if (conexao.personal_id !== user.id && conexao.usuario_id !== user.id) {
-      return jsonResponse({ success: false, passo: step, error: "Sem permissão para analisar este vínculo." }, 403);
-    }
-
-    const role = conexao.personal_id === user.id ? "personal" : "aluno";
     const requestId = crypto.randomUUID();
     step = "VALIDANDO_CREDITOS";
     const creditCheck = await consumirCreditoIA(supabaseAdmin, {

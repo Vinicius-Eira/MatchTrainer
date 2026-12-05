@@ -305,9 +305,17 @@ serve(async (req) => {
 
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const supabaseAdmin = createClient(supabaseUrl, serviceKey);
+
+    const { data: perfilPersonal } = await supabaseAdmin
+      .from("personals")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+    const role = perfilPersonal ? "personal" : "aluno";
+
     const requestId = crypto.randomUUID();
     const creditCheck = await consumirCreditoIA(supabaseAdmin, {
-      userId: user.id, role: "personal", operation: "AI-Treino", cost: 1, requestId,
+      userId: user.id, role, operation: "AI-Treino", cost: 1, requestId,
     });
     if (!creditCheck.allowed) {
       return creditoInsuficienteResponse(creditCheck, corsHeaders);
@@ -510,7 +518,7 @@ ESTRUTURA JSON OBRIGATÓRIA:
       aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
     } catch (geminiErr) {
       await estornarCreditoIA(supabaseAdmin, {
-        userId: user.id, role: "personal", operation: "AI-Treino", cost: 1, requestId,
+        userId: user.id, role, operation: "AI-Treino", cost: 1, requestId,
       });
       throw geminiErr;
     }

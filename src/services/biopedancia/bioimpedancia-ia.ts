@@ -71,7 +71,7 @@ function lerUriComoArrayBuffer(uri: string): Promise<ArrayBuffer> {
 }
 
 export async function enviarEAnalisarBioimpedanciaIA(params: {
-  conexaoId: string;
+  conexaoId?: string | null;
   uri: string;
   nomeArquivo?: string | null;
   mimeType?: string | null;
@@ -117,7 +117,8 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
   }
 
   onProgresso?.("Enviando documento para armazenamento privado...");
-  const storagePath = `${conexaoId}/bio_${Date.now()}.${ext}`;
+  const folderPrefix = conexaoId || `user_${session.user.id}`;
+  const storagePath = `${folderPrefix}/bio_${Date.now()}.${ext}`;
 
   const { error: upErr } = await comTimeout(
     supabase.storage.from(BUCKET_BIOIMPEDANCIA).upload(storagePath, buffer, {
@@ -135,13 +136,15 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
   console.log("[BioIA] Upload concluído:", storagePath, "| chamando ler-bioimpedancia...");
   onProgresso?.("Lendo indicadores com IA (pode levar alguns segundos)...");
 
+  const invokeBody: Record<string, string> = {
+    storage_path: storagePath,
+    mime_type: mimeFinal,
+  };
+  if (conexaoId) invokeBody.conexao_id = conexaoId;
+
   const { data, error } = await comTimeout(
     supabase.functions.invoke("ler-bioimpedancia", {
-      body: {
-        conexao_id: conexaoId,
-        storage_path: storagePath,
-        mime_type: mimeFinal,
-      },
+      body: invokeBody,
     }),
     65000,
     "Tempo esgotado na análise do exame. Tente uma foto mais nítida ou preencha manualmente."

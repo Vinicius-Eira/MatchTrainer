@@ -55,8 +55,12 @@ export function AutonomoContent({
       navigation.navigate("QuickWorkoutLog");
     } else if (feat.key === "criar_treino") {
       navigation.navigate("WorkoutCreator", { isAutonomous: true });
-    } else {
-      showEmBreve(feat.label);
+    } else if (feat.key === "treino_ia") {
+      navigation.navigate("WorkoutCreator", { isAutonomous: true, openAI: true });
+    } else if (feat.key === "importar_pdf_ia") {
+      navigation.navigate("WorkoutCreator", { isAutonomous: true, openImport: true });
+    } else if (feat.key === "bioimpedancia_ia") {
+      navigation.navigate("Bioimpedancia", { autonomo: true });
     }
   };
 

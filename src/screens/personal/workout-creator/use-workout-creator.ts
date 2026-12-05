@@ -61,6 +61,8 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const programIdToEdit = params.programIdToEdit || params.programId || params.id || params.workoutId;
   const isPresetMode = Boolean(params.isPresetMode);
   const isAutonomous = Boolean(params.isAutonomous);
+  const openAIOnMount = Boolean(params.openAI);
+  const openImportOnMount = Boolean(params.openImport);
 
   const store = useWorkoutCreatorStore();
   const { refreshEntitlements } = useEntitlements();
@@ -137,6 +139,14 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
     loadWorkout();
   }, [programIdToEdit]);
+
+  const aiInitialMode: "import" | "manual" = openImportOnMount ? "import" : "manual";
+
+  useEffect(() => {
+    if ((openAIOnMount || openImportOnMount) && !programIdToEdit) {
+      setIsAIModalVisible(true);
+    }
+  }, [openAIOnMount, openImportOnMount, programIdToEdit]);
 
   const handleOpenImportModal = async () => {
     try {
@@ -590,6 +600,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
     setIsAIModalVisible,
     isGeneratingAI,
     aiError,
+    aiInitialMode,
     clearAIError,
     showSuccessModal,
     setShowSuccessModal,

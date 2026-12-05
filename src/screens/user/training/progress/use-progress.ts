@@ -138,25 +138,37 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
         metaPeso: parseNumeroBr(prefsObj?.meta_peso),
       });
 
-      if (!connId) return;
+      const avaliacoesQuery = supabase
+        .from("aluno_evolucao")
+        .select(
+          "id, conexao_id, user_id, data_registro, created_at, peso, percentual_gordura, massa_magra, massa_muscular_esqueletica, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, tipo_avaliacao, origem_leitura, dobras_cutaneas, perimetria, metadata_avaliacao, observacoes, arquivo_bioimpedancia_url"
+        )
+        .order("data_registro", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (connId) {
+        avaliacoesQuery.eq("conexao_id", connId);
+      } else {
+        avaliacoesQuery.eq("user_id", user.id);
+      }
+
+      const execucoesQuery = supabase
+        .from("treinos_execucoes")
+        .select("*")
+        .order("data_inicio", { ascending: false });
+
+      if (connId) {
+        execucoesQuery.eq("conexao_id", connId);
+      } else {
+        execucoesQuery.eq("user_id", user.id);
+      }
 
       const [{ data: avaliacoesData }, { data: workoutDaysData }, { data: weeksData }, { data: execucoes }] =
         await Promise.all([
-          supabase
-            .from("aluno_evolucao")
-            .select(
-              "id, conexao_id, data_registro, created_at, peso, percentual_gordura, massa_magra, massa_muscular_esqueletica, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, tipo_avaliacao, origem_leitura, dobras_cutaneas, perimetria, metadata_avaliacao, observacoes, arquivo_bioimpedancia_url"
-            )
-            .eq("conexao_id", connId)
-            .order("data_registro", { ascending: false })
-            .order("created_at", { ascending: false }),
+          avaliacoesQuery,
           supabase.from("workout_days").select("id, name, week_id"),
           supabase.from("training_weeks").select("id, name"),
-          supabase
-            .from("treinos_execucoes")
-            .select("*")
-            .eq("conexao_id", connId)
-            .order("data_inicio", { ascending: false }),
+          execucoesQuery,
         ]);
 
       setAvaliacoes((avaliacoesData || []) as AvaliacaoFisicaRecord[]);
@@ -288,11 +300,11 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
   );
 
   const abrirImportarBio = () => {
-    if (!conexaoIdReal) {
-      Alert.alert("Vínculo Pendente", "Conecte-se a um personal ativo para enviar sua bioimpedância.");
-      return;
+    if (conexaoIdReal) {
+      navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
+    } else {
+      navigation.navigate("Bioimpedancia", { autonomo: true });
     }
-    navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
   };
 
 
