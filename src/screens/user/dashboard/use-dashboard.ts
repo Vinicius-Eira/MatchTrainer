@@ -602,7 +602,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     showFeedback(
       "warning",
       "Recurso Exclusivo",
-      "Este recurso faz parte do plano Aluno Pro (R$ 19,90/mês). Confira os benefícios e desbloqueie agora.",
+      "Este recurso faz parte do plano Aluno Pro (R$ 14,90/mês). Confira os benefícios e desbloqueie agora.",
       { confirmText: "VER PLANOS", cancelText: "Voltar", actionKey: "pro_planos" },
     );
   };

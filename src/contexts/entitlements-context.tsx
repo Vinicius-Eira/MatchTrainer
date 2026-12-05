@@ -161,7 +161,7 @@ const PLAN_MATRIX: Record<
     planName: "Pro",
     planTier: "pro",
     isTrial: false,
-    maxAlunos: 15,
+    maxAlunos: 20,
     maxLeadsMes: 10,
     aiCreditsMonthly: 80,
     pdfExportsMax: null,

@@ -491,7 +491,7 @@ export function Recebimentos({ navigation }: any) {
                   visible: true,
                   tier: "pro",
                   title: "Limite de Vagas Atingido",
-                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} vagas ocupadas (ativos + convites) no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`,
+                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} vagas ocupadas (ativos + convites) no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`,
                   origin: "recebimentos_novo_contrato",
                 });
                 return;

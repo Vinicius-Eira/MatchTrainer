@@ -8,6 +8,7 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { moderateScale, verticalScale } from "../../../utils/responsive";
 import { styles } from "./styles";
 import { usePlanos } from "./use-planos";
+import type { PlanCode } from "../../../services/billing/billing-service";
 
 export function PlanosScreen({ route, navigation }: any) {
   const params = route?.params || {};
@@ -36,10 +37,15 @@ export function PlanosScreen({ route, navigation }: any) {
   } = usePlanos(navigation, focoInicial);
 
   const [downsellVisivel, setDownsellVisivel] = useState(false);
+  // Ciclo dos cards do Personal: cada ciclo tem SKU próprio (mensal ou anual), nunca troca o produto na compra.
+  const [cicloPersonal, setCicloPersonal] = useState<"mensal" | "anual">("mensal");
+  const mostrarSeletorCiclo = isPersonal && planos.some((p) => p.anual);
   const [downsellExibido, setDownsellExibido] = useState(false);
 
-  const podeMostrarDownsellPersonal =
-    isPersonal && ent.isWithin48hWelcome && !ent.isPaidPlan && !assinouNestaSessao;
+  // Downsell de boas-vindas (48h) para os dois públicos: aparece 1 vez ao sair da tela sem assinar.
+  // Personal escolhe Pro ou Elite anual; aluno recebe o Aluno Pro anual com desconto.
+  const podeMostrarDownsell =
+    ent.isWithin48hWelcome && !ent.isPaidPlan && !ent.isRealAdmin && !assinouNestaSessao;
 
   const sairDaTela = () => {
     if (isOnboardingAutonomo) {
@@ -52,7 +58,7 @@ export function PlanosScreen({ route, navigation }: any) {
   };
 
   const handleVoltar = () => {
-    if (podeMostrarDownsellPersonal && !downsellExibido) {
+    if (podeMostrarDownsell && !downsellExibido) {
       setDownsellExibido(true);
       setDownsellVisivel(true);
       return;
@@ -79,7 +85,7 @@ export function PlanosScreen({ route, navigation }: any) {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {podeMostrarDownsellPersonal ? (
+        {isPersonal && podeMostrarDownsell ? (
           <View style={styles.onboardingBanner}>
             <LinearGradient colors={["rgba(255, 107, 0, 0.16)", "transparent"]} style={StyleSheet.absoluteFill} />
             <Ionicons name="time-outline" size={moderateScale(20)} color="#FF6B00" />
@@ -160,8 +166,39 @@ export function PlanosScreen({ route, navigation }: any) {
           {isPersonal ? "PLANOS PARA PERSONAL" : "PLANOS PARA ALUNO"}
         </Text>
 
+        {mostrarSeletorCiclo ? (
+          <View style={styles.cicloToggle} accessibilityRole="radiogroup">
+            {(["mensal", "anual"] as const).map((ciclo) => {
+              const ativo = cicloPersonal === ciclo;
+              return (
+                <TouchableOpacity
+                  key={ciclo}
+                  style={[styles.cicloOpcao, ativo && styles.cicloOpcaoAtiva]}
+                  onPress={() => setCicloPersonal(ciclo)}
+                  activeOpacity={0.85}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: ativo }}
+                >
+                  <Text style={[styles.cicloOpcaoText, ativo && styles.cicloOpcaoTextAtiva]}>
+                    {ciclo === "mensal" ? "Mensal" : "Anual"}
+                  </Text>
+                  {ciclo === "anual" ? (
+                    <View style={styles.cicloEconomiaPill}>
+                      <Text style={styles.cicloEconomiaText}>ATÉ 58% OFF</Text>
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : null}
+
         {planos.map((plano) => {
           const isAtual = ent.planCode === plano.code;
+          const usarAnual = isPersonal && cicloPersonal === "anual" && !!plano.anual;
+          const precoExibido = usarAnual && plano.anual ? plano.anual.preco : plano.preco;
+          const periodoExibido = usarAnual ? "/ano" : plano.periodo;
+          const codeCompra: PlanCode = usarAnual && plano.anual ? plano.anual.code : plano.code;
           const isAlunoPro = plano.code === "aluno_pro";
           const accent = plano.destaque ? "#FF6B00" : "#71717A";
           const bgCard = plano.destaque ? "rgba(255, 107, 0, 0.06)" : "#0B0B11";
@@ -186,10 +223,15 @@ export function PlanosScreen({ route, navigation }: any) {
               <View style={styles.planoHeader}>
                 <Text style={[styles.planoNome, plano.destaque && { color: "#FF6B00" }]}>{plano.nome}</Text>
                 <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-                  <Text style={styles.planoPreco}>{plano.preco}</Text>
-                  {plano.periodo ? <Text style={styles.planoPeriodo}>{plano.periodo}</Text> : null}
+                  <Text style={styles.planoPreco}>{precoExibido}</Text>
+                  {periodoExibido ? <Text style={styles.planoPeriodo}>{periodoExibido}</Text> : null}
                 </View>
               </View>
+              {usarAnual && plano.anual ? (
+                <Text style={styles.planoAnualSub}>
+                  {plano.anual.mensalEquivalente} • {plano.anual.desconto} sobre 12 × {plano.preco}
+                </Text>
+              ) : null}
 
               {!isPersonal && plano.code === "aluno_free" && (
                 <Text style={styles.alunoFreeSubtitle}>Incluso para todos os alunos:</Text>
@@ -239,7 +281,7 @@ export function PlanosScreen({ route, navigation }: any) {
                       : { backgroundColor: "rgba(113, 113, 122, 0.08)", borderColor: "#3F3F46" },
                   ]}
                   activeOpacity={0.85}
-                  onPress={() => handleComprarPlano(plano.code)}
+                  onPress={() => handleComprarPlano(codeCompra)}
                 >
                   <Text style={[styles.planoBtnText, plano.destaque && { color: "#FF6B00" }]}>
                     {plano.preco === "R$ 0" ? "SELECIONAR" : "ASSINAR"}
@@ -315,7 +357,7 @@ export function PlanosScreen({ route, navigation }: any) {
 
       <DownsellOfferModal
         visible={downsellVisivel}
-        audience="personal"
+        audience={isPersonal ? "personal" : "aluno"}
         onDismiss={() => {
           setDownsellVisivel(false);
           sairDaTela();

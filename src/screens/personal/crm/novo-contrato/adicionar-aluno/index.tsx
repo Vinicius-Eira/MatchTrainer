@@ -551,7 +551,7 @@ export function AdicionarAluno({ route, navigation }: any) {
         visible={state.limiteLockVisible}
         tier="pro"
         title="Limite de Vagas Atingido"
-        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`}
+        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`}
         origin="adicionar_aluno"
         onClose={() => actions.setLimiteLockVisible(false)}
       />

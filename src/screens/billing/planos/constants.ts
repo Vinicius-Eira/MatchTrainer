@@ -8,6 +8,13 @@ export interface PlanoCard {
   destaque?: boolean;
   badge?: string;
   features: string[];
+  /** Ciclo anual do mesmo plano (SKU próprio). Só aparece com o seletor em "Anual". */
+  anual?: {
+    code: PlanCode;
+    preco: string;
+    mensalEquivalente: string;
+    desconto: string;
+  };
 }
 
 export const PLANOS_PERSONAL: PlanoCard[] = [
@@ -33,8 +40,14 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
     periodo: "/mês",
     destaque: true,
     badge: "MAIS ESCOLHIDO",
+    anual: {
+      code: "personal_pro_anual",
+      preco: "R$ 299,90",
+      mensalEquivalente: "R$ 24,99/mês",
+      desconto: "37% OFF",
+    },
     features: [
-      "Até 15 vagas de alunos (ativos + convites)",
+      "Até 20 vagas de alunos (ativos + convites)",
       "10 leads/mês no Match",
       "80 créditos IA/mês",
       "Vitrine Pro completa",
@@ -49,8 +62,14 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
     nome: "Elite",
     preco: "R$ 79,90",
     periodo: "/mês",
+    anual: {
+      code: "personal_elite_anual",
+      preco: "R$ 399,90",
+      mensalEquivalente: "R$ 33,32/mês",
+      desconto: "58% OFF",
+    },
     features: [
-      "Alunos ilimitados",
+      "Vagas de alunos ilimitadas",
       "Leads ilimitados no Match",
       "Tudo do Pro +",
       "250 créditos IA/mês",
@@ -80,10 +99,10 @@ export const PLANOS_ALUNO: PlanoCard[] = [
   {
     code: "aluno_pro",
     nome: "Aluno Pro",
-    preco: "R$ 19,90",
+    preco: "R$ 14,90",
     periodo: "/mês",
     destaque: true,
-    badge: "OU R$ 149,90/ANO",
+    badge: "OU R$ 99,90/ANO (44% OFF)",
     features: [
       "Tudo do Grátis +",
       "15 créditos IA/mês",

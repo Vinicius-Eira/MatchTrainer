@@ -8,7 +8,10 @@ export type PlanCode =
   | "personal_elite"
   | "aluno_free"
   | "aluno_pro"
+  | "personal_pro_anual"
   | "personal_pro_anual_oferta"
+  | "personal_elite_anual"
+  | "personal_elite_anual_oferta"
   | "aluno_pro_anual"
   | "aluno_pro_anual_oferta";
 

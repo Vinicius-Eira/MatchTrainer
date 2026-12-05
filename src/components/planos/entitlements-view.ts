@@ -18,7 +18,7 @@ export function useEntitlementsView() {
 
   const mensagemLimiteAlunos =
     ent.maxAlunos !== null
-      ? `Você já atingiu o limite de ${ent.alunosAtivos}/${ent.maxAlunos} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 15 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`
+      ? `Você já atingiu o limite de ${ent.alunosAtivos}/${ent.maxAlunos} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`
       : "Assine o Personal Pro (R$ 39,90/mês) ou Elite (R$ 79,90/mês) para ampliar suas vagas disponíveis.";
 
   return {

@@ -102,7 +102,7 @@ export function AlunoAutonomoPaywallModal({
                 activeOpacity={0.85}
               >
                 <Text style={s.optionTitle}>Mensal</Text>
-                <Text style={s.optionPrice}>R$ 19,90</Text>
+                <Text style={s.optionPrice}>R$ 14,90</Text>
                 <Text style={s.optionSub}>por mês</Text>
               </TouchableOpacity>
 
@@ -112,11 +112,11 @@ export function AlunoAutonomoPaywallModal({
                 activeOpacity={0.85}
               >
                 <View style={s.bestPill}>
-                  <Text style={s.bestPillText}>ECONOMIZE 37%</Text>
+                  <Text style={s.bestPillText}>ECONOMIZE 44%</Text>
                 </View>
                 <Text style={s.optionTitle}>Anual</Text>
-                <Text style={s.optionPrice}>R$ 149,90</Text>
-                <Text style={s.optionSub}>R$ 12,49/mês</Text>
+                <Text style={s.optionPrice}>R$ 99,90</Text>
+                <Text style={s.optionSub}>R$ 8,32/mês</Text>
               </TouchableOpacity>
             </View>
 
@@ -125,7 +125,7 @@ export function AlunoAutonomoPaywallModal({
                 <ActivityIndicator size="small" color="#000" />
               ) : (
                 <Text style={s.ctaBtnText}>
-                  Assinar Aluno Pro ({ciclo === "anual" ? "R$ 149,90/ano" : "R$ 19,90/mês"})
+                  Assinar Aluno Pro ({ciclo === "anual" ? "R$ 99,90/ano" : "R$ 14,90/mês"})
                 </Text>
               )}
             </TouchableOpacity>
