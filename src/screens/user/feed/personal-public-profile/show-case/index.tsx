@@ -17,6 +17,7 @@ import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
@@ -101,7 +102,7 @@ function ConteudoEditorVitrine({
     }
 
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: tipo === "capa" ? [16, 9] : [1, 1],
       quality: 0.7,
@@ -245,17 +246,36 @@ function ConteudoEditorVitrine({
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {aba === "identidade" && (
           <View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text style={styles.label}>Foto de Capa</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
+              <Text style={[styles.label, { marginBottom: 0 }]}>Foto de Capa</Text>
               {!podePersonalizar && <ProBadge tier="pro" />}
             </View>
-            <TouchableOpacity style={styles.capaPreview} onPress={() => podePersonalizar ? selecionarImagem("capa") : setProLockVisible(true)} activeOpacity={0.85}>
-              {capaUrl ? (
+            <TouchableOpacity
+              style={[styles.capaPreview, !podePersonalizar && styles.capaLockedCard]}
+              onPress={() => (podePersonalizar ? selecionarImagem("capa") : setProLockVisible(true))}
+              activeOpacity={0.85}
+            >
+              {capaUrl && podePersonalizar ? (
                 <Image source={{ uri: capaUrl }} style={styles.capaImg} resizeMode="cover" />
+              ) : !podePersonalizar ? (
+                <View style={styles.capaLockedInner}>
+                  <View style={styles.capaIconRing}>
+                    <Ionicons name="lock-closed" size={20} color="#FF6B00" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemTitle}>Foto de Capa Personalizada</Text>
+                    <Text style={styles.itemSub}>
+                      Destaque sua marca no topo do perfil com capa e paleta no Personal Pro.
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#FF6B00" />
+                </View>
               ) : (
                 <>
-                  <Ionicons name="image-outline" size={28} color="#FF6B00" />
-                  <Text style={[styles.btnMiniLaranjaText, { marginTop: 6 }]}>Adicionar foto de capa</Text>
+                  <View style={styles.capaIconRing}>
+                    <Ionicons name="image-outline" size={22} color="#FF6B00" />
+                  </View>
+                  <Text style={[styles.btnMiniLaranjaText, { marginTop: 8 }]}>Adicionar foto de capa</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -555,16 +575,17 @@ function ConteudoEditorVitrine({
       </View>
 
       <FeedbackModal {...feedback.props} />
-      <FeedbackModal
+      <UpgradeModal
         visible={proLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
-        title="Vitrine Completa"
-        message="Personalize a capa e a paleta da sua vitrine com o plano Pro. Mais visibilidade, mais alunos."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => { setProLockVisible(false); onClose(); navigation.navigate("PlanosScreen", { foco: "planos", origem: "showcase" }); }}
-        onCancel={() => setProLockVisible(false)}
+        tier="pro"
+        title="Vitrine Personalizada"
+        description="Personalize a foto de capa e a paleta de cores da sua vitrine com o plano Personal Pro (R$ 39,90/mês)."
+        origin="showcase"
+        onClose={() => setProLockVisible(false)}
+        onConfirm={() => {
+          onClose();
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "showcase" });
+        }}
       />
     </KeyboardAvoidingView>
   );

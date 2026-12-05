@@ -11,7 +11,7 @@ interface TrialExpiredModalProps {
 
 const HIGHLIGHTS = [
   "Todos os seus alunos, treinos e histórico continuam salvos com segurança",
-  "Personal Pro: até 15 alunos, 50 créditos de IA/mês, Vitrine completa e PDF ilimitado",
+  "Personal Pro: até 15 vagas de alunos, 80 créditos de IA/mês, Vitrine completa e PDF ilimitado",
   "Personal Elite: alunos ilimitados, Estúdio de Autoridade e Estrategista IA",
 ];
 

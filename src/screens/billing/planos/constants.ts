@@ -17,10 +17,10 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
     preco: "R$ 0",
     periodo: "",
     features: [
-      "Até 3 alunos ativos",
+      "Até 3 vagas de alunos (ativos + convites)",
       "2 leads/mês no Match",
       "3 créditos IA/mês",
-      "2 exportações PDF/mês",
+      "Exportação PDF: recurso do Pro",
       "Vitrine básica",
       "0% de taxa sobre mensalidades (Pix direto)",
       "Teste Limitado de 14 dias ao criar conta (12 créditos IA, até 5 alunos e 5 PDFs)",
@@ -34,7 +34,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
     destaque: true,
     badge: "MAIS ESCOLHIDO",
     features: [
-      "Até 15 alunos ativos",
+      "Até 15 vagas de alunos (ativos + convites)",
       "10 leads/mês no Match",
       "80 créditos IA/mês",
       "Vitrine Pro completa",

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -15,17 +15,20 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Authority } from "./authority";
 import { Profile } from "./profile";
 import { Results } from "./results";
+import { ResultViewerModal } from "./results/result-viewer-modal";
 import { styles } from "./styles";
 import { Testimonials } from "./testimonials";
 import {
   AbaVitrine,
   formatarLocalizacaoPremium,
   hexToRgba,
+  PublicacaoVitrine,
   usePersonalPublicProfile,
 } from "./use-personal-public-profile";
 
 export function PersonalPublicProfile({ route, navigation }: any) {
   const { state, actions } = usePersonalPublicProfile(route, navigation);
+  const [publicacaoSelecionada, setPublicacaoSelecionada] = useState<PublicacaoVitrine | null>(null);
 
   const {
     isOwner,
@@ -353,7 +356,12 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         ) : null}
 
         {abaAtiva === "resultados" ? (
-          <Results publicacoes={publicacoes} isOwner={false} onPublicarNovo={() => {}} />
+          <Results
+            publicacoes={publicacoes}
+            isOwner={false}
+            onPublicarNovo={() => {}}
+            onSelectPublicacao={(pub) => setPublicacaoSelecionada(pub)}
+          />
         ) : null}
 
         {abaAtiva === "depoimentos" ? (
@@ -432,6 +440,11 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         onFecharProposta={() => actions.setModalPropostaVisivel(false)}
         propostaPendente={propostaPendente}
         onAssinarContrato={actions.assinarContrato}
+      />
+      <ResultViewerModal
+        publicacao={publicacaoSelecionada}
+        accent={accent}
+        onClose={() => setPublicacaoSelecionada(null)}
       />
     </View>
   );

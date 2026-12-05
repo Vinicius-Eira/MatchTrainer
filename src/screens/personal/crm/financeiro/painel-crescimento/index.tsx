@@ -49,7 +49,7 @@ export function PainelCrescimento({ navigation }: any) {
       setUpgradeModal({
         visible: true,
         tier: "pro",
-        title: "Limite de Alunos Atingido",
+        title: "Limite de Vagas Atingido",
         description: mensagemLimiteAlunos,
         origin: "matchbusiness_convite",
       });

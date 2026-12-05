@@ -548,8 +548,12 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     try {
       const { data: { user } } = await supabase.auth.getUser();
       const payload = { personal_id: personal.id, usuario_id: user?.id, nota: notaSelecionada, comentario: comentario.trim() };
-      const { error } = await supabase.from("avaliacoes").insert([payload]);
-      if (error) await supabase.from("avaliacoes").update({ nota: notaSelecionada, comentario: comentario.trim() }).eq("personal_id", personal.id).eq("usuario_id", user?.id);
+      // Avaliação única por aluno/personal (UNIQUE): cria ou atualiza. A RLS exige vínculo
+      // aluno_ativo/inativo; se recusar, o erro aparece em vez de um "sucesso" falso.
+      const { error } = await supabase
+        .from("avaliacoes")
+        .upsert(payload, { onConflict: "usuario_id,personal_id" });
+      if (error) throw error;
       showFeedback("success", "Sucesso!", "Sua avaliação foi enviada.");
       setJaAvaliou(true);
       setModalAvaliacaoVisible(false);

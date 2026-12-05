@@ -643,7 +643,7 @@ export function PersonalDashboard({ navigation }: any) {
       <UpgradeModal
         visible={upgradeLimiteVisivel}
         tier="pro"
-        title="Limite de Alunos Atingido"
+        title="Limite de Vagas Atingido"
         description={ent.mensagemLimiteAlunos}
         origin="personal_dashboard_convidar"
         onClose={() => setUpgradeLimiteVisivel(false)}

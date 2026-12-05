@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -15,6 +14,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "../show-case/showcase-upload";
 import { styles } from "./styles";
@@ -43,6 +43,12 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
   const [legenda, setLegenda] = useState("");
   const [fixado, setFixado] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "warning", title: "", message: "" });
 
   
 
@@ -59,12 +65,17 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
   const escolherFoto = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permissão necessária", "Libere o acesso à galeria para publicar fotos na sua vitrine.");
+      setFeedback({
+        visible: true,
+        variant: "warning",
+        title: "Permissão necessária",
+        message: "Libere o acesso à galeria para publicar fotos na sua vitrine.",
+      });
       return;
     }
 
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [4, 5],
       quality: 0.7,
@@ -78,7 +89,12 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
 
   const handlePublicar = async () => {
     if (!fotoPendente || !fotoPreview) {
-      Alert.alert("Foto obrigatória", "Escolha uma imagem para publicar na sua vitrine.");
+      setFeedback({
+        visible: true,
+        variant: "warning",
+        title: "Foto obrigatória",
+        message: "Escolha uma imagem para publicar na sua vitrine.",
+      });
       return;
     }
 
@@ -109,7 +125,12 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
       onPublicado();
       onClose();
     } catch (err: any) {
-      Alert.alert("Erro ao publicar", err?.message || "Não foi possível salvar a publicação.");
+      setFeedback({
+        visible: true,
+        variant: "danger",
+        title: "Erro ao publicar",
+        message: err?.message || "Não foi possível salvar a publicação.",
+      });
     } finally {
       setSalvando(false);
     }
@@ -140,9 +161,15 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
               </>
             ) : (
               <>
-                <Ionicons name="images-outline" size={38} color="#FF6B00" />
-                <Text style={styles.imagePickerText}>Selecionar foto da galeria</Text>
+                <View style={styles.imagePickerIconRing}>
+                  <Ionicons name="images-outline" size={26} color="#FF6B00" />
+                </View>
+                <Text style={styles.imagePickerText}>Foto da publicação</Text>
                 <Text style={styles.imagePickerSub}>Antes e depois, treino, espaço ou certificado</Text>
+                <View style={styles.imagePickerBtnPill}>
+                  <Ionicons name="add-circle-outline" size={15} color="#FF6B00" />
+                  <Text style={styles.imagePickerBtnText}>Adicionar foto / resultado</Text>
+                </View>
               </>
             )}
           </TouchableOpacity>
@@ -228,6 +255,13 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
             )}
           </TouchableOpacity>
         </ScrollView>
+        <FeedbackModal
+          visible={feedback.visible}
+          variant={feedback.variant}
+          title={feedback.title}
+          message={feedback.message}
+          onConfirm={() => setFeedback((prev) => ({ ...prev, visible: false }))}
+        />
       </KeyboardAvoidingView>
     </Modal>
   );

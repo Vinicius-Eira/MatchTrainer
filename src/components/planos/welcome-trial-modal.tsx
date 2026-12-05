@@ -47,7 +47,7 @@ export function WelcomeTrialModal({
             </View>
             <View style={s.perkRow}>
               <Ionicons name="checkmark-circle" size={18} color="#00E676" />
-              <Text style={s.perkText}>Até {maxAlunos} alunos ativos no período de teste</Text>
+              <Text style={s.perkText}>Até {maxAlunos} vagas de alunos no período de teste</Text>
             </View>
           </View>
 

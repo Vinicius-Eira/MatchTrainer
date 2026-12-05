@@ -23,7 +23,7 @@ const OFFER_CONFIG = {
     annualPrice: "R$ 238,80/ano",
     monthlyEquivalent: "Equivalente a R$ 19,90/mês (50% OFF)",
     bullets: [
-      "Até 15 alunos ativos + 10 leads/mês no Match",
+      "Até 15 vagas de alunos + 10 leads/mês no Match",
       "80 créditos de IA/mês (Treino IA, Importar PDF e Bioimpedância)",
       "Vitrine Pro completa + Extrato Financeiro PDF",
     ],

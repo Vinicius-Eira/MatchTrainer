@@ -24,6 +24,7 @@ export function traduzirErroSelecaoVideo(error: any): string {
   if (
     raw.includes("icloud") ||
     raw.includes("phphotos") ||
+    raw.includes("3164") ||
     raw.includes("cloud") ||
     raw.includes("network") ||
     raw.includes("download")

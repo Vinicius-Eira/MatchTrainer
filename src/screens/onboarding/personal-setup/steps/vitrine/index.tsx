@@ -260,7 +260,13 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               <Text style={vStyles.previewBadgeLiveText}>MINI-INSTAGRAM</Text>
             </View>
             <TouchableOpacity
-              style={[vStyles.previewCoverBtn, { borderColor: hasPersonalizacao ? accent : "#71717A" }]}
+              style={[
+                vStyles.previewCoverBtn,
+                {
+                  borderColor: hasPersonalizacao ? accent : "rgba(255, 107, 0, 0.55)",
+                  backgroundColor: hasPersonalizacao ? "rgba(9, 9, 13, 0.85)" : "rgba(20, 14, 10, 0.92)",
+                },
+              ]}
               onPress={() =>
                 hasPersonalizacao
                   ? actions.selecionarFotoCapa()
@@ -274,7 +280,11 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               activeOpacity={0.85}
             >
               {!hasPersonalizacao ? (
-                <ProBadge tier="pro" />
+                <>
+                  <Ionicons name="lock-closed" size={12} color="#FF6B00" />
+                  <Text style={[vStyles.previewCoverBtnText, { color: "#FFF" }]}>Capa</Text>
+                  <ProBadge tier="pro" />
+                </>
               ) : (
                 <>
                   <Ionicons name="camera-outline" size={13} color={accent} />
@@ -602,10 +612,18 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
             </View>
           </View>
 
-          <View style={vStyles.cardBlock}>
+          <View
+            style={[
+              vStyles.cardBlock,
+              {
+                backgroundColor: "#12101A",
+                borderColor: hasVideoPitch ? "rgba(139, 92, 246, 0.45)" : "rgba(139, 92, 246, 0.3)",
+              },
+            ]}
+          >
             <View style={vStyles.blockHeaderRow}>
-              <View style={[vStyles.blockIconBadge, { backgroundColor: "rgba(139, 92, 246, 0.14)", borderColor: "rgba(139, 92, 246, 0.45)" }]}>
-                <Ionicons name="videocam-outline" size={18} color="#8B5CF6" />
+              <View style={[vStyles.blockIconBadge, { backgroundColor: "rgba(139, 92, 246, 0.16)", borderColor: "rgba(139, 92, 246, 0.45)" }]}>
+                <Ionicons name="videocam-outline" size={18} color="#A78BFA" />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -617,7 +635,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
             </View>
 
             <TouchableOpacity
-              style={[vStyles.btnOutlineAccent, { backgroundColor: "rgba(139, 92, 246, 0.12)", borderColor: "#8B5CF6" }]}
+              style={[vStyles.btnOutlineAccent, { backgroundColor: "rgba(139, 92, 246, 0.14)", borderColor: "#8B5CF6" }]}
               onPress={() =>
                 hasVideoPitch
                   ? actions.mostrarFeedback("info", "Vídeo Pitch Elite", "Seu plano Elite libera o Vídeo Pitch. Em breve você poderá enviar o vídeo direto aqui.")
@@ -630,8 +648,8 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               }
               activeOpacity={0.85}
             >
-              <Ionicons name={hasVideoPitch ? "videocam" : "lock-closed"} size={16} color="#8B5CF6" />
-              <Text style={[vStyles.btnOutlineAccentText, { color: "#8B5CF6" }]}>
+              <Ionicons name={hasVideoPitch ? "videocam" : "lock-closed"} size={16} color="#A78BFA" />
+              <Text style={[vStyles.btnOutlineAccentText, { color: "#C4B5FD" }]}>
                 {hasVideoPitch ? "Configurar Vídeo Pitch" : "Desbloquear Vídeo Pitch (Elite)"}
               </Text>
             </TouchableOpacity>
@@ -793,20 +811,41 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
           </View>
 
           <TouchableOpacity
-            style={[vStyles.gridHeaderAction, { backgroundColor: hexToRgba(accent, 0.08), borderColor: accent }]}
+            style={[
+              vStyles.gridHeaderAction,
+              {
+                borderColor: fotosExtrasBloqueado ? "rgba(255, 107, 0, 0.4)" : accentBorder,
+              },
+            ]}
             onPress={abrirModalNovoPost}
             activeOpacity={0.85}
           >
-            <Ionicons name="add-circle-outline" size={21} color={accent} />
-            <Text style={[vStyles.gridHeaderActionText, { color: accent }]}>Adicionar Foto / Resultado</Text>
-            {fotosExtrasBloqueado ? <ProBadge tier="pro" /> : null}
+            <View style={[vStyles.gridHeaderIconRing, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
+              <Ionicons name={fotosExtrasBloqueado ? "lock-closed" : "images-outline"} size={18} color={accent} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={vStyles.gridHeaderActionText}>Adicionar foto / resultado</Text>
+              <Text style={vStyles.gridHeaderActionSub}>
+                {fotosExtrasBloqueado
+                  ? "1ª foto grátis inclusa • Ilimitadas no Personal Pro"
+                  : "Antes e depois, treinos, espaço ou certificações"}
+              </Text>
+            </View>
+            {fotosExtrasBloqueado ? (
+              <ProBadge tier="pro" />
+            ) : (
+              <Ionicons name="add-circle" size={22} color={accent} />
+            )}
           </TouchableOpacity>
 
           {state.publicacoes.length === 0 ? (
             <View style={vStyles.emptyInline}>
-              <Ionicons name="images-outline" size={28} color="#555" style={{ marginBottom: 6 }} />
+              <View style={vStyles.emptyIconRing}>
+                <Ionicons name="images-outline" size={24} color={accent} />
+              </View>
+              <Text style={[vStyles.itemTitle, { marginBottom: 4 }]}>Sua galeria de resultados está vazia</Text>
               <Text style={[vStyles.itemSub, { textAlign: "center" }]}>
-                Nenhuma foto adicionada ainda. Resultados reais multiplicam o número de alunos chamando você no chat.
+                Adicione sua primeira foto de resultado, treino ou espaço para multiplicar o interesse dos alunos no Match.
               </Text>
             </View>
           ) : (
@@ -873,19 +912,31 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
 
           <ScrollView contentContainerStyle={vStyles.modalScroll} keyboardShouldPersistTaps="handled">
             <TouchableOpacity
-              style={[vStyles.pickerBox, { borderColor: accentBorder }]}
+              style={[vStyles.pickerBox, { borderColor: postUri ? accentBorder : "#262634" }]}
               onPress={!editandoPost ? escolherFotoPost : undefined}
               activeOpacity={editandoPost ? 1 : 0.85}
             >
               {postUri ? (
-                <Image source={{ uri: postUri }} style={vStyles.previewCoverImg} resizeMode="cover" />
+                <>
+                  <Image source={{ uri: postUri }} style={vStyles.previewCoverImg} resizeMode="cover" />
+                  {!editandoPost ? (
+                    <View style={[vStyles.pickerChangeBadge, { borderColor: accentBorder }]}>
+                      <Ionicons name="camera-outline" size={14} color={accent} />
+                      <Text style={[vStyles.pickerCtaPillText, { color: accent }]}>Trocar foto</Text>
+                    </View>
+                  ) : null}
+                </>
               ) : (
                 <>
-                  <Ionicons name="images-outline" size={38} color={accent} />
-                  <Text style={[vStyles.btnOutlineAccentText, { color: accent, marginTop: 8 }]}>
-                    Escolher foto da galeria
-                  </Text>
-                  <Text style={[vStyles.itemSub, { marginTop: 4 }]}>Antes e depois, treino, espaço ou certificado</Text>
+                  <View style={[vStyles.pickerIconRing, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
+                    <Ionicons name="images-outline" size={26} color={accent} />
+                  </View>
+                  <Text style={vStyles.itemTitle}>Foto da publicação</Text>
+                  <Text style={[vStyles.itemSub, { marginTop: 3 }]}>Antes e depois, treino, espaço ou certificado</Text>
+                  <View style={[vStyles.pickerCtaPill, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
+                    <Ionicons name="add-circle-outline" size={15} color={accent} />
+                    <Text style={[vStyles.pickerCtaPillText, { color: accent }]}>Adicionar foto / resultado</Text>
+                  </View>
                 </>
               )}
             </TouchableOpacity>

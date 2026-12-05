@@ -124,7 +124,7 @@ export function PlanosScreen({ route, navigation }: any) {
                   <Text style={styles.metricValue}>
                     {ent.alunosAtivos}/{ent.maxAlunos === null || ent.maxAlunos === 999 ? "∞" : ent.maxAlunos}
                   </Text>
-                  <Text style={styles.metricLabel}>Alunos</Text>
+                  <Text style={styles.metricLabel}>Vagas</Text>
                 </View>
               )}
               <View style={styles.metricItem}>

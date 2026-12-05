@@ -445,7 +445,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
       <UpgradeModal
         visible={upgradeLimiteVisivel}
         tier="pro"
-        title="Limite de Alunos Atingido"
+        title="Limite de Vagas Atingido"
         description={mensagemLimiteAlunos}
         origin="meus_alunos_header"
         onClose={() => setUpgradeLimiteVisivel(false)}
