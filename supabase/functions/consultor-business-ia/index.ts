@@ -151,6 +151,20 @@ serve(async (req) => {
     }
 
     const supabaseAdmin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    const { data: personalRow } = await supabaseAdmin
+      .from("personals")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!personalRow) {
+      return new Response(
+        JSON.stringify({ error: "Apenas Personal Trainers podem usar o consultor de negócios." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const requestId = crypto.randomUUID();
     const creditCheck = await consumirCreditoIA(supabaseAdmin, {
       userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,
