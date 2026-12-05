@@ -1,90 +1,53 @@
 import React, { useEffect } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { resolverRotaAlunoPosLogin } from "../onboarding/aluno-setup/aluno-onboarding-routing";
 import { supabase } from "../../services/supabase";
+import { isErroDeSessaoInvalida, resolverRotaInicial } from "../../services/auth/rota-inicial";
 import { scale, verticalScale } from "../../utils/responsive";
 
 export function SplashScreen({ navigation }: any) {
-  
   useEffect(() => {
+    const irParaEscolha = () => navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+
+    const sairEIrParaEscolha = async () => {
+      await supabase.auth.signOut().catch(() => {});
+      irParaEscolha();
+    };
+
     const verificarSessao = async () => {
       try {
+        // Sem sessão salva no aparelho: direto para a escolha de perfil
+        const { data: sessao } = await supabase.auth.getSession();
+        if (!sessao.session) {
+          irParaEscolha();
+          return;
+        }
+
+        // Sessão salva: valida no servidor (token revogado ou usuário apagado = sessão órfã)
         const { data: { user }, error: userError } = await supabase.auth.getUser();
-
         if (userError || !user) {
-          await supabase.auth.signOut(); 
-          navigation.replace("ChoiceScreen");
-          return;
-        }
-
-        const tipoUsuario = user.user_metadata?.tipo; 
-
-        if (tipoUsuario === "personal") {
-          const { data: personalData } = await supabase
-            .from("personals")
-            .select("ativo")
-            .eq("id", user.id)
-            .maybeSingle();
-
-          if (personalData?.ativo) {
-            navigation.replace("PersonalDashboard");
+          if (!userError || isErroDeSessaoInvalida(userError)) {
+            await sairEIrParaEscolha();
           } else {
-            navigation.replace("PersonalSetup"); 
-          }
-          return;
-        } 
-        
-        else {
-          const { data: alunoData } = await supabase
-            .from("usuarios")
-            .select("nome, cidade, setup_completo, preferencias, telefone, peso, modo_uso")
-            .eq("id", user.id)
-            .maybeSingle();
-
-          if (!alunoData) {
-            await supabase.auth.signOut();
-            navigation.replace("ChoiceScreen");
-            return;
-          }
-
-          const { data: conexoesAtivas } = await supabase
-            .from("conexoes")
-            .select("id, status")
-            .eq("usuario_id", user.id)
-            .order("atualizado_em", { ascending: false })
-            .limit(1);
-
-          if (conexoesAtivas && conexoesAtivas.length > 0) {
-            const conexao = conexoesAtivas[0];
-            if (conexao.status === "aguardando_assinatura") {
-              if (!alunoData.telefone || !alunoData.peso) {
-                navigation.replace("MiniOnboarding", { conexaoId: conexao.id });
-              } else {
-                navigation.replace("PropostaAluno", { conexaoId: conexao.id });
-              }
-              return;
-            }
-
-            if (conexao.status === "aluno_ativo") {
-              navigation.replace("AlunoDashboard", { conexaoId: conexao.id });
-              return;
-            }
-          }
-
-          const destino = resolverRotaAlunoPosLogin(alunoData);
-          if (destino.params) {
-            navigation.replace(destino.name, destino.params);
-          } else {
-            navigation.replace(destino.name);
+            irParaEscolha(); // falha de rede: não desloga, só não entra
           }
           return;
         }
 
+        const rota = await resolverRotaInicial(user);
+        if (rota.tipo === "sair") {
+          // Conta órfã: existe no Auth, mas sem linha em usuarios nem em personals
+          await sairEIrParaEscolha();
+          return;
+        }
+
+        navigation.reset({
+          index: 0,
+          routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }],
+        });
       } catch (error) {
         console.log("Erro na SplashScreen: ", error);
-        await supabase.auth.signOut();
-        navigation.replace("ChoiceScreen");
+        irParaEscolha();
       }
     };
 
@@ -94,12 +57,13 @@ export function SplashScreen({ navigation }: any) {
 
     return () => clearTimeout(timer);
   }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      
+
       <Image
-        source={require("../../assets/images/match-trainer-logo.png")} 
+        source={require("../../assets/images/match-trainer-logo.png")}
         style={styles.logoImage}
         resizeMode="contain"
       />
@@ -108,14 +72,14 @@ export function SplashScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    backgroundColor: "#000000", 
-    justifyContent: "center", 
-    alignItems: "center" 
+  container: {
+    flex: 1,
+    backgroundColor: "#000000",
+    justifyContent: "center",
+    alignItems: "center",
   },
   logoImage: {
     width: scale(400),
     height: verticalScale(250),
-  }
+  },
 });

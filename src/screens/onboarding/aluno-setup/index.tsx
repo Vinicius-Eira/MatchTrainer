@@ -1,4 +1,4 @@
-import React, { ComponentRef, useEffect, useRef } from "react";
+import React, { ComponentRef, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { ALUNO_STEP_TITLES } from "../../../shared/match-schema";
+import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { Profile } from "./steps/health/profile";
 import { Logistics } from "./steps/logistics";
@@ -26,6 +27,13 @@ import { useClientSetup } from "./use-aluno-setup";
 export function AlunoSetup({ navigation, route }: any) {
   const { state, actions } = useClientSetup(navigation, route);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
+
+  const sairETrocarConta = async () => {
+    setConfirmarSaida(false);
+    await supabase.auth.signOut().catch(() => {});
+    navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -36,6 +44,8 @@ export function AlunoSetup({ navigation, route }: any) {
   const visibleSteps = isEtapaBasica ? [1, 2] : isEtapaMatch ? [2, 3, 4] : [1, 2, 3, 4];
   const minStep = isEtapaMatch ? 2 : 1;
   const maxStep = isEtapaBasica ? 1 : 4;
+  // No primeiro passo, sem tela anterior, ninguém pode ficar preso no onboarding
+  const mostrarSair = state.currentStep === minStep && !navigation.canGoBack();
   const stepCounterLabel = isEtapaBasica
     ? "Etapa 1 de 2"
     : isEtapaMatch
@@ -71,6 +81,17 @@ export function AlunoSetup({ navigation, route }: any) {
                 style={{ paddingVertical: 4, paddingRight: 8 }}
               >
                 <Ionicons name="arrow-back" size={23} color="#FFF" />
+              </TouchableOpacity>
+            ) : mostrarSair ? (
+              <TouchableOpacity
+                onPress={() => setConfirmarSaida(true)}
+                activeOpacity={0.7}
+                accessibilityLabel="Sair / Trocar conta"
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                style={{ flexDirection: "row", alignItems: "center", paddingVertical: 4, paddingRight: 8, opacity: 0.75 }}
+              >
+                <Ionicons name="log-out-outline" size={17} color="#AAA" />
+                <Text style={{ color: "#AAA", fontSize: 12, marginLeft: 4 }}>Sair</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -190,6 +211,17 @@ export function AlunoSetup({ navigation, route }: any) {
         title={state.feedbackModal.title}
         message={state.feedbackModal.message}
         onConfirm={actions.fecharFeedback}
+      />
+
+      <FeedbackModal
+        visible={confirmarSaida}
+        variant="warning"
+        title="Sair / Trocar conta"
+        message="Você vai sair desta conta e voltar para a tela inicial. O que ainda não foi salvo nesta etapa será perdido."
+        confirmText="SAIR"
+        cancelText="CONTINUAR CADASTRO"
+        onConfirm={sairETrocarConta}
+        onCancel={() => setConfirmarSaida(false)}
       />
     </KeyboardAvoidingView>
   );
