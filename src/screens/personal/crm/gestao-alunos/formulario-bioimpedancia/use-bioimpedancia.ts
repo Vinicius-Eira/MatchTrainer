@@ -2,6 +2,7 @@ import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { MetadataAvaliacao, NivelConfiancaCampo, OrigemLeitura } from "../../../../../domain/avaliacao-fisica/types";
 import {
     enviarEAnalisarBioimpedanciaIA,
@@ -101,6 +102,7 @@ export function useBioimpedancia(route: any, navigation: any) {
 
   const [loading, setLoading] = useState(false);
   const [analisandoIA, setAnalisandoIA] = useState(false);
+  const { refreshEntitlements } = useEntitlements();
   const [etapaIATexto, setEtapaIATexto] = useState("");
   const [modalOrigemVisivel, setModalOrigemVisivel] = useState(false);
   const [previewImagemUri, setPreviewImagemUri] = useState<string | null>(null);
@@ -177,6 +179,7 @@ export function useBioimpedancia(route: any, navigation: any) {
       });
 
       if (!res.eh_bioimpedancia) {
+        refreshEntitlements().catch(() => {});
         mostrarFeedback(
           "error",
           "Documento Não Reconhecido",
@@ -235,10 +238,12 @@ export function useBioimpedancia(route: any, navigation: any) {
           pontuacao_equipamento: ind.pontuacao_equipamento ?? null,
         },
       });
+      refreshEntitlements().catch(() => {});
     } catch (err: any) {
       if (err?.aiCreditError) {
+        refreshEntitlements().catch(() => {});
         const fb = getAiCreditFeedback(err.aiCreditError);
-        mostrarFeedback("warning", fb.title, fb.message, "CREDITOS DE IA");
+        mostrarFeedback("warning", fb.title, fb.message, "CRÉDITOS DE IA");
       } else {
         mostrarFeedback(
           "error",

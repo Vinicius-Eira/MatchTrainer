@@ -9,6 +9,7 @@ import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { CreateCustomExerciseModal } from '../../../components/exercise/create-custom-exercise-modal';
 import { YouTubeThumbnail } from '../../../components/exercise/youtube-thumbnail';
+import { FeedbackModal } from '../../../components/ui/feedback-modal';
 import { LinearGradient } from 'expo-linear-gradient';
 import { isYouTubeUrl } from '../../../utils/youtube';
 
@@ -54,75 +55,108 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
     const isYT = hasMedia && isYouTubeUrl(mediaUrl);
     const isVideo = hasMedia && !isYT && (mediaUrl.toLowerCase().includes('.mp4') || mediaUrl.toLowerCase().includes('.mov'));
     const isPersonal = item.type === 'PERSONAL';
+    const canManageCustom = isPersonal && !state.isSelectionMode;
 
-    return (
-      <TouchableOpacity
-        style={styles.cardWrapper}
-        onPress={state.isSelectionMode ? () => actions.handleSelectExercise(item) : undefined}
-        activeOpacity={state.isSelectionMode ? 0.8 : 1}
-      >
-        <View style={styles.card}>
-          <View style={StyleSheet.absoluteFill}>
-            {hasMedia ? (
-              isYT ? (
-                <YouTubeThumbnail url={mediaUrl} />
-              ) : isVideo ? (
-                <ReprodutorVideo url={mediaUrl} />
-              ) : (
-                <Image
-                  source={{ uri: mediaUrl, headers: { 'User-Agent': 'Mozilla/5.0' } }}
-                  style={StyleSheet.absoluteFill}
-                  contentFit="cover"
-                  transition={200}
-                  onError={() => handleGlobalMediaError(item.id, isPersonal)}
-                />
-              )
+    const cardBody = (
+      <View style={styles.card}>
+        <View style={StyleSheet.absoluteFill} pointerEvents={state.isSelectionMode ? 'none' : 'auto'}>
+          {hasMedia ? (
+            isYT ? (
+              <YouTubeThumbnail url={mediaUrl} disabled={state.isSelectionMode} />
+            ) : isVideo ? (
+              <ReprodutorVideo url={mediaUrl} />
             ) : (
-              <View style={[StyleSheet.absoluteFill, { backgroundColor: MATCH_COLORS.surfaceCard, justifyContent: 'center', alignItems: 'center' }]}>
-                <MaterialCommunityIcons name="dumbbell" size={60} color="#1E1E24" />
-              </View>
-            )}
-          </View>
-          
-          <LinearGradient
-            colors={['transparent', 'rgba(5, 5, 5, 0.6)', '#050505']}
-            locations={[0, 0.4, 1]}
-            style={StyleSheet.absoluteFill}
-          />
+              <Image
+                source={{ uri: mediaUrl, headers: { 'User-Agent': 'Mozilla/5.0' } }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                transition={200}
+                onError={() => handleGlobalMediaError(item.id, isPersonal)}
+              />
+            )
+          ) : (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: MATCH_COLORS.surfaceCard, justifyContent: 'center', alignItems: 'center' }]}>
+              <MaterialCommunityIcons name="dumbbell" size={60} color="#1E1E24" />
+            </View>
+          )}
+        </View>
 
-          <View style={styles.content}>
+        <LinearGradient
+          pointerEvents="none"
+          colors={['transparent', 'rgba(5, 5, 5, 0.55)', '#050505']}
+          locations={[0, 0.45, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        <View style={styles.content} pointerEvents="box-none">
+          <View style={styles.cardTopRow} pointerEvents="box-none">
             {isPersonal ? (
               <View style={styles.customBadge}>
                 <Feather name="star" size={12} color="#FFF" />
                 <Text style={styles.customBadgeText}>Meu Exercício</Text>
               </View>
-            ) : <View />}
+            ) : (
+              <View />
+            )}
 
-            <View style={styles.bottomSection}>
-              <View style={styles.textInfo}>
-                <Text style={styles.title} numberOfLines={2}>{item.name}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                  <View style={styles.muscleTag}>
-                    <Text style={styles.muscleText}>{item.primaryMuscle || 'Geral'}</Text>
-                  </View>
-                  {item.equipment && item.equipment !== 'Geral' && (
-                    <View style={[styles.muscleTag, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.15)' }]}>
-                      <Text style={[styles.muscleText, { color: '#D4D4D8' }]}>{item.equipment}</Text>
-                    </View>
-                  )}
-                </View>
+            {canManageCustom ? (
+              <View style={styles.studioActionsRow}>
+                <TouchableOpacity
+                  style={styles.studioActionBtn}
+                  onPress={() => actions.handleOpenEdit(item)}
+                  activeOpacity={0.8}
+                >
+                  <Feather name="edit-2" size={14} color="#FFF" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.studioDeleteBtn}
+                  onPress={() => actions.setDeleteTarget(item)}
+                  activeOpacity={0.8}
+                >
+                  <Feather name="trash-2" size={14} color="#FF453A" />
+                </TouchableOpacity>
               </View>
+            ) : null}
+          </View>
 
-              {state.isSelectionMode && (
-                <View style={styles.addButton}>
-                  <Feather name="plus" size={22} color="#FFF" />
+          <View style={styles.bottomSection} pointerEvents="none">
+            <View style={styles.textInfo}>
+              <Text style={styles.title} numberOfLines={2}>{item.name}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                <View style={styles.muscleTag}>
+                  <Text style={styles.muscleText}>{item.primaryMuscle || 'Geral'}</Text>
                 </View>
-              )}
+                {item.equipment && item.equipment !== 'Geral' && (
+                  <View style={[styles.muscleTag, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.15)' }]}>
+                    <Text style={[styles.muscleText, { color: '#D4D4D8' }]}>{item.equipment}</Text>
+                  </View>
+                )}
+              </View>
             </View>
+
+            {state.isSelectionMode && (
+              <View style={styles.addButton}>
+                <Feather name="plus" size={22} color="#FFF" />
+              </View>
+            )}
           </View>
         </View>
-      </TouchableOpacity>
+      </View>
     );
+
+    if (state.isSelectionMode) {
+      return (
+        <TouchableOpacity
+          style={styles.cardWrapper}
+          onPress={() => actions.handleSelectExercise(item)}
+          activeOpacity={0.8}
+        >
+          {cardBody}
+        </TouchableOpacity>
+      );
+    }
+
+    return <View style={styles.cardWrapper}>{cardBody}</View>;
   };
 
   return (
@@ -141,7 +175,7 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
           {state.isStudioMode && <Text style={styles.headerSubtitle}>Crie seu exercício no botão (+)</Text>}
         </View>
 
-        <TouchableOpacity onPress={() => actions.setIsModalVisible(true)} style={styles.iconButtonPrimary}>
+        <TouchableOpacity onPress={actions.handleOpenCreate} style={styles.iconButtonPrimary}>
           <Feather name="plus" size={22} color="#000" />
         </TouchableOpacity>
       </View>
@@ -212,10 +246,32 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
         />
       )}
       
-      <CreateCustomExerciseModal 
-        visible={state.isModalVisible} 
-        onClose={() => actions.setIsModalVisible(false)} 
-        onSuccess={() => actions.loadExercises(1, state.searchQuery, state.selectedFilter, true)} 
+      <CreateCustomExerciseModal
+        visible={state.isModalVisible}
+        initialData={state.editingExercise}
+        onClose={actions.handleCloseModal}
+        onSuccess={() => actions.loadExercises(1, state.searchQuery, state.selectedFilter, true, true)}
+      />
+
+      <FeedbackModal
+        visible={Boolean(state.deleteTarget)}
+        variant="danger"
+        kicker="EXCLUIR EXERCÍCIO"
+        title="Remover da biblioteca?"
+        message={`Deseja excluir "${state.deleteTarget?.name || 'este exercício'}" permanentemente da sua biblioteca?`}
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        loading={state.isDeleting}
+        onConfirm={actions.handleConfirmDelete}
+        onCancel={() => actions.setDeleteTarget(null)}
+      />
+
+      <FeedbackModal
+        visible={state.feedback.visible}
+        variant={state.feedback.variant}
+        title={state.feedback.title}
+        message={state.feedback.message}
+        onConfirm={actions.closeFeedback}
       />
     </SafeAreaView>
   );

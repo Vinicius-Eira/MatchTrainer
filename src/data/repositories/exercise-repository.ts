@@ -1,41 +1,14 @@
 import { Exercise } from '../../domain/entities/exercise';
 import { supabase } from '../../services/supabase'; 
+import {
+  grupoMuscularCanonico,
+  mesmoGrupoMuscular,
+  normalizarBusca,
+} from '../catalogo/normalizar-exercicio';
 
 export interface IExerciseRepository {
   getExercises(query: string, filter: string, page: number): Promise<Exercise[]>;
 }
-
-const MUSCLE_FILTER_VARIANTS: Record<string, string[]> = {
-  Peito: ['Peito', 'CHEST', 'Peitoral'],
-  Costas: ['Costas', 'BACK', 'Dorsal'],
-  Pernas: ['Pernas', 'LEGS', 'CALVES', 'Quadríceps', 'Posterior', 'Glúteos', 'Panturrilha'],
-  Ombros: ['Ombros', 'SHOULDERS', 'Deltoides'],
-  Bíceps: ['Bíceps', 'BICEPS', 'Biceps'],
-  Tríceps: ['Tríceps', 'TRICEPS', 'Triceps'],
-  CORE: ['CORE', 'Abdômen', 'Abdomen', 'Core'],
-};
-
-const DISPLAY_MUSCLE_MAP: Record<string, string> = {
-  CHEST: 'Peito',
-  Peito: 'Peito',
-  Peitoral: 'Peito',
-  BACK: 'Costas',
-  Costas: 'Costas',
-  Dorsal: 'Costas',
-  LEGS: 'Pernas',
-  CALVES: 'Pernas',
-  Quadríceps: 'Pernas',
-  Pernas: 'Pernas',
-  SHOULDERS: 'Ombros',
-  Ombros: 'Ombros',
-  BICEPS: 'Bíceps',
-  Bíceps: 'Bíceps',
-  TRICEPS: 'Tríceps',
-  Tríceps: 'Tríceps',
-  CORE: 'CORE',
-  Abdômen: 'CORE',
-  Abdomen: 'CORE',
-};
 
 const SYNONYM_CANONICAL_MAP: Record<string, string> = {
   'rosca 45 graus': 'rosca inclinada com halteres',
@@ -67,33 +40,28 @@ export class SupabaseExerciseRepository implements IExerciseRepository {
       const { data: { session } } = await supabase.auth.getSession();
       const currentUserId = session?.user?.id || null;
 
-      const variantesFiltro = filter && filter !== 'Todos'
-        ? (MUSCLE_FILTER_VARIANTS[filter] || [filter])
-        : null;
+      // Grupo e busca filtrados no app, ignorando maiúsculas, acentos e idioma
+      // ("CHEST", "peito", "Peitoral" = Peito; "triceps" encontra "Tríceps").
+      // O catálogo é pequeno (centenas de linhas), então filtrar aqui é barato e confiável.
+      const filtroGrupo = filter && filter !== 'Todos' ? filter : null;
+      const termoBusca = normalizarBusca(query);
+      const passaNosFiltros = (item: any): boolean => {
+        if (filtroGrupo && !mesmoGrupoMuscular(item.muscle_group, filtroGrupo)) return false;
+        if (termoBusca && !normalizarBusca(item.name).includes(termoBusca)) return false;
+        return true;
+      };
 
-      let queryGlobal = supabase
+      const queryGlobal = supabase
         .from('global_exercises')
         .select('*')
         .not('gif_url', 'is', null)
         .neq('gif_url', '');
 
-      if (variantesFiltro) {
-        queryGlobal = queryGlobal.in('muscle_group', variantesFiltro);
-      }
-      if (query && query.trim() !== '') {
-        queryGlobal = queryGlobal.ilike('name', `%${query.trim()}%`);
-      }
 
-      let queryPersonal = currentUserId
+      const queryPersonal = currentUserId
         ? supabase.from('exercises').select('*').eq('personal_id', currentUserId)
         : null;
 
-      if (queryPersonal && variantesFiltro) {
-        queryPersonal = queryPersonal.in('muscle_group', variantesFiltro);
-      }
-      if (queryPersonal && query && query.trim() !== '') {
-        queryPersonal = queryPersonal.ilike('name', `%${query.trim()}%`);
-      }
 
       const [resGlobal, resPersonal] = await Promise.all([
         queryGlobal,
@@ -103,8 +71,8 @@ export class SupabaseExerciseRepository implements IExerciseRepository {
       if (resGlobal.error) throw resGlobal.error;
       if (resPersonal.error) throw resPersonal.error;
 
-      const meusExerciciosPersonal: any[] = (resPersonal.data || []).map((item: any) => {
-        const musculoTraduzido = DISPLAY_MUSCLE_MAP[item.muscle_group] || item.muscle_group || 'Geral';
+      const meusExerciciosPersonal: any[] = (resPersonal.data || []).filter(passaNosFiltros).map((item: any) => {
+        const musculoTraduzido = grupoMuscularCanonico(item.muscle_group);
         return {
           id: item.id,
           type: 'PERSONAL' as 'GLOBAL' | 'PERSONAL',
@@ -128,7 +96,7 @@ export class SupabaseExerciseRepository implements IExerciseRepository {
       const mapaPorNome = new Map<string, any>();
       const urlsGifJaUsadas = new Set<string>();
 
-      (resGlobal.data || []).forEach((item: any) => {
+      (resGlobal.data || []).filter(passaNosFiltros).forEach((item: any) => {
         const urlLimpa = (item.gif_url || '').trim();
         if (!urlLimpa) return;
 
@@ -138,7 +106,7 @@ export class SupabaseExerciseRepository implements IExerciseRepository {
         if (urlsGifJaUsadas.has(urlLimpa)) return;
 
         urlsGifJaUsadas.add(urlLimpa);
-        const musculoTraduzido = DISPLAY_MUSCLE_MAP[item.muscle_group] || item.muscle_group || 'Geral';
+        const musculoTraduzido = grupoMuscularCanonico(item.muscle_group);
 
         mapaPorNome.set(chaveNome, {
           id: item.id,

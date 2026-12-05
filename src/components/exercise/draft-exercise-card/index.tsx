@@ -9,6 +9,7 @@ import { ExerciseService } from '../../../services/exercise-service';
 import { FeedbackModal, type FeedbackModalVariant } from '../../ui/feedback-modal';
 import { YouTubeThumbnail } from '../youtube-thumbnail';
 import { isYouTubeUrl } from '../../../utils/youtube';
+import { DraftExerciseExpandedDetails } from './expanded-details';
 import { styles } from './styles';
 
 const TECHNIQUE_OPTIONS = ['Normal', 'Bi-Set', 'Drop-Set', 'Superset', 'Rest-Pause'];
@@ -217,65 +218,19 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
       </View>
 
       <TouchableOpacity style={styles.expandButton} onPress={toggleExpand} activeOpacity={0.8}>
-        <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Anotações' : 'Anotações (Públicas/Privadas)'}</Text>
+        <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Detalhes e Vídeo' : 'Vídeo YouTube e Anotações'}</Text>
         <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF6B00" />
       </TouchableOpacity>
 
       {isExpanded && (
-        <View style={styles.expandedArea}>
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="flash" size={16} color="#FF6B00" />
-              <Text style={[styles.detailLabel, { color: '#FF6B00' }]}>Técnica (Bi-Set / Drop-Set / Superset)</Text>
-            </View>
-            <View style={styles.techniqueRow}>
-              {TECHNIQUE_OPTIONS.map((tech) => {
-                const selected = currentTechnique === tech;
-                return (
-                  <TouchableOpacity
-                    key={tech}
-                    onPress={() => handleUpdate('technique', tech)}
-                    style={[styles.techPill, selected && styles.techPillActive]}
-                  >
-                    <Text style={[styles.techPillText, selected && styles.techPillTextActive]}>{tech}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="eye" size={16} color="#00E676" />
-              <Text style={[styles.detailLabel, { color: '#00E676' }]}>Nota Pública (O Aluno vê no treino)</Text>
-            </View>
-            <TextInput 
-              style={[styles.textArea, { borderColor: 'rgba(0, 230, 118, 0.3)' }]} 
-              placeholder="Ex: Foque na descida lenta. Mantenha o abdômen contraído." 
-              placeholderTextColor="#555" 
-              multiline
-              textAlignVertical="top"
-              value={exercise.public_note} 
-              onChangeText={(text) => handleUpdate('public_note', text)} 
-            />
-          </View>
-          
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="lock-closed" size={16} color="#FFD700" />
-              <Text style={[styles.detailLabel, { color: '#FFD700' }]}>Nota Privada (Só você vê)</Text>
-            </View>
-            <TextInput 
-              style={[styles.textArea, { borderColor: 'rgba(255, 215, 0, 0.3)' }]} 
-              placeholder="Ex: Aluno sente desconforto no ombro. Acompanhar." 
-              placeholderTextColor="#555" 
-              multiline
-              textAlignVertical="top"
-              value={exercise.private_note} 
-              onChangeText={(text) => handleUpdate('private_note', text)} 
-            />
-          </View>
-        </View>
+        <DraftExerciseExpandedDetails
+          exercise={exercise}
+          currentTechnique={currentTechnique}
+          isUploading={isUploading}
+          onUpdate={handleUpdate}
+          onUploadGallery={handleUploadVideo}
+          onFeedback={(variant, title, message) => setFeedback({ visible: true, variant, title, message })}
+        />
       )}
 
       <FeedbackModal

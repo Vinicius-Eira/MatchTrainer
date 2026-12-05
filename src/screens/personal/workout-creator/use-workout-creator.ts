@@ -6,6 +6,7 @@ import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/workout-service";
 import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
 import { getAiCreditFeedback, parseAiCreditError } from "../../../utils/ai-credits";
+import { vincularExerciciosDoCatalogo } from "./exercise-matcher";
 
 interface FeedbackState {
   visible: boolean;
@@ -308,22 +309,25 @@ export function useWorkoutCreator(navigation: any, route: any) {
         if (!parsedBody && error?.context && typeof error.context.json === "function") {
           try { parsedBody = await error.context.json(); } catch {}
         }
-        const creditErr = parseAiCreditError(parsedBody);
+        const creditErr = parseAiCreditError(parsedBody, error?.context?.status);
         if (creditErr) {
           const fb = getAiCreditFeedback(creditErr);
+          setIsAIModalVisible(false);
           refreshEntitlements();
-          setFeedback({
-            visible: true,
-            variant: "warning",
-            kicker: "CREDITOS DE IA",
-            title: fb.title,
-            message: fb.message,
-            confirmText: fb.confirmText,
-            onConfirm: () => {
-              closeFeedback();
-              navigation.navigate("PlanosScreen", { foco: "planos", origem: "ai_treino" });
-            },
-          });
+          setTimeout(() => {
+            setFeedback({
+              visible: true,
+              variant: "warning",
+              kicker: "CRÉDITOS DE IA",
+              title: fb.title,
+              message: fb.message,
+              confirmText: fb.confirmText,
+              onConfirm: () => {
+                closeFeedback();
+                navigation.navigate("PlanosScreen", { foco: "planos", origem: "ai_treino" });
+              },
+            });
+          }, 150);
           return;
         }
         const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, data);
@@ -337,52 +341,49 @@ export function useWorkoutCreator(navigation: any, route: any) {
         return;
       }
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const personalId = session?.user?.id;
+      const temExerciciosSemVinculoServidor = (treinoIA.weeks || []).some((w: any) =>
+        (w.days || []).some((d: any) =>
+          (d.exercises || []).some(
+            (ex: any) => !ex.exercise_id || (ex.catalog_source !== "global" && ex.catalog_source !== "personal") || !ex.media_url
+          )
+        )
+      );
 
-      if (personalId) {
+      if (temExerciciosSemVinculoServidor) {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const personalId = session?.user?.id;
+
         const [{ data: globais }, { data: pessoais }] = await Promise.all([
           supabase.from("global_exercises").select("id, name, gif_url, muscle_group"),
-          supabase
-            .from("exercises")
-            .select("id, name, gif_url, video_url, thumbnail_url, muscle_group")
-            .eq("personal_id", personalId),
+          personalId
+            ? supabase
+                .from("exercises")
+                .select("id, name, gif_url, video_url, thumbnail_url, muscle_group, personal_id")
+                .or(`personal_id.eq.${personalId},personal_id.is.null`)
+            : Promise.resolve({ data: [] as any[] }),
         ]);
 
-        const globaisTag = (globais || []).map((g) => ({ ...g, isGlobal: true }));
-        const pessoaisTag = (pessoais || []).map((p) => ({ ...p, isGlobal: false }));
-        const bancoDeExercicios = [...pessoaisTag, ...globaisTag];
+        const pessoaisDoUsuario = (pessoais || []).filter((p: any) => p.personal_id === personalId);
+        const globaisDaTabelaExercises = (pessoais || []).filter((p: any) => !p.personal_id);
 
-        treinoIA.weeks.forEach((week: any) => {
-          (week.days || []).forEach((day: any) => {
-            (day.exercises || []).forEach((ex: any) => {
-              const exName = String(ex.exercise_name || "").toLowerCase().trim();
-              const existe = bancoDeExercicios.find((b) => String(b.name || "").toLowerCase().trim() === exName);
-
-              if (existe) {
-                if (existe.isGlobal) {
-                  ex.global_exercise_id = existe.id;
-                  ex.exercise_id = null;
-                } else {
-                  ex.exercise_id = existe.id;
-                  ex.global_exercise_id = null;
-                }
-                ex.gif_url = existe.gif_url;
-                ex.video_url = (existe as any).video_url || "";
-              } else {
-                ex.global_exercise_id = globaisTag[0]?.id || null;
-                ex.exercise_id = null;
-              }
-              ex.id = Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
-            });
-          });
-        });
+        vincularExerciciosDoCatalogo(
+          treinoIA.weeks,
+          pessoaisDoUsuario,
+          [...(globais || []), ...globaisDaTabelaExercises]
+        );
+      } else {
+        vincularExerciciosDoCatalogo(treinoIA.weeks, [], []);
       }
 
       store?.hydrateWorkout?.(treinoIA.programName || "Projeto IA", treinoIA.objective || "", treinoIA.weeks || [], null);
 
+      if (typeof data.remaining === "number") {
+        await refreshEntitlements().catch(() => {});
+      } else {
+        refreshEntitlements().catch(() => {});
+      }
       setAIError(null);
       setIsAIModalVisible(false);
       setShowAISuccessModal(true);

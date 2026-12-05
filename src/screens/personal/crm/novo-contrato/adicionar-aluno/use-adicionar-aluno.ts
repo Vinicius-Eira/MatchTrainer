@@ -189,6 +189,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
     setStatusProcessamento("Analisando documento com IA (preservando original)...");
     try {
       const resultado = await analisarDocumentoComIA(anexo);
+      refreshEntitlements().catch(() => {});
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {
@@ -370,6 +371,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
 
     try {
       const resultado = await organizarTextoContratoComIA(observacoes.trim());
+      refreshEntitlements().catch(() => {});
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {

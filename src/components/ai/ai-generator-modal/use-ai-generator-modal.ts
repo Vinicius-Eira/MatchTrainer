@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import type { FeedbackModalVariant } from "../../ui/feedback-modal";
 
 export interface AITrainingParams {
@@ -44,6 +45,7 @@ interface LocalFeedbackState {
 }
 
 interface UseAIGeneratorModalParams {
+  visible: boolean;
   isLoading: boolean;
   onClose: () => void;
   onGenerate: (params: AITrainingParams) => void;
@@ -68,13 +70,22 @@ function resolveImageMimeType(asset: ImagePicker.ImagePickerAsset): string {
 }
 
 export function useAIGeneratorModal({
+  visible,
   isLoading,
   onClose,
   onGenerate,
   onClearError,
   initialMode,
 }: UseAIGeneratorModalParams) {
+  const { refreshEntitlements } = useEntitlements();
   const [mode, setMode] = useState<"import" | "manual">(initialMode || "manual");
+
+  useEffect(() => {
+    if (visible) {
+      if (initialMode) setMode(initialMode);
+      refreshEntitlements().catch(() => {});
+    }
+  }, [visible, initialMode, refreshEntitlements]);
 
   const [nivel, setNivel] = useState("Iniciante");
   const [objetivo, setObjetivo] = useState("Hipertrofia");

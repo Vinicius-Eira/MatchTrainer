@@ -9,9 +9,10 @@ interface Props {
   url: string;
   style?: any;
   compact?: boolean;
+  disabled?: boolean;
 }
 
-export function YouTubeThumbnail({ url, style, compact = false }: Props) {
+export function YouTubeThumbnail({ url, style, compact = false, disabled = false }: Props) {
   const videoId = extrairYouTubeVideoId(url);
   if (!videoId) return null;
 
@@ -20,6 +21,19 @@ export function YouTubeThumbnail({ url, style, compact = false }: Props) {
   const handlePress = () => {
     WebBrowser.openBrowserAsync(getYouTubeWatchUrl(videoId));
   };
+
+  if (disabled) {
+    return (
+      <View style={[styles.container, style]} pointerEvents="none">
+        <Image source={{ uri: thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} />
+        <View style={styles.overlay}>
+          <View style={[styles.playBtn, compact && styles.playBtnCompact]}>
+            <Ionicons name="logo-youtube" size={compact ? 18 : 32} color="#FF0000" />
+          </View>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <TouchableOpacity activeOpacity={0.85} onPress={handlePress} style={[styles.container, style]}>
