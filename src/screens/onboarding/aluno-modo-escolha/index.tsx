@@ -13,6 +13,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { AlunoAutonomoPaywallModal } from "../../../components/planos/aluno-autonomo-paywall-modal";
 import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
+import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -40,9 +41,15 @@ export function AlunoModoEscolha({ navigation }: any) {
       if (user) {
         await supabase.from("usuarios").update({ modo_uso: "indefinido" }).eq("id", user.id);
       }
-    } catch {
-      // Mantém na tela de escolha sem perder os dados da Etapa 1
+    } catch {}
+  };
+
+  const voltarParaEtapaAnterior = () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
     }
+    navigation.navigate("AlunoSetup", { etapa: "basico" });
   };
 
   const escolherModo = async (modo: "match" | "autonomo") => {
@@ -88,21 +95,15 @@ export function AlunoModoEscolha({ navigation }: any) {
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar style="light" />
 
+      <View style={styles.topBar}>
+        <BotaoVoltar onPress={voltarParaEtapaAnterior} disabled={salvando} accessibilityLabel="Voltar para seus dados" />
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.headerArea}>
-          <View style={styles.logoBadge}>
-            <Ionicons name="flash" size={22} color="#FF6B00" />
-          </View>
-          <Text style={styles.heroTitle}>COMO VOCÊ DESEJA{"\n"}UTILIZAR O MATCHTRAINER?</Text>
-          <Text style={styles.heroSub}>
-            Escolha o caminho que faz mais sentido para o seu momento. Você pode mudar depois no perfil.
-          </Text>
-        </View>
-
         <View style={styles.cardsArea}>
           <TouchableOpacity
             style={styles.card}
@@ -191,41 +192,14 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: scale(20),
-    paddingTop: verticalScale(24),
+    paddingTop: verticalScale(12),
     paddingBottom: verticalScale(40),
   },
-  headerArea: {
-    paddingHorizontal: scale(4),
-    paddingBottom: verticalScale(24),
-    alignItems: "center",
-  },
-  logoBadge: {
-    width: scale(52),
-    height: scale(52),
-    borderRadius: moderateScale(16),
-    backgroundColor: "rgba(255, 107, 0, 0.14)",
-    borderWidth: 1.5,
-    borderColor: "rgba(255, 107, 0, 0.4)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: verticalScale(18),
-  },
-  heroTitle: {
-    fontFamily: "BebasNeue_400Regular",
-    fontSize: moderateScale(34),
-    color: "#FFFFFF",
-    textAlign: "center",
-    letterSpacing: 1,
-    lineHeight: moderateScale(38),
-    marginBottom: verticalScale(10),
-  },
-  heroSub: {
-    fontFamily: "DMSans_400Regular",
-    fontSize: moderateScale(14),
-    color: "#A1A1AA",
-    textAlign: "center",
-    lineHeight: moderateScale(20),
-    maxWidth: scale(300),
+  topBar: {
+    flexDirection: "row",
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(8),
+    paddingBottom: verticalScale(4),
   },
   cardsArea: { gap: verticalScale(16) },
   card: {
