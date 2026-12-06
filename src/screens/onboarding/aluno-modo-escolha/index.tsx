@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,7 +14,6 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { AlunoAutonomoPaywallModal } from "../../../components/planos/aluno-autonomo-paywall-modal";
 import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
-import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -95,18 +95,24 @@ export function AlunoModoEscolha({ navigation }: any) {
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar style="light" />
 
-      <View style={styles.topBar}>
-        <BotaoVoltar onPress={voltarParaEtapaAnterior} disabled={salvando} accessibilityLabel="Voltar para seus dados" />
-      </View>
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.headerArea}>
+          <View style={styles.pill}>
+            <Text style={styles.pillText}>ESCOLHA SEU MODO</Text>
+          </View>
+          <Text style={styles.title}>Como você quer treinar?</Text>
+          <Text style={styles.subtitle}>
+            Você pode mudar de modo quando quiser no seu perfil.
+          </Text>
+        </View>
+
         <View style={styles.cardsArea}>
           <TouchableOpacity
-            style={styles.card}
+            style={[styles.card, styles.cardGreen]}
             activeOpacity={0.85}
             onPress={() => escolherModo("autonomo")}
             disabled={salvando}
@@ -128,7 +134,7 @@ export function AlunoModoEscolha({ navigation }: any) {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.card}
+            style={[styles.card, styles.cardOrange]}
             activeOpacity={0.85}
             onPress={() => escolherModo("match")}
             disabled={salvando}
@@ -149,6 +155,20 @@ export function AlunoModoEscolha({ navigation }: any) {
               <Text style={styles.cardBadgeText}>MATCH INTELIGENTE</Text>
             </View>
           </TouchableOpacity>
+        </View>
+
+        <View style={styles.footerArea}>
+          <Pressable
+            onPress={voltarParaEtapaAnterior}
+            disabled={salvando}
+            hitSlop={{ top: 12, bottom: 12, left: 20, right: 20 }}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar ao início"
+            style={({ pressed }) => [styles.footerBtn, pressed && !salvando && styles.footerBtnPressed]}
+          >
+            <Ionicons name="chevron-back" size={15} color="#9CA3AF" />
+            <Text style={styles.footerBtnText}>Voltar ao início</Text>
+          </Pressable>
         </View>
       </ScrollView>
 
@@ -190,18 +210,50 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#050505" },
   scrollContent: {
     flexGrow: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: scale(20),
+    paddingTop: verticalScale(24),
+    paddingBottom: verticalScale(20),
+  },
+  headerArea: {
+    alignItems: "flex-start",
+    marginBottom: verticalScale(20),
+  },
+  pill: {
+    backgroundColor: "rgba(255, 107, 0, 0.12)",
+    borderRadius: 999,
+    paddingHorizontal: scale(11),
+    paddingVertical: verticalScale(5),
+    marginBottom: verticalScale(12),
+  },
+  pillText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#FF6B00",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  title: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(26),
+    fontWeight: "800",
+    color: "#FFFFFF",
+    letterSpacing: -0.4,
+    marginBottom: verticalScale(6),
+  },
+  subtitle: {
+    fontFamily: "DMSans_400Regular",
+    fontSize: moderateScale(13.5),
+    color: "#9CA3AF",
+    lineHeight: moderateScale(19),
+  },
+  cardsArea: {
+    flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: scale(20),
-    paddingTop: verticalScale(12),
-    paddingBottom: verticalScale(40),
+    gap: verticalScale(16),
+    paddingVertical: verticalScale(8),
   },
-  topBar: {
-    flexDirection: "row",
-    paddingHorizontal: scale(20),
-    paddingTop: verticalScale(8),
-    paddingBottom: verticalScale(4),
-  },
-  cardsArea: { gap: verticalScale(16) },
   card: {
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(20),
@@ -210,6 +262,12 @@ const styles = StyleSheet.create({
     padding: scale(22),
     overflow: "hidden",
     position: "relative",
+  },
+  cardGreen: {
+    borderColor: "rgba(0, 230, 118, 0.22)",
+  },
+  cardOrange: {
+    borderColor: "rgba(255, 107, 0, 0.25)",
   },
   cardGradient: { ...(StyleSheet.absoluteFill as object) },
   cardIconBox: {
@@ -261,6 +319,29 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(10),
     color: "#FF6B00",
     letterSpacing: 0.5,
+  },
+  footerArea: {
+    alignItems: "center",
+    paddingTop: verticalScale(16),
+    paddingBottom: verticalScale(4),
+  },
+  footerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingVertical: verticalScale(10),
+    paddingHorizontal: scale(16),
+    borderRadius: 12,
+  },
+  footerBtnPressed: {
+    opacity: 0.65,
+  },
+  footerBtnText: {
+    fontFamily: "DMSans_500Medium",
+    fontSize: 14,
+    color: "#9CA3AF",
+    fontWeight: "600",
   },
   loadingOverlay: {
     ...(StyleSheet.absoluteFill as object),
