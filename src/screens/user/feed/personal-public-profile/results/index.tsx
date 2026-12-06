@@ -1,14 +1,16 @@
 import React, { useState } from "react";
-import { Image, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { CategoriaPublicacao, PublicacaoVitrine } from "../use-personal-public-profile";
+import { ResultViewerModal } from "./result-viewer-modal";
 import { styles } from "./styles";
 
 interface ResultsProps {
     publicacoes: PublicacaoVitrine[];
     isOwner: boolean;
     onPublicarNovo?: () => void;
+    onSelectPublicacao?: (pub: PublicacaoVitrine) => void;
 }
 
 const FILTROS: { id: CategoriaPublicacao; label: string }[] = [
@@ -19,16 +21,17 @@ const FILTROS: { id: CategoriaPublicacao; label: string }[] = [
     { id: "espaco", label: "Espaço" },
 ];
 
-const LABEL_CATEGORIA: Record<string, string> = {
-    resultado: "Resultado Real",
-    treino: "Dia a Dia / Treino",
-    certificado: "Certificação",
-    espaco: "Local de Treino",
-};
-
-export function Results({ publicacoes, isOwner, onPublicarNovo }: ResultsProps) {
+export function Results({ publicacoes, isOwner, onPublicarNovo, onSelectPublicacao }: ResultsProps) {
     const [filtro, setFiltro] = useState<CategoriaPublicacao>("todos");
     const [pubSelecionada, setPubSelecionada] = useState<PublicacaoVitrine | null>(null);
+
+    const handleAbrirPublicacao = (pub: PublicacaoVitrine) => {
+        if (onSelectPublicacao) {
+            onSelectPublicacao(pub);
+            return;
+        }
+        setPubSelecionada(pub);
+    };
 
     const listaFiltrada =
         filtro === "todos" ? publicacoes : publicacoes.filter((item) => item.categoria === filtro);
@@ -55,7 +58,9 @@ export function Results({ publicacoes, isOwner, onPublicarNovo }: ResultsProps) 
 
             {listaFiltrada.length === 0 ? (
                 <View style={styles.emptyBox}>
-                    <Ionicons name="images-outline" size={38} color="rgba(255, 107, 0, 0.45)" />
+                    <View style={styles.emptyIconRing}>
+                        <Ionicons name="images-outline" size={26} color="#FF6B00" />
+                    </View>
                     <Text style={styles.emptyTitle}>
                         {publicacoes.length === 0 ? "Vitrine de Resultados" : "Nenhuma foto nesta categoria"}
                     </Text>
@@ -67,7 +72,7 @@ export function Results({ publicacoes, isOwner, onPublicarNovo }: ResultsProps) 
                     {isOwner && onPublicarNovo && (
                         <TouchableOpacity style={styles.btnPublicarEmpty} onPress={onPublicarNovo} activeOpacity={0.85}>
                             <Ionicons name="add-circle-outline" size={16} color="#FF6B00" />
-                            <Text style={styles.btnPublicarEmptyText}>Publicar Primeiro Resultado</Text>
+                            <Text style={styles.btnPublicarEmptyText}>Adicionar foto / resultado</Text>
                         </TouchableOpacity>
                     )}
                 </View>
@@ -77,7 +82,7 @@ export function Results({ publicacoes, isOwner, onPublicarNovo }: ResultsProps) 
                         <TouchableOpacity
                             key={pub.id}
                             style={styles.tile}
-                            onPress={() => setPubSelecionada(pub)}
+                            onPress={() => handleAbrirPublicacao(pub)}
                             activeOpacity={0.88}
                         >
                             <Image source={{ uri: pub.imagem_url }} style={styles.tileImage} resizeMode="cover" />
@@ -98,50 +103,9 @@ export function Results({ publicacoes, isOwner, onPublicarNovo }: ResultsProps) 
                 </View>
             )}
 
-            <Modal
-                visible={Boolean(pubSelecionada)}
-                animationType="fade"
-                onRequestClose={() => setPubSelecionada(null)}
-            >
-                <View style={styles.lightboxOverlay}>
-                    <View style={styles.lightboxHeader}>
-                        <View style={styles.lightboxCatPill}>
-                            <Text style={styles.lightboxCatText}>
-                                {LABEL_CATEGORIA[pubSelecionada?.categoria || "resultado"] || "Vitrine"}
-                            </Text>
-                        </View>
-                        <TouchableOpacity
-                            style={styles.btnFecharLightbox}
-                            onPress={() => setPubSelecionada(null)}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons name="close" size={20} color="#FFF" />
-                        </TouchableOpacity>
-                    </View>
-
-                    <ScrollView showsVerticalScrollIndicator={false}>
-                        {pubSelecionada?.imagem_url && (
-                            <Image
-                                source={{ uri: pubSelecionada.imagem_url }}
-                                style={styles.lightboxImage}
-                                resizeMode="cover"
-                            />
-                        )}
-                        <View style={styles.lightboxBody}>
-                            {pubSelecionada?.metrica_destaque ? (
-                                <View style={styles.lightboxMetricPill}>
-                                    <Ionicons name="trending-up" size={14} color="#00E676" />
-                                    <Text style={styles.lightboxMetricText}>{pubSelecionada.metrica_destaque}</Text>
-                                </View>
-                            ) : null}
-                            {pubSelecionada?.titulo ? <Text style={styles.lightboxTitulo}>{pubSelecionada.titulo}</Text> : null}
-                            <Text style={styles.lightboxLegenda}>
-                                {pubSelecionada?.legenda || "Registro publicado na vitrine oficial do treinador no MatchTrainer."}
-                            </Text>
-                        </View>
-                    </ScrollView>
-                </View>
-            </Modal>
+            {!onSelectPublicacao ? (
+                <ResultViewerModal publicacao={pubSelecionada} onClose={() => setPubSelecionada(null)} />
+            ) : null}
         </View>
     );
 }

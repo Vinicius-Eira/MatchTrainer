@@ -3,11 +3,14 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaVi
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
+import { isYouTubeUrl } from "../../../../utils/youtube";
 import { styles } from "./styles";
 import { useWorkoutPreview } from "./use-workout-preview";
+import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 
 export function WorkoutPreview({ route, navigation }: any) {
-  const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar } = useWorkoutPreview(navigation, route);
+  const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar, feedbackModal } = useWorkoutPreview(navigation, route);
 
   if (loading && !refreshing) {
     return (
@@ -92,16 +95,20 @@ export function WorkoutPreview({ route, navigation }: any) {
                 
                 <View style={styles.exercicioRow}>
                   <View style={styles.videoContainer}>
-                    {ex.imagem_url ? (
+                    {ex.imagem_url && isYouTubeUrl(ex.imagem_url) ? (
+                      <YouTubeThumbnail url={ex.imagem_url} style={styles.videoThumbnail} />
+                    ) : ex.imagem_url ? (
                       <Image source={{ uri: ex.imagem_url }} style={styles.videoThumbnail} />
                     ) : (
                       <View style={styles.videoPlaceholder}>
                         <MaterialCommunityIcons name="weight-lifter" size={38} color="#444" />
                       </View>
                     )}
-                    <View style={styles.playOverlay}>
-                      <Ionicons name="play" size={22} color="#FFF" style={{ marginLeft: 3 }} />
-                    </View>
+                    {ex.imagem_url && !isYouTubeUrl(ex.imagem_url) ? (
+                      <View style={styles.playOverlay}>
+                        <Ionicons name="play" size={22} color="#FFF" style={{ marginLeft: 3 }} />
+                      </View>
+                    ) : null}
                   </View>
 
                   <View style={styles.exercicioMainInfo}>
@@ -185,6 +192,7 @@ export function WorkoutPreview({ route, navigation }: any) {
           <Ionicons name="arrow-forward" size={18} color="#FF6B00" style={{ marginLeft: 8 }} />
         </TouchableOpacity>
       </View>
+      <FeedbackModal {...feedbackModal} />
     </SafeAreaView>
   );
 }

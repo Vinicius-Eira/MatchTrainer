@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as WebBrowser from "expo-web-browser";
+import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 import {
   calcularIMC,
   calcularRCQ,
@@ -58,7 +58,16 @@ const calcularStreak = (execucoes: any[]) => {
 
 export function useProgress(navigation: any, routeConexaoId?: string) {
   const [loading, setLoading] = useState(true);
-  const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(routeConexaoId || null);
+  const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(
+    routeConexaoId && routeConexaoId !== "1" ? routeConexaoId : null
+  );
+  const [feedbackModal, setFeedbackModal] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "info", title: "", message: "" });
+  const fecharFeedback = () => setFeedbackModal((prev) => ({ ...prev, visible: false }));
 
   const [abaAtiva, setAbaAtiva] = useState<"evolucao" | "corpo" | "cargas">("evolucao");
   const [tipoSegmentar, setTipoSegmentar] = useState<"gordura" | "massa">("massa");
@@ -95,7 +104,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      let connId = routeConexaoId || null;
+      let connId = routeConexaoId && routeConexaoId !== "1" ? routeConexaoId : null;
       const { data: conexao } = await supabase
         .from("conexoes")
         .select("id, recado_evolucao, data_recado")
@@ -138,25 +147,37 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
         metaPeso: parseNumeroBr(prefsObj?.meta_peso),
       });
 
-      if (!connId) return;
+      const avaliacoesQuery = supabase
+        .from("aluno_evolucao")
+        .select(
+          "id, conexao_id, user_id, data_registro, created_at, peso, percentual_gordura, massa_magra, massa_muscular_esqueletica, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, tipo_avaliacao, origem_leitura, dobras_cutaneas, perimetria, metadata_avaliacao, observacoes, arquivo_bioimpedancia_url"
+        )
+        .order("data_registro", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (connId) {
+        avaliacoesQuery.eq("conexao_id", connId);
+      } else {
+        avaliacoesQuery.eq("user_id", user.id);
+      }
+
+      const execucoesQuery = supabase
+        .from("treinos_execucoes")
+        .select("*")
+        .order("data_inicio", { ascending: false });
+
+      if (connId) {
+        execucoesQuery.eq("conexao_id", connId);
+      } else {
+        execucoesQuery.eq("user_id", user.id);
+      }
 
       const [{ data: avaliacoesData }, { data: workoutDaysData }, { data: weeksData }, { data: execucoes }] =
         await Promise.all([
-          supabase
-            .from("aluno_evolucao")
-            .select(
-              "id, conexao_id, data_registro, created_at, peso, percentual_gordura, massa_magra, massa_muscular_esqueletica, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, tipo_avaliacao, origem_leitura, dobras_cutaneas, perimetria, metadata_avaliacao, observacoes, arquivo_bioimpedancia_url"
-            )
-            .eq("conexao_id", connId)
-            .order("data_registro", { ascending: false })
-            .order("created_at", { ascending: false }),
+          avaliacoesQuery,
           supabase.from("workout_days").select("id, name, week_id"),
           supabase.from("training_weeks").select("id, name"),
-          supabase
-            .from("treinos_execucoes")
-            .select("*")
-            .eq("conexao_id", connId)
-            .order("data_inicio", { ascending: false }),
+          execucoesQuery,
         ]);
 
       setAvaliacoes((avaliacoesData || []) as AvaliacaoFisicaRecord[]);
@@ -288,11 +309,11 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
   );
 
   const abrirImportarBio = () => {
-    if (!conexaoIdReal) {
-      Alert.alert("Vínculo Pendente", "Conecte-se a um personal ativo para enviar sua bioimpedância.");
-      return;
+    if (conexaoIdReal) {
+      navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
+    } else {
+      navigation.navigate("Bioimpedancia", { autonomo: true });
     }
-    navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
   };
 
 
@@ -303,10 +324,20 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
       if (signed) {
         await WebBrowser.openBrowserAsync(signed);
       } else {
-        Alert.alert("Indisponível", "Não foi possível abrir o documento original agora.");
+        setFeedbackModal({
+          visible: true,
+          variant: "warning",
+          title: "Indisponível",
+          message: "Não foi possível abrir o documento original agora.",
+        });
       }
     } catch {
-      Alert.alert("Erro", "Falha ao abrir o laudo original.");
+      setFeedbackModal({
+        visible: true,
+        variant: "danger",
+        title: "Erro",
+        message: "Falha ao abrir o laudo original.",
+      });
     }
   };
 
@@ -352,6 +383,8 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     pesoInicialFormatado: pesoInicialResumo > 0 ? formatarNumeroBR(pesoInicialResumo) : "--",
     abrirImportarBio,
     abrirLaudoOriginal,
+    feedbackModal,
+    fecharFeedback,
     voltar,
   };
 }

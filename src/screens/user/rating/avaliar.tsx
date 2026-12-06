@@ -90,11 +90,6 @@ export function Avaliar({ route, navigation }: any) {
         }]);
       }
 
-      await supabase
-        .from("conexoes")
-        .update({ status: "avaliado" })
-        .match({ usuario_id: userId, personal_id: personalId });
-
       setSucesso(true);
       Animated.spring(checkScale, {
         toValue: 1,

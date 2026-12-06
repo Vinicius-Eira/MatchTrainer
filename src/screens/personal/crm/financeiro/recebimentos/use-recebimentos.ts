@@ -4,6 +4,11 @@ import * as Sharing from "expo-sharing";
 import { captureRef } from "react-native-view-shot";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { useOnboarding } from "../../../../../hooks/use-onboarding";
+import {
+  consumirCotaExportacaoPdf,
+  MENSAGEM_BLOQUEIO_PDF,
+  type MotivoBloqueioPdf,
+} from "../../../../../services/pdf/exportar-pdf-guard";
 import { supabase } from "../../../../../services/supabase";
 import { MESES_NOME, PdfPreset, StatusFiltro } from "./constants";
 import {
@@ -39,10 +44,16 @@ export interface ConfirmModalState {
 }
 
 export function useRecebimentos(navigation: any) {
-  const { hasFeature } = useEntitlements();
+  const { hasFeature, planState, pdfExportsMax, pdfExportsRemaining, refreshEntitlements } = useEntitlements();
   const { completarMissao } = useOnboarding();
   const hoje = new Date();
   const exportandoPdfLock = useRef(false);
+
+  const [pdfUpgradeModal, setPdfUpgradeModal] = useState<{ visible: boolean; message: string }>({
+    visible: false,
+    message: "",
+  });
+  const fecharPdfUpgradeModal = () => setPdfUpgradeModal({ visible: false, message: "" });
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -282,8 +293,20 @@ export function useRecebimentos(navigation: any) {
   };
 
   const abrirModalPdf = () => {
-    if (!hasFeature("recebimento_pdf")) {
-      mostrarFeedback("warning", "Recurso Pro", "O extrato em PDF está disponível a partir do plano Pro. Acompanhe seus planos e faça upgrade.", "PRO");
+    const semCotaPdf =
+      planState !== "admin_livre" &&
+      !hasFeature("recebimento_pdf") &&
+      typeof pdfExportsRemaining === "number" &&
+      pdfExportsRemaining <= 0;
+
+    if (semCotaPdf) {
+      const isPlanoGratis = planState === "free" || pdfExportsMax === 0;
+      setPdfUpgradeModal({
+        visible: true,
+        message: isPlanoGratis
+          ? "A exportação de relatórios financeiros em PDF faz parte do plano Personal Pro (R$ 39,90/mês) com extratos ilimitados."
+          : "Você atingiu o limite de exportações de PDF do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para exportar extratos ilimitados.",
+      });
       return;
     }
     setPdfPreset("mes_atual");
@@ -383,6 +406,31 @@ export function useRecebimentos(navigation: any) {
           "Não encontramos faturas com vencimento ou pagamento no período escolhido.",
           "EXTRATO VAZIO"
         );
+        return;
+      }
+
+      setEtapaPdfTexto("Validando cota de exportação...");
+      const cotaPdf = await consumirCotaExportacaoPdf("financeiro");
+      refreshEntitlements().catch(() => {});
+
+      if (!cotaPdf.allowed) {
+        setGerandoPdf(false);
+        setEtapaPdfTexto("");
+        const motivo = cotaPdf.reason as MotivoBloqueioPdf | undefined;
+        if (motivo === "LIMITE_PDF_MENSAL" || motivo === "LIMITE_PDF_TRIAL") {
+          setPdfUpgradeModal({
+            visible: true,
+            message: MENSAGEM_BLOQUEIO_PDF[motivo],
+          });
+        } else {
+          mostrarFeedback(
+            "error",
+            "Exportação Indisponível",
+            (motivo && MENSAGEM_BLOQUEIO_PDF[motivo]) ||
+              "Não foi possível validar sua cota de exportação agora.",
+            "FALHA NO PDF"
+          );
+        }
         return;
       }
 
@@ -583,17 +631,29 @@ export function useRecebimentos(navigation: any) {
     }
   };
 
-  const abrirWhatsApp = (telefone: string, nome: string, valor: number, status: string) => {
+  const abrirWhatsApp = async (telefone: string, nome: string, valor: number, status: string) => {
     if (!telefone) {
       mostrarFeedback("warning", "Sem Telefone", "Este aluno ainda não possui WhatsApp cadastrado.");
       return;
     }
     const num = telefone.replace(/\D/g, "");
+    const numFinal = num.startsWith("55") ? num : `55${num}`;
     const msg =
       status === "atrasado"
         ? `Olá ${nome.split(" ")[0]}, tudo bem? Passando para lembrar da mensalidade em aberto (R$ ${valor.toFixed(2).replace(".", ",")}). Consegue regularizar hoje para manter seu plano certinho? Qualquer dúvida estou à disposição! 💪`
         : `Olá ${nome.split(" ")[0]}, tudo bem? Passando para lembrar da renovação do nosso plano (R$ ${valor.toFixed(2).replace(".", ",")}). Qualquer dúvida, me avisa! 🚀`;
-    Linking.openURL(`whatsapp://send?phone=55${num}&text=${encodeURIComponent(msg)}`);
+    const encoded = encodeURIComponent(msg);
+    const deepLink = `whatsapp://send?phone=${numFinal}&text=${encoded}`;
+    try {
+      const supported = await Linking.canOpenURL(deepLink);
+      if (supported) {
+        await Linking.openURL(deepLink);
+      } else {
+        await Linking.openURL(`https://wa.me/${numFinal}?text=${encoded}`);
+      }
+    } catch {
+      mostrarFeedback("warning", "WhatsApp Indisponível", "Não foi possível abrir o WhatsApp. Verifique se o aplicativo está instalado.");
+    }
   };
 
   const abrirModalBaixa = (fatura: Fatura) => {
@@ -694,6 +754,8 @@ export function useRecebimentos(navigation: any) {
     fecharFeedback,
     fecharConfirm,
     executarConfirm,
+    pdfUpgradeModal,
+    fecharPdfUpgradeModal,
     onRefresh,
     textoHeaderData,
   };

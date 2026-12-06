@@ -6,6 +6,11 @@ import {
   callGeminiWithFallback,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -145,6 +150,47 @@ serve(async (req) => {
       });
     }
 
+    const supabaseAdmin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    const { data: personalRow } = await supabaseAdmin
+      .from("personals")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!personalRow) {
+      return new Response(
+        JSON.stringify({ error: "Apenas Personal Trainers podem usar o consultor de negócios." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Trava de plano no servidor (Fase 5): Estrategista IA é recurso Elite.
+    // Fonte única = get_my_entitlements (mesma matriz do app). Admin passa sempre (admin_livre).
+    // Checado ANTES de consumir crédito; se a RPC falhar, bloqueia (falha fechada).
+    const { data: ent, error: entError } = await supabase.rpc("get_my_entitlements", { p_role: "personal" });
+    const features: string[] = Array.isArray(ent?.features) ? ent.features : [];
+    const liberado = !entError && (ent?.is_real_admin === true || features.includes("estrategista_ia"));
+    if (!liberado) {
+      return new Response(
+        JSON.stringify({
+          error: "O Estrategista IA é exclusivo do plano Personal Elite. Faça upgrade para liberar seu plano de ação semanal.",
+          code: "FEATURE_NAO_LIBERADA",
+          feature: "estrategista_ia",
+          plano_necessario: "personal_elite",
+        }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     const { data: kpis, error: kpiError } = await supabase.rpc("get_business_kpis");
     if (kpiError || !kpis) {
       throw new Error("Não foi possível carregar os dados do seu negócio.");
@@ -209,6 +255,9 @@ Retorne APENAS um JSON válido exatamente neste formato:
 
     const { plano, erro } = await chamarGemini(geminiApiKey, prompt);
     if (!plano) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role: "personal", operation: "consultor-business-ia", cost: 1, requestId,
+      });
       return new Response(
         JSON.stringify({ plano: gerarFallbackInteligente(kpis), origem: "fallback", motivo: erro }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

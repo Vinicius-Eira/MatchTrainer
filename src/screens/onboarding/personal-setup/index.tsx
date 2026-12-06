@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { WelcomeTrialModal } from "../../../components/planos/welcome-trial-modal";
 import { theme } from "../../../theme/theme";
 import { SetupModals } from "./components/setup-modals";
 import { STEP_TITLES } from "./constants";
@@ -165,6 +166,15 @@ export function PersonalSetup({ navigation }: any) {
         onFecharSalvo={() => actions.setModalSalvoVisivel(false)}
         onIrParaPainel={actions.irParaPainelPosSalvar}
         onVerVitrine={actions.verVitrinePosSalvar}
+      />
+
+      <WelcomeTrialModal
+        visible={state.modalBoasVindasTrialVisivel}
+        trialDays={14}
+        maxAlunos={5}
+        aiCredits={12}
+        onEnterDashboard={actions.irParaPainelPosSalvar}
+        onViewPlans={actions.irParaPlanosPosSalvar}
       />
     </KeyboardAvoidingView>
   );

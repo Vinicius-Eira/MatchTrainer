@@ -3,6 +3,7 @@ import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { BarChart } from "react-native-gifted-charts";
+import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { AlunoRiscoItem, BusinessKPIs, formatarMoeda, InsightBusiness } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -23,6 +24,7 @@ interface AbaNegocioCaixaProps {
     diasParaMeta: number | null;
   };
   insightAtual: InsightBusiness | null;
+  limiteAlunosAtingido?: boolean;
   onExecutarInsight: (rota?: string) => void;
   onAbrirModalMeta: () => void;
   onAbrirInfo: (titulo: string, texto: string, dica: string) => void;
@@ -33,6 +35,7 @@ export function NegocioCaixa({
   kpis,
   metricas,
   insightAtual,
+  limiteAlunosAtingido = false,
   onExecutarInsight,
   onAbrirModalMeta,
   onAbrirInfo,
@@ -166,8 +169,15 @@ export function NegocioCaixa({
               onPress={() => onExecutarInsight(insightAtual.ctaRota)}
               activeOpacity={0.8}
             >
+              {insightAtual.ctaRota === "AdicionarAluno" && limiteAlunosAtingido ? (
+                <Ionicons name="lock-closed" size={13} color="#FF6B00" />
+              ) : null}
               <Text style={styles.aiActionBtnText}>{insightAtual.ctaLabel}</Text>
-              <Ionicons name="arrow-forward" size={14} color="#FF6B00" />
+              {insightAtual.ctaRota === "AdicionarAluno" && limiteAlunosAtingido ? (
+                <ProBadge tier="pro" />
+              ) : (
+                <Ionicons name="arrow-forward" size={14} color="#FF6B00" />
+              )}
             </TouchableOpacity>
           )}
         </View>

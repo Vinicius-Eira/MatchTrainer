@@ -1,7 +1,6 @@
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -15,6 +14,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import ViewShot from "react-native-view-shot";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../../../../components/ui/feedback-modal";
 import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -89,6 +89,12 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
   const [tipoCard, setTipoCard] = useState<TipoCard>("autoridade");
   const [depIndex, setDepIndex] = useState(0);
   const [exportando, setExportando] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "warning", title: "", message: "" });
 
   const perfil = kpis?.marca?.perfil;
   const depoimentos = kpis?.marca?.depoimentos || [];
@@ -134,7 +140,12 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
 
       const disponivel = await Sharing.isAvailableAsync();
       if (!disponivel) {
-        Alert.alert("Indisponível", "O compartilhamento nativo não está disponível neste dispositivo.");
+        setFeedback({
+          visible: true,
+          variant: "warning",
+          title: "Indisponível",
+          message: "O compartilhamento nativo não está disponível neste dispositivo.",
+        });
         return;
       }
 
@@ -143,7 +154,12 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
         dialogTitle: "Compartilhar Card da Sua Marca",
       });
     } catch (error: any) {
-      Alert.alert("Erro", error?.message || "Não foi possível exportar o card.");
+      setFeedback({
+        visible: true,
+        variant: "danger",
+        title: "Erro",
+        message: error?.message || "Não foi possível exportar o card.",
+      });
     } finally {
       setExportando(false);
     }
@@ -271,7 +287,9 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
                     </View>
                     <View style={styles.marcoBox}>
                       <Text style={styles.marcoVal}>
-                        {(kpis?.marca?.total_avaliacoes || 0) > 0 ? Number(kpis?.marca?.nota_media || 5).toFixed(1) : "5.0"}★
+                        {(kpis?.marca?.total_avaliacoes || 0) > 0
+                          ? `${Number(kpis?.marca?.nota_media || 0).toFixed(1)}★`
+                          : "Novo"}
                       </Text>
                       <Text style={styles.marcoLabel}>Avaliação</Text>
                     </View>
@@ -386,6 +404,13 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
             </View>
           </KeyboardAvoidingView>
         </Modal>
+        <FeedbackModal
+          visible={feedback.visible}
+          variant={feedback.variant}
+          title={feedback.title}
+          message={feedback.message}
+          onConfirm={() => setFeedback((prev) => ({ ...prev, visible: false }))}
+        />
       </View>
     </Modal>
   );

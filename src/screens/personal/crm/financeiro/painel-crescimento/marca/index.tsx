@@ -1,7 +1,9 @@
-import React from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -12,10 +14,16 @@ interface AbaMarcaVitrineProps {
   onCompartilharIndicacao: () => void;
   onCopiarIndicacao: () => void;
   onAbrirEstudio: () => void;
+  estudioBloqueado?: boolean;
   navigation: any;
 }
 
-function navegarComSeguranca(navigation: any, rota: string, fallbackMensagem: string) {
+function navegarComSeguranca(
+  navigation: any,
+  rota: string,
+  fallbackMensagem: string,
+  onAviso: (msg: string) => void
+) {
   try {
     let nav = navigation;
     while (nav) {
@@ -26,9 +34,9 @@ function navegarComSeguranca(navigation: any, rota: string, fallbackMensagem: st
       }
       nav = nav.getParent?.();
     }
-    Alert.alert("Aviso", fallbackMensagem);
+    onAviso(fallbackMensagem);
   } catch {
-    Alert.alert("Aviso", fallbackMensagem);
+    onAviso(fallbackMensagem);
   }
 }
 
@@ -39,8 +47,19 @@ export function Marca({
   onCompartilharIndicacao,
   onCopiarIndicacao,
   onAbrirEstudio,
+  estudioBloqueado = false,
   navigation,
 }: AbaMarcaVitrineProps) {
+  const [modalFeedback, setModalFeedback] = useState<{
+    visible: boolean;
+    title: string;
+    message: string;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm?: () => void;
+  }>({ visible: false, title: "", message: "" });
+  const fecharFeedback = () => setModalFeedback((prev) => ({ ...prev, visible: false, onConfirm: undefined }));
+
   const marca = kpis?.marca;
   const scoreMarca = Number(marca?.score_marca || 0);
   const notaMedia = Number(marca?.nota_media || 0);
@@ -61,34 +80,40 @@ export function Marca({
     navegarComSeguranca(
       navigation,
       "Avaliacoes",
-      "Acesse suas avaliações pelo menu principal do seu perfil."
+      "Acesse suas avaliações pelo menu principal do seu perfil.",
+      (msg) => setModalFeedback({ visible: true, title: "Avaliações", message: msg, confirmText: "Entendi" })
     );
   };
 
   const handleToqueSeloCref = () => {
     if (crefVerificado) {
-      Alert.alert("Selo CREF Verificado", "Seu registro profissional já está validado e visível no seu perfil público.");
+      setModalFeedback({
+        visible: true,
+        title: "CREF Verificado",
+        message: "Seu registro profissional já está validado e visível no seu perfil público.",
+        confirmText: "Entendi",
+      });
       return;
     }
 
-    Alert.alert(
-      "Como ativar o Selo CREF?",
-      marca?.perfil?.cref
-        ? `Seu CREF (${marca.perfil.cref}) está em validação pela equipe MatchTrainer. Assim que confirmado, o selo oficial é ativado automaticamente.`
+    setModalFeedback({
+      visible: true,
+      title: "Como ativar o Selo CREF?",
+      message: marca?.perfil?.cref
+        ? `Seu CREF (${marca.perfil.cref}) foi informado. Envie a cédula profissional em Minha Vitrine para ativar o selo "CREF verificado".`
         : "Cadastre o número do seu CREF no seu perfil profissional para solicitar a verificação e ganhar o selo oficial.",
-      [
-        { text: "Fechar", style: "cancel" },
-        {
-          text: "Abrir Perfil",
-          onPress: () =>
-            navegarComSeguranca(
-              navigation,
-              "PersonalSetup",
-              "Abra a aba Perfil no menu inferior para editar seu CREF."
-            ),
-        },
-      ]
-    );
+      confirmText: "Abrir Perfil",
+      cancelText: "Fechar",
+      onConfirm: () => {
+        fecharFeedback();
+        navegarComSeguranca(
+          navigation,
+          "PersonalSetup",
+          "Abra a aba Perfil no menu inferior para editar seu CREF.",
+          (msg) => setModalFeedback({ visible: true, title: "Perfil", message: msg, confirmText: "Entendi" })
+        );
+      },
+    });
   };
 
   return (
@@ -138,6 +163,7 @@ export function Marca({
       <View style={styles.sectionTitleRow}>
         <Ionicons name="color-wand-outline" size={18} color="#FF6B00" />
         <Text style={styles.sectionTitle}>Estúdio de Autoridade</Text>
+        {estudioBloqueado ? <ProBadge tier="elite" /> : null}
       </View>
       <TouchableOpacity style={styles.estudioBannerCard} onPress={onAbrirEstudio} activeOpacity={0.85}>
         <LinearGradient
@@ -262,6 +288,17 @@ export function Marca({
           })
         )}
       </View>
+
+      <FeedbackModal
+        visible={modalFeedback.visible}
+        variant="info"
+        title={modalFeedback.title}
+        message={modalFeedback.message}
+        confirmText={modalFeedback.confirmText || "Entendi"}
+        cancelText={modalFeedback.cancelText}
+        onConfirm={modalFeedback.onConfirm || fecharFeedback}
+        onCancel={modalFeedback.cancelText ? fecharFeedback : undefined}
+      />
     </View>
   );
 }

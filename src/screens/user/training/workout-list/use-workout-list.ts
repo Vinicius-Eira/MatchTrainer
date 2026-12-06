@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
 import { supabase } from "../../../../services/supabase";
+import {
+  listarExecucoesDoAluno,
+  listarProgramasDoAluno,
+  resolverEscopoAluno,
+} from "../../../../services/treino/aluno-treinos-service";
 
 export interface MappedDay {
   id: string;
@@ -129,27 +133,10 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     if (!cid && conexaoRes?.data?.id) cid = conexaoRes.data.id;
     const pesoUsuario = uData?.peso ? Number(uData.peso) || null : null;
 
+    const escopo = resolverEscopoAluno(user.id, cid);
     const [{ data: listaProgramas, error: errTreinos }, execRes] = await Promise.all([
-      supabase
-        .from("training_programs")
-        .select(
-          `
-          id, name, objective, general_observation, is_active, created_at,
-          training_weeks (
-            id, name, general_notes, start_date, end_date,
-            workout_days ( id, name, order_index, planned_exercises ( id, public_note ) )
-          ),
-          workout_days (
-            id, name, order_index,
-            planned_exercises ( id, public_note )
-          )
-        `
-        )
-        .eq("student_id", user.id)
-        .order("created_at", { ascending: false }),
-      cid
-        ? supabase.from("treinos_execucoes").select("treino_id, origem").eq("conexao_id", cid)
-        : Promise.resolve({ data: [] as any[] }),
+      listarProgramasDoAluno(user.id),
+      listarExecucoesDoAluno(escopo, { select: "treino_id, origem" }),
     ]);
 
     if (errTreinos && errTreinos.code !== "PGRST116") throw errTreinos;
@@ -443,10 +430,6 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   const abrirRegistroRapido = () => {
-    if (!conexaoId) {
-      Alert.alert("Vínculo Pendente", "Conecte-se a um personal ativo para registrar um treino livre.");
-      return;
-    }
     navigation.navigate("QuickWorkoutLog", {
       conexaoId,
       pesoCorporal,
@@ -466,6 +449,7 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     loading,
     refreshing,
     onRefresh,
+    isAutonomo: !conexaoId,
     programIdAtual,
     programName,
     programObjective,

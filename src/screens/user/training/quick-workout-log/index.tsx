@@ -380,7 +380,9 @@ export function QuickWorkoutLog({ route, navigation }: any) {
             <Text style={[styles.modalKicker, { color: "#00E676" }]}>TREINO REGISTRADO</Text>
             <Text style={styles.modalTitle}>Mapa de Força atualizado!</Text>
             <Text style={styles.modalSub}>
-              Suas cargas já entraram nos recordes, gráficos de evolução e histórico compartilhado com seu personal.
+              {v.successModal.conexaoIdSalva
+                ? "Suas cargas já entraram nos recordes, gráficos de evolução e histórico compartilhado com seu personal."
+                : "Suas cargas já entraram nos seus recordes, gráficos de evolução e histórico pessoal."}
             </Text>
 
             <View style={styles.summaryPillRow}>

@@ -1,9 +1,14 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
+import { AICreditsBar } from "../../../../../../components/ai/ai-credits-bar";
+import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../../services/supabase";
+import { getAiCreditFeedback, parseAiCreditError } from "../../../../../../utils/ai-credits";
 import { styles } from "./styles";
 
 interface ModalEstrategistaIAProps {
@@ -12,11 +17,19 @@ interface ModalEstrategistaIAProps {
 }
 
 export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAProps) {
+    const navigation = useNavigation<any>();
+    const { refreshEntitlements } = useEntitlements();
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState(false);
     const [plano, setPlano] = useState<any | null>(null);
     const [origemIA, setOrigemIA] = useState<"gemini" | "fallback" | null>(null);
     const [copiadoIdx, setCopiadoIdx] = useState<number | null>(null);
+    const [creditFeedback, setCreditFeedback] = useState(false);
+    const [creditMsg, setCreditMsg] = useState({ title: "", message: "", confirmText: "" });
+    const [erroFeedback, setErroFeedback] = useState<{ visible: boolean; message: string }>({
+        visible: false,
+        message: "",
+    });
 
     const gerarPlano = useCallback(async () => {
         setLoading(true);
@@ -26,17 +39,35 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                 body: {},
             });
 
+            let parsedBody: any = data;
+            if (!parsedBody && error?.context && typeof error.context.json === "function") {
+                try { parsedBody = await error.context.json(); } catch {}
+            }
+            const creditErr = parseAiCreditError(parsedBody, error?.context?.status);
+            if (creditErr) {
+                refreshEntitlements().catch(() => {});
+                const fb = getAiCreditFeedback(creditErr);
+                setCreditMsg(fb);
+                onClose();
+                setTimeout(() => setCreditFeedback(true), 150);
+                return;
+            }
+
             if (error) throw error;
             if (!data?.plano) throw new Error("Resposta vazia da IA.");
             setPlano(data.plano);
             setOrigemIA(data.origem === "gemini" ? "gemini" : "fallback");
+            refreshEntitlements().catch(() => {});
         } catch (err: any) {
             setErro(true);
-            Alert.alert("Erro", err?.message || "Não foi possível gerar seu plano agora. Tente novamente.");
+            setErroFeedback({
+                visible: true,
+                message: err?.message || "Não foi possível gerar seu plano agora. Tente novamente.",
+            });
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [refreshEntitlements, onClose]);
 
     const handleModalShow = () => {
         if (!plano && !loading) {
@@ -57,6 +88,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
     };
 
     return (
+        <>
         <Modal visible={visible} animationType="slide" onShow={handleModalShow} onRequestClose={onClose}>
             <View style={styles.overlay}>
                 <View style={styles.header}>
@@ -153,6 +185,10 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                             );
                         })}
 
+                        <View style={{ marginTop: 12 }}>
+                            <AICreditsBar cost={1} />
+                        </View>
+
                         <TouchableOpacity style={styles.btnRegerar} onPress={gerarPlano} activeOpacity={0.85}>
                             <Ionicons name="refresh" size={16} color="#FF6B00" />
                             <Text style={styles.btnRegerarText}>Atualizar Análise com IA</Text>
@@ -167,5 +203,30 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                 )}
             </View>
         </Modal>
+
+        <FeedbackModal
+            visible={creditFeedback}
+            variant="warning"
+            kicker="CRÉDITOS DE IA"
+            title={creditMsg.title}
+            message={creditMsg.message}
+            confirmText={creditMsg.confirmText}
+            cancelText="Fechar"
+            onConfirm={() => {
+                setCreditFeedback(false);
+                navigation.navigate("PlanosScreen", { foco: "planos", origem: "estrategista_ia" });
+            }}
+            onCancel={() => setCreditFeedback(false)}
+        />
+
+        <FeedbackModal
+            visible={erroFeedback.visible}
+            variant="danger"
+            title="Erro na Análise"
+            message={erroFeedback.message}
+            confirmText="Entendi"
+            onConfirm={() => setErroFeedback({ visible: false, message: "" })}
+        />
+        </>
     );
 }

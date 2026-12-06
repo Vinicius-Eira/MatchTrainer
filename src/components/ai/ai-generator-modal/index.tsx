@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { Feather, FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { AICreditsBar } from "../ai-credits-bar";
 import { FeedbackModal } from "../../ui/feedback-modal";
 import { MATCH_COLORS, styles } from "./styles";
 import {
@@ -35,6 +36,7 @@ interface AIGeneratorModalProps {
   isLoading: boolean;
   errorMessage?: string | null;
   onClearError?: () => void;
+  initialMode?: "import" | "manual";
 }
 
 export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
@@ -44,8 +46,9 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
   isLoading,
   errorMessage,
   onClearError,
+  initialMode,
 }) => {
-  const v = useAIGeneratorModal({ isLoading, onClose, onGenerate, onClearError });
+  const v = useAIGeneratorModal({ visible, isLoading, onClose, onGenerate, onClearError, initialMode });
   const hasAttachment = Boolean(v.imageUri || v.pdfName || v.csvName);
 
   return (
@@ -449,6 +452,8 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
             </ScrollView>
 
             <View style={styles.footer}>
+              <AICreditsBar cost={1} />
+
               {errorMessage && !isLoading ? (
                 <View style={styles.errorBanner}>
                   <View style={styles.errorBannerRow}>

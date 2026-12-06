@@ -17,7 +17,7 @@ import { MatchAnalysisModal } from "@/src/components/feed/match-analysis-modal";
 import { MatchCard } from "@/src/components/feed/match-card";
 import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
 import { styles } from "./styles";
-import { useFeedPersonal } from "./use-feed-personal";
+import { RAIO_PRESETS, useFeedPersonal } from "./use-feed-personal";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
 const FALLBACK_AVATAR = "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600";
@@ -95,7 +95,7 @@ export function FeedPersonal({ navigation }: any) {
             <Slider
               style={{ width: "100%", height: 34 }}
               minimumValue={5}
-              maximumValue={100}
+              maximumValue={150}
               step={5}
               minimumTrackTintColor={theme.colors.primary}
               maximumTrackTintColor="#242432"
@@ -103,6 +103,23 @@ export function FeedPersonal({ navigation }: any) {
               value={state.distanciaMaxima}
               onValueChange={actions.handleSliderChange}
             />
+            <View style={styles.radarPresetsRow}>
+              {RAIO_PRESETS.map((km) => {
+                const ativo = state.distanciaMaxima === km;
+                return (
+                  <TouchableOpacity
+                    key={km}
+                    style={[styles.radarPresetChip, ativo && styles.radarPresetChipActive]}
+                    onPress={() => actions.selecionarPreset(km)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.radarPresetText, ativo && styles.radarPresetTextActive]}>
+                      {km} km
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
         ) : null}
 
@@ -151,11 +168,42 @@ export function FeedPersonal({ navigation }: any) {
           <MatchEmptyState
             isAlunoConsultoria={state.isAlunoConsultoria}
             distanciaMaxima={state.distanciaMaxima}
-            onExpandirRadar={() => actions.handleSliderChange(Math.max(state.distanciaMaxima + 30, 50))}
+            proximoRaio={state.proximoRaio}
+            onExpandirRadar={() => state.proximoRaio && actions.selecionarPreset(state.proximoRaio)}
             onAjustarPreferencias={abrirRaioX}
-            onTreinarSozinho={actions.treinarSozinho}
+            onTreinarSozinho={actions.continuarAutonomoEnquantoBusca}
           />
         )}
+
+        {state.sugereExpandirRadar && totalMatches > 0 && state.proximoRaio ? (
+          <View style={styles.expandBanner}>
+            <View style={styles.expandBannerRow}>
+              <MaterialCommunityIcons name="radar" size={18} color={theme.colors.primary} />
+              <Text style={styles.expandBannerText}>
+                {totalMatches === 1
+                  ? "Apenas 1 especialista encontrado no raio atual."
+                  : `Apenas ${totalMatches} especialistas encontrados no raio atual.`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.expandBannerBtn}
+              onPress={() => actions.selecionarPreset(state.proximoRaio!)}
+              activeOpacity={0.85}
+            >
+              <MaterialCommunityIcons name="map-marker-radius" size={17} color={theme.colors.primary} />
+              <Text style={styles.expandBannerBtnText}>
+                Expandir para {state.proximoRaio} km
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {currentItem ? (
+          <TouchableOpacity style={styles.btnTreinarSozinho} onPress={actions.treinarSozinho} activeOpacity={0.8}>
+            <MaterialCommunityIcons name="arm-flex" size={16} color="#00E676" />
+            <Text style={styles.btnTreinarSozinhoText}>Prefiro treinar por conta própria</Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
 
       <MatchAnalysisModal

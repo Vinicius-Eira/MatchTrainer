@@ -1,6 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
-import * as Location from "expo-location";
 import { useEffect, useState } from "react";
+import { useLocationPicker, type GPSMotivo } from "../../../hooks/use-location-picker";
 import {
     buscarEstadoVerificacaoCref,
     EXIGIR_CEDULA_CREF_NO_SETUP,
@@ -33,6 +33,7 @@ export function usePersonalSetup(navigation: any) {
     mensagem: "",
   });
   const [modalSalvoVisivel, setModalSalvoVisivel] = useState(false);
+  const [modalBoasVindasTrialVisivel, setModalBoasVindasTrialVisivel] = useState(false);
   const [savedUserId, setSavedUserId] = useState<string | null>(null);
 
   const mostrarFeedback = (
@@ -58,7 +59,7 @@ export function usePersonalSetup(navigation: any) {
   const [bairro, setBairro] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [buscandoLocalizacao, setBuscandoLocalizacao] = useState(false);
+  const { buscando: buscandoLocalizacao, buscarPorGPS, resolverCidadeDebounced } = useLocationPicker();
   const [instagram, setInstagram] = useState("");
   const [tiktok, setTiktok] = useState("");
 
@@ -242,35 +243,38 @@ export function usePersonalSetup(navigation: any) {
 
   const validarPasso = (passo: number): boolean => {
     if (passo === 1) {
-      if (!nome.trim() || !crefHook.cref.trim() || !telefone.trim() || !genero || !cidade.trim()) {
+      if (!nome.trim() || !telefone.trim() || !genero || !cidade.trim()) {
         mostrarFeedback(
           "warning",
           "Passo 1 incompleto",
-          "Preencha nome, gênero, CREF, WhatsApp e sincronize sua localização para continuar.",
+          "Preencha nome, gênero, WhatsApp e sincronize sua localização para continuar.",
           "DADOS OBRIGATÓRIOS"
         );
         return false;
       }
-      const checkCref = validarFormatoCref(crefHook.cref);
-      if (!checkCref.valido) {
-        mostrarFeedback(
-          "error",
-          "CREF Inválido",
-          checkCref.erro || "Informe seu CREF no padrão oficial: 000000-G/SP ou 000000-P/RJ.",
-          "VALIDAÇÃO CREF"
-        );
-        return false;
-      }
-      if (crefHook.crefDisponivel === false) {
-        mostrarFeedback(
-          "error",
-          "CREF Já Cadastrado",
-          "Este número de CREF já está vinculado a outra conta no MatchTrainer.",
-          "CREF DUPLICADO"
-        );
-        return false;
+      if (crefHook.cref.trim()) {
+        const checkCref = validarFormatoCref(crefHook.cref);
+        if (!checkCref.valido) {
+          mostrarFeedback(
+            "error",
+            "CREF Inválido",
+            checkCref.erro || "Informe seu CREF no padrão oficial: 000000-G/SP ou 000000-P/RJ.",
+            "VALIDAÇÃO CREF"
+          );
+          return false;
+        }
+        if (crefHook.crefDisponivel === false) {
+          mostrarFeedback(
+            "error",
+            "CREF Já Cadastrado",
+            "Este número de CREF já está vinculado a outra conta no MatchTrainer.",
+            "CREF DUPLICADO"
+          );
+          return false;
+        }
       }
       if (
+        crefHook.cref.trim() &&
         EXIGIR_CEDULA_CREF_NO_SETUP &&
         !crefHook.crefVerificacao.crefVerificado &&
         crefHook.crefVerificacao.status !== "em_analise"
@@ -355,33 +359,32 @@ export function usePersonalSetup(navigation: any) {
     if (isEditing || passo <= currentStep) setCurrentStep(passo);
   };
 
+  const GPS_MSGS: Record<GPSMotivo, string> = {
+    servico_desligado: "Ative os serviços de localização do dispositivo.",
+    permissao_negada: "Libere a localização para sincronizar seu radar GPS.",
+    timeout: "GPS demorou demais. Tente em um local com melhor sinal ou digite a cidade.",
+    erro_gps: "Não foi possível obter sua localização pelo GPS agora.",
+  };
+
   const obterLocalizacaoAtual = async () => {
-    setBuscandoLocalizacao(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        mostrarFeedback("warning", "Permissão Negada", "Libere a localização para sincronizar seu radar GPS.");
-        return;
-      }
+    const result = await buscarPorGPS();
+    if (!result.ok) {
+      mostrarFeedback("warning", "Localização", GPS_MSGS[result.motivo]);
+      return;
+    }
+    setLatitude(result.data.latitude);
+    setLongitude(result.data.longitude);
+    if (result.data.cidade) setCidade(result.data.cidade);
+    if (result.data.bairro) setBairro(result.data.bairro);
+  };
 
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
-      setLatitude(location.coords.latitude);
-      setLongitude(location.coords.longitude);
-
-      const reverse = await Location.reverseGeocodeAsync({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
+  const handleCidadeManual = (texto: string) => {
+    setCidade(texto);
+    if (!latitude) {
+      resolverCidadeDebounced(texto, (lat, lon) => {
+        setLatitude(lat);
+        setLongitude(lon);
       });
-
-      if (reverse?.[0]) {
-        const geo = reverse[0];
-        if (geo.city || geo.subregion) setCidade(geo.city || geo.subregion || cidade);
-        if (geo.district || geo.name) setBairro(geo.district || geo.name || bairro);
-      }
-    } catch {
-      mostrarFeedback("error", "Erro no GPS", "Não foi possível obter sua localização pelo GPS agora.");
-    } finally {
-      setBuscandoLocalizacao(false);
     }
   };
 
@@ -549,7 +552,7 @@ export function usePersonalSetup(navigation: any) {
         id: user.id,
         email: user.email,
         nome: nome.trim(),
-        cref: crefHook.cref.trim().toUpperCase(),
+        cref: crefHook.cref.trim().toUpperCase() || null,
         telefone: telefone.trim(),
         cidade: cidade.trim(),
         bairro: bairro.trim(),
@@ -579,7 +582,11 @@ export function usePersonalSetup(navigation: any) {
       await vitrine.sincronizarPublicacoesNoBanco(user.id);
 
       setSavedUserId(user.id);
-      setModalSalvoVisivel(true);
+      if (isEditing) {
+        setModalSalvoVisivel(true);
+      } else {
+        setModalBoasVindasTrialVisivel(true);
+      }
     } catch (err: any) {
       mostrarFeedback(
         "error",
@@ -594,8 +601,20 @@ export function usePersonalSetup(navigation: any) {
 
   const irParaPainelPosSalvar = () => {
     setModalSalvoVisivel(false);
+    setModalBoasVindasTrialVisivel(false);
     if (isEditing) navigation.goBack();
     else navigation.replace("PersonalDashboard");
+  };
+
+  const irParaPlanosPosSalvar = () => {
+    setModalBoasVindasTrialVisivel(false);
+    navigation.reset({
+      index: 1,
+      routes: [
+        { name: "PersonalDashboard" },
+        { name: "PlanosScreen", params: { foco: "planos", origem: "boas_vindas_trial" } },
+      ],
+    });
   };
 
   const verVitrinePosSalvar = () => {
@@ -617,6 +636,7 @@ export function usePersonalSetup(navigation: any) {
       inputFocado,
       feedbackModal,
       modalSalvoVisivel,
+      modalBoasVindasTrialVisivel,
       nome,
       fotoUri,
       cref: crefHook.cref,
@@ -676,6 +696,7 @@ export function usePersonalSetup(navigation: any) {
       fecharFeedback,
       setModalSalvoVisivel,
       irParaPainelPosSalvar,
+      irParaPlanosPosSalvar,
       verVitrinePosSalvar,
       setNome,
       setCref: crefHook.setCref,

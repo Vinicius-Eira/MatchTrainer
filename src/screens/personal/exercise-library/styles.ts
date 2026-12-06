@@ -55,6 +55,28 @@ export const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#1A1A20' 
   },
   content: { flex: 1, padding: scale(16), justifyContent: 'space-between', zIndex: 2 },
+  cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: scale(8) },
+  studioActionsRow: { flexDirection: 'row', alignItems: 'center', gap: scale(8) },
+  studioActionBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: moderateScale(10),
+    backgroundColor: 'rgba(18, 18, 22, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  studioDeleteBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: moderateScale(10),
+    backgroundColor: 'rgba(255, 69, 58, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 69, 58, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   
   uploadingOverlay: { 
     ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5, 5, 5, 0.85)', 
@@ -64,7 +86,7 @@ export const styles = StyleSheet.create({
   
   customBadge: { 
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', 
-    backgroundColor: 'rgba(255, 81, 0, 0.8)', paddingHorizontal: scale(10), 
+    backgroundColor: 'rgba(255, 107, 0, 0.8)', paddingHorizontal: scale(10), 
     paddingVertical: verticalScale(6), borderRadius: moderateScale(8), gap: scale(6),
     borderWidth: 1, borderColor: MATCH_COLORS.primary
   },

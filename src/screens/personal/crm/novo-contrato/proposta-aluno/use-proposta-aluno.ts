@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Alert, LayoutAnimation, Platform, UIManager } from "react-native";
+import { LayoutAnimation, Platform, UIManager } from "react-native";
+import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import { abrirDocumentoContrato } from "../../../../../services/contrato/contrato-documentos";
+import { limparInteresseFuturoMatch } from "../../../../../services/match/interesse-match";
 import { supabase } from "../../../../../services/supabase";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -50,6 +52,7 @@ async function buscarPropostaPorConexao(conexaoId: string) {
 }
 
 export function usePropostaAluno(route: any, navigation: any) {
+  const feedback = useFeedbackModal();
   const conexaoId = route?.params?.conexaoId;
 
   const [proposta, setProposta] = useState<any>(null);
@@ -66,10 +69,15 @@ export function usePropostaAluno(route: any, navigation: any) {
     let ativo = true;
 
     if (!conexaoId) {
-      Alert.alert("Erro de Rota", "Nenhuma conexão encontrada.");
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
+      setLoadingData(false);
+      feedback.mostrar({
+        variant: "danger",
+        title: "Erro de Rota",
+        message: "Nenhuma conexão encontrada.",
+        onConfirm: () => {
+          if (navigation.canGoBack()) navigation.goBack();
+        },
+      });
       return;
     }
 
@@ -84,13 +92,14 @@ export function usePropostaAluno(route: any, navigation: any) {
         })
         .catch((error: any) => {
           if (!ativo) return;
-          Alert.alert(
-            "Proposta Indisponível",
-            error.message || "Houve um problema ao carregar o contrato."
-          );
-          if (navigation.canGoBack()) {
-            navigation.goBack();
-          }
+          feedback.mostrar({
+            variant: "danger",
+            title: "Proposta Indisponível",
+            message: error.message || "Houve um problema ao carregar o contrato.",
+            onConfirm: () => {
+              if (navigation.canGoBack()) navigation.goBack();
+            },
+          });
         })
         .finally(() => {
           if (ativo) setLoadingData(false);
@@ -118,10 +127,11 @@ export function usePropostaAluno(route: any, navigation: any) {
     try {
       await abrirDocumentoContrato(proposta.documento_original_url);
     } catch (error: any) {
-      Alert.alert(
-        "Documento Indisponível",
-        error.message || "Não foi possível abrir o documento anexo."
-      );
+      feedback.mostrar({
+        variant: "danger",
+        title: "Documento Indisponível",
+        message: error.message || "Não foi possível abrir o documento anexo.",
+      });
     } finally {
       setAbrindoDocumento(false);
     }
@@ -139,13 +149,16 @@ export function usePropostaAluno(route: any, navigation: any) {
 
       if (error) throw error;
 
+      await limparInteresseFuturoMatch("match").catch(() => {});
+
       setProposta((prev: any) => (prev ? { ...prev, status: "ativo" } : prev));
       setModalSucessoVisivel(true);
     } catch (error: any) {
-      Alert.alert(
-        "Erro ao Assinar",
-        error.message || "Tivemos um problema ao oficializar a assinatura. Tente novamente."
-      );
+      feedback.mostrar({
+        variant: error?.hint === "LIMITE_ALUNOS" ? "warning" : "danger",
+        title: error?.hint === "LIMITE_ALUNOS" ? "Vagas esgotadas" : "Erro ao Assinar",
+        message: error.message || "Tivemos um problema ao oficializar a assinatura. Tente novamente.",
+      });
     } finally {
       setLoading(false);
     }
@@ -173,6 +186,7 @@ export function usePropostaAluno(route: any, navigation: any) {
       modalSucessoVisivel,
       conexaoId,
     },
+    feedbackModal: feedback.props,
     actions: {
       toggleRegras,
       handleAbrirDocumentoOriginal,

@@ -1,4 +1,4 @@
-import React, { ComponentRef, useEffect, useRef } from "react";
+import React, { ComponentRef, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -15,6 +15,7 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { ALUNO_STEP_TITLES } from "../../../shared/match-schema";
+import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { Profile } from "./steps/health/profile";
 import { Logistics } from "./steps/logistics";
@@ -23,13 +24,33 @@ import { Match } from "./steps/match";
 import { styles } from "./styles";
 import { useClientSetup } from "./use-aluno-setup";
 
-export function AlunoSetup({ navigation }: any) {
-  const { state, actions } = useClientSetup(navigation);
+export function AlunoSetup({ navigation, route }: any) {
+  const { state, actions } = useClientSetup(navigation, route);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
+
+  const sairETrocarConta = async () => {
+    setConfirmarSaida(false);
+    await supabase.auth.signOut().catch(() => {});
+    navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, [state.currentStep]);
+
+  const isEtapaBasica = state.etapaMode === "basico";
+  const isEtapaMatch = state.etapaMode === "match";
+  const visibleSteps = isEtapaBasica ? [1, 2] : isEtapaMatch ? [2, 3, 4] : [1, 2, 3, 4];
+  const minStep = isEtapaMatch ? 2 : 1;
+  const maxStep = isEtapaBasica ? 1 : 4;
+  // No primeiro passo, sem tela anterior, ninguém pode ficar preso no onboarding
+  const mostrarSair = state.currentStep === minStep && !navigation.canGoBack();
+  const stepCounterLabel = isEtapaBasica
+    ? "Etapa 1 de 2"
+    : isEtapaMatch
+      ? `Passo ${state.currentStep - 1} de 3`
+      : `Passo ${state.currentStep} de 4`;
 
   if (state.loadingDados) {
     return (
@@ -52,33 +73,51 @@ export function AlunoSetup({ navigation }: any) {
         style={styles.headerAbsolute}
       >
         <View style={styles.stepperHeader}>
-          <View style={styles.headerBackCol}>
-            {navigation.canGoBack() ? (
-              <TouchableOpacity
-                onPress={() => navigation.goBack()}
-                activeOpacity={0.7}
-                style={{ paddingVertical: 4, paddingRight: 8 }}
-              >
-                <Ionicons name="arrow-back" size={23} color="#FFF" />
-              </TouchableOpacity>
-            ) : null}
-          </View>
+          {navigation.canGoBack() ? (
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              activeOpacity={0.7}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={styles.headerBackBtn}
+              accessibilityLabel="Voltar"
+            >
+              <Ionicons name="arrow-back" size={22} color="#FFF" />
+            </TouchableOpacity>
+          ) : null}
 
-          <View style={styles.headerStepCol}>
+          <View style={styles.headerTextCol}>
             <Text style={styles.stepCounterText} numberOfLines={1}>
-              Passo {state.currentStep} de 4
+              {stepCounterLabel}
             </Text>
-          </View>
-
-          <View style={styles.headerTitleCol}>
-            <Text style={styles.stepTitleText} numberOfLines={1} adjustsFontSizeToFit>
+            <Text
+              style={styles.stepTitleText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
               {ALUNO_STEP_TITLES[state.currentStep - 1]}
             </Text>
           </View>
+
+          {mostrarSair ? (
+            <TouchableOpacity
+              onPress={() => setConfirmarSaida(true)}
+              activeOpacity={0.75}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={styles.btnSair}
+              accessibilityRole="button"
+              accessibilityLabel="Sair / Trocar conta"
+            >
+              <Ionicons name="log-out-outline" size={16} color={styles.btnSairText.color} />
+              <Text style={styles.btnSairText} numberOfLines={1}>
+                Sair
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         <View style={styles.stepDotsRow}>
-          {[1, 2, 3, 4].map((stepNum) => {
+          {visibleSteps.map((stepNum) => {
             const ativo = state.currentStep === stepNum;
             const concluido = state.currentStep > stepNum;
             return (
@@ -89,8 +128,8 @@ export function AlunoSetup({ navigation }: any) {
                   concluido && styles.stepDotDone,
                   ativo && styles.stepDotActive,
                 ]}
-                onPress={() => actions.irParaPasso(stepNum)}
-                disabled={!state.isEditing && stepNum > state.currentStep}
+                onPress={() => !isEtapaBasica && actions.irParaPasso(stepNum)}
+                disabled={isEtapaBasica || (!state.isEditing && stepNum > state.currentStep)}
                 activeOpacity={0.7}
               />
             );
@@ -112,7 +151,7 @@ export function AlunoSetup({ navigation }: any) {
 
       <BlurView intensity={90} tint="dark" style={styles.footerBlur}>
         <View style={styles.stepperControls}>
-          {state.currentStep > 1 ? (
+          {state.currentStep > minStep ? (
             <TouchableOpacity style={styles.btnVoltarStep} onPress={actions.passoAnterior} activeOpacity={0.7}>
               <Ionicons name="arrow-back" size={20} color="#888" />
               <Text style={styles.btnVoltarStepText}>Voltar</Text>
@@ -121,7 +160,27 @@ export function AlunoSetup({ navigation }: any) {
             <View style={{ flex: 1 }} />
           )}
 
-          {state.currentStep < 4 ? (
+          {isEtapaBasica ? (
+            <TouchableOpacity
+              style={styles.btnAvancarStep}
+              onPress={actions.handleSalvarBasico}
+              disabled={state.loading}
+              activeOpacity={0.8}
+            >
+              {state.loading ? (
+                <ActivityIndicator size="small" color={theme.colors.primary} />
+              ) : (
+                <>
+                  <LinearGradient
+                    colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Text style={styles.btnAvancarStepText}>Continuar</Text>
+                  <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 6 }} />
+                </>
+              )}
+            </TouchableOpacity>
+          ) : state.currentStep < maxStep ? (
             <TouchableOpacity style={styles.btnAvancarStep} onPress={actions.proximoPasso} activeOpacity={0.8}>
               <LinearGradient
                 colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]}
@@ -159,6 +218,18 @@ export function AlunoSetup({ navigation }: any) {
         title={state.feedbackModal.title}
         message={state.feedbackModal.message}
         onConfirm={actions.fecharFeedback}
+      />
+
+      <FeedbackModal
+        visible={confirmarSaida}
+        variant="danger"
+        kicker="TROCAR CONTA"
+        title="Sair desta conta?"
+        message="Você volta para a tela inicial. O que ainda não foi salvo nesta etapa será perdido."
+        confirmText="Sair"
+        cancelText="Cancelar"
+        onConfirm={sairETrocarConta}
+        onCancel={() => setConfirmarSaida(false)}
       />
     </KeyboardAvoidingView>
   );

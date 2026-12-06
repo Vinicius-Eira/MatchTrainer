@@ -54,14 +54,14 @@ export const Presets = ({ navigation }: any) => {
       >
         <View style={styles.cardHeader}>
           <View style={styles.iconBg}>
-            <MaterialCommunityIcons name="layers-outline" size={24} color="#FF5100" />
+            <MaterialCommunityIcons name="layers-outline" size={24} color="#FF6B00" />
           </View>
           <View style={styles.cardInfo}>
             <Text style={styles.cardTitle} numberOfLines={1}>{item.name}</Text>
             <Text style={styles.cardSubtitle} numberOfLines={1}>{item.objective || 'Nenhum objetivo definido'}</Text>
           </View>
           <View style={styles.actionArrow}>
-            <Feather name="arrow-right" size={18} color="#FF5100" />
+            <Feather name="arrow-right" size={18} color="#FF6B00" />
           </View>
         </View>
         
@@ -99,7 +99,7 @@ export const Presets = ({ navigation }: any) => {
 
         {isLoading ? (
           <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color="#FF5100" />
+            <ActivityIndicator size="large" color="#FF6B00" />
             <Text style={{ color: '#555', marginTop: 12, fontSize: scale(13) }}>Carregando biblioteca...</Text>
           </View>
         ) : (
@@ -115,7 +115,7 @@ export const Presets = ({ navigation }: any) => {
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <View style={styles.emptyIconGlow}>
-                  <MaterialCommunityIcons name="folder-star-multiple-outline" size={56} color="#FF5100" />
+                  <MaterialCommunityIcons name="folder-star-multiple-outline" size={56} color="#FF6B00" />
                 </View>
                 <Text style={styles.emptyTitle}>Seu cofre está vazio</Text>
                 <Text style={styles.emptySubtitle}>
@@ -132,7 +132,7 @@ export const Presets = ({ navigation }: any) => {
             activeOpacity={0.8}
             onPress={() => navigation.navigate('WorkoutCreator', { isPresetMode: true })}
           >
-            <Feather name="plus" size={20} color="#FF5100" />
+            <Feather name="plus" size={20} color="#FF6B00" />
             <Text style={styles.fabNeonText}>CRIAR MODELO</Text>
           </TouchableOpacity>
         </View>
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   
   presetCard: { backgroundColor: '#0A0A0C', borderRadius: scale(16), padding: scale(16), marginBottom: verticalScale(16), borderWidth: 1, borderColor: '#1A1A20' },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: verticalScale(16) },
-  iconBg: { width: scale(48), height: scale(48), borderRadius: scale(14), backgroundColor: 'rgba(255, 81, 0, 0.05)', borderWidth: 1, borderColor: 'rgba(255, 81, 0, 0.2)', justifyContent: 'center', alignItems: 'center', marginRight: scale(14) },
+  iconBg: { width: scale(48), height: scale(48), borderRadius: scale(14), backgroundColor: 'rgba(255, 107, 0, 0.05)', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.2)', justifyContent: 'center', alignItems: 'center', marginRight: scale(14) },
   cardInfo: { flex: 1, paddingRight: scale(10) },
   cardTitle: { color: '#FFF', fontSize: scale(16), fontWeight: 'bold', marginBottom: verticalScale(4), letterSpacing: 0.5 },
   cardSubtitle: { color: '#888', fontSize: scale(13) },
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   dateText: { color: '#555', fontSize: scale(12) },
 
   emptyState: { alignItems: 'center', paddingHorizontal: scale(30), paddingBottom: verticalScale(60) },
-  emptyIconGlow: { width: scale(100), height: scale(100), borderRadius: scale(50), backgroundColor: 'rgba(255, 81, 0, 0.03)', borderWidth: 1, borderColor: 'rgba(255, 81, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: verticalScale(20), shadowColor: '#FF5100', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 20 },
+  emptyIconGlow: { width: scale(100), height: scale(100), borderRadius: scale(50), backgroundColor: 'rgba(255, 107, 0, 0.03)', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: verticalScale(20), shadowColor: '#FF6B00', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 20 },
   emptyTitle: { color: '#FFF', fontSize: scale(20), fontWeight: 'bold', marginBottom: verticalScale(10), textAlign: 'center' },
   emptySubtitle: { color: '#777', fontSize: scale(14), textAlign: 'center', lineHeight: 22 },
 
@@ -190,15 +190,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center', 
     backgroundColor: 'rgba(5, 5, 5, 0.6)', 
     borderWidth: 1.5, 
-    borderColor: '#FF5100', 
+    borderColor: '#FF6B00', 
     borderRadius: scale(30), 
     paddingVertical: verticalScale(16), 
     paddingHorizontal: scale(32),
-    shadowColor: '#FF5100', 
+    shadowColor: '#FF6B00', 
     shadowOffset: { width: 0, height: 0 }, 
     shadowOpacity: 0.6, 
     shadowRadius: 15, 
     elevation: 10 
   },
-  fabNeonText: { color: '#FF5100', fontSize: scale(14), fontWeight: '900', marginLeft: scale(8), letterSpacing: 1 }
+  fabNeonText: { color: '#FF6B00', fontSize: scale(14), fontWeight: '900', marginLeft: scale(8), letterSpacing: 1 }
 });

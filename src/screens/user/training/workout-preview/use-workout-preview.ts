@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { useFeedbackModal } from "../../../../hooks/use-feedback-modal";
 import { supabase } from "../../../../services/supabase";
+import { listarExecucoesDoAluno, resolverEscopoAluno } from "../../../../services/treino/aluno-treinos-service";
 
 export function useWorkoutPreview(navigation: any, route: any) {
+  const feedback = useFeedbackModal();
   const { treinoId, conexaoId } = route.params || {};
 
   const [loading, setLoading] = useState(true);
@@ -77,14 +79,16 @@ export function useWorkoutPreview(navigation: any, route: any) {
     let historicoExecucoes: any[] = [];
     let ultimaData: string | null = null;
 
-    if (cid) {
-      const { data: execs } = await supabase
-        .from("treinos_execucoes")
-        .select("treino_id, dados_execucao, data_inicio")
-        .eq("conexao_id", cid)
-        .order("data_inicio", { ascending: false })
-        .limit(20);
-          
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user?.id) {
+      const { data: execs } = await listarExecucoesDoAluno(resolverEscopoAluno(user.id, cid), {
+        select: "treino_id, dados_execucao, data_inicio",
+        limit: 20,
+      });
+
       if (execs && execs.length > 0) {
         historicoExecucoes = execs;
         const execDesteTreino = execs.find((e: any) => String(e.treino_id) === String(treinoId));
@@ -245,8 +249,12 @@ export function useWorkoutPreview(navigation: any, route: any) {
       .catch((error: any) => {
         console.log("Erro ao buscar detalhes do treino:", error);
         if (isMounted) {
-          Alert.alert("Erro", "Não foi possível carregar os detalhes do treino.");
-          navigation.goBack();
+          feedback.mostrar({
+            variant: "danger",
+            title: "Treino indisponível",
+            message: "Não foi possível carregar os detalhes do treino.",
+            onConfirm: () => navigation.goBack(),
+          });
         }
       })
       .finally(() => {
@@ -288,5 +296,5 @@ export function useWorkoutPreview(navigation: any, route: any) {
     navigation.goBack();
   };
 
-  return { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar };
+  return { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar, feedbackModal: feedback.props };
 }

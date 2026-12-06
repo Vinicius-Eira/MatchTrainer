@@ -7,6 +7,11 @@ import {
   GeminiCallError,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -133,6 +138,14 @@ serve(async (req) => {
     const bytes = new Uint8Array(await fileBlob.arrayBuffer());
     const base64Data = uint8ToBase64(bytes);
 
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(adminClient, {
+      userId: user.id, role: "personal", operation: "verificar-cref-ia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     const prompt = `Você é um auditor documental especializado em Cédulas de Identidade Profissional do Sistema CONFEF/CREF (Conselho Regional de Educação Física do Brasil, física ou CREF Digital).
 Analise o documento enviado e responda EXCLUSIVAMENTE um JSON válido com esta estrutura:
 {
@@ -154,22 +167,30 @@ Regras:
 - "confianca" de 0 a 100 conforme nitidez e clareza dos dados.
 - Data atual para checar validade: ${new Date().toISOString().slice(0, 10)}.`;
 
-    const aiResult = await callGeminiWithFallback({
-      tag: "verificar-cref-ia",
-      apiKey: geminiApiKey,
-      parts: [
-        { text: prompt },
-        {
-          inline_data: {
-            mime_type: mime_type || "image/jpeg",
-            data: base64Data,
+    let aiResult;
+    try {
+      aiResult = await callGeminiWithFallback({
+        tag: "verificar-cref-ia",
+        apiKey: geminiApiKey,
+        parts: [
+          { text: prompt },
+          {
+            inline_data: {
+              mime_type: mime_type || "image/jpeg",
+              data: base64Data,
+            },
           },
-        },
-      ],
-      expectJson: true,
-      maxOutputTokens: 1200,
-      timeoutMs: 25000,
-    });
+        ],
+        expectJson: true,
+        maxOutputTokens: 1200,
+        timeoutMs: 25000,
+      });
+    } catch (geminiErr) {
+      await estornarCreditoIA(adminClient, {
+        userId: user.id, role: "personal", operation: "verificar-cref-ia", cost: 1, requestId,
+      });
+      throw geminiErr;
+    }
 
     const parsed: any = aiResult.parsedJson || {};
 

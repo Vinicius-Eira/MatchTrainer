@@ -7,6 +7,11 @@ import {
   GeminiCallError,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -138,6 +143,14 @@ serve(async (req) => {
       );
     }
 
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role: "personal", operation: "analisar-contrato-ia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     const body = await req.json();
     const modo = body?.modo === "texto" ? "texto" : "documento";
     const parts: any[] = [];
@@ -217,14 +230,22 @@ serve(async (req) => {
       });
     }
 
-    const aiResult = await callGeminiWithFallback({
-      tag: "analisar-contrato-ia",
-      apiKey: geminiApiKey,
-      parts,
-      expectJson: true,
-      maxOutputTokens: 6144,
-      timeoutMs: 25000,
-    });
+    let aiResult;
+    try {
+      aiResult = await callGeminiWithFallback({
+        tag: "analisar-contrato-ia",
+        apiKey: geminiApiKey,
+        parts,
+        expectJson: true,
+        maxOutputTokens: 6144,
+        timeoutMs: 25000,
+      });
+    } catch (geminiErr) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role: "personal", operation: "analisar-contrato-ia", cost: 1, requestId,
+      });
+      throw geminiErr;
+    }
 
     const parsed: any = aiResult.parsedJson;
 

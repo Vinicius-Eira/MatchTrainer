@@ -11,6 +11,10 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { AlunoAutonomoPaywallModal } from "../../../components/planos/aluno-autonomo-paywall-modal";
+import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { hasPreferenciasMatchAluno } from "../aluno-setup/aluno-onboarding-routing";
 import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
@@ -18,6 +22,18 @@ const STATUSBAR_HEIGHT = Platform.OS === "android" ? RNStatusBar.currentHeight :
 
 export function AlunoModoEscolha({ navigation }: any) {
   const [salvando, setSalvando] = useState(false);
+  const [paywallAutonomoVisivel, setPaywallAutonomoVisivel] = useState(false);
+  const [downsellAlunoVisivel, setDownsellAlunoVisivel] = useState(false);
+  const [erroModal, setErroModal] = useState<{ visible: boolean; message: string }>({
+    visible: false,
+    message: "",
+  });
+
+  const entrarDashboardAutonomo = () => {
+    setPaywallAutonomoVisivel(false);
+    setDownsellAlunoVisivel(false);
+    navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+  };
 
   const escolherModo = async (modo: "match" | "autonomo") => {
     setSalvando(true);
@@ -27,15 +43,32 @@ export function AlunoModoEscolha({ navigation }: any) {
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      await supabase.from("usuarios").update({ modo_uso: modo }).eq("id", user.id);
+      const [{ data: userData }, { error: updateErr }] = await Promise.all([
+        supabase
+          .from("usuarios")
+          .select("nome, cidade, telefone, setup_completo, preferencias")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase.from("usuarios").update({ modo_uso: modo }).eq("id", user.id),
+      ]);
 
-      if (modo === "match") {
-        navigation.replace("AlunoSetup");
-      } else {
-        navigation.replace("AlunoDashboard", { modoAutonomo: true });
+      if (updateErr) throw updateErr;
+
+      if (modo === "autonomo") {
+        setPaywallAutonomoVisivel(true);
+        return;
       }
-    } catch (error) {
-      console.log("Erro ao salvar modo de uso:", error);
+
+      if (hasPreferenciasMatchAluno(userData)) {
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+      } else {
+        navigation.reset({ index: 0, routes: [{ name: "AlunoSetup", params: { etapa: "match" } }] });
+      }
+    } catch (error: any) {
+      setErroModal({
+        visible: true,
+        message: error?.message || "Não foi possível salvar sua escolha agora. Tente novamente.",
+      });
     } finally {
       setSalvando(false);
     }
@@ -49,36 +82,13 @@ export function AlunoModoEscolha({ navigation }: any) {
         <View style={styles.logoBadge}>
           <Ionicons name="flash" size={22} color="#FF6B00" />
         </View>
-        <Text style={styles.heroTitle}>COMO VOCÊ QUER{"\n"}COMEÇAR?</Text>
+        <Text style={styles.heroTitle}>COMO VOCÊ DESEJA{"\n"}UTILIZAR O MATCHTRAINER?</Text>
         <Text style={styles.heroSub}>
-          Escolha o caminho que faz mais sentido para o seu momento. Você pode mudar depois.
+          Escolha o caminho que faz mais sentido para o seu momento. Você pode mudar depois no perfil.
         </Text>
       </View>
 
       <View style={styles.cardsArea}>
-        <TouchableOpacity
-          style={styles.card}
-          activeOpacity={0.85}
-          onPress={() => escolherModo("match")}
-          disabled={salvando}
-        >
-          <LinearGradient
-            colors={["rgba(255, 107, 0, 0.12)", "transparent"]}
-            style={styles.cardGradient}
-          />
-          <View style={styles.cardIconBox}>
-            <MaterialCommunityIcons name="account-search" size={28} color="#FF6B00" />
-          </View>
-          <Text style={styles.cardTitle}>Encontrar um Personal</Text>
-          <Text style={styles.cardDesc}>
-            O algoritmo seleciona os melhores treinadores para o seu perfil, objetivo e orçamento.
-          </Text>
-          <View style={styles.cardBadge}>
-            <Ionicons name="sparkles" size={12} color="#FF6B00" />
-            <Text style={styles.cardBadgeText}>MATCH INTELIGENTE</Text>
-          </View>
-        </TouchableOpacity>
-
         <TouchableOpacity
           style={styles.card}
           activeOpacity={0.85}
@@ -92,12 +102,35 @@ export function AlunoModoEscolha({ navigation }: any) {
           <View style={[styles.cardIconBox, { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "rgba(0, 230, 118, 0.35)" }]}>
             <MaterialCommunityIcons name="arm-flex" size={28} color="#00E676" />
           </View>
-          <Text style={styles.cardTitle}>Treinar por Conta Própria</Text>
+          <Text style={styles.cardTitle}>Quero treinar por conta própria</Text>
           <Text style={styles.cardDesc}>
-            Registre treinos livres, acompanhe sua evolução e desbloqueie recursos com IA no plano Pro.
+            Monte fichas, registre treinos, acompanhe sua evolução e desbloqueie recursos com IA. Sem questionário de Match.
           </Text>
           <View style={[styles.cardBadge, { backgroundColor: "rgba(0, 230, 118, 0.1)", borderColor: "rgba(0, 230, 118, 0.3)" }]}>
-            <Text style={[styles.cardBadgeText, { color: "#00E676" }]}>GRÁTIS PARA COMEÇAR</Text>
+            <Text style={[styles.cardBadgeText, { color: "#00E676" }]}>ACESSO DIRETO AO PAINEL</Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.card}
+          activeOpacity={0.85}
+          onPress={() => escolherModo("match")}
+          disabled={salvando}
+        >
+          <LinearGradient
+            colors={["rgba(255, 107, 0, 0.12)", "transparent"]}
+            style={styles.cardGradient}
+          />
+          <View style={styles.cardIconBox}>
+            <MaterialCommunityIcons name="account-search" size={28} color="#FF6B00" />
+          </View>
+          <Text style={styles.cardTitle}>Quero encontrar um personal</Text>
+          <Text style={styles.cardDesc}>
+            Responda rapidamente suas preferências e objetivos para o algoritmo selecionar os melhores treinadores.
+          </Text>
+          <View style={styles.cardBadge}>
+            <Ionicons name="sparkles" size={12} color="#FF6B00" />
+            <Text style={styles.cardBadgeText}>MATCH INTELIGENTE</Text>
           </View>
         </TouchableOpacity>
       </View>
@@ -107,6 +140,30 @@ export function AlunoModoEscolha({ navigation }: any) {
           <ActivityIndicator size="large" color="#FF6B00" />
         </View>
       )}
+
+      <FeedbackModal
+        visible={erroModal.visible}
+        variant="danger"
+        title="Ops!"
+        message={erroModal.message}
+        onConfirm={() => setErroModal({ visible: false, message: "" })}
+      />
+
+      <AlunoAutonomoPaywallModal
+        visible={paywallAutonomoVisivel}
+        onContinueFree={() => {
+          setPaywallAutonomoVisivel(false);
+          setTimeout(() => setDownsellAlunoVisivel(true), 180);
+        }}
+        onSubscribed={entrarDashboardAutonomo}
+      />
+
+      <DownsellOfferModal
+        visible={downsellAlunoVisivel}
+        audience="aluno"
+        onDismiss={entrarDashboardAutonomo}
+        onSuccess={entrarDashboardAutonomo}
+      />
     </View>
   );
 }
