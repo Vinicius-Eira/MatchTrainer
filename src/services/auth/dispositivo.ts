@@ -11,10 +11,15 @@ import { supabase } from "../supabase";
  * (RPC `registrar_dispositivo`) ainda aplica HMAC com pepper secreto antes de gravar,
  * e libera bônus para no máximo 2 contas por aparelho.
  *
- * Hoje a fonte é um UUID aleatório persistido no AsyncStorage (nativo) ou no
- * localStorage (web), sem dependência nativa nova. Quando houver build nativo,
- * basta colocar SecureStore / androidId / idForVendor no início de FONTES_IDENTIFICADOR:
- * a primeira fonte que responder vence e as demais não são consultadas.
+ * Fontes, da mais estável para a menos estável (a primeira que responder vence):
+ *   Android: androidId (expo-application) -> sobrevive à desinstalação (muda só com
+ *            reset de fábrica ou outra chave de assinatura)
+ *   iOS:     semente no Keychain (expo-secure-store) -> sobrevive à desinstalação;
+ *            idForVendor como reserva
+ *   Todos:   semente no AsyncStorage (nativo) / localStorage (web) como último recurso
+ *
+ * Os módulos nativos são carregados sob demanda (require dentro de try/catch): um dev
+ * client antigo, sem esses módulos compilados, cai na semente local em vez de travar.
  */
 
 export interface FonteIdentificadorAparelho {
@@ -55,8 +60,70 @@ export const fonteSementeLocal: FonteIdentificadorAparelho = {
   },
 };
 
-/** Ordem de preferência. Build nativo: inserir fontes mais estáveis antes da semente local. */
-const FONTES_IDENTIFICADOR: FonteIdentificadorAparelho[] = [fonteSementeLocal];
+type ModuloSecureStore = typeof import("expo-secure-store");
+type ModuloApplication = typeof import("expo-application");
+
+function carregarSecureStore(): ModuloSecureStore | null {
+  if (Platform.OS === "web") return null;
+  try {
+    return require("expo-secure-store") as ModuloSecureStore;
+  } catch {
+    return null;
+  }
+}
+
+function carregarApplication(): ModuloApplication | null {
+  if (Platform.OS === "web") return null;
+  try {
+    return require("expo-application") as ModuloApplication;
+  } catch {
+    return null;
+  }
+}
+
+/** Android: ANDROID_ID (por app + usuário do aparelho), estável entre reinstalações. */
+export const fonteAndroidId: FonteIdentificadorAparelho = {
+  nome: "androidId",
+  obter: async () => {
+    if (Platform.OS !== "android") return null;
+    const id = carregarApplication()?.getAndroidId();
+    return id && id.length >= 8 ? id : null;
+  },
+};
+
+/** iOS/Android: semente no Keychain (iOS mantém após desinstalar) / Keystore (Android). */
+export const fonteSecureStore: FonteIdentificadorAparelho = {
+  nome: "secureStore",
+  obter: async () => {
+    const SecureStore = carregarSecureStore();
+    if (!SecureStore || !(await SecureStore.isAvailableAsync())) return null;
+    const opcoes = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
+
+    const existente = await SecureStore.getItemAsync(CHAVE_SEMENTE, opcoes);
+    if (existente) return existente;
+
+    const nova = Crypto.randomUUID();
+    await SecureStore.setItemAsync(CHAVE_SEMENTE, nova, opcoes);
+    return nova;
+  },
+};
+
+/** iOS: identificador do fornecedor (reseta se todos os apps do fornecedor forem removidos). */
+export const fonteIdForVendor: FonteIdentificadorAparelho = {
+  nome: "idForVendor",
+  obter: async () => {
+    if (Platform.OS !== "ios") return null;
+    return (await carregarApplication()?.getIosIdForVendorAsync()) ?? null;
+  },
+};
+
+/** Ordem de preferência por plataforma (a primeira fonte que responder vence). */
+const FONTES_IDENTIFICADOR: FonteIdentificadorAparelho[] =
+  Platform.OS === "android"
+    ? [fonteAndroidId, fonteSecureStore, fonteSementeLocal]
+    : Platform.OS === "ios"
+      ? [fonteSecureStore, fonteIdForVendor, fonteSementeLocal]
+      : [fonteSementeLocal];
 
 let hashEmCache: string | null = null;
 

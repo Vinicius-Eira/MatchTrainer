@@ -7,6 +7,7 @@ import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { FLOATING_TAB_BAR_PADDING } from "../../../components/ui/floating-tab-bar";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import {
@@ -257,7 +258,10 @@ export function PerfilAluno({ navigation, route }: any) {
         <View style={{ width: scale(40) }} />
       </BlurView>
 
-      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[s.scroll, emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING }]}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={s.avatarSection}>
           <View style={s.avatarRing}>
             {fotoUri ? (

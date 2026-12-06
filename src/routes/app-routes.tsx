@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { FloatingTabBar } from "../components/ui/floating-tab-bar";
 import { StackActions } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -153,11 +154,20 @@ function AlunoAutonomoTabs() {
     <AutonomoTab.Navigator
       initialRouteName="AutonomoInicio"
       backBehavior="firstRoute"
+      // Cápsula flutuante (position absolute): as telas reservam o espaço com FLOATING_TAB_BAR_PADDING
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
         tabBarActiveTintColor: "#FF6B00",
         tabBarInactiveTintColor: "#71717A",
-        tabBarStyle: { backgroundColor: "#121212", borderTopColor: "#333" },
+        tabBarStyle: {
+          position: "absolute",
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
       }}
     >
       <AutonomoTab.Screen

@@ -58,7 +58,8 @@
           "locationWhenInUsePermission": "O MatchTrainer usa sua localização para encontrar personal trainers próximos a você.",
           "isAndroidBackgroundLocationEnabled": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

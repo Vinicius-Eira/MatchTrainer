@@ -12,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Botao } from "../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
+import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { FichaAtivaCard } from "./components/ficha-ativa-card";
 import { HistoricoProgramasModal } from "./components/historico-modal";
 import { WeekDetailView } from "./components/week-detail";
@@ -177,7 +178,11 @@ export function WorkoutList({ route, navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { flexGrow: 1, paddingTop: 10 }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { flexGrow: 1, paddingTop: 10 },
+          emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING },
+        ]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={MATCH_COLORS.primary} />
         }
