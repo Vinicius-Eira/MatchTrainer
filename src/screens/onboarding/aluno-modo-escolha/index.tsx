@@ -44,12 +44,14 @@ export function AlunoModoEscolha({ navigation }: any) {
     } catch {}
   };
 
-  const voltarParaEtapaAnterior = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-      return;
+  const voltarAoInicio = async () => {
+    setSalvando(true);
+    try {
+      await supabase.auth.signOut().catch(() => {});
+      navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+    } finally {
+      setSalvando(false);
     }
-    navigation.navigate("AlunoSetup", { etapa: "basico" });
   };
 
   const escolherModo = async (modo: "match" | "autonomo") => {
@@ -159,7 +161,7 @@ export function AlunoModoEscolha({ navigation }: any) {
 
         <View style={styles.footerArea}>
           <Pressable
-            onPress={voltarParaEtapaAnterior}
+            onPress={voltarAoInicio}
             disabled={salvando}
             hitSlop={{ top: 12, bottom: 12, left: 20, right: 20 }}
             accessibilityRole="button"
