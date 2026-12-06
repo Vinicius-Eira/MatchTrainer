@@ -166,7 +166,7 @@ export function AlunoModoEscolha({ navigation }: any) {
             accessibilityLabel="Voltar ao início"
             style={({ pressed }) => [styles.footerBtn, pressed && !salvando && styles.footerBtnPressed]}
           >
-            <Ionicons name="chevron-back" size={15} color="#9CA3AF" />
+            <Ionicons name="chevron-back" size={15} color="#FF6B00" />
             <Text style={styles.footerBtnText}>Voltar ao início</Text>
           </Pressable>
         </View>
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(20),
   },
   headerArea: {
-    alignItems: "flex-start",
+    alignItems: "center",
     marginBottom: verticalScale(20),
   },
   pill: {
@@ -240,6 +240,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#FFFFFF",
     letterSpacing: -0.4,
+    textAlign: "center",
     marginBottom: verticalScale(6),
   },
   subtitle: {
@@ -247,6 +248,7 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(13.5),
     color: "#9CA3AF",
     lineHeight: moderateScale(19),
+    textAlign: "center",
   },
   cardsArea: {
     flexGrow: 1,
@@ -338,9 +340,9 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   footerBtnText: {
-    fontFamily: "DMSans_500Medium",
+    fontFamily: "DMSans_600SemiBold",
     fontSize: 14,
-    color: "#9CA3AF",
+    color: "#FF6B00",
     fontWeight: "600",
   },
   loadingOverlay: {
