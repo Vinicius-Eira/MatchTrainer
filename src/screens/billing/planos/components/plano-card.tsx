@@ -1,0 +1,108 @@
+import React from "react";
+import { Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Botao } from "../../../../components/ui/botao";
+import type { PlanCode } from "../../../../services/billing/billing-service";
+import type { PlanoCard } from "../constants";
+import { styles } from "../styles";
+
+interface PlanoCardItemProps {
+  plano: PlanoCard;
+  isAtual: boolean;
+  isPersonal: boolean;
+  isOnboardingAutonomo: boolean;
+  cicloPersonal: "mensal" | "anual";
+  onComprar: (code: PlanCode) => void;
+  onContinuarGratis: () => void;
+}
+
+export function PlanoCardItem({
+  plano,
+  isAtual,
+  isPersonal,
+  isOnboardingAutonomo,
+  cicloPersonal,
+  onComprar,
+  onContinuarGratis,
+}: PlanoCardItemProps) {
+  const usarAnual = isPersonal && cicloPersonal === "anual" && Boolean(plano.anual);
+  const precoExibido = usarAnual && plano.anual ? plano.anual.preco : plano.preco;
+  const periodoExibido = usarAnual ? "/ano" : plano.periodo;
+  const codeCompra: PlanCode = usarAnual && plano.anual ? plano.anual.code : plano.code;
+  const isAlunoPro = plano.code === "aluno_pro";
+  const accent = plano.destaque ? "#FF6B00" : "#71717A";
+
+  return (
+    <View style={[styles.planoCard, plano.destaque && styles.planoCardDestaque]}>
+      {plano.badge ? (
+        <View style={styles.planoBadgeRow}>
+          <View style={styles.planoBadge}>
+            <Ionicons name="star" size={11} color="#FF6B00" />
+            <Text style={styles.planoBadgeText} numberOfLines={1}>
+              {plano.badge}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+
+      <View style={styles.planoHeader}>
+        <Text style={[styles.planoNome, plano.destaque && styles.planoNomeDestaque]} numberOfLines={1}>
+          {plano.nome}
+        </Text>
+        <View style={styles.planoPrecoWrap}>
+          <Text style={styles.planoPreco}>{precoExibido}</Text>
+          {periodoExibido ? <Text style={styles.planoPeriodo}>{periodoExibido}</Text> : null}
+        </View>
+      </View>
+
+      {usarAnual && plano.anual ? (
+        <Text style={styles.planoAnualSub}>
+          {plano.anual.mensalEquivalente} • {plano.anual.desconto}
+        </Text>
+      ) : null}
+
+      {!isPersonal && plano.code === "aluno_free" ? (
+        <Text style={styles.alunoFreeSubtitle}>Incluso para todos os alunos:</Text>
+      ) : null}
+
+      {!isPersonal && isAlunoPro ? (
+        <Text style={styles.alunoProSubtitle}>Tudo do Grátis, mais recursos com IA:</Text>
+      ) : null}
+
+      <View style={styles.planoFeatures}>
+        {plano.features.map((feat, i) => (
+          <View key={i} style={styles.featureRow}>
+            <Ionicons name="checkmark-circle" size={16} color={accent} />
+            <Text style={styles.featureText}>{feat}</Text>
+          </View>
+        ))}
+      </View>
+
+      {isAtual && !isOnboardingAutonomo ? (
+        <View style={styles.planoAtualBadge}>
+          <Ionicons name="checkmark-done" size={16} color="#00E676" />
+          <Text style={styles.planoAtualText}>SEU PLANO ATUAL</Text>
+        </View>
+      ) : isOnboardingAutonomo && plano.preco === "R$ 0" ? (
+        <Botao
+          title="Começar com Plano Grátis"
+          variant="secondary"
+          onPress={onContinuarGratis}
+        />
+      ) : isOnboardingAutonomo && isAlunoPro ? (
+        <Botao
+          title="Assinar Aluno Pro"
+          variant="primary"
+          onPress={() => onComprar(plano.code)}
+          iconLeft={<Ionicons name="flash" size={15} color="#FF6B00" />}
+        />
+      ) : (
+        <Botao
+          title={plano.preco === "R$ 0" ? "Selecionar" : "Assinar"}
+          variant={plano.destaque ? "primary" : "secondary"}
+          onPress={() => onComprar(codeCompra)}
+        />
+      )}
+    </View>
+  );
+}

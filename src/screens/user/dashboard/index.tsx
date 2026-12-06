@@ -268,6 +268,8 @@ export function AlunoDashboard({ route, navigation }: any) {
     return (
       <AutonomoContent
         aluno={aluno}
+        emAba={params.emAba === true}
+        treinoHoje={treinoHoje}
         semanaAtual={semanaAtual}
         temTreinosNaSemana={temTreinosNaSemana}
         refreshing={refreshing}
@@ -285,7 +287,6 @@ export function AlunoDashboard({ route, navigation }: any) {
         irParaMeuPerfil={irParaMeuPerfil}
         mudarParaMatch={mudarParaMatch}
         showProBloqueado={showProBloqueado}
-        showEmBreve={showEmBreve}
       />
     );
   }

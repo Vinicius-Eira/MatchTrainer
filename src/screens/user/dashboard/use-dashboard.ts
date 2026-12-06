@@ -85,12 +85,13 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       if (!user) return;
 
       if (isAutonomo) {
-        const [{ data: alunoData }, execResAutonomo] = await Promise.all([
+        const [{ data: alunoData }, execResAutonomo, { data: progAutonomo }] = await Promise.all([
           supabase.from("usuarios").select("*").eq("id", user.id).maybeSingle(),
           listarExecucoesDoAluno(resolverEscopoAluno(user.id, null), {
             select: "treino_id, data_inicio",
             limit: 60,
           }),
+          buscarProgramaAtivoDoAluno(user.id),
         ]);
         const execucoesAutonomo = execResAutonomo.data;
 
@@ -142,8 +143,37 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         });
         setSemanaAtual(calendarioFormatado);
         setTemTreinosNaSemana(treinouNosUltimos7Dias);
-        setTreinoHoje(null);
-        setStatusTreinoDia('sem_programa');
+
+        let proximoAutonomo: any = null;
+        if (progAutonomo) {
+          const weeksSrc = progAutonomo.training_weeks?.length
+            ? progAutonomo.training_weeks
+            : progAutonomo.workout_days?.length
+              ? [{ id: "legacy", name: "Semana 1", workout_days: progAutonomo.workout_days }]
+              : [];
+          const idsFeitos = new Set(treinosConcluidosAutonomo.map((e: any) => String(e.treino_id)));
+          for (const wk of weeksSrc) {
+            const diasOrd = [...(wk.workout_days || [])].sort(
+              (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
+            );
+            const alvo = diasOrd.find((d: any) => !idsFeitos.has(String(d.id))) || diasOrd[0];
+            if (alvo) {
+              const qtdEx = alvo.planned_exercises?.length || 0;
+              proximoAutonomo = {
+                id: alvo.id,
+                nome: alvo.name || "Treino do Dia",
+                nome_programa: progAutonomo.name || "Minha Ficha",
+                nome_semana: wk.name || "Semana 1",
+                objetivo: progAutonomo.objective || "Treino Autônomo",
+                qtd_exercicios: qtdEx,
+                duracao_estimada: `${Math.max(30, qtdEx * 8)} min`,
+              };
+              break;
+            }
+          }
+        }
+        setTreinoHoje(proximoAutonomo);
+        setStatusTreinoDia(proximoAutonomo ? 'disponivel' : 'sem_programa');
         setDiasTreino(1);
         setProgressoBarra(0);
         return;

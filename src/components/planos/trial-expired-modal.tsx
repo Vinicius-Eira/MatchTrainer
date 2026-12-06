@@ -1,7 +1,10 @@
 import React from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
+import { BlurView } from "expo-blur";
+import { useEntitlements } from "../../contexts/entitlements-context";
+import { moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { Botao } from "../ui/botao";
 
 interface TrialExpiredModalProps {
   visible: boolean;
@@ -9,37 +12,67 @@ interface TrialExpiredModalProps {
   onContinuarGratis: () => void;
 }
 
-const HIGHLIGHTS = [
-  "Todos os seus alunos, treinos e histórico continuam salvos com segurança",
-  "Personal Pro: até 20 vagas de alunos, 80 créditos de IA/mês, Vitrine completa e PDF ilimitado",
-  "Personal Elite: vagas ilimitadas, Estúdio de Autoridade e Estrategista IA",
-];
-
 export function TrialExpiredModal({
   visible,
   onVerPlanos,
   onContinuarGratis,
 }: TrialExpiredModalProps) {
+  const { freeGrantBlocked, maxAlunos } = useEntitlements();
+
+  const vagasFreeTexto =
+    maxAlunos !== null && maxAlunos < 999
+      ? `até ${maxAlunos} ${maxAlunos === 1 ? "vaga" : "vagas"} de alunos`
+      : "suas vagas do plano grátis";
+
+  const highlights = freeGrantBlocked
+    ? [
+        `Sua conta segue ativa no Plano Grátis com ${vagasFreeTexto} e recursos essenciais liberados`,
+        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa e relatórios em PDF",
+        "Personal Elite: vagas ilimitadas, Estúdio de Autoridade e Estrategista IA",
+      ]
+    : [
+        "Todos os seus alunos, treinos e histórico continuam salvos com segurança",
+        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa e PDF ilimitado",
+        "Personal Elite: vagas ilimitadas, Estúdio de Autoridade e Estrategista IA",
+      ];
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onContinuarGratis}>
       <View style={s.overlay}>
+        <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={s.card}>
           <View style={s.badge}>
-            <Ionicons name="time-outline" size={13} color="#FF6B00" />
-            <Text style={s.badgeText}>FIM DO TESTE GRÁTIS</Text>
+            <Ionicons
+              name={freeGrantBlocked ? "information-circle-outline" : "time-outline"}
+              size={13}
+              color="#FF6B00"
+            />
+            <Text style={s.badgeText}>
+              {freeGrantBlocked ? "BENEFÍCIO DE TESTE JÁ UTILIZADO" : "FIM DO TESTE GRÁTIS"}
+            </Text>
           </View>
 
           <View style={s.iconWrap}>
-            <Ionicons name="shield-checkmark-outline" size={32} color="#FF6B00" />
+            <Ionicons
+              name={freeGrantBlocked ? "shield-outline" : "shield-checkmark-outline"}
+              size={30}
+              color="#FF6B00"
+            />
           </View>
 
-          <Text style={s.title}>Suas 2 semanas grátis acabaram</Text>
+          <Text style={s.title}>
+            {freeGrantBlocked
+              ? "Sua conta está ativa no Plano Grátis"
+              : "Seu período de teste terminou"}
+          </Text>
           <Text style={s.subtitle}>
-            Suas 2 semanas de teste grátis acabaram. Todos os seus alunos e dados continuam salvos no plano grátis. Ative o Pro para manter IA ampliada, Vitrine completa e Relatórios PDF.
+            {freeGrantBlocked
+              ? "Identificamos que o benefício de teste gratuito já foi utilizado anteriormente neste aparelho ou dados cadastrais. Você pode usar normalmente o Plano Grátis ou assinar o Pro/Elite quando quiser."
+              : "Seu período de teste grátis chegou ao fim. Todos os seus alunos e dados continuam salvos no plano grátis. Ative o Pro para manter IA ampliada, Vitrine completa e Relatórios PDF."}
           </Text>
 
           <View style={s.list}>
-            {HIGHLIGHTS.map((item) => (
+            {highlights.map((item) => (
               <View key={item} style={s.row}>
                 <Ionicons name="checkmark-circle" size={16} color="#00E676" />
                 <Text style={s.rowText}>{item}</Text>
@@ -47,21 +80,20 @@ export function TrialExpiredModal({
             ))}
           </View>
 
-          <TouchableOpacity onPress={onVerPlanos} activeOpacity={0.85} style={s.primaryWrap}>
-            <LinearGradient
-              colors={["#FF6B00", "#FF8A00"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={s.primaryBtn}
-            >
-              <Text style={s.primaryText}>Ver planos Pro e Elite</Text>
-              <Ionicons name="arrow-forward" size={16} color="#000" />
-            </LinearGradient>
-          </TouchableOpacity>
+          <Botao
+            title="Ver planos Pro e Elite"
+            variant="primary"
+            onPress={onVerPlanos}
+            iconRight={<Ionicons name="arrow-forward" size={16} color="#FF6B00" />}
+            style={s.primaryBtn}
+          />
 
-          <TouchableOpacity onPress={onContinuarGratis} activeOpacity={0.75} style={s.secondaryBtn}>
-            <Text style={s.secondaryText}>Continuar no plano grátis</Text>
-          </TouchableOpacity>
+          <Botao
+            title="Continuar no plano grátis"
+            variant="ghost"
+            size="sm"
+            onPress={onContinuarGratis}
+          />
         </View>
       </View>
     </Modal>
@@ -74,16 +106,16 @@ const s = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.82)",
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
+    padding: scale(20),
   },
   card: {
     width: "100%",
     maxWidth: 380,
-    backgroundColor: "#141418",
-    borderRadius: 24,
-    padding: 22,
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.3)",
+    backgroundColor: "#0B0B11",
+    borderRadius: moderateScale(24),
+    padding: scale(22),
+    borderWidth: 1.3,
+    borderColor: "rgba(255, 107, 0, 0.42)",
   },
   badge: {
     alignSelf: "center",
@@ -92,87 +124,66 @@ const s = StyleSheet.create({
     gap: 5,
     backgroundColor: "rgba(255, 107, 0, 0.14)",
     borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.35)",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderColor: "rgba(255, 107, 0, 0.4)",
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(4),
     borderRadius: 999,
-    marginBottom: 14,
+    marginBottom: verticalScale(14),
   },
   badgeText: {
     color: "#FF6B00",
-    fontSize: 10,
+    fontSize: moderateScale(10),
     fontWeight: "900",
     letterSpacing: 0.7,
   },
   iconWrap: {
     alignSelf: "center",
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: scale(60),
+    height: scale(60),
+    borderRadius: scale(30),
     backgroundColor: "rgba(255, 107, 0, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.35)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
+    marginBottom: verticalScale(14),
   },
   title: {
     color: "#FFF",
-    fontSize: 20,
+    fontSize: moderateScale(20),
     fontWeight: "900",
     textAlign: "center",
-    marginBottom: 8,
+    marginBottom: verticalScale(8),
   },
   subtitle: {
     color: "#A1A1AA",
-    fontSize: 13.5,
-    lineHeight: 20,
+    fontSize: moderateScale(13),
+    lineHeight: moderateScale(19.5),
     textAlign: "center",
-    marginBottom: 16,
+    marginBottom: verticalScale(16),
   },
   list: {
-    backgroundColor: "#0D0D10",
-    borderRadius: 14,
-    padding: 12,
-    gap: 10,
+    backgroundColor: "#111119",
+    borderRadius: moderateScale(14),
+    padding: scale(12),
+    gap: verticalScale(10),
     borderWidth: 1,
     borderColor: "#23232A",
-    marginBottom: 18,
+    marginBottom: verticalScale(18),
   },
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 8,
+    gap: scale(8),
   },
   rowText: {
     color: "#E4E4E7",
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: moderateScale(12.5),
+    lineHeight: moderateScale(17.5),
     flex: 1,
     fontWeight: "600",
   },
-  primaryWrap: {
-    borderRadius: 14,
-    overflow: "hidden",
-    marginBottom: 10,
-  },
   primaryBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-  },
-  primaryText: {
-    color: "#000",
-    fontSize: 14.5,
-    fontWeight: "900",
-  },
-  secondaryBtn: {
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  secondaryText: {
-    color: "#A1A1AA",
-    fontSize: 13.5,
-    fontWeight: "700",
+    marginBottom: verticalScale(8),
   },
 });

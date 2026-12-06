@@ -14,7 +14,9 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
+import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { CadeadoNeon } from "../../../../../components/ui/pro-badge";
 import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
 import { theme } from "../../../../../theme/theme";
@@ -67,8 +69,10 @@ function formatarDataCurta(iso?: string | null) {
 
 export function MeusAlunos({ navigation }: MeusAlunosProps) {
   const { state, actions } = useMeusAlunos(navigation);
-  const { limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
+  const { alunosAtivos, maxAlunos, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+  const vagasTexto =
+    maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
 
   const handleAdicionarAluno = () => {
     if (limiteAlunosAtingido) {
@@ -230,19 +234,27 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
   return (
     <View style={styles.mainContainer}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
-        </TouchableOpacity>
+        <BotaoVoltar onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>CRM Alunos</Text>
         <TouchableOpacity
-          style={[styles.btnAdd, limiteAlunosAtingido && { backgroundColor: "#27272A", borderWidth: 1, borderColor: "#FF6B00" }]}
+          style={[
+            styles.btnAdd,
+            vagasTexto && { width: undefined, paddingHorizontal: 10, flexDirection: "row", gap: 6 },
+            limiteAlunosAtingido && { backgroundColor: "#14141D", borderWidth: 1.2, borderColor: "rgba(255, 158, 28, 0.72)" },
+          ]}
           onPress={handleAdicionarAluno}
+          activeOpacity={0.82}
         >
-          <Ionicons
-            name={limiteAlunosAtingido ? "lock-closed" : "add"}
-            size={limiteAlunosAtingido ? 18 : 24}
-            color={limiteAlunosAtingido ? "#FF6B00" : "#000"}
-          />
+          {limiteAlunosAtingido ? (
+            <CadeadoNeon tier="pro" size={12} />
+          ) : (
+            <Ionicons name="add" size={20} color="#000" />
+          )}
+          {vagasTexto ? (
+            <Text style={{ color: limiteAlunosAtingido ? "#FFB830" : "#000", fontSize: 11, fontWeight: "900" }}>
+              {vagasTexto}
+            </Text>
+          ) : null}
         </TouchableOpacity>
       </View>
 

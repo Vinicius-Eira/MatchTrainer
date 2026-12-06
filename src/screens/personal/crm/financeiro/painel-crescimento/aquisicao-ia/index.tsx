@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
+import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -25,6 +26,9 @@ export function AbaAquisicaoIA({
   estrategistaBloqueado = false,
   navigation,
 }: AbaAquisicaoIAProps) {
+  const { alunosAtivos, maxAlunos } = useEntitlements();
+  const vagasTexto =
+    maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
   const funil = kpis?.funil;
   const totalLeads = Number(funil?.leads || 0);
   const totalContatos = Number(funil?.em_contato || 0);
@@ -246,13 +250,13 @@ export function AbaAquisicaoIA({
             onPress={() => (onNovoConvite ? onNovoConvite() : navigation.navigate("AdicionarAluno"))}
             activeOpacity={0.85}
           >
-            <Ionicons
-              name={limiteAlunosAtingido ? "lock-closed" : "person-add-outline"}
-              size={16}
-              color="#FF6B00"
-            />
-            <Text style={styles.btnPriText}>Novo Convite</Text>
-            {limiteAlunosAtingido ? <ProBadge tier="pro" /> : null}
+            {!limiteAlunosAtingido ? (
+              <Ionicons name="person-add-outline" size={16} color="#FF6B00" />
+            ) : null}
+            <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit>
+              {vagasTexto ? `Convite (${vagasTexto})` : "Novo Convite"}
+            </Text>
+            {limiteAlunosAtingido ? <ProBadge tier="pro" compact /> : null}
           </TouchableOpacity>
         </View>
       </View>

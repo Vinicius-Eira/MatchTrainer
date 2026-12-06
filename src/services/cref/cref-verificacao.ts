@@ -1,6 +1,5 @@
 import { decode } from "base64-arraybuffer";
 import { supabase } from "../supabase";
-import { parseAiCreditError } from "../../utils/ai-credits";
 
 export const BUCKET_CREF = "cref-documentos";
 export const MAX_CREF_BYTES = 5 * 1024 * 1024;
@@ -212,13 +211,11 @@ export async function enviarEVerificarCedulaCref(params: {
   if (!parsedBody && error?.context && typeof error.context.json === "function") {
     try { parsedBody = await error.context.json(); } catch {}
   }
-  const creditErr = parseAiCreditError(parsedBody);
-  if (creditErr) {
-    const err: any = new Error(creditErr.message);
-    err.aiCreditError = creditErr;
-    throw err;
+  // A verificação de CREF é gratuita (não usa créditos de IA): o único limite é o teto
+  // diário de tentativas (HTTP 429, LIMITE_DIARIO_ATINGIDO), com mensagem própria do servidor.
+  if (parsedBody?.error) {
+    throw new Error(parsedBody.error);
   }
-
   if (error) {
     throw new Error(error.message || "Não foi possível analisar a cédula agora.");
   }

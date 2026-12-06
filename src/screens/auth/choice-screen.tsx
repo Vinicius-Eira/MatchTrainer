@@ -33,12 +33,12 @@ const ChoiceCard = ({ title, description, icon, primary, onPress }: ChoiceCardPr
 
   const handlePressOut = () => {
     Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
-    onPress();
   };
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
+      onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >

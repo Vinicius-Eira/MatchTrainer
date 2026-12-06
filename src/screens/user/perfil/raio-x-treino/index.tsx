@@ -12,6 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { RESUMO_FINALIDADE_SAUDE } from "../../../../services/lgpd/lgpd-service";
 import {
   OPCOES_ACOMPANHAMENTO_ALUNO,
@@ -127,9 +128,7 @@ export function RaioXTreino({ navigation }: any) {
       <View style={styles.glowTopLeft} />
 
       <BlurView intensity={80} tint="dark" style={styles.header}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <BotaoVoltar onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>RAIO-X DO TREINO</Text>
         <View style={{ width: scale(40) }} />
       </BlurView>

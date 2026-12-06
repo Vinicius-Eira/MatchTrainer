@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { comprarPlano, restaurarCompras } from "../../services/billing/billing-service";
 import { useEntitlements } from "../../contexts/entitlements-context";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { Botao } from "../ui/botao";
 import { FeedbackModal, type FeedbackModalVariant } from "../ui/feedback-modal";
 
 interface DownsellOfferModalProps {
@@ -161,7 +163,13 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
         <View style={s.overlay}>
           <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={s.card}>
+          <SafeAreaView style={{ flex: 1, width: "100%" }} edges={["top", "bottom"]}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={s.scrollContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={s.card}>
             <View style={s.badge}>
               <Ionicons name="pricetag" size={12} color="#FF6B00" />
               <Text style={s.badgeText}>{cfg.kicker}</Text>
@@ -212,17 +220,21 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
               ))}
             </View>
 
-            <TouchableOpacity style={s.ctaBtn} onPress={handleComprar} disabled={loading} activeOpacity={0.85}>
-              {loading ? (
-                <ActivityIndicator size="small" color="#000" />
-              ) : (
-                <Text style={s.ctaBtnText}>{opcao.cta}</Text>
-              )}
-            </TouchableOpacity>
+            <Botao
+              title={opcao.cta}
+              variant="primary"
+              loading={loading}
+              onPress={handleComprar}
+            />
 
-            <TouchableOpacity style={s.dismissBtn} onPress={onDismiss} disabled={loading} activeOpacity={0.75}>
-              <Text style={s.dismissBtnText}>{cfg.dismiss}</Text>
-            </TouchableOpacity>
+            <Botao
+              title={cfg.dismiss}
+              variant="ghost"
+              size="sm"
+              disabled={loading}
+              onPress={onDismiss}
+              style={s.dismissBtn}
+            />
 
             <View style={s.legalRow}>
               <TouchableOpacity onPress={handleRestaurar} disabled={loading}>
@@ -242,7 +254,9 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
               Assinatura anual com renovação automática pela App Store ou Google Play. Cancele quando quiser nas
               configurações da loja até 24h antes da renovação.
             </Text>
-          </View>
+              </View>
+            </ScrollView>
+          </SafeAreaView>
         </View>
       </Modal>
 
@@ -265,7 +279,8 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
 }
 
 const s = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.86)", justifyContent: "center", alignItems: "center", paddingHorizontal: scale(18) },
+  overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.86)" },
+  scrollContent: { flexGrow: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: scale(18), paddingVertical: verticalScale(24) },
   card: { width: "100%", maxWidth: 370, backgroundColor: "#0B0B11", borderRadius: moderateScale(24), borderWidth: 1.4, borderColor: "rgba(255,107,0,0.5)", padding: scale(22), alignItems: "center" },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,107,0,0.14)", borderWidth: 1, borderColor: "rgba(255,107,0,0.45)", borderRadius: 999, paddingHorizontal: scale(12), paddingVertical: verticalScale(4), marginBottom: verticalScale(12) },
   badgeText: { color: "#FF6B00", fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 0.7 },
@@ -283,11 +298,8 @@ const s = StyleSheet.create({
   bulletsBox: { width: "100%", gap: verticalScale(8), marginBottom: verticalScale(18) },
   bulletRow: { flexDirection: "row", alignItems: "center", gap: scale(8) },
   bulletText: { color: "#E4E4E7", fontSize: moderateScale(12), fontWeight: "600", flex: 1 },
-  ctaBtn: { width: "100%", height: verticalScale(48), borderRadius: moderateScale(14), backgroundColor: "#FF6B00", justifyContent: "center", alignItems: "center" },
-  ctaBtnText: { color: "#000000", fontSize: moderateScale(13), fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
-  dismissBtn: { marginTop: verticalScale(12), paddingVertical: verticalScale(6) },
-  dismissBtnText: { color: "#A1A1AA", fontSize: moderateScale(12.5), fontWeight: "700" },
-  legalRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6, marginTop: verticalScale(12) },
+  dismissBtn: { marginTop: verticalScale(8) },
+  legalRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 6, marginTop: verticalScale(10) },
   legalLink: { color: "#71717A", fontSize: moderateScale(11), fontWeight: "700", textDecorationLine: "underline" },
   legalDot: { color: "#52525B", fontSize: moderateScale(11) },
   autoRenewText: { color: "#646474", fontSize: moderateScale(10), lineHeight: moderateScale(14), textAlign: "center", marginTop: verticalScale(8) },

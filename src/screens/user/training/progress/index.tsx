@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
@@ -38,7 +39,7 @@ const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF"
 );
 
 export function Progress({ route, navigation }: any) {
-  const { conexaoId } = route?.params || {};
+  const { conexaoId, emAba } = route?.params || {};
   const v = useProgress(navigation, conexaoId);
 
   const temHistorico = v.avaliacoes.length > 0;
@@ -70,13 +71,11 @@ export function Progress({ route, navigation }: any) {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.btnVoltar}
-          onPress={v.voltar}
-          hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-        >
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
-        </TouchableOpacity>
+        {emAba ? (
+          <View style={{ width: 40 }} />
+        ) : (
+          <BotaoVoltar onPress={v.voltar} />
+        )}
         <Text style={styles.headerTitle}>SUA EVOLUÇÃO</Text>
         <View style={{ width: 40 }} />
       </View>

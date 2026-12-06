@@ -17,6 +17,8 @@ import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 
+import { Botao } from "../../../../../components/ui/botao";
+import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
@@ -42,9 +44,7 @@ export function AdicionarAluno({ route, navigation }: any) {
       <View style={styles.glowBottom} />
 
       <BlurView intensity={Platform.OS === "ios" ? 60 : 100} tint="dark" style={styles.headerGlass}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="close" size={moderateScale(20)} color="#FFF" />
-        </TouchableOpacity>
+        <BotaoVoltar icon="close" onPress={() => navigation.goBack()} accessibilityLabel="Fechar" />
         <Text style={styles.headerTitle}>{state.planoAtivo ? "Ajuste de Plano" : "Gerar Convite"}</Text>
         <View style={{ width: 40 }} />
       </BlurView>
@@ -377,21 +377,22 @@ export function AdicionarAluno({ route, navigation }: any) {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
-              style={[styles.btnFinalizar, (state.loading || state.isProcessandoTexto) && { opacity: 0.7 }]}
+            <Botao
+              title={
+                state.planoAtivo
+                  ? "Salvar Ajustes"
+                  : maxAlunos !== null && maxAlunos < 999
+                    ? `Gerar Código Convite (${alunosAtivos}/${maxAlunos} vagas)`
+                    : "Gerar Código Convite"
+              }
+              variant="primary"
+              size="lg"
+              loading={state.loading}
+              disabled={state.isProcessandoTexto}
               onPress={actions.handleAdicionarAluno}
-              disabled={state.loading || state.isProcessandoTexto}
-              activeOpacity={0.9}
-            >
-              {state.loading ? (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="paper-plane" size={moderateScale(20)} color={theme.colors.primary} />
-                  <Text style={styles.btnFinalizarText}>{state.planoAtivo ? "Salvar Ajustes" : "Gerar Código Convite"}</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              iconLeft={<Ionicons name="paper-plane" size={moderateScale(18)} color={theme.colors.primary} />}
+              style={{ marginTop: 10, marginBottom: 14 }}
+            />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

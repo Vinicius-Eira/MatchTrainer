@@ -1,27 +1,14 @@
 import { useEffect, useState } from "react";
-import {
-  Image,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { FeedbackModal } from "../../../components/ui/feedback-modal";
-import {
-  AlunoOnboardingSnapshot,
-  hasDadosBasicosAluno,
-  hasPreferenciasMatchAluno,
-} from "../../onboarding/aluno-setup/aluno-onboarding-routing";
-import { useDeleteAccount } from "../../../hooks/use-delete-account";
-import { supabase } from "../../../services/supabase";
-import { useEntitlements } from "../../../contexts/entitlements-context";
 import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
-import { PrivacyModal } from "./modal";
+import { Botao } from "../../../components/ui/botao";
+import { BotaoVoltar } from "../../../components/ui/botao-voltar";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../contexts/entitlements-context";
+import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import {
   buscarMeusConsentimentosLGPD,
   buscarPersonalsComAcesso,
@@ -29,10 +16,18 @@ import {
   RegistroConsentimento,
   revogarConsentimentoSaudeLGPD,
 } from "../../../services/lgpd/lgpd-service";
-import { theme } from "../../../theme/theme";
+import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import {
+  AlunoOnboardingSnapshot,
+  hasDadosBasicosAluno,
+  hasPreferenciasMatchAluno,
+} from "../../onboarding/aluno-setup/aluno-onboarding-routing";
+import { PrivacyModal } from "./modal";
+import { perfilStyles as s } from "./perfil-styles";
 
-export function PerfilAluno({ navigation }: any) {
+export function PerfilAluno({ navigation, route }: any) {
+  const emAba = Boolean(route?.params?.emAba);
   const ent = useEntitlements();
   const deleteAccount = useDeleteAccount();
   const [saindo, setSaindo] = useState(false);
@@ -50,9 +45,19 @@ export function PerfilAluno({ navigation }: any) {
   const [consentimentos, setConsentimentos] = useState<RegistroConsentimento[]>([]);
   const [personalsComAcesso, setPersonalsComAcesso] = useState<CompartilhamentoPersonal[]>([]);
 
-  const [feedback, setFeedback] = useState<{ visible: boolean; variant: any; title: string; message: string; confirmText?: string; cancelText?: string; onConfirm?: () => void; onCancel?: () => void }>({ visible: false, variant: "warning", title: "", message: "" });
+  const [feedback, setFeedback] = useState<{
+    visible: boolean;
+    variant: any;
+    title: string;
+    message: string;
+    confirmText?: string;
+    cancelText?: string;
+    onConfirm?: () => void;
+    onCancel?: () => void;
+  }>({ visible: false, variant: "warning", title: "", message: "" });
   const closeFeedback = () => setFeedback((p) => ({ ...p, visible: false }));
-  const showFeedback = (variant: any, title: string, message: string) => setFeedback({ visible: true, variant, title, message });
+  const showFeedback = (variant: any, title: string, message: string) =>
+    setFeedback({ visible: true, variant, title, message });
 
   useEffect(() => {
     (async () => {
@@ -72,7 +77,9 @@ export function PerfilAluno({ navigation }: any) {
       if (resUser.data?.modo_uso) setModoUso(resUser.data.modo_uso);
       if (resConexao.data) setTemPersonal(true);
       const prefs = resUser.data?.preferencias || {};
-      const temSaude = Array.isArray(prefs.limitacoes) && prefs.limitacoes.some((l: string) => !["nenhuma", "nao_informar"].includes(l));
+      const temSaude =
+        Array.isArray(prefs.limitacoes) &&
+        prefs.limitacoes.some((l: string) => !["nenhuma", "nao_informar"].includes(l));
       setConsentimentoSaudeAtivo(Boolean(prefs.consentimento_saude || temSaude));
     })();
   }, []);
@@ -92,7 +99,10 @@ export function PerfilAluno({ navigation }: any) {
     setModalPrivacidadeVisivel(true);
     setCarregandoPrivacidade(true);
     try {
-      const [listaConsent, listaCompartilhamento] = await Promise.all([buscarMeusConsentimentosLGPD(), buscarPersonalsComAcesso()]);
+      const [listaConsent, listaCompartilhamento] = await Promise.all([
+        buscarMeusConsentimentosLGPD(),
+        buscarPersonalsComAcesso(),
+      ]);
       setConsentimentos(listaConsent);
       setPersonalsComAcesso(listaCompartilhamento);
       const ultimoSaude = listaConsent.find((c) => c.tipo_consentimento === "dados_saude_match");
@@ -106,10 +116,12 @@ export function PerfilAluno({ navigation }: any) {
 
   const confirmarRevogarSaude = () => {
     setFeedback({
-      visible: true, variant: "danger",
+      visible: true,
+      variant: "danger",
       title: "Revogar dados de saúde?",
       message: "Seus dados de lesões, gestação e condições clínicas serão removidos das preferências de Match imediatamente.",
-      confirmText: "REVOGAR E APAGAR", cancelText: "CANCELAR",
+      confirmText: "REVOGAR E APAGAR",
+      cancelText: "CANCELAR",
       onCancel: closeFeedback,
       onConfirm: async () => {
         closeFeedback();
@@ -140,13 +152,13 @@ export function PerfilAluno({ navigation }: any) {
       if (novoModo === "autonomo") {
         navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
       } else if (!hasDadosBasicosAluno(dadosOnboarding)) {
-        navigation.reset({ index: 0, routes: [{ name: "AlunoSetup", params: { etapa: "basico" } }] });
+        navigation.navigate("AlunoSetup", { etapa: "basico" });
       } else if (!hasPreferenciasMatchAluno(dadosOnboarding)) {
-        navigation.reset({ index: 0, routes: [{ name: "AlunoSetup", params: { etapa: "match" } }] });
+        navigation.navigate("AlunoSetup", { etapa: "match" });
       } else {
         navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
       }
-    } catch (err) {
+    } catch {
       showFeedback("danger", "Erro", "Não foi possível alternar o modo agora.");
     }
   };
@@ -232,15 +244,12 @@ export function PerfilAluno({ navigation }: any) {
   return (
     <View style={s.container}>
       <StatusBar style="light" />
-
       <View style={s.glowTopLeft} />
       <View style={s.glowBottomRight} />
 
       <BlurView intensity={80} tint="dark" style={s.header}>
-        {navigation.canGoBack() ? (
-          <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-            <Ionicons name="chevron-back" size={24} color="#FFF" />
-          </TouchableOpacity>
+        {!emAba && navigation.canGoBack() ? (
+          <BotaoVoltar onPress={() => navigation.goBack()} />
         ) : (
           <View style={{ width: scale(40) }} />
         )}
@@ -276,13 +285,15 @@ export function PerfilAluno({ navigation }: any) {
           </TouchableOpacity>
         ))}
 
-        <TouchableOpacity style={s.logoutBtn} activeOpacity={0.8} onPress={() => setModalSairVisivel(true)}>
-          <Ionicons name="log-out-outline" size={moderateScale(20)} color="#FF3B30" />
-          <Text style={s.logoutText}>Sair da Conta</Text>
-        </TouchableOpacity>
+        <Botao
+          title="Sair da Conta"
+          variant="danger"
+          onPress={() => setModalSairVisivel(true)}
+          iconLeft={<Ionicons name="log-out-outline" size={moderateScale(18)} color="#FF453A" />}
+          style={s.logoutWrap}
+        />
 
         <AdminPlanSwitcher />
-
         <View style={{ height: verticalScale(40) }} />
       </ScrollView>
 
@@ -342,119 +353,3 @@ export function PerfilAluno({ navigation }: any) {
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#020202" },
-  glowTopLeft: {
-    position: "absolute",
-    top: verticalScale(-90),
-    left: scale(-90),
-    width: scale(280),
-    height: scale(280),
-    borderRadius: scale(140),
-    backgroundColor: theme.colors.primary,
-    opacity: 0.1,
-  },
-  glowBottomRight: {
-    position: "absolute",
-    bottom: verticalScale(-100),
-    right: scale(-90),
-    width: scale(280),
-    height: scale(280),
-    borderRadius: scale(140),
-    backgroundColor: theme.colors.primary,
-    opacity: 0.06,
-  },
-  header: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(52) : verticalScale(38),
-    paddingBottom: verticalScale(14),
-    paddingHorizontal: scale(18),
-    borderBottomWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.06)",
-  },
-  btnVoltar: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: moderateScale(12),
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  headerTitle: {
-    color: theme.colors.primary,
-    fontSize: moderateScale(13),
-    fontWeight: "900",
-    letterSpacing: 1.5,
-  },
-  scroll: {
-    paddingHorizontal: scale(18),
-    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(102),
-    paddingBottom: verticalScale(50),
-  },
-  avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },
-  avatarRing: {
-    width: scale(88),
-    height: scale(88),
-    borderRadius: scale(44),
-    borderWidth: 2,
-    borderColor: "#FF6B00",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: verticalScale(10),
-  },
-  avatar: { width: scale(80), height: scale(80), borderRadius: scale(40) },
-  avatarFallback: {
-    width: scale(80),
-    height: scale(80),
-    borderRadius: scale(40),
-    backgroundColor: "#14141D",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  nomeText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(18), color: "#FFF", marginBottom: verticalScale(2) },
-  planBadgeText: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(12), color: "#FF6B00", letterSpacing: 0.5 },
-  menuCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#0A0A0F",
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    borderColor: "#1E1E2B",
-    padding: moderateScale(16),
-    marginBottom: verticalScale(10),
-  },
-  menuIcon: {
-    width: moderateScale(42),
-    height: moderateScale(42),
-    borderRadius: moderateScale(12),
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  menuText: { flex: 1 },
-  menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14), color: "#FFF" },
-  menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 2 },
-  logoutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: scale(8),
-    marginTop: verticalScale(16),
-    paddingVertical: moderateScale(14),
-    backgroundColor: "rgba(255, 59, 48, 0.08)",
-    borderRadius: moderateScale(12),
-    borderWidth: 1,
-    borderColor: "rgba(255, 59, 48, 0.25)",
-  },
-  logoutText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(14), color: "#FF3B30" },
-});

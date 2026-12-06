@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { ALUNO_STEP_TITLES } from "../../../shared/match-schema";
 import { supabase } from "../../../services/supabase";
@@ -44,13 +45,32 @@ export function AlunoSetup({ navigation, route }: any) {
   const visibleSteps = isEtapaBasica ? [1, 2] : isEtapaMatch ? [2, 3, 4] : [1, 2, 3, 4];
   const minStep = isEtapaMatch ? 2 : 1;
   const maxStep = isEtapaBasica ? 1 : 4;
-  // No primeiro passo, sem tela anterior, ninguém pode ficar preso no onboarding
-  const mostrarSair = state.currentStep === minStep && !navigation.canGoBack();
+  const podeVoltarParaEscolha = isEtapaMatch && !state.isEditing;
+  const mostrarBotaoVoltarTopo = navigation.canGoBack() || podeVoltarParaEscolha;
+  const mostrarSair = state.currentStep === minStep && !mostrarBotaoVoltarTopo;
   const stepCounterLabel = isEtapaBasica
     ? "Etapa 1 de 2"
     : isEtapaMatch
       ? `Passo ${state.currentStep - 1} de 3`
       : `Passo ${state.currentStep} de 4`;
+
+  const handleVoltarTopo = async () => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
+    }
+    if (podeVoltarParaEscolha) {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          await supabase.from("usuarios").update({ modo_uso: "indefinido" }).eq("id", user.id);
+        }
+      } catch {
+        // Mantém os dados da Etapa 1 intactos mesmo em caso de rede instável
+      }
+      navigation.replace("AlunoModoEscolha");
+    }
+  };
 
   if (state.loadingDados) {
     return (
@@ -73,16 +93,12 @@ export function AlunoSetup({ navigation, route }: any) {
         style={styles.headerAbsolute}
       >
         <View style={styles.stepperHeader}>
-          {navigation.canGoBack() ? (
-            <TouchableOpacity
-              onPress={() => navigation.goBack()}
-              activeOpacity={0.7}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              style={styles.headerBackBtn}
+          {mostrarBotaoVoltarTopo ? (
+            <BotaoVoltar
+              onPress={handleVoltarTopo}
+              style={{ marginRight: 12 }}
               accessibilityLabel="Voltar"
-            >
-              <Ionicons name="arrow-back" size={22} color="#FFF" />
-            </TouchableOpacity>
+            />
           ) : null}
 
           <View style={styles.headerTextCol}>
@@ -139,7 +155,7 @@ export function AlunoSetup({ navigation, route }: any) {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { flexGrow: 1 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -153,8 +169,8 @@ export function AlunoSetup({ navigation, route }: any) {
         <View style={styles.stepperControls}>
           {state.currentStep > minStep ? (
             <TouchableOpacity style={styles.btnVoltarStep} onPress={actions.passoAnterior} activeOpacity={0.7}>
-              <Ionicons name="arrow-back" size={20} color="#888" />
-              <Text style={styles.btnVoltarStepText}>Voltar</Text>
+              <Ionicons name="arrow-back" size={20} color="#FF6B00" />
+              <Text style={[styles.btnVoltarStepText, { color: "#FF6B00" }]}>Voltar</Text>
             </TouchableOpacity>
           ) : (
             <View style={{ flex: 1 }} />

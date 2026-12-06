@@ -71,11 +71,11 @@ export function PersonalDashboard({ navigation }: any) {
   const [trialExpiredModalVisivel, setTrialExpiredModalVisivel] = useState(false);
   const trialModalChecadoRef = useRef(false);
 
-  const storageKeyTrialExpired = `@matchtrainer:trial_expired_dismissed:${personal?.id || "anon"}`;
+  const storageKeyTrialExpired = `@matchtrainer:plan_notice_dismissed:${ent.freeGrantBlocked ? "blocked" : "expired"}:${personal?.id || "anon"}`;
 
   useEffect(() => {
     if (ent.loading || !personal?.id || trialModalChecadoRef.current) return;
-    if (ent.trialExpired === true && ent.planState === "free") {
+    if ((ent.trialExpired === true || ent.freeGrantBlocked === true) && ent.planState === "free") {
       trialModalChecadoRef.current = true;
       AsyncStorage.getItem(storageKeyTrialExpired)
         .then((dismissed) => {
@@ -85,7 +85,7 @@ export function PersonalDashboard({ navigation }: any) {
           setTrialExpiredModalVisivel(true);
         });
     }
-  }, [ent.loading, ent.trialExpired, ent.planState, personal?.id, storageKeyTrialExpired]);
+  }, [ent.loading, ent.trialExpired, ent.freeGrantBlocked, ent.planState, personal?.id, storageKeyTrialExpired]);
 
   const dispensarModalTrialExpirado = async () => {
     setTrialExpiredModalVisivel(false);
@@ -439,13 +439,15 @@ export function PersonalDashboard({ navigation }: any) {
               onPress={handleConvidarAluno}
               activeOpacity={0.8}
             >
-              <Ionicons
-                name={ent.limiteAlunosAtingido ? "lock-closed" : "person-add-outline"}
-                size={moderateScale(15)}
-                color={theme.colors.primary}
-              />
-              <Text style={styles.actionHeaderBtnText}>Convidar</Text>
-              {ent.limiteAlunosAtingido ? <ProBadge tier="pro" /> : null}
+              {!ent.limiteAlunosAtingido ? (
+                <Ionicons name="person-add-outline" size={moderateScale(15)} color={theme.colors.primary} />
+              ) : null}
+              <Text style={styles.actionHeaderBtnText}>
+                {ent.maxAlunos !== null && ent.maxAlunos < 999
+                  ? `Convidar (${ent.alunosAtivos}/${ent.maxAlunos} vagas)`
+                  : "Convidar"}
+              </Text>
+              {ent.limiteAlunosAtingido ? <ProBadge tier="pro" compact /> : null}
             </TouchableOpacity>
           </View>
         </View>

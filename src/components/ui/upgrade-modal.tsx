@@ -1,9 +1,11 @@
 import React from "react";
-import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { Botao } from "./botao";
+import { CadeadoNeon } from "./pro-badge";
 
 export type UpgradeTier = "pro" | "elite";
 
@@ -25,16 +27,16 @@ const TIER_VISUAL: Record<
 > = {
   pro: {
     badge: "Recurso Pro",
-    color: "#FFD700",
-    bg: "rgba(255, 215, 0, 0.14)",
-    border: "rgba(255, 215, 0, 0.45)",
+    color: "#FFB830",
+    bg: "rgba(255, 132, 0, 0.16)",
+    border: "rgba(255, 158, 28, 0.55)",
     priceHint: "Personal Pro a partir de R$ 39,90/mês",
   },
   elite: {
     badge: "Recurso Elite",
-    color: "#8B5CF6",
-    bg: "rgba(139, 92, 246, 0.14)",
-    border: "rgba(139, 92, 246, 0.5)",
+    color: "#C4B5FD",
+    bg: "rgba(139, 92, 246, 0.16)",
+    border: "rgba(167, 139, 250, 0.55)",
     priceHint: "Personal Elite por R$ 79,90/mês",
   },
 };
@@ -67,8 +69,9 @@ export function UpgradeModal({
       <View style={s.overlay}>
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={[s.card, { borderColor: cfg.border, shadowColor: cfg.color }]}>
+          <CadeadoNeon tier={tier} size={22} style={s.lockRing} />
+
           <View style={[s.badge, { backgroundColor: cfg.bg, borderColor: cfg.border }]}>
-            <Ionicons name="lock-closed" size={12} color={cfg.color} />
             <Text style={[s.badgeText, { color: cfg.color }]}>{cfg.badge}</Text>
           </View>
 
@@ -81,17 +84,8 @@ export function UpgradeModal({
           </View>
 
           <View style={s.actionsRow}>
-            <TouchableOpacity style={s.btnSecondary} onPress={onClose} activeOpacity={0.8}>
-              <Text style={s.btnSecondaryText}>{cancelLabel}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[s.btnPrimary, { backgroundColor: cfg.bg, borderColor: cfg.color }]}
-              onPress={handleVerPlanos}
-              activeOpacity={0.85}
-            >
-              <Text style={[s.btnPrimaryText, { color: cfg.color }]}>{confirmLabel}</Text>
-            </TouchableOpacity>
+            <Botao title={cancelLabel} variant="secondary" onPress={onClose} fullWidth={false} style={s.actionBtn} />
+            <Botao title={confirmLabel} variant="primary" onPress={handleVerPlanos} fullWidth={false} style={s.actionBtn} />
           </View>
         </View>
       </View>
@@ -102,7 +96,7 @@ export function UpgradeModal({
 const s = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.82)",
+    backgroundColor: "rgba(0, 0, 0, 0.84)",
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: scale(22),
@@ -116,22 +110,27 @@ const s = StyleSheet.create({
     padding: scale(24),
     alignItems: "center",
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.28,
     shadowRadius: 18,
     elevation: 10,
+  },
+  lockRing: {
+    width: scale(52),
+    height: scale(52),
+    borderRadius: scale(26),
+    marginBottom: verticalScale(12),
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
     borderWidth: 1,
     borderRadius: 999,
     paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(5),
-    marginBottom: verticalScale(14),
+    paddingVertical: verticalScale(4),
+    marginBottom: verticalScale(12),
   },
   badgeText: {
-    fontSize: moderateScale(11),
+    fontSize: moderateScale(10.5),
     fontWeight: "900",
     letterSpacing: 0.8,
     textTransform: "uppercase",
@@ -172,33 +171,7 @@ const s = StyleSheet.create({
     gap: scale(10),
     width: "100%",
   },
-  btnSecondary: {
+  actionBtn: {
     flex: 1,
-    height: verticalScale(46),
-    borderRadius: moderateScale(12),
-    backgroundColor: "#151520",
-    borderWidth: 1,
-    borderColor: "#282838",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  btnSecondaryText: {
-    color: "#A1A1AA",
-    fontSize: moderateScale(12.5),
-    fontWeight: "800",
-  },
-  btnPrimary: {
-    flex: 1,
-    height: verticalScale(46),
-    borderRadius: moderateScale(12),
-    borderWidth: 1.4,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  btnPrimaryText: {
-    fontSize: moderateScale(12.5),
-    fontWeight: "900",
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
 });

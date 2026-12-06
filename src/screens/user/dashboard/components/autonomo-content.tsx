@@ -4,14 +4,18 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../components/ui/pro-badge";
+import { useEntitlements, type FeatureKey } from "../../../../contexts/entitlements-context";
 import { parsePreferenciasAluno } from "../../../onboarding/aluno-setup/aluno-onboarding-routing";
 import type { DiaSemana } from "../constants";
 import { styles } from "../styles";
-import type { FeatureKey } from "../../../../contexts/entitlements-context";
 import type { DashboardFeedbackState } from "../use-dashboard";
+import { AutonomoHeroCard } from "./autonomo-hero-card";
 
 interface AutonomoContentProps {
   aluno: any;
+  emAba?: boolean;
+  treinoHoje?: any;
   semanaAtual: DiaSemana[];
   temTreinosNaSemana: boolean;
   refreshing: boolean;
@@ -29,19 +33,57 @@ interface AutonomoContentProps {
   irParaMeuPerfil: () => void;
   mudarParaMatch: () => void;
   showProBloqueado: () => void;
-  showEmBreve: (nome: string) => void;
 }
 
 export function AutonomoContent({
-  aluno, semanaAtual, temTreinosNaSemana, refreshing,
-  modalLogoutVisivel, saindoConta, feedbackModal, hasFeature, navigation,
-  onRefresh, handleLogout, confirmarLogout, fecharModalLogout,
-  closeFeedback, handleFeedbackConfirm, irParaMeuPerfil,
-  mudarParaMatch, showProBloqueado,
+  aluno,
+  emAba = false,
+  treinoHoje,
+  semanaAtual,
+  temTreinosNaSemana,
+  refreshing,
+  modalLogoutVisivel,
+  saindoConta,
+  feedbackModal,
+  hasFeature,
+  navigation,
+  onRefresh,
+  handleLogout,
+  confirmarLogout,
+  fecharModalLogout,
+  closeFeedback,
+  handleFeedbackConfirm,
+  irParaMeuPerfil,
+  mudarParaMatch,
+  showProBloqueado,
 }: AutonomoContentProps) {
   const [imgErroAluno, setImgErroAluno] = useState(false);
+  const ent = useEntitlements();
   const prefsAluno = parsePreferenciasAluno(aluno?.preferencias);
   const aguardandoMatch = Boolean(aluno?.aguardando_match || prefsAluno.aguardando_match);
+  const bioBloqueada = !hasFeature("bioimpedancia_ia");
+
+  const abrirTreinos = () => {
+    if (emAba) navigation.navigate("AutonomoTreinos");
+    else navigation.navigate("WorkoutList", { modoAutonomo: true });
+  };
+
+  const abrirEvolucao = () => {
+    if (emAba) navigation.navigate("AutonomoEvolucao");
+    else navigation.navigate("Progress", { modoAutonomo: true });
+  };
+
+  const abrirNovoTreino = () => {
+    navigation.navigate("WorkoutCreator", { isAutonomous: true });
+  };
+
+  const abrirBioimpedancia = () => {
+    if (bioBloqueada) {
+      showProBloqueado();
+      return;
+    }
+    navigation.navigate("Bioimpedancia", { autonomo: true });
+  };
 
   const quickNavCards = [
     {
@@ -51,51 +93,41 @@ export function AutonomoContent({
       icon: "clipboard-list-outline" as const,
       iconLib: "mci" as const,
       accent: "#FF6B00",
-      onPress: () => navigation.navigate("WorkoutList", { modoAutonomo: true }),
+      locked: false,
+      onPress: abrirTreinos,
     },
     {
       key: "evolucao_bio",
-      label: "Evolução & Bioimpedância",
-      desc: "Histórico, cargas, medidas e laudos",
+      label: "Evolução e Cargas",
+      desc: "Histórico, progressão e medidas",
       icon: "trending-up-outline" as const,
       iconLib: "ion" as const,
       accent: "#00E676",
-      onPress: () => navigation.navigate("Progress", { modoAutonomo: true }),
+      locked: false,
+      onPress: abrirEvolucao,
+    },
+    {
+      key: "bioimpedancia_ia",
+      label: "Bioimpedância com IA",
+      desc: "Leitura inteligente de laudos e histórico corporal",
+      icon: "body-outline" as const,
+      iconLib: "ion" as const,
+      accent: "#FF6B00",
+      locked: bioBloqueada,
+      onPress: abrirBioimpedancia,
     },
   ];
-
-  const proFeatures: { key: string; label: string; desc: string; icon: string; iconLib: "ion" | "mci"; locked: boolean }[] = [
-    { key: "treino_livre_manual", label: "Treino Livre", desc: "Registre seus treinos manualmente", icon: "barbell-outline", iconLib: "ion", locked: false },
-    { key: "criar_treino", label: "Montar Treino Completo", desc: "Exercícios, séries, repetições e cargas", icon: "clipboard-text-outline", iconLib: "mci", locked: false },
-    { key: "treino_ia", label: "Gerar Treino com IA", desc: "Treino personalizado por inteligência artificial", icon: "sparkles", iconLib: "ion", locked: !hasFeature("treino_ia") },
-    { key: "importar_pdf_ia", label: "Importar Ficha PDF/Foto", desc: "Escaneie fichas de treino com IA", icon: "document-text-outline", iconLib: "ion", locked: !hasFeature("importar_pdf_ia") },
-    { key: "bioimpedancia_ia", label: "Bioimpedância com IA", desc: "Análise corporal inteligente", icon: "body-outline", iconLib: "ion", locked: !hasFeature("bioimpedancia_ia") },
-  ];
-
-  const handleFeaturePress = (feat: typeof proFeatures[number]) => {
-    if (feat.locked) {
-      showProBloqueado();
-    } else if (feat.key === "treino_livre_manual") {
-      navigation.navigate("QuickWorkoutLog", {
-        pesoCorporal: aluno?.peso ? Number(aluno.peso) || null : null,
-      });
-    } else if (feat.key === "criar_treino") {
-      navigation.navigate("WorkoutCreator", { isAutonomous: true });
-    } else if (feat.key === "treino_ia") {
-      navigation.navigate("WorkoutCreator", { isAutonomous: true, openAI: true });
-    } else if (feat.key === "importar_pdf_ia") {
-      navigation.navigate("WorkoutCreator", { isAutonomous: true, openImport: true });
-    } else if (feat.key === "bioimpedancia_ia") {
-      navigation.navigate("Bioimpedancia", { autonomo: true });
-    }
-  };
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
 
       <View style={styles.studentHeader}>
-        <View style={styles.studentHeaderLeft}>
+        <TouchableOpacity
+          style={styles.studentHeaderLeft}
+          activeOpacity={0.8}
+          onPress={() => (emAba ? navigation.navigate("AutonomoPerfil") : irParaMeuPerfil())}
+        >
           {aluno.foto_url && !imgErroAluno ? (
             <Image source={{ uri: aluno.foto_url }} style={styles.studentAvatar} onError={() => setImgErroAluno(true)} />
           ) : (
@@ -103,22 +135,36 @@ export function AutonomoContent({
               <Ionicons name="person" size={20} color="#666" />
             </View>
           )}
-          <View style={{ marginLeft: 12 }}>
-            <Text style={styles.studentGreeting}>Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text></Text>
+          <View style={{ marginLeft: 12, flex: 1 }}>
+            <Text style={styles.studentGreeting} numberOfLines={1}>
+              Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text>
+            </Text>
             <Text style={styles.studentSub}>Treinando por conta própria</Text>
           </View>
-        </View>
+        </TouchableOpacity>
+
         <View style={styles.studentHeaderRight}>
-          <TouchableOpacity style={styles.btnIcon} onPress={irParaMeuPerfil}>
-            <Ionicons name="person-outline" size={22} color="#FF6B00" />
+          <TouchableOpacity
+            style={styles.btnVerTodos}
+            onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard_autonomo" })}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="sparkles" size={13} color="#FF6B00" style={{ marginRight: 4 }} />
+            <Text style={styles.btnVerTodosText}>{ent.planName || "Grátis"}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.btnIcon, { marginLeft: 10, backgroundColor: "rgba(255, 59, 48, 0.1)" }]} onPress={handleLogout}>
-            <Ionicons name="log-out-outline" size={22} color="#FF3B30" />
-          </TouchableOpacity>
+          {!emAba ? (
+            <TouchableOpacity style={[styles.btnIcon, { marginLeft: 8, backgroundColor: "rgba(255, 59, 48, 0.1)" }]} onPress={handleLogout}>
+              <Ionicons name="log-out-outline" size={20} color="#FF3B30" />
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { flexGrow: 1 }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+      >
         {aguardandoMatch ? (
           <View style={styles.dashboardSection}>
             <TouchableOpacity style={styles.autonomoBannerMatch} activeOpacity={0.85} onPress={mudarParaMatch}>
@@ -138,20 +184,38 @@ export function AutonomoContent({
         ) : null}
 
         <View style={styles.dashboardSection}>
-          <Text style={styles.sectionTitle}>ACESSO RÁPIDO</Text>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>
+              {treinoHoje ? "Próximo Treino" : "Sua Ficha de Treino"}
+            </Text>
+            <TouchableOpacity style={styles.btnVerTodos} onPress={abrirTreinos} activeOpacity={0.8}>
+              <Text style={styles.btnVerTodosText}>Ver treinos</Text>
+              <Ionicons name="chevron-forward" size={14} color="#FF6B00" />
+            </TouchableOpacity>
+          </View>
 
+          <AutonomoHeroCard
+            treinoHoje={treinoHoje}
+            onIniciarTreino={(id) => navigation.navigate("WorkoutPreview", { treinoId: id, conexaoId: null })}
+            onNovoTreino={abrirNovoTreino}
+          />
+        </View>
+
+        <View style={styles.dashboardSection}>
+          <Text style={styles.sectionTitle}>ACESSO RÁPIDO</Text>
           {quickNavCards.map((item) => (
             <TouchableOpacity
               key={item.key}
-              style={styles.autonomoFeatureCard}
+              style={[styles.autonomoFeatureCard, item.locked && styles.autonomoFeatureCardLocked]}
               activeOpacity={0.85}
               onPress={item.onPress}
             >
               <LinearGradient
-                colors={[
-                  item.accent === "#00E676" ? "rgba(0, 230, 118, 0.1)" : "rgba(255, 107, 0, 0.1)",
-                  "transparent",
-                ]}
+                colors={
+                  item.locked
+                    ? ["rgba(255, 132, 0, 0.06)", "transparent"]
+                    : [item.accent === "#00E676" ? "rgba(0, 230, 118, 0.1)" : "rgba(255, 107, 0, 0.1)", "transparent"]
+                }
                 style={styles.absoluteFill}
               />
               <View
@@ -173,58 +237,32 @@ export function AutonomoContent({
                 <Text style={styles.autonomoFeatureTitle}>{item.label}</Text>
                 <Text style={styles.autonomoFeatureDesc}>{item.desc}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={item.accent} />
+              {item.locked ? <ProBadge tier="pro" /> : <Ionicons name="chevron-forward" size={18} color={item.accent} />}
             </TouchableOpacity>
           ))}
         </View>
 
         <View style={styles.dashboardSection}>
-          <Text style={styles.sectionTitle}>CRIAR E REGISTRAR</Text>
-
-          {proFeatures.map((feat) => (
-            <TouchableOpacity
-              key={feat.key}
-              style={[styles.autonomoFeatureCard, feat.locked && styles.autonomoFeatureCardLocked]}
-              activeOpacity={0.85}
-              onPress={() => handleFeaturePress(feat)}
-            >
-              <LinearGradient
-                colors={feat.locked ? ["rgba(113, 113, 122, 0.05)", "transparent"] : ["rgba(255, 107, 0, 0.1)", "transparent"]}
-                style={styles.absoluteFill}
-              />
-              <View style={[styles.autonomoFeatureIconBox, feat.locked && { backgroundColor: "rgba(113, 113, 122, 0.12)", borderColor: "rgba(113, 113, 122, 0.3)" }]}>
-                {feat.iconLib === "ion" ? (
-                  <Ionicons name={feat.icon as any} size={22} color={feat.locked ? "#71717A" : "#FF6B00"} />
-                ) : (
-                  <MaterialCommunityIcons name={feat.icon as any} size={22} color={feat.locked ? "#71717A" : "#FF6B00"} />
-                )}
-              </View>
-              <View style={{ flex: 1, marginLeft: 14 }}>
-                <Text style={[styles.autonomoFeatureTitle, feat.locked && { color: "#71717A" }]}>{feat.label}</Text>
-                <Text style={styles.autonomoFeatureDesc}>{feat.desc}</Text>
-              </View>
-              {feat.locked ? (
-                <View style={styles.autonomoProBadge}>
-                  <Ionicons name="lock-closed" size={10} color="#FFD700" />
-                  <Text style={styles.autonomoProBadgeText}>PRO</Text>
-                </View>
-              ) : (
-                <Ionicons name="chevron-forward" size={18} color="#FF6B00" />
-              )}
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={styles.dashboardSection}>
-          <Text style={styles.sectionTitle}>Sua Consistência</Text>
+          <Text style={styles.sectionTitle}>Sua Constância</Text>
           <View style={styles.calendarRow}>
             {semanaAtual.map((dia, i) => {
               const isConcluido = dia.status === "concluido";
               const isHoje = dia.status === "hoje";
               return (
-                <View key={i} style={[styles.dayBox, isHoje && styles.dayBoxHoje, isConcluido && { borderColor: "rgba(0, 230, 118, 0.4)", backgroundColor: "rgba(0, 230, 118, 0.08)" }]}>
-                  <Text style={[styles.dayLabel, isHoje && { color: "#FF6B00" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>{dia.dia}</Text>
-                  <Text style={[styles.dayDate, isHoje && { color: "#FFF" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>{dia.data}</Text>
+                <View
+                  key={i}
+                  style={[
+                    styles.dayBox,
+                    isHoje && styles.dayBoxHoje,
+                    isConcluido && { borderColor: "rgba(0, 230, 118, 0.4)", backgroundColor: "rgba(0, 230, 118, 0.08)" },
+                  ]}
+                >
+                  <Text style={[styles.dayLabel, isHoje && { color: "#FF6B00" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>
+                    {dia.dia}
+                  </Text>
+                  <Text style={[styles.dayDate, isHoje && { color: "#FFF" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>
+                    {dia.data}
+                  </Text>
                   {isConcluido ? (
                     <View style={[styles.statusDot, { backgroundColor: "#00E676", shadowColor: "#00E676", shadowOpacity: 0.8, shadowRadius: 6, justifyContent: "center", alignItems: "center" }]}>
                       <Ionicons name="checkmark-sharp" size={10} color="#000" />
@@ -236,18 +274,19 @@ export function AutonomoContent({
               );
             })}
           </View>
-          {!temTreinosNaSemana && (
+          {!temTreinosNaSemana ? (
             <Text style={styles.emptyHintText}>Nenhum treino concluído nos últimos 7 dias. Vamos mudar isso?</Text>
-          )}
+          ) : null}
         </View>
 
         {!aguardandoMatch ? (
           <View style={styles.dashboardSection}>
+            <Text style={styles.sectionTitle}>Acompanhamento Profissional</Text>
             <TouchableOpacity style={styles.autonomoBannerMatch} activeOpacity={0.85} onPress={mudarParaMatch}>
               <LinearGradient colors={["rgba(255, 107, 0, 0.12)", "transparent"]} style={styles.absoluteFill} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.autonomoBannerTitle}>Quer acompanhamento profissional?</Text>
-                <Text style={styles.autonomoBannerDesc}>Encontre o personal ideal para o seu objetivo.</Text>
+                <Text style={styles.autonomoBannerDesc}>Encontre o personal ideal para o seu objetivo via Match.</Text>
               </View>
               <View style={styles.autonomoBannerBtn}>
                 <Text style={styles.autonomoBannerBtnText}>ENCONTRAR</Text>

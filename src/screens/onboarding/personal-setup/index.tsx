@@ -1,4 +1,4 @@
-import React, { ComponentRef, useEffect, useRef } from "react";
+import React, { ComponentRef, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -14,6 +14,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { WelcomeTrialModal } from "../../../components/planos/welcome-trial-modal";
+import { BotaoVoltar } from "../../../components/ui/botao-voltar";
+import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { SetupModals } from "./components/setup-modals";
 import { STEP_TITLES } from "./constants";
@@ -28,6 +31,8 @@ import { usePersonalSetup } from "./use-personal-setup";
 export function PersonalSetup({ navigation }: any) {
   const { state, actions } = usePersonalSetup(navigation);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [confirmarSaida, setConfirmarSaida] = useState(false);
+  const [saindoConta, setSaindoConta] = useState(false);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
@@ -36,8 +41,23 @@ export function PersonalSetup({ navigation }: any) {
   const handleVoltarTopo = () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
-    } else {
-      navigation.navigate("PersonalDashboard");
+      return;
+    }
+    if (state.isEditing) {
+      navigation.replace("PersonalDashboard");
+      return;
+    }
+    setConfirmarSaida(true);
+  };
+
+  const confirmarSairParaInicio = async () => {
+    setSaindoConta(true);
+    try {
+      await supabase.auth.signOut().catch(() => {});
+      setConfirmarSaida(false);
+      navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+    } finally {
+      setSaindoConta(false);
     }
   };
 
@@ -63,13 +83,7 @@ export function PersonalSetup({ navigation }: any) {
       >
         <View style={styles.stepperHeader}>
           <View style={styles.headerBackCol}>
-            <TouchableOpacity
-              onPress={handleVoltarTopo}
-              activeOpacity={0.7}
-              style={{ paddingVertical: 4, paddingRight: 8 }}
-            >
-              <Ionicons name="arrow-back" size={23} color="#FFF" />
-            </TouchableOpacity>
+            <BotaoVoltar onPress={handleVoltarTopo} accessibilityLabel="Voltar" />
           </View>
 
           <View style={styles.headerStepCol}>
@@ -104,7 +118,7 @@ export function PersonalSetup({ navigation }: any) {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { flexGrow: 1 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -119,8 +133,8 @@ export function PersonalSetup({ navigation }: any) {
         <View style={styles.stepperControls}>
           {state.currentStep > 1 ? (
             <TouchableOpacity style={styles.btnVoltarStep} onPress={actions.passoAnterior} activeOpacity={0.7}>
-              <Ionicons name="arrow-back" size={20} color="#888" />
-              <Text style={styles.btnVoltarStepText}>Voltar</Text>
+              <Ionicons name="arrow-back" size={20} color="#FF6B00" />
+              <Text style={[styles.btnVoltarStepText, { color: "#FF6B00" }]}>Voltar</Text>
             </TouchableOpacity>
           ) : (
             <View style={{ flex: 1 }} />
@@ -170,11 +184,21 @@ export function PersonalSetup({ navigation }: any) {
 
       <WelcomeTrialModal
         visible={state.modalBoasVindasTrialVisivel}
-        trialDays={14}
-        maxAlunos={5}
-        aiCredits={12}
         onEnterDashboard={actions.irParaPainelPosSalvar}
         onViewPlans={actions.irParaPlanosPosSalvar}
+      />
+
+      <FeedbackModal
+        visible={confirmarSaida}
+        variant="danger"
+        kicker="SAIR DO CADASTRO"
+        title="Voltar para a tela inicial?"
+        message="Seu perfil profissional ainda não foi salvo. Se sair agora, você precisará entrar novamente para concluir o cadastro."
+        confirmText="Sair"
+        cancelText="Continuar aqui"
+        loading={saindoConta}
+        onConfirm={confirmarSairParaInicio}
+        onCancel={() => !saindoConta && setConfirmarSaida(false)}
       />
     </KeyboardAvoidingView>
   );
