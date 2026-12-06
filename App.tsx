@@ -1,7 +1,8 @@
-import React from "react";
-import { View, Text, TextInput } from "react-native";
+import React, { useEffect } from "react";
+import { Platform, Text, TextInput } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
+import * as ExpoSplashScreen from "expo-splash-screen";
 import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans";
 import { EntitlementsProvider } from "./src/contexts/entitlements-context";
@@ -17,14 +18,32 @@ if ((TextInput as any).defaultProps == null) {
 }
 (TextInput as any).defaultProps.maxFontSizeMultiplier = 1.2;
 
+// Segura a splash nativa (logo em fundo preto) até as fontes carregarem: sem tela preta vazia no meio.
+ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Web: remove o anel de foco padrão do navegador nos elementos focáveis do react-native-web
+// (TouchableOpacity/Pressable viram <div tabindex="0">). Só na web; no nativo não existe.
+if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("mt-reset-foco")) {
+  const estilo = document.createElement("style");
+  estilo.id = "mt-reset-foco";
+  estilo.textContent = "*:focus, *:focus-visible { outline: none !important; }";
+  document.head.appendChild(estilo);
+}
+
 export default function App() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     BebasNeue_400Regular,
     DMSans_400Regular,
   });
+  const pronto = fontsLoaded || Boolean(fontError);
 
-  if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: "#000" }} />;
+  useEffect(() => {
+    // Erro de fonte não pode prender o app na splash: segue com a fonte do sistema.
+    if (pronto) ExpoSplashScreen.hideAsync().catch(() => {});
+  }, [pronto]);
+
+  if (!pronto) {
+    return null; // a splash nativa continua visível
   }
 
   return (

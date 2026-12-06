@@ -3,15 +3,30 @@ import { Image, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { supabase } from "../../services/supabase";
 import { isErroDeSessaoInvalida, resolverRotaInicial } from "../../services/auth/rota-inicial";
-import { scale, verticalScale } from "../../utils/responsive";
+
+/** Tempo mínimo da logo na tela: evita "piscar" quando a checagem de sessão é instantânea. */
+const TEMPO_MINIMO_MS = 700;
+
+type RotaDestino = { name: string; params?: Record<string, any> };
 
 export function SplashScreen({ navigation }: any) {
   useEffect(() => {
-    const irParaEscolha = () => navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+    let ativo = true;
+    const inicio = Date.now();
+
+    // A checagem roda em paralelo com o tempo mínimo: navega assim que os dois terminam.
+    const irPara = async (rota: RotaDestino) => {
+      const restante = TEMPO_MINIMO_MS - (Date.now() - inicio);
+      if (restante > 0) await new Promise((resolve) => setTimeout(resolve, restante));
+      if (!ativo) return;
+      navigation.reset({ index: 0, routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }] });
+    };
+
+    const irParaEscolha = () => irPara({ name: "ChoiceScreen" });
 
     const sairEIrParaEscolha = async () => {
       await supabase.auth.signOut().catch(() => {});
-      irParaEscolha();
+      await irParaEscolha();
     };
 
     const verificarSessao = async () => {
@@ -19,7 +34,7 @@ export function SplashScreen({ navigation }: any) {
         // Sem sessão salva no aparelho: direto para a escolha de perfil
         const { data: sessao } = await supabase.auth.getSession();
         if (!sessao.session) {
-          irParaEscolha();
+          await irParaEscolha();
           return;
         }
 
@@ -29,7 +44,7 @@ export function SplashScreen({ navigation }: any) {
           if (!userError || isErroDeSessaoInvalida(userError)) {
             await sairEIrParaEscolha();
           } else {
-            irParaEscolha(); // falha de rede: não desloga, só não entra
+            await irParaEscolha(); // falha de rede: não desloga, só não entra
           }
           return;
         }
@@ -41,21 +56,18 @@ export function SplashScreen({ navigation }: any) {
           return;
         }
 
-        navigation.reset({
-          index: 0,
-          routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }],
-        });
+        await irPara({ name: rota.name, params: rota.params });
       } catch (error) {
         console.log("Erro na SplashScreen: ", error);
-        irParaEscolha();
+        await irParaEscolha();
       }
     };
 
-    const timer = setTimeout(() => {
-      verificarSessao();
-    }, 4500);
+    verificarSessao();
 
-    return () => clearTimeout(timer);
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   return (
@@ -78,8 +90,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  // Mesmo tamanho da splash nativa (app.json: imageWidth 280, logo 3:2): troca sem "pulo".
   logoImage: {
-    width: scale(400),
-    height: verticalScale(250),
+    width: 280,
+    height: 187,
   },
 });

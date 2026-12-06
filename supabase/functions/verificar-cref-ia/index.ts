@@ -7,11 +7,11 @@ import {
   GeminiCallError,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
-import {
-  consumirCreditoIA,
-  estornarCreditoIA,
-  creditoInsuficienteResponse,
-} from "../_shared/ai-credits.ts";
+
+// Verificação de CREF é GRATUITA (não consome créditos de IA desde 2026-12-06).
+// Para não virar custo aberto de Gemini, há um teto diário por conta, registrado no
+// ai_credits_ledger com delta 0 (não altera saldo nem o limite diário de IA).
+const LIMITE_DIARIO_CREF = 5;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -138,13 +138,34 @@ serve(async (req) => {
     const bytes = new Uint8Array(await fileBlob.arrayBuffer());
     const base64Data = uint8ToBase64(bytes);
 
-    const requestId = crypto.randomUUID();
-    const creditCheck = await consumirCreditoIA(adminClient, {
-      userId: user.id, role: "personal", operation: "verificar-cref-ia", cost: 1, requestId,
-    });
-    if (!creditCheck.allowed) {
-      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    const inicioDoDia = new Date();
+    inicioDoDia.setUTCHours(0, 0, 0, 0);
+    const { count: tentativasHoje } = await adminClient
+      .from("ai_credits_ledger")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("operation", "verificar-cref-ia")
+      .gte("created_at", inicioDoDia.toISOString());
+
+    if ((tentativasHoje ?? 0) >= LIMITE_DIARIO_CREF) {
+      return new Response(
+        JSON.stringify({
+          error: "Você atingiu o limite de verificações de CREF de hoje. Tente novamente amanhã.",
+          code: "LIMITE_DIARIO_ATINGIDO",
+          retryable: false,
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
+
+    await adminClient.from("ai_credits_ledger").insert({
+      user_id: user.id,
+      operation: "verificar-cref-ia",
+      delta: 0,
+      balance_after: 0,
+      request_id: crypto.randomUUID(),
+      metadata: { gratuito: true },
+    });
 
     const prompt = `Você é um auditor documental especializado em Cédulas de Identidade Profissional do Sistema CONFEF/CREF (Conselho Regional de Educação Física do Brasil, física ou CREF Digital).
 Analise o documento enviado e responda EXCLUSIVAMENTE um JSON válido com esta estrutura:
@@ -167,30 +188,22 @@ Regras:
 - "confianca" de 0 a 100 conforme nitidez e clareza dos dados.
 - Data atual para checar validade: ${new Date().toISOString().slice(0, 10)}.`;
 
-    let aiResult;
-    try {
-      aiResult = await callGeminiWithFallback({
-        tag: "verificar-cref-ia",
-        apiKey: geminiApiKey,
-        parts: [
-          { text: prompt },
-          {
-            inline_data: {
-              mime_type: mime_type || "image/jpeg",
-              data: base64Data,
-            },
+    const aiResult = await callGeminiWithFallback({
+      tag: "verificar-cref-ia",
+      apiKey: geminiApiKey,
+      parts: [
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: mime_type || "image/jpeg",
+            data: base64Data,
           },
-        ],
-        expectJson: true,
-        maxOutputTokens: 1200,
-        timeoutMs: 25000,
-      });
-    } catch (geminiErr) {
-      await estornarCreditoIA(adminClient, {
-        userId: user.id, role: "personal", operation: "verificar-cref-ia", cost: 1, requestId,
-      });
-      throw geminiErr;
-    }
+        },
+      ],
+      expectJson: true,
+      maxOutputTokens: 1200,
+      timeoutMs: 25000,
+    });
 
     const parsed: any = aiResult.parsedJson || {};
 

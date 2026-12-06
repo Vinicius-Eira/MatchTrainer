@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../services/supabase";
 import { initBilling, logoutBilling } from "../services/billing/billing-service";
+import { registrarDispositivo } from "../services/auth/dispositivo";
 
 export type FeatureKey =
   | "vitrine_pro"
@@ -42,6 +43,11 @@ export type PlanTier = "trial" | "free" | "pro" | "elite";
  */
 export type PlanState = PlanTier | "admin_livre" | "simulacao_admin";
 
+/** Por que o anti-abuso zerou o bônus gratuito (get_my_entitlements.free_grant_motivo). */
+export type FreeGrantMotivo = "email_reutilizado" | "telefone_reutilizado" | "limite_dispositivo";
+
+const FREE_GRANT_MOTIVOS: FreeGrantMotivo[] = ["email_reutilizado", "telefone_reutilizado", "limite_dispositivo"];
+
 interface EntitlementsData {
   role: string | null;
   planCode: string | null;
@@ -68,6 +74,14 @@ interface EntitlementsData {
   /** null = ilimitado */
   pdfExportsRemaining: number | null;
   accountCreatedAt: string | null;
+  /**
+   * Anti-abuso: conta sem trial automático e com 0 créditos IA no Free
+   * (e-mail/telefone já usado em outra conta ou 3ª conta no mesmo aparelho).
+   * Quando true, trialExpired vem false: a UI deve mostrar o aviso de bloqueio,
+   * não o TrialExpiredModal.
+   */
+  freeGrantBlocked: boolean;
+  freeGrantMotivo: FreeGrantMotivo | null;
   features: FeatureKey[];
 }
 
@@ -225,6 +239,8 @@ const DEFAULT_DATA: EntitlementsData = {
   pdfExportsUsed: 0,
   pdfExportsRemaining: 0,
   accountCreatedAt: null,
+  freeGrantBlocked: false,
+  freeGrantMotivo: null,
   features: [],
 };
 
@@ -304,6 +320,9 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       const rawRole = ((userMeta.tipo as string) || (userMeta.role as string) || null)?.toLowerCase() ?? null;
       const role = await detectRole(user.id, rawRole);
 
+      // Anti-abuso: registra o aparelho antes de ler o plano (1x por conta por execução, nunca lança erro)
+      await registrarDispositivo(user.id);
+
       const { data: rpcData, error } = await supabase.rpc("get_my_entitlements", {
         p_role: role,
       });
@@ -344,6 +363,8 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         pdfExportsUsed: Number(row.pdf_exports_used ?? 0),
         pdfExportsRemaining: numeroOuNulo(row.pdf_exports_remaining),
         accountCreatedAt: row.account_created_at ?? user.created_at ?? null,
+        freeGrantBlocked: Boolean(row.free_grant_blocked),
+        freeGrantMotivo: FREE_GRANT_MOTIVOS.includes(row.free_grant_motivo) ? row.free_grant_motivo : null,
         features: Array.isArray(row.features) ? row.features : [],
       });
     } catch (err) {
@@ -404,6 +425,8 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       pdfExportsMax: matrix.pdfExportsMax,
       pdfExportsUsed: 0,
       pdfExportsRemaining: matrix.pdfExportsMax,
+      freeGrantBlocked: false,
+      freeGrantMotivo: null,
       features: matrix.features,
     };
   }, [data, simulatedPlan]);

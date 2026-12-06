@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { resolverRotaInicial } from "../../../services/auth/rota-inicial";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -45,21 +46,19 @@ export function PersonalLogin({ navigation }: any) {
       }
 
       if (authData?.user) {
-        const { data: perfilData, error: perfilError } = await supabase
-          .from("personals")
-          .select("ativo")
-          .eq("id", authData.user.id)
-          .maybeSingle();
-
-        if (perfilError) {
-          console.error("[Login] Erro ao buscar tabela personals:", perfilError);
+        // Mesmo resolvedor da Splash e do login do aluno: uma conta de aluno que entra pela
+        // porta do Personal vai para o fluxo do aluno e nunca cai no PersonalSetup
+        // (o upsert ali transformaria o aluno em personal por engano).
+        const rota = await resolverRotaInicial(authData.user);
+        if (rota.tipo === "sair") {
+          await supabase.auth.signOut();
+          setFeedback({ visible: true, variant: "warning", title: "Conta não encontrada", message: "Não encontramos o cadastro desta conta. Crie uma conta nova para continuar." });
+          return;
         }
-
-        if (perfilData?.ativo) {
-          navigation.replace("PersonalDashboard");
-        } else {
-          navigation.replace("PersonalSetup");
-        }
+        navigation.reset({
+          index: 0,
+          routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }],
+        });
       }
     } catch (error: any) {
       setFeedback({ visible: true, variant: "danger", title: "Erro ao entrar", message: error.message });
