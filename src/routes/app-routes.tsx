@@ -113,13 +113,6 @@ function UsuarioTabNavigator() {
   );
 }
 
-/**
- * Telas dentro das abas do autônomo foram escritas para a pilha raiz (reset no logout,
- * troca de modo, ida ao Match, replace). Este adaptador mantém essas chamadas na raiz:
- * - reset / replace: sempre na pilha raiz (tab navigator não conhece AlunoSetup, ChoiceScreen...)
- * - goBack: volta para a aba anterior; na primeira aba não faz nada (não há para onde voltar)
- * - navigate: inalterado (nome que não é aba sobe sozinho para a raiz)
- */
 function comNavegacaoRaiz(Tela: React.ComponentType<any>) {
   function TelaEmAba({ navigation, route }: any) {
     const nav = useMemo(() => {
@@ -145,16 +138,11 @@ const AutonomoTreinosTela = comNavegacaoRaiz(WorkoutList);
 const AutonomoEvolucaoTela = comNavegacaoRaiz(Progress);
 const AutonomoPerfilTela = comNavegacaoRaiz(PerfilAluno);
 
-/**
- * Abas inferiores do Aluno Autônomo (sem personal).
- * Todas recebem `emAba: true` para a UI esconder o botão voltar do topo.
- */
 function AlunoAutonomoTabs() {
   return (
     <AutonomoTab.Navigator
       initialRouteName="AutonomoInicio"
       backBehavior="firstRoute"
-      // Cápsula flutuante (position absolute): as telas reservam o espaço com FLOATING_TAB_BAR_PADDING
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
@@ -198,12 +186,6 @@ function AlunoAutonomoTabs() {
   );
 }
 
-/**
- * Rota raiz "AlunoDashboard":
- * - { modoAutonomo: true } -> abas do autônomo (todas as telas que já fazem reset para
- *   AlunoDashboard com modoAutonomo passam a cair nas abas sem mudar nada nelas)
- * - { conexaoId } (aluno com personal) -> dashboard original, intacto
- */
 function AlunoDashboardRoute(props: any) {
   if (props.route?.params?.modoAutonomo === true) return <AlunoAutonomoTabs />;
   return <AlunoDashboard {...props} />;

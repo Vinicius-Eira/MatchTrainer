@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../../../../services/supabase";
 import {
   listarExecucoesDoAluno,
@@ -45,6 +45,8 @@ export interface MappedProgramHistory {
 
 export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   const [loading, setLoading] = useState(true);
+  const buscaEmAndamentoRef = useRef<Promise<void> | null>(null);
+  const montadoRef = useRef(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const [programIdAtual, setProgramIdAtual] = useState<string | null>(null);
@@ -323,8 +325,24 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     setSelectedWeekId((prev) => (prev && semanasMapeadas.some((s) => s.id === prev) ? prev : null));
   };
 
+  const carregarDados = (): Promise<void> => {
+    if (buscaEmAndamentoRef.current) return buscaEmAndamentoRef.current;
+    const busca = (async () => {
+      try {
+        await fetchDadosEAtualizarEstado();
+      } catch (error: any) {
+        console.warn("Erro ao buscar rotinas:", error?.code ?? "", error?.message ?? error);
+      } finally {
+        buscaEmAndamentoRef.current = null;
+      }
+    })();
+    buscaEmAndamentoRef.current = busca;
+    return busca;
+  };
+
   const fetchDadosEAtualizarEstado = async () => {
     const result = await buscarDadosNoSupabase(conexaoId);
+    if (!montadoRef.current) return;
     setConexaoId(result.cid);
     if (result.pesoUsuario) setPesoCorporal(result.pesoUsuario);
 
@@ -392,36 +410,26 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   useEffect(() => {
-    let isMounted = true;
-    const carregarInicial = async () => {
-      try {
-        await fetchDadosEAtualizarEstado();
-      } catch (error: any) {
-        console.log("Erro ao buscar rotinas:", error);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-    carregarInicial();
+    montadoRef.current = true;
+    carregarDados().finally(() => {
+      if (montadoRef.current) setLoading(false);
+    });
     return () => {
-      isMounted = false;
+      montadoRef.current = false;
     };
   }, []);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
-      fetchDadosEAtualizarEstado();
+      void carregarDados();
     });
     return unsubscribe;
   }, [navigation, conexaoId]);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    try {
-      await fetchDadosEAtualizarEstado();
-    } finally {
-      setRefreshing(false);
-    }
+    await carregarDados();
+    if (montadoRef.current) setRefreshing(false);
   };
 
   const openWorkoutList = (treinoId: string) => {

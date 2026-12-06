@@ -1,43 +1,5 @@
--- =====================================================================
--- Fix sync_app_command + handlers + fechamento de processar_recorrencias
--- (2026-12-06, achados da Blindagem de Segurança Pré-Beta)
---
--- Diagnóstico (estrutura real de public.domain_events):
---   id uuid NOT NULL (sem default) | event_type text NOT NULL
---   schema_version int NOT NULL default 1 | aggregate_type text NOT NULL
---   aggregate_id uuid NOT NULL | sequence_number int NOT NULL
---   actor_id uuid NOT NULL (FK profiles) | target_aluno_id uuid (FK profiles)
---   session_id uuid (FK training_sessions) | payload jsonb NOT NULL
---   occurred_at timestamptz NOT NULL (sem default) | processed_at
---   ingestion_status default 'RECEBIDO' | created_at default now()
---   source_command_id uuid UNIQUE
---   UNIQUE (aggregate_type, aggregate_id, sequence_number)
---
--- Desalinhamentos encontrados (todos os 4 pontos da cadeia):
---   1. sync_app_command lia domain_events.command_id (é source_command_id)
---   2. handle_relatar_dor / handle_aprovar_sugestao inseriam (command_id,
---      type, payload): colunas erradas e faltavam 6 obrigatórias
---   3. trigger_event_consumer lia NEW.type (é event_type) e
---      payload->>'user_id' (o app não envia), e buscava o personal em
---      vinculos_personal_aluno (tabela legada, 0 linhas)
---   4. actor_id/target_aluno_id apontam para profiles (legada, 1 de 12
---      contas): 11 contas falhariam na FK mesmo com as colunas certas
--- Achados de segurança extras:
---   a. handle_aprovar_sugestao não conferia se a sugestão pertence ao
---      personal que aprova (sync_app_command é DEFINER)
---   b. domain_events aceitava INSERT direto do cliente (policy permissiva
---      + GRANT de INSERT/UPDATE/DELETE para anon e authenticated)
---
--- Idempotente: CREATE OR REPLACE, FK trocada só se ainda apontar para
--- profiles, REVOKE/GRANT repetíveis. domain_events tem 0 linhas hoje.
--- =====================================================================
-
 BEGIN;
 
--- ---------------------------------------------------------------------
--- 1. FKs de domain_events: profiles (legada) -> auth.users
---    ON DELETE CASCADE: exclusão de conta (LGPD) leva os eventos junto.
--- ---------------------------------------------------------------------
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_constraint
@@ -70,11 +32,6 @@ BEGIN
 END
 $$;
 
--- ---------------------------------------------------------------------
--- 2. Append-only continua valendo para o cliente, mas a exclusão em
---    cascata vinda de auth.users (exclusão de conta) passa.
---    pg_trigger_depth() > 1 = DELETE disparado pela FK em cascata.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.prevent_domain_event_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -103,11 +60,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 3. Helper único de gravação no livro razão (preenche as 6 colunas
---    obrigatórias e calcula sequence_number por agregado com lock).
---    Só service_role / funções DEFINER chamam.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.registrar_domain_event(
     p_command_id uuid,
     p_event_type text,
@@ -143,9 +95,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 4. handle_relatar_dor: agregado = aluno que relatou.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.handle_relatar_dor(p_command_id uuid, p_user_id uuid, p_payload jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -169,10 +118,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 5. handle_aprovar_sugestao: agora confere o dono (trava nova).
---    Agregado = sugestão; alvo = aluno do insight.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.handle_aprovar_sugestao(p_command_id uuid, p_user_id uuid, p_payload jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -219,11 +164,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 6. sync_app_command: idempotência por source_command_id, command_id
---    inválido vira erro PERMANENTE, falha inesperada vira TRANSIENT
---    (o app re-tenta até 5x). Continua SECURITY DEFINER.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.sync_app_command(p_command jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -265,7 +205,6 @@ BEGIN
         END IF;
     EXCEPTION
         WHEN unique_violation THEN
-            -- corrida entre duas entregas do mesmo comando
             RETURN jsonb_build_object('success', true, 'command_id', v_command_id, 'message', 'Idempotência.');
         WHEN OTHERS THEN
             RETURN jsonb_build_object('success', false, 'command_id', v_command_id,
@@ -276,10 +215,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 7. trigger_event_consumer: event_type, aluno vem do evento e o
---    personal vem de conexoes ativas (vinculos_personal_aluno é legada).
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.trigger_event_consumer()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -292,7 +227,6 @@ DECLARE
     v_intensidade int;
 BEGIN
     IF NEW.event_type = 'CMD_ALUNO_RELATAR_DOR' THEN
-        -- quem relatou a dor é sempre o próprio autor do evento
         v_aluno_id := NEW.actor_id;
         v_intensidade := CASE WHEN (NEW.payload->>'intensidade') ~ '^\d{1,2}$'
                               THEN (NEW.payload->>'intensidade')::int END;
@@ -321,10 +255,6 @@ BEGIN
 END;
 $function$;
 
--- ---------------------------------------------------------------------
--- 8. Permissões (mesmas travas da blindagem; CREATE OR REPLACE mantém
---    os GRANTs existentes, a função nova nasce com o DEFAULT do Supabase)
--- ---------------------------------------------------------------------
 REVOKE EXECUTE ON FUNCTION public.registrar_domain_event(uuid,text,text,uuid,uuid,uuid,jsonb) FROM PUBLIC, anon, authenticated;
 GRANT  EXECUTE ON FUNCTION public.registrar_domain_event(uuid,text,text,uuid,uuid,uuid,jsonb) TO service_role;
 
@@ -338,14 +268,9 @@ GRANT  EXECUTE ON FUNCTION public.handle_aprovar_sugestao(uuid,uuid,jsonb) TO se
 REVOKE EXECUTE ON FUNCTION public.sync_app_command(jsonb) FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.sync_app_command(jsonb) TO authenticated, service_role;
 
--- Escrita em domain_events só pelas funções do servidor. A policy
--- permissiva "Usuarios inserem seus proprios eventos" anulava a
--- "Ninguem insere direto" (policies permissivas somam com OR) e, com a FK
--- nova em auth.users, deixaria o cliente forjar eventos por REST.
 DROP POLICY IF EXISTS "Usuarios inserem seus proprios eventos" ON public.domain_events;
 REVOKE INSERT, UPDATE, DELETE ON public.domain_events FROM anon, authenticated;
 
--- 9. processar_recorrencias_financeiras: fecha para anon (usada pelo app logado)
 REVOKE EXECUTE ON FUNCTION public.processar_recorrencias_financeiras() FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.processar_recorrencias_financeiras() TO authenticated, service_role;
 

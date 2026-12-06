@@ -13,8 +13,11 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
+import { Botao } from "../../../../components/ui/botao";
+import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { theme } from "../../../../theme/theme";
+import { PrivacidadeContaSection } from "./components/privacidade-conta-section";
 import { styles } from "./styles";
 import { useEditarPerfil } from "./use-editar-perfil";
 
@@ -37,14 +40,16 @@ export function EditarPerfilAluno({ navigation }: any) {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={actions.voltar} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
-        </TouchableOpacity>
+        <BotaoVoltar onPress={actions.voltar} />
         <Text style={styles.headerTitle}>Editar Perfil</Text>
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, { flexGrow: 1 }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.photoSection}>
           <TouchableOpacity onPress={actions.escolherFoto} style={styles.avatarContainer} activeOpacity={0.8}>
             <LinearGradient colors={[theme.colors.primary, "rgba(255, 107, 0, 0.2)"]} style={styles.avatarRing}>
@@ -182,16 +187,17 @@ export function EditarPerfilAluno({ navigation }: any) {
           </View>
         </View>
 
-        <TouchableOpacity style={[styles.btnSalvar, state.salvando && { opacity: 0.6 }]} onPress={actions.handleSalvar} disabled={state.salvando} activeOpacity={0.85}>
-          {state.salvando ? (
-            <ActivityIndicator size="small" color={theme.colors.primary} />
-          ) : (
-            <>
-              <Ionicons name="checkmark-circle-outline" size={20} color={theme.colors.primary} />
-              <Text style={styles.btnSalvarText}>Atualizar Perfil</Text>
-            </>
-          )}
-        </TouchableOpacity>
+        <Botao
+          title="Atualizar Perfil"
+          variant="primary"
+          size="lg"
+          loading={state.salvando}
+          onPress={actions.handleSalvar}
+          iconLeft={<Ionicons name="checkmark-circle-outline" size={20} color={theme.colors.primary} />}
+          style={{ marginTop: 8 }}
+        />
+
+        <PrivacidadeContaSection navigation={navigation} />
       </ScrollView>
 
       <FeedbackModal

@@ -72,15 +72,15 @@ export const perfilStyles = StyleSheet.create({
   },
   nomeText: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(18), color: "#FFF", marginBottom: verticalScale(2) },
   planBadgeText: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(12), color: "#FF6B00", letterSpacing: 0.5 },
+  menuList: { gap: verticalScale(12) },
   menuCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#0A0A0F",
-    borderRadius: moderateScale(14),
+    borderRadius: moderateScale(16),
     borderWidth: 1,
     borderColor: "#1E1E2B",
     padding: moderateScale(16),
-    marginBottom: verticalScale(10),
   },
   menuIcon: {
     width: moderateScale(42),
@@ -91,7 +91,7 @@ export const perfilStyles = StyleSheet.create({
     marginRight: scale(12),
   },
   menuText: { flex: 1 },
-  menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14), color: "#FFF" },
-  menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 2 },
-  logoutWrap: { marginTop: verticalScale(14) },
+  menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14.5), color: "#FFF" },
+  menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 3 },
+  logoutWrap: { marginTop: verticalScale(24) },
 });

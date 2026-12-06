@@ -3,24 +3,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 import { supabase } from "../supabase";
 
-/**
- * Anti-abuso do bônus gratuito (trial e créditos IA do Free): identifica o aparelho
- * sem coletar dado pessoal.
- *
- * O app só envia um SHA-256 (hex) de um identificador de instalação. O servidor
- * (RPC `registrar_dispositivo`) ainda aplica HMAC com pepper secreto antes de gravar,
- * e libera bônus para no máximo 2 contas por aparelho.
- *
- * Fontes, da mais estável para a menos estável (a primeira que responder vence):
- *   Android: androidId (expo-application) -> sobrevive à desinstalação (muda só com
- *            reset de fábrica ou outra chave de assinatura)
- *   iOS:     semente no Keychain (expo-secure-store) -> sobrevive à desinstalação;
- *            idForVendor como reserva
- *   Todos:   semente no AsyncStorage (nativo) / localStorage (web) como último recurso
- *
- * Os módulos nativos são carregados sob demanda (require dentro de try/catch): um dev
- * client antigo, sem esses módulos compilados, cai na semente local em vez de travar.
- */
 
 export interface FonteIdentificadorAparelho {
   nome: string;
@@ -42,11 +24,9 @@ function gravarWeb(chave: string, valor: string): void {
   try {
     if (typeof window !== "undefined" && window.localStorage) window.localStorage.setItem(chave, valor);
   } catch {
-    // Navegação privada ou storage cheio: segue sem persistir (gera nova semente na próxima sessão)
   }
 }
 
-/** Semente de instalação: UUID aleatório criado uma única vez e reaproveitado depois. */
 export const fonteSementeLocal: FonteIdentificadorAparelho = {
   nome: Platform.OS === "web" ? "localStorage" : "asyncStorage",
   obter: async () => {
@@ -81,7 +61,6 @@ function carregarApplication(): ModuloApplication | null {
   }
 }
 
-/** Android: ANDROID_ID (por app + usuário do aparelho), estável entre reinstalações. */
 export const fonteAndroidId: FonteIdentificadorAparelho = {
   nome: "androidId",
   obter: async () => {
@@ -91,7 +70,6 @@ export const fonteAndroidId: FonteIdentificadorAparelho = {
   },
 };
 
-/** iOS/Android: semente no Keychain (iOS mantém após desinstalar) / Keystore (Android). */
 export const fonteSecureStore: FonteIdentificadorAparelho = {
   nome: "secureStore",
   obter: async () => {
@@ -108,7 +86,6 @@ export const fonteSecureStore: FonteIdentificadorAparelho = {
   },
 };
 
-/** iOS: identificador do fornecedor (reseta se todos os apps do fornecedor forem removidos). */
 export const fonteIdForVendor: FonteIdentificadorAparelho = {
   nome: "idForVendor",
   obter: async () => {
@@ -117,7 +94,6 @@ export const fonteIdForVendor: FonteIdentificadorAparelho = {
   },
 };
 
-/** Ordem de preferência por plataforma (a primeira fonte que responder vence). */
 const FONTES_IDENTIFICADOR: FonteIdentificadorAparelho[] =
   Platform.OS === "android"
     ? [fonteAndroidId, fonteSecureStore, fonteSementeLocal]
@@ -127,7 +103,6 @@ const FONTES_IDENTIFICADOR: FonteIdentificadorAparelho[] =
 
 let hashEmCache: string | null = null;
 
-/** SHA-256 (hex, 64 caracteres) do identificador do aparelho. null se nenhuma fonte responder. */
 export async function obterDeviceHash(): Promise<string | null> {
   if (hashEmCache) return hashEmCache;
 
@@ -152,13 +127,8 @@ export interface ResultadoRegistroDispositivo {
   bonusGratuitoBloqueado: boolean;
 }
 
-/** Usuários já registrados nesta execução do app: evita uma RPC por refresh de entitlements. */
 const registradosNaSessao = new Set<string>();
 
-/**
- * Registra o aparelho da conta logada no servidor. Idempotente e tolerante a falha:
- * nunca lança erro e nunca bloqueia o fluxo do app (a decisão de bloqueio é do servidor).
- */
 export async function registrarDispositivo(userId: string): Promise<ResultadoRegistroDispositivo> {
   if (!userId) return { ok: false, bonusGratuitoBloqueado: false };
   if (registradosNaSessao.has(userId)) return { ok: true, bonusGratuitoBloqueado: false };

@@ -1,28 +1,3 @@
--- =============================================================================
--- 20261206_antiabuso_creditos_gratuitos.sql
--- Anti-abuso do bônus gratuito (trial de 14 dias + créditos IA do plano Free).
---
--- Regras:
---   1. E-mail canônico (minúsculo, sem +sufixo; Gmail/Googlemail sem pontos) já visto
---      em outra conta -> a nova conta nasce SEM trial e com 0 créditos no Free.
---   2. Telefone (usuarios/personals) já visto em outra conta -> trial encerrado na hora
---      e 0 créditos no Free.
---   3. Aparelho (device_hash enviado pelo app via RPC registrar_dispositivo): até 2 contas
---      por aparelho recebem bônus; da 3ª em diante -> trial encerrado e 0 créditos no Free.
---   Assinatura paga (provider <> 'trial_auto' ou is_trial = false) NUNCA é tocada.
---   Admins (eh_admin) e contas legadas (isento = true) nunca são bloqueados.
---
--- LGPD: nada em claro. Guardamos só HMAC-SHA256(valor canônico, pepper do Vault).
---   SHA-256 puro de e-mail/telefone é revertível por dicionário (continua dado pessoal);
---   com pepper secreto vira pseudonimização. Base legal: legítimo interesse / prevenção
---   à fraude (LGPD art. 7º, IX). O registro não tem FK para auth.users de propósito:
---   precisa sobreviver à exclusão da conta para cumprir a finalidade (retenção sugerida:
---   24 meses, expurgo por job futuro).
---
--- Idempotente: pode rodar mais de uma vez sem efeito colateral.
--- =============================================================================
-
--- 0. Pepper secreto no Vault (gerado uma única vez) --------------------------------
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'antiabuso_hash_pepper') THEN
@@ -35,12 +10,6 @@ BEGIN
 END
 $$;
 
--- Créditos oficiais (inalterados): Personal Free 3 vagas + 3 créditos/mês, Trial 5 + 12,
--- Pro 20 + 80, Elite ilimitado + 250, Aluno Free 0, Aluno Pro 15.
--- Trial automático de 14 dias agora só para contas Personal (seção 4).
--- get_my_entitlements expõe free_grant_blocked + free_grant_motivo (seção 8).
-
--- 1. Tabelas ------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.ai_free_grant_registry (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   kind       text NOT NULL CHECK (kind IN ('email', 'phone', 'device')),
@@ -71,11 +40,9 @@ COMMENT ON TABLE public.ai_free_grant_status IS
 
 ALTER TABLE public.ai_free_grant_registry ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_free_grant_status   ENABLE ROW LEVEL SECURITY;
--- Sem policies: só funções SECURITY DEFINER e service_role leem/escrevem.
 REVOKE ALL ON TABLE public.ai_free_grant_registry FROM anon, authenticated;
 REVOKE ALL ON TABLE public.ai_free_grant_status   FROM anon, authenticated;
 
--- 2. Canonicalização e hash ----------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.antiabuso_email_canonico(p_email text)
 RETURNS text
 LANGUAGE plpgsql
@@ -150,10 +117,6 @@ BEGIN
 END;
 $$;
 
--- 3. Núcleo: registrar sinal e bloquear bônus ---------------------------------------
--- Retorna quantas OUTRAS contas registraram o mesmo sinal ANTES desta conta.
--- Comparar com o próprio created_at deixa a chamada idempotente (a 1ª conta nunca
--- "vira" 3ª quando o app chama de novo).
 CREATE OR REPLACE FUNCTION public.antiabuso_registrar(p_user_id uuid, p_kind text, p_hash text)
 RETURNS integer
 LANGUAGE plpgsql
@@ -211,7 +174,6 @@ BEGIN
          motivo      = COALESCE(s.motivo, EXCLUDED.motivo),
          decidido_em = now();
 
-  -- Encerra apenas o trial automático. Assinatura paga nunca é tocada.
   UPDATE public.subscriptions
      SET status             = 'expired',
          trial_ends_at      = now(),
@@ -226,7 +188,6 @@ BEGIN
 END;
 $$;
 
--- 4. Concessão do trial no cadastro (substitui a versão atual) ----------------------
 CREATE OR REPLACE FUNCTION public.create_trial_subscription()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -245,8 +206,6 @@ BEGIN
   ));
   v_plan := 'personal_pro';
 
-  -- Anti-abuso por e-mail canônico (todas as contas entram no registro).
-  -- Fail-open: falha aqui nunca impede o cadastro.
   BEGIN
     IF public.antiabuso_registrar(
          NEW.id, 'email',
@@ -266,8 +225,6 @@ BEGIN
     RETURN NEW; -- sem trial: conta nasce no Free com 0 créditos
   END IF;
 
-  -- Trial automático de 14 dias SOMENTE para Personal. Aluno nasce no Aluno Free
-  -- (0 créditos) e conhece o Aluno Pro pelo paywall do modo autônomo.
   IF v_tipo <> 'personal' THEN
     RETURN NEW;
   END IF;
@@ -284,7 +241,6 @@ BEGIN
 END;
 $$;
 
--- 5. Telefone (usuarios e personals) -------------------------------------------------
 CREATE OR REPLACE FUNCTION public.trg_antiabuso_telefone()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -322,9 +278,6 @@ CREATE TRIGGER trg_antiabuso_telefone
   AFTER INSERT OR UPDATE OF telefone ON public.personals
   FOR EACH ROW EXECUTE FUNCTION public.trg_antiabuso_telefone();
 
--- 6. Aparelho: RPC chamada pelo app logo após login/splash ---------------------------
--- p_device_hash = SHA-256 (hex) calculado no app a partir de androidId / idForVendor /
--- UUID persistido no SecureStore. O servidor ainda aplica HMAC com pepper antes de gravar.
 CREATE OR REPLACE FUNCTION public.registrar_dispositivo(p_device_hash text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -358,7 +311,6 @@ BEGIN
 END;
 $$;
 
--- 7. Cota mensal: Free bloqueado = 0 créditos (resto idêntico à versão atual) -------
 CREATE OR REPLACE FUNCTION public.ai_cota_mensal(p_user_id uuid, p_role text)
 RETURNS integer
 LANGUAGE plpgsql
@@ -398,9 +350,6 @@ BEGIN
 END;
 $$;
 
--- 8. get_my_entitlements: + free_grant_blocked / free_grant_motivo -------------------
--- Idêntica à versão anterior, exceto pelos dois campos novos. Conta bloqueada pelo
--- anti-abuso devolve trial_expired = false, para a UI não confundir com fim de trial.
 CREATE OR REPLACE FUNCTION public.get_my_entitlements(p_role text DEFAULT 'aluno'::text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -605,7 +554,6 @@ BEGIN
 END;
 $function$;
 
--- 9. Backfill: contas existentes ficam isentas; sinais conhecidos entram no registro --
 INSERT INTO public.ai_free_grant_status (user_id, bloqueado, isento)
 SELECT u.id, false, true
   FROM auth.users u
@@ -630,7 +578,6 @@ SELECT 'phone', h.hash, h.id
  WHERE h.hash IS NOT NULL
 ON CONFLICT ON CONSTRAINT ai_free_grant_registry_uniq DO NOTHING;
 
--- 10. Permissões ------------------------------------------------------------------------
 REVOKE ALL ON FUNCTION public.antiabuso_email_canonico(text)               FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.antiabuso_telefone_canonico(text)            FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.antiabuso_hash(text)                         FROM PUBLIC, anon, authenticated;

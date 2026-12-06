@@ -1,35 +1,13 @@
--- =====================================================================
--- Blindagem de Segurança Pré-Beta (2026-12-06)
--- Corrige os avisos do Supabase Advisor registrados na Fase 3:
---   (1) funções SECURITY DEFINER / RPCs executáveis por anon ou PUBLIC
---   (2) funções com search_path mutável
---
--- Idempotente: cada função é verificada com to_regprocedure antes do
--- REVOKE/GRANT/ALTER. Rodar de novo não muda nada.
---
--- Observação Supabase: o schema public tem DEFAULT PRIVILEGES que concedem
--- EXECUTE explicitamente a anon, authenticated e service_role. Por isso o
--- REVOKE precisa citar anon (e authenticated) além de PUBLIC.
--- service_role nunca é revogado.
---
--- Triggers: o PostgreSQL não checa EXECUTE ao disparar um trigger, então
--- revogar de todos os papéis da API não afeta o funcionamento deles.
--- =====================================================================
-
 BEGIN;
 
 DO $$
 DECLARE
   v_sig text;
 
-  -- (A1) Precisa continuar acessível SEM login: chamada antes do signUp
-  --      na ativação de conta do aluno por convite.
   publicas_anon text[] := ARRAY[
     'public.verificar_convite_para_cadastro(text,text)'
   ];
 
-  -- (A2) RPCs usadas pelo app com usuário logado: sai anon/PUBLIC,
-  --      fica authenticated (+ service_role).
   apenas_autenticado text[] := ARRAY[
     'public.aceitar_contrato_aluno(uuid,uuid)',
     'public.recusar_contrato_aluno(uuid,uuid,text)',
@@ -52,7 +30,6 @@ DECLARE
     'public.verificar_disponibilidade_cref(text)'
   ];
 
-  -- (B) Funções de trigger: nunca devem ser chamadas via /rest/v1/rpc.
   triggers text[] := ARRAY[
     'public.create_trial_subscription()',
     'public.handle_new_user()',
@@ -70,8 +47,6 @@ DECLARE
     'public.update_modified_column()'
   ];
 
-  -- (C) Exclusivas de service_role ou chamadas só por outra função
-  --     SECURITY DEFINER (que roda como dono e não depende deste GRANT).
   apenas_service_role text[] := ARRAY[
     'public.build_student_context(uuid)',                        -- Edge Functions com service_role
     'public.build_student_context(uuid,context_purpose,uuid)',   -- Edge Functions com service_role
@@ -83,7 +58,6 @@ DECLARE
     'public.increment_total_alunos(uuid,integer)'                -- sem uso no app; altera personals
   ];
 
-  -- (D) search_path fixo (19 avisos do Advisor).
   sp_public text[] := ARRAY[
     'public.build_student_context(uuid)',
     'public.build_student_context(uuid,context_purpose,uuid)',
@@ -104,12 +78,10 @@ DECLARE
     'public.update_conversa_last_message()',
     'public.update_modified_column()'
   ];
-  -- usa uuid_generate_v4() (uuid-ossp mora no schema extensions)
   sp_public_ext text[] := ARRAY[
     'public.cmd_aluno_substituir_exercicio(uuid,uuid,uuid,uuid,text)'
   ];
 BEGIN
-  -- (A1)
   FOREACH v_sig IN ARRAY publicas_anon LOOP
     IF to_regprocedure(v_sig) IS NOT NULL THEN
       EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC', v_sig);
@@ -117,7 +89,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- (A2)
   FOREACH v_sig IN ARRAY apenas_autenticado LOOP
     IF to_regprocedure(v_sig) IS NOT NULL THEN
       EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', v_sig);
@@ -125,7 +96,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- (B) e (C)
   FOREACH v_sig IN ARRAY triggers || apenas_service_role LOOP
     IF to_regprocedure(v_sig) IS NOT NULL THEN
       EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon, authenticated', v_sig);
@@ -133,7 +103,6 @@ BEGIN
     END IF;
   END LOOP;
 
-  -- (D)
   FOREACH v_sig IN ARRAY sp_public LOOP
     IF to_regprocedure(v_sig) IS NOT NULL THEN
       EXECUTE format('ALTER FUNCTION %s SET search_path = public, pg_temp', v_sig);
@@ -149,8 +118,3 @@ $$;
 
 COMMIT;
 
--- Fora do escopo desta migration (registrado como pendência):
---   * extensão unaccent no schema public: get_match_personals depende dela;
---     mover exige ajustar essa função e testar o Match.
---   * proteção de senha vazada (HaveIBeenPwned): liga no painel Auth.
---   * tabelas com RLS ligada e sem policy: intencional (só service_role).
