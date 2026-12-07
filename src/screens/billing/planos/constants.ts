@@ -8,7 +8,6 @@ export interface PlanoCard {
   destaque?: boolean;
   badge?: string;
   features: string[];
-  /** Ciclo anual do mesmo plano (SKU próprio). Só aparece com o seletor em "Anual". */
   anual?: {
     code: PlanCode;
     preco: string;

@@ -1,8 +1,6 @@
-import { Platform, StyleSheet, Dimensions } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
-
-const { width, height } = Dimensions.get("window");
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },

@@ -30,7 +30,7 @@ export type StatusTreinoDia = 'disponivel' | 'descanso' | 'fim_ciclo' | 'sem_pro
 export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = false) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [isAutonomo, setIsAutonomo] = useState(modoAutonomo);
+  const [isAutonomo] = useState(modoAutonomo);
 
   const [aluno, setAluno] = useState<any>(null);
   const [personal, setPersonal] = useState<any>(null);
@@ -47,7 +47,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   const [diasTreino, setDiasTreino] = useState(1);
   const [progressoBarra, setProgressoBarra] = useState(0);
   const [estaNoPeriodoTeste, setEstaNoPeriodoTeste] = useState(false);
-  const [modalidade, setModalidade] = useState<Modality>("Consultoria Online");
+  const [modalidade] = useState<Modality>("Consultoria Online");
 
   const [modalAvaliacaoVisible, setModalAvaliacaoVisible] = useState(false);
   const [notaSelecionada, setNotaSelecionada] = useState(0);
@@ -55,7 +55,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   const [salvandoAvaliacao, setSalvandoAvaliacao] = useState(false);
   const [jaAvaliou, setJaAvaliou] = useState(false);
 
-  const [financeiroInfo, setFinanceiroInfo] = useState({
+  const [financeiroInfo] = useState({
     status: 'pendente' as 'em_dia' | 'pendente' | 'atrasado',
     valor: 'R$ 0,00',
     vencimento: '--/--'
@@ -578,8 +578,6 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     try {
       const { data: { user } } = await supabase.auth.getUser();
       const payload = { personal_id: personal.id, usuario_id: user?.id, nota: notaSelecionada, comentario: comentario.trim() };
-      // Avaliação única por aluno/personal (UNIQUE): cria ou atualiza. A RLS exige vínculo
-      // aluno_ativo/inativo; se recusar, o erro aparece em vez de um "sucesso" falso.
       const { error } = await supabase
         .from("avaliacoes")
         .upsert(payload, { onConflict: "usuario_id,personal_id" });
@@ -587,7 +585,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       showFeedback("success", "Sucesso!", "Sua avaliação foi enviada.");
       setJaAvaliou(true);
       setModalAvaliacaoVisible(false);
-    } catch (error) {
+    } catch {
       showFeedback("danger", "Erro", "Não foi possível salvar.");
     } finally {
       setSalvandoAvaliacao(false);

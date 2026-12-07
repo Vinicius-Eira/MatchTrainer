@@ -581,8 +581,6 @@ export function usePersonalSetup(navigation: any) {
 
       if (errPersonal) throw errPersonal;
 
-      // A linha em `personals` muda o papel e o plano lidos pelo servidor: recarrega antes do dashboard.
-      // Falha aqui não desfaz o cadastro (o perfil já foi salvo).
       await refreshEntitlements().catch(() => {});
 
       await vitrine.sincronizarPublicacoesNoBanco(user.id);

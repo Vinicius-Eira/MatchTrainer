@@ -21,7 +21,7 @@ export const QUICK_EXERCISES_BY_GROUP: Record<string, string[]> = {
   Abdômen: ["Abdominal Supra", "Abdominal Infra", "Prancha", "Abdominal Corda"],
 };
 
-export const LOAD_TYPE_OPTIONS: Array<{ id: TipoCarga; label: string }> = [
+export const LOAD_TYPE_OPTIONS: { id: TipoCarga; label: string }[] = [
   { id: "barra_maquina", label: "Barra/Máq." },
   { id: "halter_por_lado", label: "Halter (lado)" },
   { id: "unilateral", label: "Unilateral" },
@@ -30,7 +30,7 @@ export const LOAD_TYPE_OPTIONS: Array<{ id: TipoCarga; label: string }> = [
 
 export const DURATION_OPTIONS = [30, 45, 60, 75];
 
-export const INTENSITY_OPTIONS: Array<{ label: string; rpe: number; color: string }> = [
+export const INTENSITY_OPTIONS: { label: string; rpe: number; color: string }[] = [
   { label: "Leve", rpe: 4, color: "#4ADE80" },
   { label: "Moderado", rpe: 7, color: "#FBBF24" },
   { label: "Intenso", rpe: 8, color: "#FF6B00" },

@@ -549,7 +549,7 @@ export function AlunoDashboard({ route, navigation }: any) {
 
               <View style={styles.feedbackQuoteBox}>
                 <Text style={styles.feedbackText} numberOfLines={3}>
-                  "{recadoPersonal}"
+                  “{recadoPersonal}”
                 </Text>
               </View>
 

@@ -206,7 +206,7 @@ export async function abrirDocumentoContrato(storagePath: string): Promise<void>
 
   const { data, error } = await supabase.storage
     .from(BUCKET_CONTRATOS)
-    .createSignedUrl(storagePath, 120); // 
+    .createSignedUrl(storagePath, 120);
 
   if (error || !data?.signedUrl) {
     throw new Error("Não foi possível gerar o acesso seguro ao documento.");

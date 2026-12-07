@@ -33,7 +33,7 @@ interface EvolucaoCorporalChartProps {
   larguraDesconto?: number;
 }
 
-const METRICAS: Array<{ id: MetricaGrafico; label: string; unidade: string; cor: string }> = [
+const METRICAS: { id: MetricaGrafico; label: string; unidade: string; cor: string }[] = [
   { id: "peso", label: "Peso", unidade: "kg", cor: theme.colors.primary },
   { id: "gordura", label: "Gordura %", unidade: "%", cor: "#FF6B00" },
   { id: "mme", label: "M. Muscular", unidade: "kg", cor: "#00E676" },

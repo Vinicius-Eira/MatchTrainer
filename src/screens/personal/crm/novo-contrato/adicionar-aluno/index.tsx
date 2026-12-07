@@ -475,7 +475,7 @@ export function AdicionarAluno({ route, navigation }: any) {
             <Text style={conviteModalStyles.tag}>CONVITE SEGURO GERADO</Text>
             <Text style={conviteModalStyles.title}>Tudo pronto para o aluno!</Text>
             <Text style={conviteModalStyles.subtitle}>
-              Envie o código abaixo para o aluno informar na tela "Já tenho um Personal" usando o e-mail autorizado.
+              Envie o código abaixo para o aluno informar na tela “Já tenho um Personal” usando o e-mail autorizado.
             </Text>
 
             <View style={conviteModalStyles.infoBox}>

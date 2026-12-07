@@ -11,7 +11,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { Text } from "../../../../components/ui/text";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { supabase } from "../../../../services/supabase";
 import { scale, verticalScale, moderateScale } from "../../../../utils/responsive";

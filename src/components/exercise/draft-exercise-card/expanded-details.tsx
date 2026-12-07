@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../ui/text";
 import { Feather, Ionicons } from "@expo/vector-icons";
@@ -29,11 +29,14 @@ export function DraftExerciseExpandedDetails({
   const existingMedia = exercise.custom_media_url || exercise.video_url || "";
   const [ytInput, setYtInput] = useState(isYouTubeUrl(existingMedia) ? existingMedia : "");
 
-  useEffect(() => {
+  const [midiaAnterior, setMidiaAnterior] = useState(exercise.custom_media_url);
+
+  if (midiaAnterior !== exercise.custom_media_url) {
+    setMidiaAnterior(exercise.custom_media_url);
     if (isYouTubeUrl(exercise.custom_media_url || "")) {
       setYtInput(exercise.custom_media_url);
     }
-  }, [exercise.custom_media_url]);
+  }
 
   const ytTrimmed = ytInput.trim();
   const ytCheck = ytTrimmed ? validarYouTubeUrl(ytTrimmed) : null;

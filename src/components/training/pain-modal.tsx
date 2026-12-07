@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Modal, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text, TextInput } from '../ui/text';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../services/supabase'; 
 import { moderateScale, scale, verticalScale } from '../../utils/responsive'; 
 

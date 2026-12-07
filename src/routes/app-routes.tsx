@@ -83,7 +83,6 @@ function FeedStackNavigator() {
   return (
     <FeedStack.Navigator screenOptions={{ headerShown: false }}>
       <FeedStack.Screen name="FeedPersonalHome" component={FeedPersonal} />
-      {/* <FeedStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} /> */}
     </FeedStack.Navigator>
   );
 }

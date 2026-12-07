@@ -35,8 +35,6 @@ export const styles = StyleSheet.create({
     paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(38),
     backgroundColor: Platform.OS === "android" ? "rgba(5,5,7,0.92)" : "transparent",
   },
-  // Cabeçalho: [voltar?] [etapa + título, ocupa o espaço livre] [Sair?]
-  // O bloco de texto encolhe (minWidth 0); os botões nunca encolhem, então nada sobrepõe nem corta.
   stepperHeader: {
     flexDirection: "row",
     alignItems: "center",

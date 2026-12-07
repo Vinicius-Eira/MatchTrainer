@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import { PRODUCT_MAP, RC_API_KEY, planCodeToInternal } from "./billing-config";
 import { supabase } from "../supabase";
 
@@ -89,8 +88,6 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
 
   try {
     const offerings = await Purchases.getOfferings();
-    // Procura o produto EXATO em todas as ofertas. Nunca cair no "primeiro pacote disponível":
-    // isso cobraria um produto diferente do preço exibido (rejeição na loja e cobrança errada).
     const ofertas = [offerings.all?.[mapping.offeringId], offerings.current, ...Object.values(offerings.all ?? {})].filter(Boolean);
     let pkg: any = null;
     for (const oferta of ofertas as any[]) {

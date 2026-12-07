@@ -78,11 +78,9 @@ function NativeVideoBox({ url, mode, onError, onPressExpand }: NativeVideoBoxPro
 
 export function ExerciseMediaPlayer({ url, mode, style, onPressExpand }: ExerciseMediaPlayerProps) {
   const cleanUrl = (url || "").trim();
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [cleanUrl]);
+  const [erroDaUrl, setErroDaUrl] = useState<string | null>(null);
+  const hasError = erroDaUrl === cleanUrl;
+  const setHasError = (falhou: boolean) => setErroDaUrl(falhou ? cleanUrl : null);
 
   const isThumbnail = mode === "thumbnail";
   const isFullscreen = mode === "fullscreen";

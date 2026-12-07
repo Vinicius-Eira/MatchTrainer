@@ -9,7 +9,6 @@ import {
   View,
 } from "react-native";
 import { Text } from "../../../components/ui/text";
-import { StatusBar } from "expo-status-bar";
 import { theme } from "../../../theme/theme";
 import { styles } from "./styles";
 import { Avaliacao, useAvaliacoes } from "./use-avaliacoes";

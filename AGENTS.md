@@ -4,6 +4,16 @@
 
 ---
 
+## 0. Código sem comentários
+
+**REGRA INEGOCIÁVEL: NUNCA escrever nenhum comentário no código (`//`, `/* */`, `/** */`, `--` em SQL ou `#` explicativo). Apenas código limpo, sem exceções.**
+
+- Vale para todo arquivo do repositório: `.ts`, `.tsx`, `.js`, migrations e funções SQL do Supabase, scripts e configs.
+- Também é proibido silenciar regra de lint com comentário (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`): corrigir a causa.
+- A explicação do código vai na conversa, no commit ou nas notas do vault, nunca no arquivo.
+
+---
+
 ## 1. Contexto do Projeto e Stack
 
 - **Produto:** MatchTrainer, aplicativo mobile que conecta alunos e personal trainers por especialidade, com gestão de treinos, acompanhamento completo e recursos com IA (Gemini).

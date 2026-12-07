@@ -25,7 +25,7 @@ interface ModalEstudioMarcaProps {
   kpis: BusinessKPIs | null;
 }
 
-const PRESETS: Record<TipoCard, Array<{ label: string; badge: string; frase: string }>> = {
+const PRESETS: Record<TipoCard, { label: string; badge: string; frase: string }[]> = {
   autoridade: [
     {
       label: "Vagas Abertas",

@@ -79,13 +79,18 @@ export function useAIGeneratorModal({
 }: UseAIGeneratorModalParams) {
   const { refreshEntitlements } = useEntitlements();
   const [mode, setMode] = useState<"import" | "manual">(initialMode || "manual");
+  const [aberturaAnterior, setAberturaAnterior] = useState({ visible, initialMode });
+
+  if (aberturaAnterior.visible !== visible || aberturaAnterior.initialMode !== initialMode) {
+    setAberturaAnterior({ visible, initialMode });
+    if (visible && initialMode) setMode(initialMode);
+  }
 
   useEffect(() => {
     if (visible) {
-      if (initialMode) setMode(initialMode);
       refreshEntitlements().catch(() => {});
     }
-  }, [visible, initialMode, refreshEntitlements]);
+  }, [visible, refreshEntitlements]);
 
   const [nivel, setNivel] = useState("Iniciante");
   const [objetivo, setObjetivo] = useState("Hipertrofia");

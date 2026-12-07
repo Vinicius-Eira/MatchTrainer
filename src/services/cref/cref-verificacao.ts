@@ -211,8 +211,6 @@ export async function enviarEVerificarCedulaCref(params: {
   if (!parsedBody && error?.context && typeof error.context.json === "function") {
     try { parsedBody = await error.context.json(); } catch {}
   }
-  // A verificação de CREF é gratuita (não usa créditos de IA): o único limite é o teto
-  // diário de tentativas (HTTP 429, LIMITE_DIARIO_ATINGIDO), com mensagem própria do servidor.
   if (parsedBody?.error) {
     throw new Error(parsedBody.error);
   }

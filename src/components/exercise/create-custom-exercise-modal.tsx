@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Text, TextInput } from '../ui/text';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,9 +33,11 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'warning', title: '', message: '' });
 
-  useEffect(() => {
-    if (!visible) return;
-    if (initialData?.id) {
+  const [aberturaAnterior, setAberturaAnterior] = useState<{ visible: boolean; initialData: typeof initialData } | null>(null);
+
+  if (!aberturaAnterior || aberturaAnterior.visible !== visible || aberturaAnterior.initialData !== initialData) {
+    setAberturaAnterior({ visible, initialData });
+    if (visible && initialData?.id) {
       setName(initialData.name || '');
       const rawMuscle = initialData.primaryMuscle || initialData.group_code || '';
       const matched = MUSCLE_OPTIONS.find((opt) => opt.toLowerCase() === String(rawMuscle).toLowerCase());
@@ -46,7 +48,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       setYoutubeUrl(isYouTubeUrl(media) ? media : '');
       setMediaUri(null);
       setMediaMeta({});
-    } else {
+    } else if (visible) {
       setName('');
       setMuscle('');
       setEquipment('');
@@ -55,7 +57,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       setMediaMeta({});
       setExistingMediaUrl('');
     }
-  }, [visible, initialData]);
+  }
 
   const ytCheck = youtubeUrl.trim() ? validarYouTubeUrl(youtubeUrl) : null;
   const ytThumb = ytCheck?.videoId ? getYouTubeThumbnailUrl(ytCheck.videoId) : null;

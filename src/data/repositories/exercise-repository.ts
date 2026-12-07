@@ -40,9 +40,6 @@ export class SupabaseExerciseRepository implements IExerciseRepository {
       const { data: { session } } = await supabase.auth.getSession();
       const currentUserId = session?.user?.id || null;
 
-      // Grupo e busca filtrados no app, ignorando maiúsculas, acentos e idioma
-      // ("CHEST", "peito", "Peitoral" = Peito; "triceps" encontra "Tríceps").
-      // O catálogo é pequeno (centenas de linhas), então filtrar aqui é barato e confiável.
       const filtroGrupo = filter && filter !== 'Todos' ? filter : null;
       const termoBusca = normalizarBusca(query);
       const passaNosFiltros = (item: any): boolean => {

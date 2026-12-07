@@ -46,7 +46,6 @@ export function resolverRotaAlunoPosLogin(user?: AlunoOnboardingSnapshot | null)
   const prefs = parsePreferenciasAluno(user?.preferencias);
   const setupConcluido = user?.setup_completo === true || prefs.setup_completo === true;
 
-  // Quem já concluiu o cadastro nunca volta para a Etapa 1, mesmo com algum campo básico vazio
   if (!setupConcluido && !hasDadosBasicosAluno(user)) {
     return { name: "AlunoSetup", params: { etapa: "basico" } };
   }

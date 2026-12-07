@@ -17,14 +17,6 @@ export type InternalPlanCode =
   | "aluno_pro_anual_oferta"
   | "boost_7d";
 
-// Estrutura no RevenueCat (uma offering por plano, para não repetir $rc_monthly/$rc_annual,
-// que só pode existir 1 vez por offering):
-//   personal_pro   ($rc_monthly, $rc_annual)   personal_elite ($rc_monthly, $rc_annual)
-//   aluno_pro      ($rc_monthly, $rc_annual)   boost          ($rc_lifetime)
-//   downsell_48h   (pacotes custom: personal_pro_anual_oferta, personal_elite_anual_oferta,
-//                   aluno_pro_anual_oferta)
-// A compra procura o produto EXATO (rcProductId) primeiro na offering indicada e depois em
-// todas as outras: a estrutura evita conflito na loja, mas nunca muda o produto cobrado.
 export interface ProductMapping {
   rcProductId: string;
   rcEntitlement: string;
@@ -39,15 +31,12 @@ export const PRODUCT_MAP: Record<InternalPlanCode, ProductMapping> = {
     offeringId: "personal_pro",
     packageId: "$rc_monthly",
   },
-  // Personal Pro anual R$ 299,90 (R$ 24,99/mês, 37% OFF sobre 12 × R$ 39,90)
   personal_pro_anual: {
     rcProductId: "rc_personal_pro_anual",
     rcEntitlement: "personal_pro",
     offeringId: "personal_pro",
     packageId: "$rc_annual",
   },
-  // Downsell de boas-vindas (48h): Personal Pro anual R$ 199,90 (R$ 16,66/mês). Produto precisa
-  // existir na App Store Connect, no Google Play e no RevenueCat com este identificador.
   personal_pro_anual_oferta: {
     rcProductId: "rc_personal_pro_anual_oferta",
     rcEntitlement: "personal_pro",
@@ -60,14 +49,12 @@ export const PRODUCT_MAP: Record<InternalPlanCode, ProductMapping> = {
     offeringId: "personal_elite",
     packageId: "$rc_monthly",
   },
-  // Personal Elite anual R$ 399,90 (R$ 33,32/mês, 58% OFF sobre 12 × R$ 79,90)
   personal_elite_anual: {
     rcProductId: "rc_personal_elite_anual",
     rcEntitlement: "personal_elite",
     offeringId: "personal_elite",
     packageId: "$rc_annual",
   },
-  // Downsell de boas-vindas (48h): Personal Elite anual R$ 299,90 (R$ 24,99/mês)
   personal_elite_anual_oferta: {
     rcProductId: "rc_personal_elite_anual_oferta",
     rcEntitlement: "personal_elite",
@@ -80,14 +67,12 @@ export const PRODUCT_MAP: Record<InternalPlanCode, ProductMapping> = {
     offeringId: "aluno_pro",
     packageId: "$rc_monthly",
   },
-  // Aluno Pro anual R$ 99,90 (R$ 8,32/mês, paywall do aluno autônomo)
   aluno_pro_anual: {
     rcProductId: "rc_aluno_pro_anual",
     rcEntitlement: "aluno_pro",
     offeringId: "aluno_pro",
     packageId: "$rc_annual",
   },
-  // Downsell do aluno (48h): Aluno Pro anual R$ 59,90 (R$ 4,99/mês)
   aluno_pro_anual_oferta: {
     rcProductId: "rc_aluno_pro_anual_oferta",
     rcEntitlement: "aluno_pro",

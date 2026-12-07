@@ -66,7 +66,6 @@ export function AlunoSetup({ navigation, route }: any) {
           await supabase.from("usuarios").update({ modo_uso: "indefinido" }).eq("id", user.id);
         }
       } catch {
-        // Mantém os dados da Etapa 1 intactos mesmo em caso de rede instável
       }
       navigation.replace("AlunoModoEscolha");
     }

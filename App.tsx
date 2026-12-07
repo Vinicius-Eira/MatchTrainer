@@ -18,11 +18,8 @@ if ((TextInput as any).defaultProps == null) {
 }
 (TextInput as any).defaultProps.maxFontSizeMultiplier = 1.2;
 
-// Segura a splash nativa (logo em fundo preto) até as fontes carregarem: sem tela preta vazia no meio.
 ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
 
-// Web: remove o anel de foco padrão do navegador nos elementos focáveis do react-native-web
-// (TouchableOpacity/Pressable viram <div tabindex="0">). Só na web; no nativo não existe.
 if (Platform.OS === "web" && typeof document !== "undefined" && !document.getElementById("mt-reset-foco")) {
   const estilo = document.createElement("style");
   estilo.id = "mt-reset-foco";
@@ -38,12 +35,11 @@ export default function App() {
   const pronto = fontsLoaded || Boolean(fontError);
 
   useEffect(() => {
-    // Erro de fonte não pode prender o app na splash: segue com a fonte do sistema.
     if (pronto) ExpoSplashScreen.hideAsync().catch(() => {});
   }, [pronto]);
 
   if (!pronto) {
-    return null; // a splash nativa continua visível
+    return null;
   }
 
   return (

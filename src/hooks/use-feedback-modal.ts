@@ -1,17 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { FeedbackModalProps, FeedbackModalVariant } from "../components/ui/feedback-modal";
 
-/**
- * Substituto do Alert.alert nativo seguindo o Design System (FeedbackModal).
- *
- * Uso:
- *   const feedback = useFeedbackModal();
- *   feedback.mostrar({ variant: "danger", title: "Erro", message: "..." });
- *   <FeedbackModal {...feedback.props} />
- *
- * Com dois botões, passe cancelText (e opcionalmente onCancel). O modal sempre fecha antes
- * de executar o callback, então o callback pode abrir outro modal ou navegar.
- */
 export interface FeedbackConfig {
   variant?: FeedbackModalVariant;
   kicker?: string;

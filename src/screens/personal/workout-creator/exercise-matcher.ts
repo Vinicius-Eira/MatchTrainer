@@ -78,7 +78,6 @@ export function vincularExerciciosDoCatalogo(
         const serverSource = ex.catalog_source as "global" | "personal" | null | undefined;
         const serverMedia = String(ex.media_url || "").trim();
 
-        // 1) Prioridade máxima: vínculo direto retornado pela AI-Treino v29 (`exercise_id` + `media_url`)
         if (serverId && (serverSource === "global" || serverSource === "personal")) {
           if (serverSource === "global") {
             ex.global_exercise_id = serverId;
@@ -101,7 +100,6 @@ export function vincularExerciciosDoCatalogo(
           return;
         }
 
-        // 2) Apoio local: ID ou nome normalizado sem acento (sem fallback para primeiro item global)
         const porId = serverId ? byId.get(serverId) : undefined;
         const porNome = byNome.get(normalizarNomeExercicio(ex.exercise_name));
         const match = porId || porNome || null;

@@ -131,7 +131,6 @@ export class WorkoutService {
       const { data, error } = await supabase
         .from('training_programs')
         .select(`*, training_weeks (id, name, workout_days (id, planned_exercises ( id )))`)
-        // Fichas recebidas do personal OU criadas pelo próprio aluno autônomo
         .or(filtroProgramasDoAluno(studentId))
         .eq('is_active', true)
         .order('created_at', { ascending: false });

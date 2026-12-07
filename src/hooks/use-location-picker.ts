@@ -69,7 +69,6 @@ export function useLocationPicker() {
           bairro = reverse[0].district || reverse[0].name || "";
         }
       } catch {
-        // expo reverse failed, try Nominatim
       }
 
       if (!cidade) {

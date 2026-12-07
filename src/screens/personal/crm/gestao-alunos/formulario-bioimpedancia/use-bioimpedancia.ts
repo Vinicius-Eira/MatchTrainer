@@ -118,7 +118,10 @@ export function useBioimpedancia(route: any, navigation: any) {
   }, [conexaoId]);
 
   useEffect(() => {
-    carregarHistorico();
+    const run = async () => {
+      await carregarHistorico();
+    };
+    run();
   }, [carregarHistorico]);
 
   const limparCamposFormulario = () => {

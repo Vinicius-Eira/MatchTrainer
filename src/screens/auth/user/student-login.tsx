@@ -52,7 +52,7 @@ export function AlunoLogin({ navigation }: any) {
           routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }],
         });
       }
-    } catch (error) {
+    } catch {
       setFeedback({ visible: true, variant: "danger", title: "Ops!", message: "E-mail ou senha incorretos. Tente novamente." });
     } finally {
       setLoading(false);

@@ -54,7 +54,6 @@ function ConteudoEditorVitrine({
   const navigation = useNavigation<any>();
   const { hasFeature } = useEntitlements();
   const feedback = useFeedbackModal();
-  // Capa e paleta = vitrine_personalizacao (Pro/Elite). No trial ficam bloqueadas.
   const podePersonalizar = hasFeature("vitrine_personalizacao");
   const [proLockVisible, setProLockVisible] = useState(false);
 

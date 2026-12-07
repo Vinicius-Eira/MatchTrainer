@@ -45,9 +45,6 @@ export function PersonalLogin({ navigation }: any) {
       }
 
       if (authData?.user) {
-        // Mesmo resolvedor da Splash e do login do aluno: uma conta de aluno que entra pela
-        // porta do Personal vai para o fluxo do aluno e nunca cai no PersonalSetup
-        // (o upsert ali transformaria o aluno em personal por engano).
         const rota = await resolverRotaInicial(authData.user);
         if (rota.tipo === "sair") {
           await supabase.auth.signOut();

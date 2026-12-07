@@ -67,7 +67,6 @@ export function FeedbackModal({
   onCancel,
 }: FeedbackModalProps) {
   const cfg = VARIANT_CONFIG[variant];
-  // Rótulo longo não cabe em meio cartão: empilha os botões (confirmar em cima) em vez de cortar letras
   const empilharBotoes = Math.max(confirmText.length, cancelText?.length ?? 0) > 14;
   const handleClose = () => {
     if (loading) return;

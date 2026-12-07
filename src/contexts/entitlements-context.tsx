@@ -34,16 +34,10 @@ export type SimulatedPlan =
   | "aluno_free"
   | "aluno_pro";
 
-/** Nível do plano calculado no servidor (get_my_entitlements.plan_state). */
 export type PlanTier = "trial" | "free" | "pro" | "elite";
 
-/**
- * Estado exposto às telas: o nível do plano, ou o modo do admin
- * (admin_livre = admin sem simulação, tudo liberado; simulacao_admin = admin simulando um plano).
- */
 export type PlanState = PlanTier | "admin_livre" | "simulacao_admin";
 
-/** Por que o anti-abuso zerou o bônus gratuito (get_my_entitlements.free_grant_motivo). */
 export type FreeGrantMotivo = "email_reutilizado" | "telefone_reutilizado" | "limite_dispositivo";
 
 const FREE_GRANT_MOTIVOS: FreeGrantMotivo[] = ["email_reutilizado", "telefone_reutilizado", "limite_dispositivo"];
@@ -55,12 +49,10 @@ interface EntitlementsData {
   planTier: PlanTier | null;
   isTrial: boolean;
   trialEndsAt: string | null;
-  /** Trial de 14 dias terminou e a conta caiu no Grátis (get_my_entitlements.trial_expired). */
   trialExpired: boolean;
   isRealAdmin: boolean;
   unlockedByPersonalElite: boolean;
   alunosAtivos: number;
-  /** null = ilimitado */
   maxAlunos: number | null;
   leadsMes: number;
   maxLeadsMes: number;
@@ -68,18 +60,10 @@ interface EntitlementsData {
   boostExpiresAt: string | null;
   aiCreditsRemaining: number;
   aiCreditsMonthly: number;
-  /** null = ilimitado */
   pdfExportsMax: number | null;
   pdfExportsUsed: number;
-  /** null = ilimitado */
   pdfExportsRemaining: number | null;
   accountCreatedAt: string | null;
-  /**
-   * Anti-abuso: conta sem trial automático e com 0 créditos IA no Free
-   * (e-mail/telefone já usado em outra conta ou 3ª conta no mesmo aparelho).
-   * Quando true, trialExpired vem false: a UI deve mostrar o aviso de bloqueio,
-   * não o TrialExpiredModal.
-   */
   freeGrantBlocked: boolean;
   freeGrantMotivo: FreeGrantMotivo | null;
   features: FeatureKey[];
@@ -88,9 +72,7 @@ interface EntitlementsData {
 interface EntitlementsContext extends EntitlementsData {
   loading: boolean;
   planState: PlanState | null;
-  /** Dias restantes do trial (arredondado para cima); null fora do trial. */
   trialDaysRemaining: number | null;
-  /** Primeiras 48h da conta (gatilho do Downsell). */
   isWithin48hWelcome: boolean;
   hasFeature: (key: FeatureKey) => boolean;
   canAddAluno: () => boolean;
@@ -130,10 +112,6 @@ const FEATURES_ELITE: FeatureKey[] = [
   "smartwatch_sync",
 ];
 
-/**
- * Espelho da matriz do banco (get_my_entitlements / ai_cota_mensal / limite_alunos_personal / pdf_cota),
- * usado SÓ na simulação de plano do admin. A regra que vale é a do servidor.
- */
 const PLAN_MATRIX: Record<
   Exclude<SimulatedPlan, null>,
   {
@@ -234,7 +212,6 @@ const DEFAULT_DATA: EntitlementsData = {
   boostExpiresAt: null,
   aiCreditsRemaining: 0,
   aiCreditsMonthly: 0,
-  // Falha fechada: sem dados do servidor (carregando, erro, troca de conta) o PDF fica bloqueado na UI.
   pdfExportsMax: 0,
   pdfExportsUsed: 0,
   pdfExportsRemaining: 0,
@@ -252,18 +229,18 @@ function numeroOuNulo(valor: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function calcularTrialDaysRemaining(isTrial: boolean, trialEndsAt: string | null): number | null {
-  if (!isTrial || !trialEndsAt) return null;
+function calcularTrialDaysRemaining(isTrial: boolean, trialEndsAt: string | null, agoraMs: number): number | null {
+  if (!isTrial || !trialEndsAt || agoraMs <= 0) return null;
   const fim = new Date(trialEndsAt).getTime();
   if (!Number.isFinite(fim)) return null;
-  return Math.max(0, Math.ceil((fim - Date.now()) / DIA_MS));
+  return Math.max(0, Math.ceil((fim - agoraMs) / DIA_MS));
 }
 
-function calcularDentroDe48h(accountCreatedAt: string | null): boolean {
-  if (!accountCreatedAt) return false;
+function calcularDentroDe48h(accountCreatedAt: string | null, agoraMs: number): boolean {
+  if (!accountCreatedAt || agoraMs <= 0) return false;
   const criado = new Date(accountCreatedAt).getTime();
   if (!Number.isFinite(criado)) return false;
-  return Date.now() - criado < 2 * DIA_MS;
+  return agoraMs - criado < 2 * DIA_MS;
 }
 
 const EntitlementsCtx = createContext<EntitlementsContext>({
@@ -282,13 +259,22 @@ const EntitlementsCtx = createContext<EntitlementsContext>({
 export function EntitlementsProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<EntitlementsData>(DEFAULT_DATA);
   const [loading, setLoading] = useState(true);
-  const [simulatedPlan, setSimulatedPlan] = useState<SimulatedPlan>(null);
-  /** Dono dos dados em `data`. Troca de conta = reset imediato (zero vazamento da sessão anterior). */
+  const [simulatedPlan, setSimulatedPlanState] = useState<SimulatedPlan>(null);
+  const [simulatedTrialEndsAt, setSimulatedTrialEndsAt] = useState<string | null>(null);
+  const [agoraMs, setAgoraMs] = useState(0);
   const userIdAtualRef = useRef<string | null>(null);
+
+  const setSimulatedPlan = useCallback((plan: SimulatedPlan) => {
+    const agora = Date.now();
+    setAgoraMs(agora);
+    setSimulatedPlanState(plan);
+    setSimulatedTrialEndsAt(plan ? new Date(agora + 14 * DIA_MS).toISOString() : null);
+  }, []);
 
   const resetarEstado = useCallback(() => {
     setData(DEFAULT_DATA);
-    setSimulatedPlan(null);
+    setSimulatedPlanState(null);
+    setSimulatedTrialEndsAt(null);
   }, []);
 
   const detectRole = useCallback(async (userId: string, metaRole: string | null): Promise<string> => {
@@ -308,32 +294,30 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         return;
       }
 
-      // Outra conta: descarta dados, admin e simulação da anterior antes de buscar os novos
       if (userIdAtualRef.current !== user.id) {
         userIdAtualRef.current = user.id;
         resetarEstado();
       }
       const userIdDaBusca = user.id;
 
-      // Cadastro grava `tipo`; `role` fica como alternativa
       const userMeta = user.user_metadata || {};
       const rawRole = ((userMeta.tipo as string) || (userMeta.role as string) || null)?.toLowerCase() ?? null;
       const role = await detectRole(user.id, rawRole);
 
-      // Anti-abuso: registra o aparelho antes de ler o plano (1x por conta por execução, nunca lança erro)
       await registrarDispositivo(user.id);
 
       const { data: rpcData, error } = await supabase.rpc("get_my_entitlements", {
         p_role: role,
       });
 
-      // Resposta de uma conta que já não é a logada: ignora
       if (userIdAtualRef.current !== userIdDaBusca) return;
 
       if (error || !rpcData || rpcData.error) {
         console.log("Erro ao buscar entitlements:", error?.message || rpcData?.error);
         setData({ ...DEFAULT_DATA, role });
-        setSimulatedPlan(null);
+        setSimulatedPlanState(null);
+        setSimulatedTrialEndsAt(null);
+        setAgoraMs(Date.now());
         return;
       }
 
@@ -367,6 +351,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         freeGrantMotivo: FREE_GRANT_MOTIVOS.includes(row.free_grant_motivo) ? row.free_grant_motivo : null,
         features: Array.isArray(row.features) ? row.features : [],
       });
+      setAgoraMs(Date.now());
     } catch (err) {
       console.log("Erro inesperado em entitlements:", err);
       resetarEstado();
@@ -376,9 +361,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   }, [detectRole, resetarEstado]);
 
   useEffect(() => {
-    fetchEntitlements();
-
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === "INITIAL_SESSION") {
+        fetchEntitlements();
+        return;
+      }
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         const novoUserId = session?.user?.id ?? null;
         if (novoUserId && userIdAtualRef.current !== novoUserId) {
@@ -408,7 +395,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
     const matrix = PLAN_MATRIX[simulatedPlan];
     if (!matrix) return data;
 
-    const trialEndsAt = matrix.isTrial ? new Date(Date.now() + 14 * DIA_MS).toISOString() : null;
+    const trialEndsAt = matrix.isTrial ? simulatedTrialEndsAt : null;
 
     return {
       ...data,
@@ -429,7 +416,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       freeGrantMotivo: null,
       features: matrix.features,
     };
-  }, [data, simulatedPlan]);
+  }, [data, simulatedPlan, simulatedTrialEndsAt]);
 
   const adminLivre = effective.isRealAdmin && !simulatedPlan;
 
@@ -439,13 +426,13 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   }, [data.isRealAdmin, simulatedPlan, effective.planTier]);
 
   const trialDaysRemaining = useMemo(
-    () => calcularTrialDaysRemaining(effective.isTrial, effective.trialEndsAt),
-    [effective.isTrial, effective.trialEndsAt]
+    () => calcularTrialDaysRemaining(effective.isTrial, effective.trialEndsAt, agoraMs),
+    [effective.isTrial, effective.trialEndsAt, agoraMs]
   );
 
   const isWithin48hWelcome = useMemo(
-    () => calcularDentroDe48h(effective.accountCreatedAt),
-    [effective.accountCreatedAt]
+    () => calcularDentroDe48h(effective.accountCreatedAt, agoraMs),
+    [effective.accountCreatedAt, agoraMs]
   );
 
   const hasFeature = useCallback(
@@ -458,7 +445,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
 
   const canAddAluno = useCallback((): boolean => {
     if (adminLivre) return true;
-    if (effective.maxAlunos === null) return true; // ilimitado
+    if (effective.maxAlunos === null) return true;
     return effective.alunosAtivos < effective.maxAlunos;
   }, [effective, adminLivre]);
 
@@ -485,6 +472,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       canAddAluno,
       fetchEntitlements,
       simulatedPlan,
+      setSimulatedPlan,
     ]
   );
 

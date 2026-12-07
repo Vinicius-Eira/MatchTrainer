@@ -7,11 +7,6 @@ import {
 
 export class ExerciseService {
 
-  /**
-   * Envia vídeo/imagem de exercício para `exercise-media/${user.id}/...`.
-   * Valida duração (15 s), arquivo local (iCloud) e limite de 50 MB antes do envio, sem base64 na memória
-   * e devolve em `error` a mensagem real (traduzida) do Supabase Storage.
-   */
   static async uploadExerciseMedia(
     fileUri: string,
     isVideo: boolean = true,

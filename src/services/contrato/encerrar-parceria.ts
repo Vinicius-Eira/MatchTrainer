@@ -1,13 +1,5 @@
 import { supabase } from "../supabase";
 
-/**
- * Encerramento atômico de parceria (Personal -> Aluno).
- *
- * Substitui as 4 escritas soltas feitas pela tela (conexão, planos, mensalidades e log),
- * que podiam falhar no meio e deixar `conexoes` e `planos` em status inconsistentes.
- * A RPC `encerrar_parceria` faz tudo em UMA transação no banco e é idempotente:
- * chamar de novo numa conexão já inativa não altera nada.
- */
 
 export interface EncerrarParceriaResultado {
   conexao_id: string;

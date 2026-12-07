@@ -1,18 +1,6 @@
 import { supabase } from "../supabase";
 
-/**
- * Acesso a dados do ciclo de treino do ALUNO, com ou sem personal.
- *
- * Regra única de escopo (espelha a RLS do banco):
- * - Aluno com personal: execuções por `conexao_id`; fichas por `student_id`.
- * - Aluno autônomo: execuções por `user_id` com `conexao_id IS NULL`;
- *   fichas por `user_id` com `personal_id IS NULL`.
- *
- * As telas não devem mais montar esses filtros na mão (era o que escondia os
- * registros do autônomo e bloqueava a conclusão do treino por "vínculo ausente").
- */
 
-/** IDs de conexão "falsos" usados pelas telas como placeholder. */
 const CONEXOES_INVALIDAS = new Set(["", "1", "null", "undefined"]);
 
 export type EscopoAluno =
@@ -24,13 +12,11 @@ export function normalizarConexaoId(conexaoId?: string | null): string | null {
   return CONEXOES_INVALIDAS.has(valor) ? null : valor;
 }
 
-/** Decide o escopo: com conexão válida usa a conexão; sem ela, cai no modo autônomo. */
 export function resolverEscopoAluno(userId: string, conexaoId?: string | null): EscopoAluno {
   const cid = normalizarConexaoId(conexaoId);
   return cid ? { tipo: "conexao", conexaoId: cid, userId } : { tipo: "autonomo", userId };
 }
 
-/** Filtro PostgREST: fichas recebidas do personal OU criadas pelo próprio aluno autônomo. */
 export function filtroProgramasDoAluno(userId: string): string {
   return `student_id.eq.${userId},and(user_id.eq.${userId},personal_id.is.null)`;
 }
@@ -110,11 +96,6 @@ export interface ExecucaoTreinoPayload {
   dados_execucao?: unknown;
 }
 
-/**
- * Grava a execução no escopo certo. Nunca falha por "vínculo ausente":
- * sem conexão válida, grava como autônomo (`user_id`, `conexao_id` nulo), que é o
- * formato exigido pela policy "Aluno autonomo insere propria execucao".
- */
 export async function salvarExecucaoTreino(escopo: EscopoAluno, payload: ExecucaoTreinoPayload) {
   const linha: Record<string, any> = {
     origem: "app",

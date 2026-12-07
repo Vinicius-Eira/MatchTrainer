@@ -1,16 +1,6 @@
 import { supabase } from "../supabase";
 import { resolverRotaAlunoPosLogin } from "../../screens/onboarding/aluno-setup/aluno-onboarding-routing";
 
-/**
- * Decide a primeira tela de um usuário autenticado (Splash e login).
- *
- * Ordem de prioridade:
- *  1. Personal (linha em `personals` OU cadastro iniciado como personal) -> fluxo do Personal.
- *     Nunca cai no onboarding do aluno, mesmo tendo linha em `usuarios`.
- *  2. Conta órfã (sem `personals` e sem `usuarios`) -> "sair": o chamador faz signOut e vai para ChoiceScreen.
- *  3. Aluno com vínculo em andamento -> proposta / mini onboarding / dashboard.
- *  4. Aluno sem vínculo -> resolverRotaAlunoPosLogin (respeita setup_completo).
- */
 export type RotaInicial =
   | { tipo: "rota"; name: string; params?: Record<string, any> }
   | { tipo: "sair"; motivo: string };
@@ -21,7 +11,6 @@ export async function resolverRotaInicial(user: { id: string; user_metadata?: Re
   const meta = user.user_metadata || {};
   const tipoCadastro = String(meta.tipo || meta.role || "").toLowerCase();
 
-  // 1. Personal: a linha em `personals` é a fonte da verdade (o metadata pode faltar ou divergir)
   const { data: personal, error: personalError } = await supabase
     .from("personals")
     .select("ativo")
@@ -36,7 +25,6 @@ export async function resolverRotaInicial(user: { id: string; user_metadata?: Re
     return { tipo: "rota", name: "PersonalSetup" };
   }
 
-  // 2. Aluno: precisa existir em `usuarios`
   const { data: aluno, error: alunoError } = await supabase
     .from("usuarios")
     .select("nome, cidade, setup_completo, preferencias, telefone, peso, modo_uso")
@@ -48,7 +36,6 @@ export async function resolverRotaInicial(user: { id: string; user_metadata?: Re
     return { tipo: "sair", motivo: "conta_orfa" };
   }
 
-  // 3. Vínculo em andamento com personal
   const { data: conexoes } = await supabase
     .from("conexoes")
     .select("id, status")
@@ -67,19 +54,14 @@ export async function resolverRotaInicial(user: { id: string; user_metadata?: Re
     return { tipo: "rota", name: "AlunoDashboard", params: { conexaoId: conexao.id } };
   }
 
-  // 4. Onboarding do aluno
   const destino = resolverRotaAlunoPosLogin(aluno);
   return { tipo: "rota", name: destino.name, params: destino.params };
 }
 
-/**
- * Erro de sessão de verdade (token revogado, usuário apagado) x falha de rede.
- * Só o primeiro justifica signOut automático: sem internet, a sessão continua válida.
- */
 export function isErroDeSessaoInvalida(error: any): boolean {
   if (!error) return false;
   const nome = String(error.name || "");
-  if (nome === "AuthRetryableFetchError") return false; // rede
+  if (nome === "AuthRetryableFetchError") return false;
   if (nome === "AuthSessionMissingError") return true;
   const status = Number(error.status || 0);
   return status === 401 || status === 403 || status === 400 || status === 404;

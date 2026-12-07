@@ -403,7 +403,7 @@ export function parseCsvAvaliacoes(params: {
   const separador: ";" | "," = qtdPontoVirgula >= qtdVirgula ? ";" : ",";
 
   const cabecalhosOriginais = dividirLinhaCsv(headerRaw, separador);
-  const mapeamentoIndices: Array<string | null> = [];
+  const mapeamentoIndices: (string | null)[] = [];
   const colunasReconhecidas: string[] = [];
   const colunasIgnoradas: string[] = [];
 

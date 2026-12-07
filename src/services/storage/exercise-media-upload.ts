@@ -4,24 +4,9 @@ import "react-native-get-random-values";
 import { v4 as uuidv4 } from "uuid";
 import { supabase } from "../supabase";
 
-/**
- * Upload de mídia de exercício (vídeo/imagem) para o bucket público `exercise-media`.
- *
- * Por que não usa mais base64: ler o vídeo inteiro como string base64 e decodificar
- * para ArrayBuffer ocupa ~2,3x o tamanho do arquivo na memória do JS e derrubava o app
- * em vídeos grandes. Aqui o arquivo é enviado direto do disco pelo módulo nativo
- * (`FileSystem.uploadAsync` com BINARY_CONTENT) para uma URL de upload assinada.
- *
- * Caminho: `${user.id}/${uuid}.${ext}` (exigido pela policy de INSERT do bucket).
- *
- * Regras de vídeo (Fase A): até 15 segundos e até 50 MB. Antes do upload o arquivo local é conferido
- * (existe e tem tamanho > 0), o que pega a falha silenciosa de download do iCloud no iOS.
- */
 
 export const EXERCISE_MEDIA_BUCKET = "exercise-media";
-/** Igual ao `file_size_limit` do bucket no Supabase (52428800 bytes, Fase A). */
 export const EXERCISE_MEDIA_MAX_BYTES = 50 * 1024 * 1024;
-/** Duração máxima de vídeo de exercício, em segundos. */
 export const EXERCISE_VIDEO_MAX_SECONDS = 15;
 
 export type ExerciseMediaErrorCode =
@@ -34,11 +19,8 @@ export type ExerciseMediaErrorCode =
   | "STORAGE";
 
 export interface ExerciseMediaUploadOptions {
-  /** Tamanho em bytes informado pelo ImagePicker (`asset.fileSize`), se disponível. */
   fileSize?: number | null;
-  /** MIME informado pelo ImagePicker (`asset.mimeType`), se disponível. */
   mimeType?: string | null;
-  /** Duração crua do ImagePicker (`asset.duration`). A doc diz milissegundos; normalizada aqui. */
   duration?: number | null;
 }
 
@@ -47,15 +29,9 @@ export interface ExerciseMediaUploadResult {
   url?: string;
   path?: string;
   error?: string;
-  /** Motivo da falha, para a tela decidir o que mostrar (ex.: oferecer cortar o vídeo). */
   code?: ExerciseMediaErrorCode;
 }
 
-/**
- * Converte `asset.duration` para segundos.
- * O expo-image-picker documenta milissegundos, mas versões/plataformas já devolveram segundos:
- * valor >= 1000 é tratado como ms; abaixo disso, como segundos (nenhum vídeo útil tem menos de 1 s).
- */
 export function normalizarDuracaoSegundos(duracao?: number | null): number | null {
   if (typeof duracao !== "number" || !Number.isFinite(duracao) || duracao <= 0) return null;
   return duracao >= 1000 ? duracao / 1000 : duracao;
@@ -68,7 +44,6 @@ function formatarSegundos(segundos: number) {
 const MSG_ICLOUD =
   "Não foi possível baixar este vídeo do iCloud. Abra o app Fotos, espere o vídeo carregar por completo (ou desative \"Otimizar Armazenamento\") e tente novamente.";
 
-/** Tipos aceitos pelo bucket (`allowed_mime_types`) mapeados para a extensão gravada. */
 const MIME_PARA_EXTENSAO: Record<string, string> = {
   "video/mp4": "mp4",
   "video/quicktime": "mov",
@@ -102,7 +77,6 @@ function extensaoDaUri(uri: string): string {
   return match ? match[1] : "";
 }
 
-/** Resolve MIME e extensão finais; retorna null se o formato não for aceito pelo bucket. */
 export function resolverTipoMidia(
   uri: string,
   isVideo: boolean,
@@ -119,14 +93,12 @@ export function resolverTipoMidia(
     return { contentType, extension: MIME_PARA_EXTENSAO[contentType] };
   }
 
-  // Sem MIME nem extensão reconhecível: só assume mp4 se for vídeo e não houver extensão alguma
   if (!ext && !mimeNorm) {
     return isVideo ? { contentType: "video/mp4", extension: "mp4" } : null;
   }
   return null;
 }
 
-/** Traduz erros do Storage para mensagens claras em português, mantendo o detalhe real. */
 function traduzirErroStorage(status: number, corpo: string): string {
   let mensagem = corpo;
   try {
@@ -147,11 +119,6 @@ function traduzirErroStorage(status: number, corpo: string): string {
   return `Falha no upload (${status || "rede"}): ${mensagem || "erro desconhecido"}`;
 }
 
-/**
- * Confere o arquivo local antes do upload. No iOS, um vídeo que só existe no iCloud pode chegar
- * do seletor com URI de arquivo inexistente ou vazio: tratamos como falha de download do iCloud.
- * O tamanho real do disco tem prioridade sobre o `fileSize` informado pelo seletor.
- */
 async function conferirArquivoLocal(
   uri: string,
   informado?: number | null
@@ -167,7 +134,6 @@ async function conferirArquivoLocal(
     }
     return { ok: true, tamanho: tamanhoDisco ?? (typeof informado === "number" && informado > 0 ? informado : null) };
   } catch {
-    // Alguns esquemas de URI não aceitam getInfoAsync: segue com o tamanho do seletor
     return { ok: true, tamanho: typeof informado === "number" && informado > 0 ? informado : null };
   }
 }

@@ -494,7 +494,6 @@ export function useAdicionarAluno(route: any, navigation: any) {
         setModalConviteVisivel(true);
       }
     } catch (error: any) {
-      // Trava do servidor (trigger de limite de alunos, Fase 4)
       if (error?.hint === "LIMITE_ALUNOS") {
         refreshEntitlements().catch(() => {});
         setLimiteLockVisible(true);

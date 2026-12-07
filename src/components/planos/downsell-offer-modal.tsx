@@ -37,7 +37,6 @@ interface OfferConfig {
   dismiss: string;
 }
 
-// Preços oficiais (Fase C). Descontos calculados sobre 12 × mensalidade.
 const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
   personal: {
     kicker: "OFERTA DE BOAS-VINDAS (48H) • ATÉ 68% OFF",

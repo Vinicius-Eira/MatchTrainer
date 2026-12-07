@@ -73,7 +73,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const [isImportModalVisible, setIsImportModalVisible] = useState(false);
   const [presetsList, setPresetsList] = useState<any[]>([]);
   const [isFetchingPresets, setIsFetchingPresets] = useState(false);
-  const [isAIModalVisible, setIsAIModalVisible] = useState(false);
+  const [isAIModalVisible, setIsAIModalVisible] = useState(() => (openAIOnMount || openImportOnMount) && !programIdToEdit);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [aiError, setAIError] = useState<string | null>(null);
 
@@ -143,11 +143,6 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
   const aiInitialMode: "import" | "manual" = openImportOnMount ? "import" : "manual";
 
-  useEffect(() => {
-    if ((openAIOnMount || openImportOnMount) && !programIdToEdit) {
-      setIsAIModalVisible(true);
-    }
-  }, [openAIOnMount, openImportOnMount, programIdToEdit]);
 
   const handleOpenImportModal = async () => {
     try {

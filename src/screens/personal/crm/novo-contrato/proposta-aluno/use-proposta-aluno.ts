@@ -60,7 +60,7 @@ export function usePropostaAluno(route: any, navigation: any) {
   const [personalFoto, setPersonalFoto] = useState<string | null>(null);
   const [personalVerificado, setPersonalVerificado] = useState<boolean>(false);
   const [regrasExpandidas, setRegrasExpandidas] = useState<boolean>(true);
-  const [loadingData, setLoadingData] = useState<boolean>(true);
+  const [loadingData, setLoadingData] = useState<boolean>(Boolean(conexaoId));
   const [loading, setLoading] = useState<boolean>(false);
   const [abrindoDocumento, setAbrindoDocumento] = useState<boolean>(false);
   const [modalSucessoVisivel, setModalSucessoVisivel] = useState<boolean>(false);
@@ -69,7 +69,6 @@ export function usePropostaAluno(route: any, navigation: any) {
     let ativo = true;
 
     if (!conexaoId) {
-      setLoadingData(false);
       feedback.mostrar({
         variant: "danger",
         title: "Erro de Rota",

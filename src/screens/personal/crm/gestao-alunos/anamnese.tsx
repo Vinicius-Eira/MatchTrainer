@@ -48,7 +48,7 @@ export function AnamneseBuilder({ route, navigation }: any) {
           setTitle(data.title || "Questionário Inicial VIP");
           setQuestions(data.questions || []);
         }
-      } catch (err) {
+      } catch {
         console.log("Nenhum template encontrado, criará um novo.");
       }
     };

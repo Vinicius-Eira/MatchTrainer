@@ -19,7 +19,7 @@ export interface StrengthChartPoint {
   detail: string;
 }
 
-export const GOAL_PRESETS: Array<{ id: string; title: string; sub: string; reps: number | null }> = [
+export const GOAL_PRESETS: { id: string; title: string; sub: string; reps: number | null }[] = [
   { id: "auto", title: "Ideal", sub: "Automático", reps: null },
   { id: "strength", title: "Força", sub: "6 reps", reps: 6 },
   { id: "hypertrophy", title: "Massa", sub: "10 reps", reps: 10 },
@@ -143,7 +143,7 @@ export function useStrengthOverview(params: {
   }, [sessions, exercises]);
 
   const zonesMap = useMemo<Record<MuscleZoneId, ZoneSummary>>(() => {
-    const baseDefs: Array<{ id: MuscleZoneId; label: string; side: BodySide }> = [
+    const baseDefs: { id: MuscleZoneId; label: string; side: BodySide }[] = [
       { id: "shoulders", label: "Ombros", side: "front" },
       { id: "chest", label: "Peito", side: "front" },
       { id: "arms", label: "Braços", side: "front" },
