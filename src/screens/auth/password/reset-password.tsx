@@ -15,6 +15,11 @@ import {
 import { Text, TextInput } from "../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import {
+  estabelecerSessaoDeUrl,
+  extrairParametrosAuthUrl,
+  marcarRecuperacaoAtiva,
+} from "../../../services/auth/recuperacao-senha";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -32,57 +37,44 @@ export function RedefinirSenha({ navigation }: any) {
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string; confirmText?: string; onConfirm?: () => void }>({ visible: false, variant: "warning", title: "", message: "" });
   const closeFeedback = () => setFeedback(prev => ({ ...prev, visible: false }));
 
-  const processarUrlToken = async (url: string) => {
-    try {
-      const queryString = url.includes("#") ? url.split("#")[1] : url.split("?")[1];
-      if (!queryString) return;
-
-      const pairs = queryString.split("&");
-      let accessToken = null;
-      let refreshToken = null;
-
-      pairs.forEach((pair) => {
-        const [key, value] = pair.split("=");
-        if (key === "access_token") accessToken = value;
-        if (key === "refresh_token") refreshToken = value;
-      });
-
-      if (accessToken && refreshToken) {
-        await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-      }
-    } catch (err) {
-      console.log("Erro ao extrair tokens:", err);
-    } finally {
-      setValidandoLink(false);
-    }
-  };
-
   useEffect(() => {
+    let mounted = true;
+
+    const processarUrl = async (url: string | null) => {
+      if (!url) return false;
+      const params = extrairParametrosAuthUrl(url);
+      if (!params.code && !(params.accessToken && params.refreshToken)) return false;
+      await estabelecerSessaoDeUrl(url);
+      return true;
+    };
+
     const prepararSessao = async () => {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-
-        if (session) {
-          setValidandoLink(false);
-          return;
-        }
-
-        const url = await Linking.getInitialURL();
-        if (url && url.includes("access_token")) {
-          await processarUrlToken(url);
-        } else {
-          setValidandoLink(false);
-        }
+        const urlInicial = await Linking.getInitialURL();
+        await processarUrl(urlInicial);
       } catch (e) {
         console.log("Erro ao preparar sessão:", e);
-        setValidandoLink(false);
+      } finally {
+        if (mounted) setValidandoLink(false);
       }
     };
 
+    const subscription = Linking.addEventListener("url", async ({ url }) => {
+      if (!mounted) return;
+      setValidandoLink(true);
+      try {
+        await processarUrl(url);
+      } finally {
+        if (mounted) setValidandoLink(false);
+      }
+    });
+
     prepararSessao();
+
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
   }, []);
 
   const handleAtualizarSenha = async () => {
@@ -103,6 +95,8 @@ export function RedefinirSenha({ navigation }: any) {
       const { error } = await supabase.auth.updateUser({ password: novaSenha.trim() });
 
       if (error) throw error;
+
+      marcarRecuperacaoAtiva(false);
 
       setFeedback({
         visible: true,
@@ -138,7 +132,14 @@ export function RedefinirSenha({ navigation }: any) {
       <View style={styles.glowBottomRight} />
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" experimentalBlurMethod="dimezisBlurView" style={styles.headerGlass}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.navigate("ChoiceScreen")} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.btnVoltar}
+          onPress={() => {
+            marcarRecuperacaoAtiva(false);
+            navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
+          }}
+          activeOpacity={0.7}
+        >
           <Ionicons name="close" size={24} color="#FFF" />
         </TouchableOpacity>
       </BlurView>

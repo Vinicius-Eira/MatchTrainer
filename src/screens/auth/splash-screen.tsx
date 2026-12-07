@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Animated, Easing, Image, StyleSheet, View } from "react-native";
+import * as Linking from "expo-linking";
 import { StatusBar } from "expo-status-bar";
+import {
+  isRecuperacaoAtiva,
+  isUrlDeRecuperacaoSenha,
+  marcarRecuperacaoAtiva,
+} from "../../services/auth/recuperacao-senha";
 import { supabase } from "../../services/supabase";
 import { isErroDeSessaoInvalida, resolverRotaInicial } from "../../services/auth/rota-inicial";
 import { scale, verticalScale } from "../../utils/responsive";
@@ -37,10 +43,24 @@ export function SplashScreen({ navigation }: any) {
     let ativo = true;
     const inicio = Date.now();
 
+    const deveAbortarPorRecuperacao = async (): Promise<boolean> => {
+      if (isRecuperacaoAtiva()) return true;
+      try {
+        const urlInicial = await Linking.getInitialURL();
+        if (isUrlDeRecuperacaoSenha(urlInicial)) {
+          marcarRecuperacaoAtiva(true);
+          return true;
+        }
+      } catch {}
+      return false;
+    };
+
     const irPara = async (rota: RotaDestino) => {
       const restante = TEMPO_MINIMO_MS - (Date.now() - inicio);
       if (restante > 0) await new Promise((resolve) => setTimeout(resolve, restante));
-      if (!ativo) return;
+      if (!ativo || isRecuperacaoAtiva()) return;
+      if (await deveAbortarPorRecuperacao()) return;
+      if (!ativo || isRecuperacaoAtiva()) return;
       navigation.reset({ index: 0, routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }] });
     };
 
@@ -53,13 +73,17 @@ export function SplashScreen({ navigation }: any) {
 
     const verificarSessao = async () => {
       try {
+        if (await deveAbortarPorRecuperacao()) return;
+
         const { data: sessao } = await supabase.auth.getSession();
+        if (!ativo || isRecuperacaoAtiva()) return;
         if (!sessao.session) {
           await irParaEscolha();
           return;
         }
 
         const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (!ativo || isRecuperacaoAtiva()) return;
         if (userError || !user) {
           if (!userError || isErroDeSessaoInvalida(userError)) {
             await sairEIrParaEscolha();
@@ -70,6 +94,7 @@ export function SplashScreen({ navigation }: any) {
         }
 
         const rota = await resolverRotaInicial(user);
+        if (!ativo || isRecuperacaoAtiva()) return;
         if (rota.tipo === "sair") {
           await sairEIrParaEscolha();
           return;
