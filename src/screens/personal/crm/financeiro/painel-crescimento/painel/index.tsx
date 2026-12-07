@@ -5,15 +5,15 @@ import {
   Modal,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { InfoModalDados } from "../use-painel-crescimento";
 import { styles } from "./styles";
+import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
 
 interface ModaisPainelProps {
   modalInfoVisivel: boolean;
@@ -44,6 +44,7 @@ export function Painel({
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
+            <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{infoDados.titulo}</Text>
               <TouchableOpacity onPress={() => setModalInfoVisivel(false)} style={styles.modalCloseBtn}>
@@ -60,6 +61,7 @@ export function Painel({
               <Ionicons name="bulb" size={22} color="#FF6B00" />
               <Text style={styles.infoModalDicaText}>{infoDados.dica}</Text>
             </View>
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -68,6 +70,7 @@ export function Painel({
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
+            <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Definir Meta de MRR</Text>
               <TouchableOpacity onPress={() => setModalMetaVisivel(false)} style={styles.modalCloseBtn}>
@@ -103,6 +106,7 @@ export function Painel({
                 <Text style={styles.btnConfirmarText}>Salvar Meta Mensal</Text>
               )}
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>

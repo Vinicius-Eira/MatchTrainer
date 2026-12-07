@@ -8,11 +8,10 @@ import {
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../components/ui/text";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import DraggableFlatList, { RenderItemParams } from "react-native-draggable-flatlist";

@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, Platform, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useEntitlements } from "../../contexts/entitlements-context";
@@ -41,6 +42,7 @@ export function TrialExpiredModal({
       <View style={s.overlay}>
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={s.card}>
+          <ScrollView style={s.cardScroll} contentContainerStyle={s.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={s.badge}>
             <Ionicons
               name={freeGrantBlocked ? "information-circle-outline" : "time-outline"}
@@ -94,6 +96,7 @@ export function TrialExpiredModal({
             size="sm"
             onPress={onContinuarGratis}
           />
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -112,10 +115,18 @@ const s = StyleSheet.create({
     width: "100%",
     maxWidth: 380,
     backgroundColor: "#0B0B11",
+    maxHeight: "90%",
+    overflow: "hidden",
     borderRadius: moderateScale(24),
-    padding: scale(22),
     borderWidth: 1.3,
     borderColor: "rgba(255, 107, 0, 0.42)",
+  },
+  cardScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  cardContent: {
+    padding: scale(22),
   },
   badge: {
     alignSelf: "center",

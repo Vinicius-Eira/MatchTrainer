@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
   heroGradient: { position: "absolute", top: verticalScale(-100), left: 0, right: 0, height: verticalScale(350) },
   avatarWrapper: { position: "relative", marginBottom: verticalScale(20), justifyContent: "center", alignItems: "center" },
 
-  avatarGlow: { position: "absolute", width: scale(120), height: scale(120), borderRadius: moderateScale(60), backgroundColor: theme.colors.primary, opacity: 0.2, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1, shadowRadius: 25, elevation: 10 },
+  avatarGlow: { position: "absolute", width: scale(120), height: scale(120), borderRadius: moderateScale(60), backgroundColor: theme.colors.primary, opacity: 0.2, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1, shadowRadius: 25 },
 
   avatar: { width: scale(130), height: scale(130), borderRadius: moderateScale(65), borderWidth: 3, borderColor: theme.colors.primary, backgroundColor: theme.colors.surface, zIndex: 2 },
   onlineBadge: { position: "absolute", bottom: verticalScale(4), right: scale(8), width: scale(28), height: scale(28), borderRadius: moderateScale(14), backgroundColor: theme.colors.background, justifyContent: "center", alignItems: "center", zIndex: 3 },
@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
   tabText: { color: theme.colors.textSecondary, fontSize: moderateScale(14), fontWeight: 'bold' },
   tabTextActive: { color: theme.colors.primary },
 
-  btnCriarTreino: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primary, paddingVertical: verticalScale(14), borderRadius: moderateScale(16), gap: scale(8), marginBottom: verticalScale(12), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6, elevation: 4 },
+  btnCriarTreino: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.primary, paddingVertical: verticalScale(14), borderRadius: moderateScale(16), gap: scale(8), marginBottom: verticalScale(12), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6 },
   btnCriarTreinoText: { color: '#000', fontSize: moderateScale(14), fontWeight: '900', textTransform: 'uppercase' },
 
   treinosMainCard: { backgroundColor: theme.colors.surfaceLight, borderRadius: moderateScale(16), padding: scale(20), borderWidth: 1, borderColor: theme.colors.borderLight },
@@ -133,7 +133,7 @@ export const styles = StyleSheet.create({
   tgLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(10), textTransform: "uppercase", fontWeight: "900", letterSpacing: 0.5, marginBottom: verticalScale(4) },
   tgValue: { color: theme.colors.text, fontSize: moderateScale(14), fontWeight: "700" },
 
-  statsContainer: { flexDirection: "row", backgroundColor: theme.colors.surface, borderRadius: moderateScale(20), paddingVertical: verticalScale(20), borderWidth: 1, borderColor: theme.colors.border, marginBottom: verticalScale(16), shadowColor: "#000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 10, elevation: 6 },
+  statsContainer: { flexDirection: "row", backgroundColor: theme.colors.surface, borderRadius: moderateScale(20), paddingVertical: verticalScale(20), borderWidth: 1, borderColor: theme.colors.border, marginBottom: verticalScale(16), shadowColor: "#000", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 10 },
   statBox: { flex: 1, alignItems: "center", justifyContent: "center" },
   statIcon: { marginBottom: verticalScale(6), opacity: 0.8 },
   statValue: { color: theme.colors.text, fontSize: moderateScale(22), fontFamily: theme.fonts.title, marginBottom: verticalScale(2) },
@@ -184,7 +184,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.55,
     shadowRadius: 16,
-    elevation: 10,
   },
   actionColumn: { flexDirection: "column", gap: verticalScale(10) },
   actionRow: { flexDirection: "row", alignItems: "center", gap: scale(10) },

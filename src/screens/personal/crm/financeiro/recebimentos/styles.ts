@@ -176,7 +176,6 @@ const screenStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.16,
     shadowRadius: 18,
-    elevation: 8,
   },
   heroGradient: { ...StyleSheet.absoluteFill },
   heroHeader: {
@@ -301,7 +300,6 @@ const screenStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
-    elevation: 5,
   },
   cardMain: { flexDirection: "row", alignItems: "center" },
   avatarWrapper: { position: "relative" },
@@ -436,7 +434,6 @@ const screenStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.28,
     shadowRadius: 8,
-    elevation: 3,
   },
   btnActionWarningOutline: {
     backgroundColor: "rgba(255, 215, 0, 0.08)",
@@ -514,7 +511,6 @@ const screenStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.22,
     shadowRadius: 10,
-    elevation: 4,
   },
   pdfExportIconBox: {
     width: scale(42),
@@ -634,7 +630,6 @@ const screenStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
-    elevation: 10,
     zIndex: 100,
     gap: scale(8),
   },

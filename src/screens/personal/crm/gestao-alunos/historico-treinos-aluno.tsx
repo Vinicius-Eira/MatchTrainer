@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
@@ -9,8 +8,9 @@ import {
   Platform,
   StatusBar,
   Alert,
-  RefreshControl
+  RefreshControl,
 } from "react-native";
+import { Text } from "../../../../components/ui/text";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { supabase } from "../../../../services/supabase";

@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, TouchableOpacityProps } from "react-native";
+import { StyleSheet, TouchableOpacity, TouchableOpacityProps } from "react-native";
+import { Text } from "./ui/text";
 import { theme } from "../theme/theme";
 import { moderateScale, scale, verticalScale } from "../utils/responsive";
 

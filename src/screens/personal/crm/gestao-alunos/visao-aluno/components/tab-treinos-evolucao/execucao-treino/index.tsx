@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { localStyles } from "../styles";
 import { getAnaliseIntensidade } from "../use-tab-treinos-evolucao";

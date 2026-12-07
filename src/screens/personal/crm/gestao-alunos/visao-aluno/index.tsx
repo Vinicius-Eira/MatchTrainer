@@ -9,10 +9,10 @@ import {
   RefreshControl,
   ScrollView,
   StatusBar,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../../components/ui/text";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";

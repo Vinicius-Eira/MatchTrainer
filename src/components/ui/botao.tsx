@@ -1,17 +1,17 @@
 import React from "react";
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
-  Text,
   TextStyle,
   View,
   ViewStyle,
 } from "react-native";
+import { Text } from "./text";
+import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { MAX_FONT_SCALE, moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 export type BotaoVariante = "primary" | "secondary" | "ghost" | "danger";
 export type BotaoTamanho = "sm" | "md" | "lg";
@@ -101,6 +101,7 @@ export function Botao({
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.85}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
           >
             {title}
           </Text>
@@ -120,12 +121,16 @@ const styles = StyleSheet.create({
   },
   fullWidth: {
     width: "100%",
+    maxWidth: "100%",
   },
   contentRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: scale(8),
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: "100%",
   },
   iconSlot: {
     alignItems: "center",
@@ -135,11 +140,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     borderWidth: 1.5,
     borderColor: theme.colors.primary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: Platform.OS === "ios" ? 0.32 : 0.2,
-    shadowRadius: 10,
-    elevation: 3,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.32, radius: 10 }),
   },
   primaryPressed: {
     backgroundColor: theme.colors.primaryPressed,
@@ -175,6 +176,7 @@ const styles = StyleSheet.create({
     opacity: 0.48,
   },
   label: {
+    flexShrink: 1,
     fontFamily: "DMSans_700Bold",
     fontWeight: "800",
     letterSpacing: 0.5,

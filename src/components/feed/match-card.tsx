@@ -5,11 +5,11 @@ import {
   Image,
   PanResponder,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useAnimatedValue,
   View,
 } from "react-native";
+import { Text } from "../ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { PersonalMatchItem } from "../../services/match/match-service";

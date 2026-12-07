@@ -1,8 +1,9 @@
 import React from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
 
 const FALLBACK_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -101,11 +102,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-around",
     paddingHorizontal: 12,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: Platform.OS === "ios" ? 0.45 : 0.35,
-    shadowRadius: 20,
-    elevation: 12,
+    ...iosShadow({ color: "#000000", opacity: 0.45, radius: 20, offsetY: 10 }),
   },
   tabItem: {
     flex: 1,
@@ -128,11 +125,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 107, 0, 0.16)",
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.42)",
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: Platform.OS === "ios" ? 0.55 : 0.3,
-    shadowRadius: 10,
-    elevation: 4,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.55, radius: 10 }),
   },
   activeDot: {
     width: 5,
@@ -143,9 +136,6 @@ const styles = StyleSheet.create({
   },
   activeDotVisible: {
     backgroundColor: theme.colors.primary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.8, radius: 4 }),
   },
 });

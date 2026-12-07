@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { styles } from "./styles";
@@ -79,6 +80,7 @@ export function FeedbackModal({
       <View style={styles.overlay}>
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={[styles.card, { borderColor: cfg.borderSoft, shadowColor: cfg.color }]}>
+          <ScrollView style={styles.cardScroll} contentContainerStyle={styles.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={[styles.iconRing, { backgroundColor: cfg.bgSoft, borderColor: cfg.borderSoft }]}>
             <Ionicons name={cfg.icon} size={32} color={cfg.color} />
           </View>
@@ -129,6 +131,7 @@ export function FeedbackModal({
               )}
             </TouchableOpacity>
           )}
+          </ScrollView>
         </View>
       </View>
     </Modal>

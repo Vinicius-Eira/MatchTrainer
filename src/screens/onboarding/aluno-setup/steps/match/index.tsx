@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import {
   OPCOES_ACOMPANHAMENTO_ALUNO,

@@ -13,13 +13,19 @@ export const styles = StyleSheet.create({
     maxWidth: 348,
     backgroundColor: "#0C0C12",
     borderRadius: 24,
-    padding: 24,
-    alignItems: "center",
+    maxHeight: "90%",
     borderWidth: 1.4,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 22,
-    elevation: 14,
+  },
+  cardScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  cardContent: {
+    padding: 24,
+    alignItems: "center",
   },
   iconRing: {
     width: 66,
@@ -60,6 +66,7 @@ export const styles = StyleSheet.create({
   btnStacked: { flex: 0, width: "100%" },
   btnSecondary: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     paddingVertical: 8,
     borderRadius: 13,
@@ -77,6 +84,7 @@ export const styles = StyleSheet.create({
   },
   btnPrimary: {
     flex: 1,
+    minWidth: 0,
     minHeight: 48,
     paddingVertical: 8,
     borderRadius: 13,

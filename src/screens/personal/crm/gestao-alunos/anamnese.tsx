@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput,
-  Alert, KeyboardAvoidingView, Platform, Modal
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Modal,
 } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { supabase } from "../../../../services/supabase";

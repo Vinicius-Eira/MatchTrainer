@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -286,7 +287,7 @@ const s = StyleSheet.create({
   badgeText: { color: "#FF6B00", fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 0.7 },
   title: { color: "#FFFFFF", fontSize: moderateScale(20), fontWeight: "900", textAlign: "center", marginBottom: verticalScale(12) },
   optionsRow: { flexDirection: "row", gap: scale(10), width: "100%", marginBottom: verticalScale(12) },
-  optionCard: { flex: 1, backgroundColor: "#111119", borderRadius: moderateScale(14), borderWidth: 1.2, borderColor: "#242434", paddingVertical: verticalScale(10), paddingHorizontal: scale(8), alignItems: "center" },
+  optionCard: { flex: 1, minWidth: 0, backgroundColor: "#111119", borderRadius: moderateScale(14), borderWidth: 1.2, borderColor: "#242434", paddingVertical: verticalScale(10), paddingHorizontal: scale(8), alignItems: "center" },
   optionCardActive: { borderColor: "#FF6B00", backgroundColor: "rgba(255,107,0,0.08)" },
   discountPill: { backgroundColor: "rgba(0,230,118,0.16)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginBottom: 4 },
   discountPillText: { color: "#00E676", fontSize: moderateScale(9), fontWeight: "900" },

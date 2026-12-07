@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, SafeAreaView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { Text } from '../../../components/ui/text';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { scale, verticalScale } from '../../../utils/responsive';
@@ -198,7 +199,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 }, 
     shadowOpacity: 0.6, 
     shadowRadius: 15, 
-    elevation: 10 
   },
   fabNeonText: { color: '#FF6B00', fontSize: scale(14), fontWeight: '900', marginLeft: scale(8), letterSpacing: 1 }
 });

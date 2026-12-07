@@ -6,10 +6,10 @@ import {
   RefreshControl,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../components/ui/text";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal, FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
@@ -436,7 +436,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.55,
     shadowRadius: 14,
-    elevation: 10,
   },
   btnNeonGhostText: {
     color: MATCH_COLORS.primary,

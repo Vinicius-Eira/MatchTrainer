@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../../../../../../components/ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -15,6 +16,7 @@ import {
   getAnaliseIntensidade,
   useTabTreinosEvolucao,
 } from "./use-tab-treinos-evolucao";
+import { ModalScroll } from "../../../../../../../components/ui/modal-scroll";
 
 const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF" }: any) => (
   <View style={localStyles.bentoCard}>
@@ -474,6 +476,7 @@ export function TabTreinosEvolucao({
           <View
             style={{
               backgroundColor: "#0B0B11",
+              maxHeight: "90%",
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               padding: 20,
@@ -482,6 +485,7 @@ export function TabTreinosEvolucao({
               borderColor: "rgba(255, 107, 0, 0.45)",
             }}
           >
+            <ModalScroll>
             <View
               style={{
                 width: 42,
@@ -628,6 +632,7 @@ export function TabTreinosEvolucao({
                 Cancelar
               </Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

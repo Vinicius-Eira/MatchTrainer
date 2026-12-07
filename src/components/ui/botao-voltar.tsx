@@ -1,8 +1,10 @@
 import React from "react";
-import { Platform, Pressable, StyleProp, StyleSheet, Text, ViewStyle } from "react-native";
+import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
+import { Text } from "./text";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../../theme/theme";
-import { moderateScale, scale } from "../../utils/responsive";
+import { iosShadow } from "../../theme/shadows";
+import { MAX_FONT_SCALE, moderateScale, scale } from "../../utils/responsive";
 
 export interface BotaoVoltarProps {
   onPress: () => void;
@@ -45,7 +47,7 @@ export function BotaoVoltar({
         style={styles.iconGlow}
       />
       {comTexto ? (
-        <Text style={styles.label} numberOfLines={1}>
+        <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
           {label}
         </Text>
       ) : null}
@@ -65,11 +67,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     flexShrink: 0,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: Platform.OS === "ios" ? 0.28 : 0.18,
-    shadowRadius: 8,
-    elevation: 3,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.28, radius: 8 }),
   },
   buttonWithLabel: {
     width: undefined,

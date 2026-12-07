@@ -6,11 +6,10 @@ import {
   Platform,
   ScrollView,
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";

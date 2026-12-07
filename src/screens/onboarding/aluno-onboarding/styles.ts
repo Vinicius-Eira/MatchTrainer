@@ -92,7 +92,7 @@ export const styles = StyleSheet.create({
   tipDesc: { color: "#CCC", fontSize: 12, lineHeight: 18 },
 
   footer: { paddingHorizontal: scale(20), paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20), paddingTop: verticalScale(15), borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", backgroundColor: "#050505" },
-  btnPrimary: { borderRadius: moderateScale(20), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 15, elevation: 8 },
+  btnPrimary: { borderRadius: moderateScale(20), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 15 },
   btnGradient: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(20), justifyContent: "center", alignItems: "center" },
   btnPrimaryText: { color: "#000", fontSize: moderateScale(14), fontFamily: theme.fonts.title, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
 });

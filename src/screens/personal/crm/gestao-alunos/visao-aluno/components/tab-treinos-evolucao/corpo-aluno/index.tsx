@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { CorpoAnatomicoSvg } from "../../../../../../../../components/physical-assessment/anatomical-body-svg";
 import { EvolucaoCorporalChart } from "../../../../../../../../components/physical-assessment/body-progress-chart";

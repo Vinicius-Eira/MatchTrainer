@@ -418,6 +418,7 @@ export const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   crefSheetBox: {
+    maxHeight: "90%",
     backgroundColor: "#0B0B11",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),

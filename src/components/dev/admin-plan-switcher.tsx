@@ -1,5 +1,6 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { SimulatedPlan, useEntitlements } from "../../contexts/entitlements-context";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";

@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(12), 
     backgroundColor: MATCH_COLORS.primary, 
     justifyContent: "center", alignItems: "center",
-    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 5
+    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8
   },
   headerTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(15), fontWeight: '900', letterSpacing: 1 },
   headerSubtitle: { color: MATCH_COLORS.primary, fontSize: moderateScale(10), fontWeight: '800', marginTop: verticalScale(2), textTransform: 'uppercase' },
@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(24), backgroundColor: '#0A0A0C', 
     borderWidth: 1, borderColor: '#1A1A20' 
   },
-  filterChipActive: { backgroundColor: MATCH_COLORS.primaryGlow, borderColor: MATCH_COLORS.primary, shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 4 },
+  filterChipActive: { backgroundColor: MATCH_COLORS.primaryGlow, borderColor: MATCH_COLORS.primary, shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8 },
   filterChipText: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: '700' },
   filterChipTextActive: { color: MATCH_COLORS.primary, fontWeight: '900' },
   
@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
   addButton: { 
     width: scale(46), height: scale(46), borderRadius: moderateScale(23), 
     backgroundColor: MATCH_COLORS.primary, justifyContent: 'center', alignItems: 'center',
-    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 5
+    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8
   },
   
   studioButton: { 

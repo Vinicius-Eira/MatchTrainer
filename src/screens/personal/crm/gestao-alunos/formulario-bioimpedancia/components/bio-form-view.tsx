@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { Botao } from "../../../../../../components/ui/botao";
 import { NivelConfiancaCampo } from "../../../../../../domain/avaliacao-fisica/types";

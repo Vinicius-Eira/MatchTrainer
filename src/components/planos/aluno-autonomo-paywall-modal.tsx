@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -229,6 +230,7 @@ const s = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
   badge: {
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -243,7 +245,7 @@ const s = StyleSheet.create({
   title: { color: "#FFFFFF", fontSize: moderateScale(20), fontWeight: "900", textAlign: "center", marginBottom: verticalScale(6), marginTop: verticalScale(6) },
   subtitle: { color: "#A1A1AA", fontSize: moderateScale(12.5), lineHeight: moderateScale(18), textAlign: "center", marginBottom: verticalScale(16) },
   optionsRow: { flexDirection: "row", gap: scale(10), width: "100%", marginBottom: verticalScale(16) },
-  optionCard: { flex: 1, backgroundColor: "#111119", borderRadius: moderateScale(14), borderWidth: 1.2, borderColor: "#242434", padding: scale(12), alignItems: "center", justifyContent: "center" },
+  optionCard: { flex: 1, minWidth: 0, backgroundColor: "#111119", borderRadius: moderateScale(14), borderWidth: 1.2, borderColor: "#242434", padding: scale(12), alignItems: "center", justifyContent: "center" },
   optionCardActive: { borderColor: "#FF6B00", backgroundColor: "rgba(255,107,0,0.08)" },
   bestPill: { backgroundColor: "rgba(0,230,118,0.16)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginBottom: 4 },
   bestPillText: { color: "#00E676", fontSize: moderateScale(9), fontWeight: "900" },

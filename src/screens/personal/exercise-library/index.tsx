@@ -1,8 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, 
-  ActivityIndicator, SafeAreaView, RefreshControl
+  View,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  ActivityIndicator,
+  SafeAreaView,
+  RefreshControl,
 } from 'react-native';
+import { Text, TextInput } from '../../../components/ui/text';
 import { StatusBar } from "expo-status-bar";
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';

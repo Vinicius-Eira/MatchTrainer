@@ -109,7 +109,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
-    elevation: 4,
   },
   publishBtnDisabled: {
     opacity: 0.38,
@@ -495,7 +494,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
-    elevation: 4,
   },
   addExerciseText: {
     color: WC_COLORS.primary,
@@ -646,7 +644,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
-    elevation: 14,
   },
   celebrationIconRing: {
     width: 72,

@@ -7,12 +7,11 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   UIManager,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";

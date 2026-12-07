@@ -1,12 +1,12 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  ScrollView, 
-  TouchableOpacity, 
-  SafeAreaView, 
-  ActivityIndicator
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+  ActivityIndicator,
 } from 'react-native';
+import { Text } from '../../../../../components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../../../../theme/theme'; 
 import { styles } from './styles';

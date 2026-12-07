@@ -93,7 +93,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18,
     shadowRadius: 12,
-    elevation: 5,
   },
   statItem: { flex: 1, alignItems: "center" },
   iconWrapperNeutral: {
@@ -151,7 +150,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.14,
     shadowRadius: 10,
-    elevation: 4,
   },
   quickAccessHeader: {
     flexDirection: "row",
@@ -182,7 +180,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.14,
     shadowRadius: 10,
-    elevation: 4,
   },
   fullWidthCardIconBg: {
     width: scale(44),
@@ -308,7 +305,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.12,
     shadowRadius: 9,
-    elevation: 3,
     overflow: "hidden",
   },
   cardHeaderArea: { flexDirection: "row", alignItems: "center", padding: scale(14) },

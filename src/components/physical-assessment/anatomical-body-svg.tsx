@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import {
@@ -10,6 +11,10 @@ import {
 } from "../../domain/avaliacao-fisica/calculations";
 import { AnaliseSegmentar } from "../../domain/avaliacao-fisica/types";
 import { theme } from "../../theme/theme";
+import { isSmallDevice } from "../../utils/responsive";
+
+const BODY_WIDTH = isSmallDevice ? 120 : 144;
+const BODY_HEIGHT = Math.round((BODY_WIDTH * 232) / 144);
 
 type ZonaSegmentar = "tronco" | "braco_dir" | "braco_esq" | "perna_dir" | "perna_esq";
 
@@ -204,7 +209,7 @@ export function CorpoAnatomicoSvg({
           </View>
 
           <View style={s.centerBodyWrap}>
-            <Svg width={144} height={232} viewBox="0 0 200 320">
+            <Svg width={BODY_WIDTH} height={BODY_HEIGHT} viewBox="0 0 200 320">
               <Defs>
                 <LinearGradient id="gradCorpoBase" x1="0" y1="0" x2="0" y2="1">
                   <Stop offset="0" stopColor="#262634" stopOpacity="1" />
@@ -367,11 +372,12 @@ const s = StyleSheet.create({
   },
   sideColumn: {
     flex: 1,
+    minWidth: 0,
     height: 196,
     justifyContent: "space-between",
   },
   centerBodyWrap: {
-    width: 144,
+    width: BODY_WIDTH,
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 4,

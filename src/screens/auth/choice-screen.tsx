@@ -4,10 +4,10 @@ import {
   Animated,
   Platform,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/text";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { LinearGradient } from "expo-linear-gradient";
@@ -251,7 +251,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
-    elevation: 10,
   },
   cardSecondary: {
     backgroundColor: "#0A0A0A",

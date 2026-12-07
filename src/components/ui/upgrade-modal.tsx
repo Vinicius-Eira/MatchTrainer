@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, Platform, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "./text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
@@ -69,6 +70,7 @@ export function UpgradeModal({
       <View style={s.overlay}>
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={[s.card, { borderColor: cfg.border, shadowColor: cfg.color }]}>
+          <ScrollView style={s.cardScroll} contentContainerStyle={s.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <CadeadoNeon tier={tier} size={22} style={s.lockRing} />
 
           <View style={[s.badge, { backgroundColor: cfg.bg, borderColor: cfg.border }]}>
@@ -87,6 +89,7 @@ export function UpgradeModal({
             <Botao title={cancelLabel} variant="secondary" onPress={onClose} fullWidth={false} style={s.actionBtn} />
             <Botao title={confirmLabel} variant="primary" onPress={handleVerPlanos} fullWidth={false} style={s.actionBtn} />
           </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -107,12 +110,18 @@ const s = StyleSheet.create({
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(24),
     borderWidth: 1.4,
-    padding: scale(24),
-    alignItems: "center",
+    maxHeight: "90%",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.28,
     shadowRadius: 18,
-    elevation: 10,
+  },
+  cardScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  cardContent: {
+    padding: scale(24),
+    alignItems: "center",
   },
   lockRing: {
     width: scale(52),
@@ -173,5 +182,6 @@ const s = StyleSheet.create({
   },
   actionBtn: {
     flex: 1,
+    minWidth: 0,
   },
 });

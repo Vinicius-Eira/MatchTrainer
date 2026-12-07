@@ -1,5 +1,6 @@
 import React from "react";
-import { Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Modal, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Botao } from "../../../../../../../components/ui/botao";
@@ -7,6 +8,7 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../../../../../c
 import { ProBadge } from "../../../../../../../components/ui/pro-badge";
 import { theme } from "../../../../../../../theme/theme";
 import { mStyles } from "./styles";
+import { ModalScroll } from "../../../../../../../components/ui/modal-scroll";
 
 export type BioFeedbackTipo = "error" | "warning" | "success" | "info";
 
@@ -74,6 +76,7 @@ export function BioModals({
         <View style={mStyles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onFecharEscolha} />
           <View style={mStyles.sheetBox}>
+            <ModalScroll>
             <View style={mStyles.sheetHandle} />
             <Text style={mStyles.sheetKicker}>NOVA BIOIMPEDÂNCIA</Text>
             <Text style={mStyles.sheetTitle}>Como deseja registrar?</Text>
@@ -104,6 +107,7 @@ export function BioModals({
             </TouchableOpacity>
 
             <Botao title="Cancelar" variant="ghost" size="sm" onPress={onFecharEscolha} style={{ marginTop: 6 }} />
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -112,6 +116,7 @@ export function BioModals({
         <View style={mStyles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onFecharOrigem} />
           <View style={mStyles.sheetBox}>
+            <ModalScroll>
             <View style={mStyles.sheetHandle} />
             <Text style={mStyles.sheetKicker}>LEITURA INTELIGENTE POR IA</Text>
             <Text style={mStyles.sheetTitle}>Enviar Laudo</Text>
@@ -153,6 +158,7 @@ export function BioModals({
             </TouchableOpacity>
 
             <Botao title="Cancelar" variant="ghost" size="sm" onPress={onFecharOrigem} style={{ marginTop: 6 }} />
+            </ModalScroll>
           </View>
         </View>
       </Modal>

@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, LayoutAnimation, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, LayoutAnimation, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../ui/text';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';

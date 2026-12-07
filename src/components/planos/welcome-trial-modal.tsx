@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, Platform, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useEntitlements } from "../../contexts/entitlements-context";
@@ -47,6 +48,7 @@ export function WelcomeTrialModal({
       <View style={s.overlay}>
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <View style={s.card}>
+          <ScrollView style={s.cardScroll} contentContainerStyle={s.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={[s.iconRing, bloqueado && s.iconRingInfo]}>
             <Ionicons
               name={bloqueado ? "shield-checkmark-outline" : "sparkles"}
@@ -112,6 +114,7 @@ export function WelcomeTrialModal({
             style={s.secondaryLink}
             textStyle={s.secondaryLinkText}
           />
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -133,6 +136,14 @@ const s = StyleSheet.create({
     borderRadius: moderateScale(26),
     borderWidth: 1.4,
     borderColor: "rgba(255, 107, 0, 0.45)",
+    maxHeight: "90%",
+    overflow: "hidden",
+  },
+  cardScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  cardContent: {
     padding: scale(24),
     alignItems: "center",
   },

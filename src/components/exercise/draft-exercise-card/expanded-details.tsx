@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../ui/text";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { isYouTubeUrl, validarYouTubeUrl } from "../../../utils/youtube";
 import { styles } from "./styles";

@@ -1,15 +1,14 @@
 import React, { useState } from "react";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import {
-    ActivityIndicator,
-    Image,
-    Modal,
-    Platform,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { ProBadge } from "../../../../components/ui/pro-badge";
 import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../contexts/entitlements-context";
@@ -19,6 +18,7 @@ import { moderateScale } from "../../../../utils/responsive";
 import { OPCOES_GENERO } from "../constants";
 import { styles } from "../styles";
 import { ChipsSelector } from "./form-controls";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
 
 export function Identity({ state, actions }: { state: any; actions: any }) {
   const { hasFeature } = useEntitlements();
@@ -326,6 +326,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             onPress={() => actions.setModalUploadCrefVisivel(false)}
           />
           <View style={styles.crefSheetBox}>
+            <ModalScroll>
             <View style={styles.crefSheetHandle} />
             <Text style={styles.crefSheetTitle}>Validar Cédula CREF</Text>
             <Text style={styles.crefSheetSub}>
@@ -373,6 +374,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             >
               <Text style={styles.crefSheetCancelText}>Cancelar</Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

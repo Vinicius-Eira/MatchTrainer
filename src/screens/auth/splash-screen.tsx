@@ -87,7 +87,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logoImage: {
-    width: scale(400),
+    width: "100%",
+    maxWidth: scale(400),
     height: verticalScale(250),
   },
 });

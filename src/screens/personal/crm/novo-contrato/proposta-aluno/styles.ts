@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   subtitle: { fontFamily: theme.fonts.body, fontSize: moderateScale(14), color: "#AAA", textAlign: "center", lineHeight: moderateScale(22), paddingHorizontal: scale(10) },
   subtitleBold: { color: "#FFF", fontWeight: "bold" },
 
-  ticketCard: { borderRadius: moderateScale(24), borderWidth: 1, borderColor: "#222", marginBottom: verticalScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 20, elevation: 10, position: 'relative', overflow: 'hidden' },
+  ticketCard: { borderRadius: moderateScale(24), borderWidth: 1, borderColor: "#222", marginBottom: verticalScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 20, position: 'relative', overflow: 'hidden' },
   
   ticketHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: scale(20), borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.05)" },
   trainerInfoRow: { flexDirection: 'row', alignItems: 'center' },
@@ -69,7 +69,7 @@ export const styles = StyleSheet.create({
   regraTextBold: { color: '#FFF', fontWeight: 'bold' },
 
   footerBar: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: scale(24), paddingTop: verticalScale(15), paddingBottom: Platform.OS === 'ios' ? verticalScale(35) : verticalScale(20), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
-  btnPrimary: { borderRadius: moderateScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8, marginBottom: verticalScale(12) },
+  btnPrimary: { borderRadius: moderateScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, marginBottom: verticalScale(12) },
   btnGradient: { flexDirection: "row", height: verticalScale(64), borderRadius: moderateScale(20), justifyContent: "center", alignItems: "center" },
   btnPrimaryText: { color: "#000", fontSize: moderateScale(15), fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase" },
   
@@ -77,12 +77,12 @@ export const styles = StyleSheet.create({
   btnSecondaryText: { color: "#888", fontSize: moderateScale(14), fontWeight: "bold", textDecorationLine: 'underline' },
 
   modalOverlay: { flex: 1, justifyContent: "center", alignItems: "center", padding: scale(24) },
-  modalSuccessCard: { width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30, elevation: 20 },
+  modalSuccessCard: { width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30 },
   modalGlow: { position: "absolute", top: -50, width: scale(150), height: scale(150), borderRadius: moderateScale(75), backgroundColor: "#00E676", opacity: 0.15 },
-  modalIconBox: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), justifyContent: "center", alignItems: "center", marginBottom: verticalScale(24), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 15, elevation: 10 },
+  modalIconBox: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), justifyContent: "center", alignItems: "center", marginBottom: verticalScale(24), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 15 },
   modalSuccessTitle: { color: "#FFF", fontSize: moderateScale(26), fontFamily: theme.fonts.title, textAlign: "center", marginBottom: verticalScale(12), letterSpacing: -0.5 },
   modalSuccessText: { color: "#AAA", fontSize: moderateScale(15), textAlign: "center", lineHeight: moderateScale(24), marginBottom: verticalScale(32) },
-  modalBtnAction: { width: "100%", borderRadius: moderateScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 8 },
+  modalBtnAction: { width: "100%", borderRadius: moderateScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12 },
   modalBtnGradient: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(20), justifyContent: "center", alignItems: "center" },
   modalBtnText: { color: "#000", fontSize: moderateScale(15), fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 }
 });

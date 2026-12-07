@@ -1,7 +1,9 @@
 import React from "react";
-import { Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { Platform, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { Text } from "./text";
 import { Ionicons } from "@expo/vector-icons";
-import { moderateScale } from "../../utils/responsive";
+import { iosShadow } from "../../theme/shadows";
+import { MAX_FONT_SCALE, moderateScale } from "../../utils/responsive";
 
 export type Tier = "pro" | "elite";
 
@@ -54,7 +56,7 @@ export function CadeadoNeon({ tier = "pro", size = 14, style }: CadeadoNeonProps
           borderRadius: boxSize / 2,
           backgroundColor: cfg.bg,
           borderColor: cfg.border,
-          shadowColor: cfg.glow,
+          ...(Platform.OS === "ios" ? { shadowColor: cfg.glow } : null),
         },
         style,
       ]}
@@ -84,7 +86,7 @@ export function ProBadge({ tier = "pro", label, compact = false, style }: ProBad
         {
           backgroundColor: cfg.bg,
           borderColor: cfg.border,
-          shadowColor: cfg.glow,
+          ...(Platform.OS === "ios" ? { shadowColor: cfg.glow } : null),
         },
         style,
       ]}
@@ -108,6 +110,8 @@ export function ProBadge({ tier = "pro", label, compact = false, style }: ProBad
             textShadowColor: cfg.glow,
           },
         ]}
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
       >
         {label || cfg.text}
       </Text>
@@ -124,10 +128,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3.5,
     gap: 4,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: Platform.OS === "ios" ? 0.5 : 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    flexShrink: 0,
+    ...iosShadow({ opacity: 0.5, radius: 8 }),
   },
   badgeCompact: {
     paddingHorizontal: 6,
@@ -150,9 +152,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1.2,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: Platform.OS === "ios" ? 0.55 : 0.35,
-    shadowRadius: 9,
-    elevation: 4,
+    ...iosShadow({ opacity: 0.55, radius: 9 }),
   },
 });

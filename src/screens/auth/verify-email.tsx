@@ -4,10 +4,10 @@ import React from "react";
 import {
   Platform,
   StyleSheet,
-  Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
+import { Text } from "../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";

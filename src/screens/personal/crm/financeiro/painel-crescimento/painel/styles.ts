@@ -4,6 +4,7 @@ import { moderateScale, scale, verticalScale } from "../../../../../../utils/res
 export const styles = StyleSheet.create({
   modalContainer: { flex: 1, justifyContent: "flex-end" },
   modalCard: {
+    maxHeight: "90%",
     backgroundColor: "#111115",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
