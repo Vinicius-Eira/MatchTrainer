@@ -123,7 +123,7 @@ export function MeuCorpoAluno({
     <View style={cs.container}>
       <TouchableOpacity style={cs.btnEnviarBio} onPress={onImportarBio} activeOpacity={0.82}>
         <View style={cs.btnEnviarBioIcon}>
-          <Ionicons name="sparkles-outline" size={18} color={theme.colors.primary} />
+          <Ionicons name="flash-outline" size={18} color={theme.colors.primary} />
         </View>
         <View style={cs.btnEnviarBioTextWrap}>
           <Text style={cs.btnEnviarBioTitle} numberOfLines={2}>
@@ -189,7 +189,7 @@ export function MeuCorpoAluno({
 
       {comparacaoAtual?.recomposicaoDetectada ? (
         <View style={cs.recompBanner}>
-          <Ionicons name="sparkles" size={16} color="#00E676" />
+          <Ionicons name="trending-up" size={16} color="#00E676" />
           <Text style={cs.recompText}>
             Excelente evolução! Você reduziu gordura e ganhou massa muscular — isso é Recomposição Corporal.
           </Text>

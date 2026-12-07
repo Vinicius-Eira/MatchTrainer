@@ -42,7 +42,7 @@ interface ConteudoEditorProps {
   onSalvo: () => void;
 }
 
-const ICONES_DESTAQUE = ["flame", "barbell", "trophy", "ribbon", "heart", "location", "wallet", "sparkles"];
+const ICONES_DESTAQUE = ["flame", "barbell", "trophy", "ribbon", "heart", "location", "wallet", "diamond"];
 
 function ConteudoEditorVitrine({
   personal,

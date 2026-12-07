@@ -81,7 +81,7 @@ export function UpgradeModal({
           <Text style={s.description}>{description}</Text>
 
           <View style={s.pricePill}>
-            <Ionicons name="sparkles" size={13} color={cfg.color} />
+            <Ionicons name={tier === "elite" ? "diamond" : "flash"} size={13} color={cfg.color} />
             <Text style={s.priceHint}>{cfg.priceHint}</Text>
           </View>
 

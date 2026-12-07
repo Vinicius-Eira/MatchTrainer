@@ -131,7 +131,7 @@ export function FeedPersonal({ navigation }: any) {
             <View style={styles.topProgressWrap}>
               <View style={styles.topProgressHeader}>
                 <View style={styles.topProgressLeft}>
-                  <Ionicons name="sparkles" size={13} color={theme.colors.primary} />
+                  <Ionicons name="flash" size={13} color={theme.colors.primary} />
                   <Text style={styles.topProgressTitle}>
                     {totalMatches === 1
                       ? "Especialista Recomendado"

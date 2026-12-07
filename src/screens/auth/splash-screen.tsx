@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Animated, Easing, StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { BrandLogo } from "../../components/ui/brand-logo";
 import { Text } from "../../components/ui/text";
@@ -10,13 +10,54 @@ import { usePlanAccent } from "../../theme/plan-accent";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 
-const TEMPO_MINIMO_MS = 700;
+const TEMPO_MINIMO_MS = 2500;
 
 type RotaDestino = { name: string; params?: Record<string, any> };
 
 export function SplashScreen({ navigation }: any) {
   const { role } = useEntitlements();
   const accent = usePlanAccent(role === "personal" ? undefined : "free");
+  const [logoOpacity] = useState(() => new Animated.Value(0));
+  const [logoScale] = useState(() => new Animated.Value(0.92));
+  const [textOpacity] = useState(() => new Animated.Value(0));
+  const [textTranslateY] = useState(() => new Animated.Value(14));
+
+  useEffect(() => {
+    const animacao = Animated.parallel([
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 550,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(logoScale, {
+        toValue: 1,
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
+        Animated.delay(200),
+        Animated.parallel([
+          Animated.timing(textOpacity, {
+            toValue: 1,
+            duration: 550,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(textTranslateY, {
+            toValue: 0,
+            duration: 550,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    ]);
+
+    animacao.start();
+    return () => animacao.stop();
+  }, [logoOpacity, logoScale, textOpacity, textTranslateY]);
 
   useEffect(() => {
     let ativo = true;
@@ -72,17 +113,26 @@ export function SplashScreen({ navigation }: any) {
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <BrandLogo size={scale(148)} />
-      <Text style={styles.wordmark}>
-        <Text style={[styles.wordmarkAccent, { color: accent.primary }]}>MATCH</Text>
-        TRAINER
-      </Text>
-      <Text style={styles.tagline}>ENCONTRE · CONECTE · EVOLUA</Text>
+      <Animated.View style={{ opacity: logoOpacity, transform: [{ scale: logoScale }] }}>
+        <BrandLogo size={scale(148)} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.brandTextWrap,
+          { opacity: textOpacity, transform: [{ translateY: textTranslateY }] },
+        ]}
+      >
+        <Text style={styles.wordmark}>
+          <Text style={[styles.wordmarkAccent, { color: accent.primary }]}>Match</Text>
+          Trainer
+        </Text>
+        <Text style={styles.tagline}>Encontre, conecte e evolua</Text>
+      </Animated.View>
     </View>
   );
 }
@@ -95,24 +145,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: scale(24),
   },
+  brandTextWrap: {
+    alignItems: "center",
+    marginTop: verticalScale(20),
+  },
   wordmark: {
-    marginTop: verticalScale(18),
-    fontFamily: theme.fonts.title,
+    fontFamily: "DMSans_700Bold",
     fontSize: moderateScale(34),
     color: "#FFFFFF",
-    letterSpacing: 3,
+    letterSpacing: -0.5,
   },
   wordmarkAccent: {
-    fontFamily: theme.fonts.title,
+    fontFamily: "DMSans_700Bold",
     fontSize: moderateScale(34),
-    letterSpacing: 3,
+    letterSpacing: -0.5,
   },
   tagline: {
-    marginTop: verticalScale(6),
+    marginTop: verticalScale(8),
     fontFamily: theme.fonts.body,
-    fontSize: moderateScale(11),
-    fontWeight: "700",
+    fontSize: moderateScale(13.5),
+    fontWeight: "600",
     color: "#A1A1AA",
-    letterSpacing: 2.5,
+    letterSpacing: 0.6,
+    textAlign: "center",
   },
 });

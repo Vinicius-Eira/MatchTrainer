@@ -321,7 +321,7 @@ export function StrengthOverview({
           {v.nextSessionCoach ? (
             <View style={styles.coachBox}>
               <View style={styles.coachTop}>
-                <Ionicons name="sparkles" size={16} color="#00E676" />
+                <Ionicons name="trending-up" size={16} color="#00E676" />
                 <Text style={styles.coachKicker}>META DO PRÓXIMO TREINO</Text>
               </View>
               <Text style={styles.coachTitle}>Quanto colocar em {v.activeExercise.nome}?</Text>

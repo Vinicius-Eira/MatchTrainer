@@ -531,7 +531,7 @@ export function TabTreinosEvolucao({
                   marginRight: 12,
                 }}
               >
-                <Ionicons name="sparkles-outline" size={20} color="#FF6B00" />
+                <Ionicons name="flash-outline" size={20} color="#FF6B00" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: "#FFF", fontSize: 14.5, fontWeight: "800" }}>Bioimpedância (IA ou Manual)</Text>

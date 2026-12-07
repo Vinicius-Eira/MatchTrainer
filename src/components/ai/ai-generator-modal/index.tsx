@@ -480,7 +480,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                 {isLoading ? (
                   <ActivityIndicator size="small" color={MATCH_COLORS.primary} />
                 ) : (
-                  <Ionicons name="sparkles" size={18} color={MATCH_COLORS.primary} />
+                  <Ionicons name="flash" size={18} color={MATCH_COLORS.primary} />
                 )}
                 <Text style={styles.generateBtnTextNeon} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                   {isLoading

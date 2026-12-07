@@ -156,7 +156,7 @@ export const ICONES_DESTAQUE = [
   "heart",
   "location",
   "wallet",
-  "sparkles",
+  "diamond",
 ];
 
 export const CATEGORIAS_PUBLICACAO: {

@@ -38,7 +38,7 @@ function montarDimensoes(detalhes?: MatchDetalhesPontuacao): DimensaoCardItem[] 
     },
     {
       label: "DNA Comportamental",
-      icon: "sparkles-outline",
+      icon: "compass-outline",
       pts:
         (detalhes.comunicacao?.pts || 0) +
         (detalhes.cobranca?.pts || 0) +

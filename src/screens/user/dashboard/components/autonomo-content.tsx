@@ -126,7 +126,7 @@ export function AutonomoContent({
             onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard_autonomo" })}
             activeOpacity={0.8}
           >
-            <Ionicons name="sparkles" size={13} color="#FF6B00" style={{ marginRight: 4 }} />
+            <Ionicons name="flash" size={13} color="#FF6B00" style={{ marginRight: 4 }} />
             <Text style={styles.btnVerTodosText}>{ent.planName || "Grátis"}</Text>
           </TouchableOpacity>
           {!emAba ? (

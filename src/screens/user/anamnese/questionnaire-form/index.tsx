@@ -131,7 +131,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
                </View>
             ) : (
                <View style={styles.introRow}>
-                 <Ionicons name="sparkles" size={20} color="#FF6B00" />
+                 <Ionicons name="compass" size={20} color="#FF6B00" />
                  <Text style={[styles.introText, { marginLeft: 8 }]}>
                    Sinceridade é a chave! Suas respostas moldam a qualidade do seu planejamento.
                  </Text>

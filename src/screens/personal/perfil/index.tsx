@@ -190,7 +190,7 @@ export function PersonalPerfil({ navigation }: any) {
                 { backgroundColor: accent.soft, borderColor: accent.border },
               ]}
             >
-              <Ionicons name="sparkles" size={moderateScale(12)} color={accent.primaryStrong} />
+              <Ionicons name="diamond" size={moderateScale(12)} color={accent.primaryStrong} />
               <Text style={[s.eliteBadgePillText, { color: accent.primaryStrong }]}>ELITE</Text>
             </View>
           ) : (

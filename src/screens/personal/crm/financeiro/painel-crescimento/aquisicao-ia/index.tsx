@@ -89,7 +89,7 @@ export function AbaAquisicaoIA({
       >
         <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
         <View style={styles.aiHeaderRow}>
-          <Ionicons name="sparkles" size={15} color={accent.primary} />
+          <Ionicons name="trending-up" size={15} color={accent.primary} />
           <Text style={[styles.aiTitle, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}>
             ESTRATEGISTA MATCHBUSINESS IA
           </Text>
@@ -101,7 +101,7 @@ export function AbaAquisicaoIA({
         </Text>
         <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
           <Text style={[styles.estrategistaBtnText, { color: accent.primary }]}>Gerar Plano da Semana com IA</Text>
-          <Ionicons name="sparkles-outline" size={15} color={accent.primary} />
+          <Ionicons name="flash-outline" size={15} color={accent.primary} />
         </View>
       </TouchableOpacity>
 

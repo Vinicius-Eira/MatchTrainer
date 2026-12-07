@@ -97,7 +97,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const fotosExtrasBloqueado = state.publicacoes.length >= 1 && !hasFotosExtras;
 
   const subAbas: { id: SubAbaVitrine; label: string; icon: string }[] = [
-    { id: "visual", label: "Bio", icon: "sparkles-outline" },
+    { id: "visual", label: "Bio", icon: "person-outline" },
     { id: "formacao", label: state.formacoes.length > 0 ? `Autoridade (${state.formacoes.length})` : "Autoridade", icon: "ribbon-outline" },
     { id: "resultados", label: state.publicacoes.length > 0 ? `Fotos (${state.publicacoes.length})` : "Fotos", icon: "grid-outline" },
   ];
@@ -442,7 +442,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
           <View style={vStyles.cardBlock}>
             <View style={vStyles.blockHeaderRow}>
               <View style={[vStyles.blockIconBadge, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                <Ionicons name="sparkles-outline" size={18} color={accent} />
+                <Ionicons name="megaphone-outline" size={18} color={accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={vStyles.blockTitle}>Apresentação de Impacto</Text>

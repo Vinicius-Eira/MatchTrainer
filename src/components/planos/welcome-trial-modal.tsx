@@ -51,7 +51,7 @@ export function WelcomeTrialModal({
           <ScrollView style={s.cardScroll} contentContainerStyle={s.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={[s.iconRing, bloqueado && s.iconRingInfo]}>
             <Ionicons
-              name={bloqueado ? "shield-checkmark-outline" : "sparkles"}
+              name={bloqueado ? "shield-checkmark-outline" : "trophy-outline"}
               size={30}
               color={bloqueado ? "#FF6B00" : "#00E676"}
             />

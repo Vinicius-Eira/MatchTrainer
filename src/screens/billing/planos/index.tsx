@@ -94,7 +94,7 @@ export function PlanosScreen({ route, navigation }: any) {
         {isOnboardingAutonomo ? (
           <View style={styles.onboardingBannerGreen}>
             <LinearGradient colors={["rgba(0, 230, 118, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
-            <Ionicons name="sparkles" size={moderateScale(20)} color="#00E676" />
+            <Ionicons name="flash" size={moderateScale(20)} color="#00E676" />
             <Text style={styles.onboardingText}>
               Comece grátis e desbloqueie recursos de IA quando quiser.
             </Text>
@@ -128,7 +128,7 @@ export function PlanosScreen({ route, navigation }: any) {
                     { backgroundColor: planAccent.soft, borderColor: planAccent.border },
                   ]}
                 >
-                  <Ionicons name="sparkles" size={12} color={planAccent.primaryStrong} />
+                  <Ionicons name="diamond" size={12} color={planAccent.primaryStrong} />
                   <Text style={[styles.eliteStatusBadgeText, { color: planAccent.primaryStrong }]}>ELITE</Text>
                 </View>
               ) : null}

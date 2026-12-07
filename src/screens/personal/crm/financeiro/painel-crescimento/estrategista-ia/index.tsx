@@ -102,7 +102,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                 { color: accent.isElite ? accent.primaryStrong : accent.primary },
                             ]}
                         >
-                            CONSULTOR GEMINI • MATCHBUSINESS
+                            CONSULTOR MATCH BUSINESS
                         </Text>
                         <Text style={styles.headerTitle}>Plano Estratégico da Semana</Text>
                     </View>
@@ -129,7 +129,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                     { color: accent.isElite ? accent.primaryStrong : accent.primary },
                                 ]}
                             >
-                                {origemIA === "gemini" ? "DIAGNÓSTICO GEMINI AO VIVO" : "DIAGNÓSTICO ESTRATÉGICO"}
+                                {origemIA === "gemini" ? "DIAGNÓSTICO AO VIVO" : "DIAGNÓSTICO ESTRATÉGICO"}
                             </Text>
                             <Text style={styles.diagTitle}>{plano.diagnostico?.titulo}</Text>
                             <Text style={styles.diagResumo}>{plano.diagnostico?.resumo}</Text>

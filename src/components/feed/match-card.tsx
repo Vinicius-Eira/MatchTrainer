@@ -43,7 +43,7 @@ const getEspecialidadeVisual = (obj: string): { label: string; icon: any } => {
   if (key.includes("hipertrof")) return { label: "Hipertrofia", icon: "barbell" };
   if (key.includes("perform")) return { label: "Performance", icon: "speedometer" };
   if (key.includes("saude") || key.includes("saúde")) return { label: "Saúde", icon: "heart" };
-  return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "sparkles" };
+  return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "flash" };
 };
 
 const crefBadgeStyles = StyleSheet.create({

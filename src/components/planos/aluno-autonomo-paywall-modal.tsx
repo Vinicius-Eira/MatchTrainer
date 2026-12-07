@@ -106,14 +106,14 @@ export function AlunoAutonomoPaywallModal({
                   <View style={s.topRow}>
                     <BotaoVoltar onPress={onBack} disabled={loading} accessibilityLabel="Voltar para escolha de modo" />
                     <View style={s.badge}>
-                      <Ionicons name="sparkles" size={12} color="#FF6B00" />
+                      <Ionicons name="flash" size={12} color="#FF6B00" />
                       <Text style={s.badgeText}>ALUNO PRO • IA</Text>
                     </View>
                     <View style={{ width: scale(40) }} />
                   </View>
                 ) : (
                   <View style={s.badge}>
-                    <Ionicons name="sparkles" size={12} color="#FF6B00" />
+                    <Ionicons name="flash" size={12} color="#FF6B00" />
                     <Text style={s.badgeText}>ALUNO PRO • TREINO COM IA</Text>
                   </View>
                 )}

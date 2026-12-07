@@ -157,7 +157,7 @@ export function AlunoModoEscolha({ navigation }: any) {
               Responda rapidamente suas preferências e objetivos para o algoritmo selecionar os melhores treinadores.
             </Text>
             <View style={styles.cardBadge}>
-              <Ionicons name="sparkles" size={12} color="#FF6B00" />
+              <Ionicons name="compass" size={12} color="#FF6B00" />
               <Text style={styles.cardBadgeText}>MATCH INTELIGENTE</Text>
             </View>
           </TouchableOpacity>

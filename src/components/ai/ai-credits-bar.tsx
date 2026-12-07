@@ -22,7 +22,7 @@ export function AICreditsBar({ cost = 1 }: AICreditsBarProps) {
       <View style={styles.topRow}>
         <View style={styles.kickerRow}>
           <Ionicons
-            name="sparkles"
+            name="flash"
             size={13}
             color={semSaldo ? "#FF453A" : "#FF6B00"}
           />

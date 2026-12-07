@@ -86,7 +86,7 @@ export function BioModals({
 
             <TouchableOpacity style={mStyles.optionBtn} onPress={onEscolherIA} activeOpacity={0.82}>
               <View style={mStyles.optionIconBox}>
-                <Ionicons name="sparkles" size={20} color={theme.colors.primary} />
+                <Ionicons name="flash" size={20} color={theme.colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={mStyles.optionTitle}>Ler Laudo com IA</Text>

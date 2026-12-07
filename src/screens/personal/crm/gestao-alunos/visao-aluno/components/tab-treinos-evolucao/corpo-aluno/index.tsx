@@ -143,7 +143,7 @@ export function CorpoAluno(props: any) {
 
       {comparacaoAtual?.recomposicaoDetectada ? (
         <View style={styles.recompBanner}>
-          <Ionicons name="sparkles" size={16} color="#00E676" />
+          <Ionicons name="trending-up" size={16} color="#00E676" />
           <Text style={styles.recompText}>
             Recomposição Corporal detectada: queda de gordura com ganho de massa muscular/magra mesmo com peso estável.
           </Text>

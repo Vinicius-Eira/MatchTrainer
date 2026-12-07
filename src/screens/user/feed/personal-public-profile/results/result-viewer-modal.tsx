@@ -30,7 +30,7 @@ export function ResultViewerModal({ publicacao, accent = "#FF6B00", onClose }: R
         <StatusBar style="light" />
         <View style={s.header}>
           <View style={[s.catPill, { borderColor: accent }]}>
-            <Ionicons name="sparkles" size={12} color={accent} />
+            <Ionicons name="trophy" size={12} color={accent} />
             <Text style={[s.catText, { color: accent }]}>{catLabel}</Text>
           </View>
           <TouchableOpacity style={s.closeBtn} onPress={onClose} activeOpacity={0.8}>

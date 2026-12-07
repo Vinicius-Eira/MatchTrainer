@@ -291,7 +291,7 @@ export function PersonalDashboard({ navigation }: any) {
                     { backgroundColor: accent.soft, borderColor: accent.border },
                   ]}
                 >
-                  <Ionicons name="sparkles" size={moderateScale(10)} color={accent.primaryStrong} />
+                  <Ionicons name="diamond" size={moderateScale(10)} color={accent.primaryStrong} />
                   <Text style={[styles.eliteBadgeText, { color: accent.primaryStrong }]}>ELITE</Text>
                 </View>
               ) : null}
