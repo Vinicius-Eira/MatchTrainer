@@ -1,16 +1,14 @@
-import { StyleSheet, Platform, StatusBar } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
-
-const STATUSBAR_HEIGHT = Platform.OS === 'android' ? StatusBar.currentHeight : 0;
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#050505" },
   container: { flex: 1 },
-  
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: STATUSBAR_HEIGHT ? STATUSBAR_HEIGHT + 10 : 20, paddingBottom: verticalScale(15), paddingHorizontal: scale(20), backgroundColor: "#050505" },
+
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: verticalScale(15), paddingHorizontal: scale(20), backgroundColor: "#050505" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: moderateScale(20), backgroundColor: "#151515", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "#2A2A32" },
-  headerTitle: { color: "#666", fontSize: moderateScale(12), fontWeight: "900", letterSpacing: 1.5 },
+  headerTitle: { flex: 1, minWidth: 0, textAlign: "center", color: "#666", fontSize: moderateScale(13), fontWeight: "900", letterSpacing: 1.2, paddingHorizontal: 8 },
   
   scrollContent: { padding: scale(20), paddingBottom: verticalScale(60) },
   

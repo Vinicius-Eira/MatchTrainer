@@ -1,7 +1,6 @@
 import React from "react";
 import {
   ActivityIndicator,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   TouchableOpacity,
@@ -10,13 +9,14 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { Text } from "../../../../components/ui/text";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
-import { BACK_BUTTON_SIZE } from "../../../../utils/responsive";
+import { BACK_BUTTON_SIZE, getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { MeuCorpoAluno } from "./body";
 import { StrengthOverview } from "./strength-overview";
 import { styles } from "./styles";
@@ -44,8 +44,12 @@ const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF"
 export function Progress({ route, navigation }: any) {
   const { conexaoId, emAba } = route?.params || {};
   const { width: windowWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const v = useProgress(navigation, conexaoId);
   const larguraDescontoGrafico = Math.max(104, Math.min(116, Math.round(windowWidth * 0.29)));
+  const scrollPaddingBottom = emAba
+    ? Math.max(FLOATING_TAB_BAR_PADDING + insets.bottom, getSafeBottomPadding(insets.bottom, 28))
+    : getSafeBottomPadding(insets.bottom, 28);
 
   const temHistorico = v.avaliacoes.length > 0;
 
@@ -72,10 +76,10 @@ export function Progress({ route, navigation }: any) {
   const isObeso = v.imcResumo.classificacao === "Obeso";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         {emAba ? (
           <View style={{ width: BACK_BUTTON_SIZE }} />
         ) : (
@@ -135,8 +139,7 @@ export function Progress({ route, navigation }: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingTop: 6 },
-            emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING },
+            { paddingTop: 6, paddingBottom: scrollPaddingBottom },
           ]}
         >
           {v.conexaoIdReal ? (

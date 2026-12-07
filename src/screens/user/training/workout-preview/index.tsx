@@ -1,14 +1,18 @@
 import React from "react";
-import { View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, RefreshControl, Image } from "react-native";
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { isNativeVideoUrl } from "../../../../components/exercise/exercise-media-player";
-import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
 import { Text } from "../../../../components/ui/text";
-import { BACK_BUTTON_HIT_SLOP, BACK_BUTTON_SIZE, BACK_ICON_SIZE } from "../../../../utils/responsive";
-import { isYouTubeUrl } from "../../../../utils/youtube";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  getSafeBottomPadding,
+  getSafeTopPadding,
+} from "../../../../utils/responsive";
 import { styles } from "./styles";
 import { useWorkoutPreview } from "./use-workout-preview";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
@@ -29,24 +33,24 @@ export function WorkoutPreview({ route, navigation }: any) {
   if (!treino) return null;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
-      
-      <View style={styles.header}>
+
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={BACK_BUTTON_HIT_SLOP}>
           <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
           VISÃO GERAL
         </Text>
         <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
-      <ScrollView 
-        showsVerticalScrollIndicator={false} 
+      <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: Math.max(insets.bottom, 14) + 96 },
+          { paddingBottom: getSafeBottomPadding(insets.bottom, 96) },
         ]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
       >
@@ -117,24 +121,7 @@ export function WorkoutPreview({ route, navigation }: any) {
                 
                 <View style={styles.exercicioRow}>
                   <View style={styles.videoContainer}>
-                    {ex.imagem_url && isYouTubeUrl(ex.imagem_url) ? (
-                      <YouTubeThumbnail url={ex.imagem_url} style={styles.videoThumbnail} />
-                    ) : ex.imagem_url && !isNativeVideoUrl(ex.imagem_url) ? (
-                      <Image source={{ uri: ex.imagem_url }} style={styles.videoThumbnail} />
-                    ) : (
-                      <View style={styles.videoPlaceholder}>
-                        <MaterialCommunityIcons
-                          name={ex.imagem_url && isNativeVideoUrl(ex.imagem_url) ? "video-outline" : "weight-lifter"}
-                          size={34}
-                          color="#52525B"
-                        />
-                      </View>
-                    )}
-                    {ex.imagem_url && !isYouTubeUrl(ex.imagem_url) ? (
-                      <View style={styles.playOverlay}>
-                        <Ionicons name="play" size={22} color="#FFF" style={{ marginLeft: 3 }} />
-                      </View>
-                    ) : null}
+                    <ExerciseMediaPlayer url={ex.imagem_url} thumbnailUrl={ex.thumbnail_url} mode="thumbnail" />
                   </View>
 
                   <View style={styles.exercicioMainInfo}>
@@ -218,7 +205,7 @@ export function WorkoutPreview({ route, navigation }: any) {
         </View>
       </ScrollView>
 
-      <View style={[styles.footerFixo, { paddingBottom: Math.max(insets.bottom, 14) + 10 }]}>
+      <View style={[styles.footerFixo, { paddingBottom: Math.max(insets.bottom, 20) + 12 }]}>
         <LinearGradient colors={["transparent", "rgba(5,5,5,0.9)", "#050505"]} style={styles.footerGradient} />
         
         <TouchableOpacity style={styles.premiumBtnStartOutline} activeOpacity={0.8} onPress={iniciarTreino}>

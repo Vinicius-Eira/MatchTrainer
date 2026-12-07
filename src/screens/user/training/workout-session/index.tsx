@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -12,12 +12,18 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { PainModal } from "../../../../components/training/pain-modal";
 import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
 import { ModalScroll } from "../../../../components/ui/modal-scroll";
 import { Text } from "../../../../components/ui/text";
-import { BACK_BUTTON_HIT_SLOP, BACK_BUTTON_SIZE, BACK_ICON_SIZE } from "../../../../utils/responsive";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  getSafeBottomPadding,
+  getSafeTopPadding,
+} from "../../../../utils/responsive";
 import { ExerciseSessionCard } from "./components/exercise-session-card";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
@@ -69,56 +75,82 @@ export function WorkoutSession({ route, navigation }: any) {
   } = useWorkoutSession(navigation, route);
 
   const [expandedIndex, setExpandedIndex] = useState<number>(0);
-  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const [isScreenFocused, setIsScreenFocused] = useState<boolean>(true);
+  const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
   const [fullScreenMedia, setFullScreenMedia] = useState<string | null>(null);
+  const inputBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const limparTimerBlur = useCallback(() => {
+    if (inputBlurTimerRef.current) {
+      clearTimeout(inputBlurTimerRef.current);
+      inputBlurTimerRef.current = null;
+    }
+  }, []);
 
   const pararTodosVideos = useCallback(() => {
-    setActiveVideoId(null);
+    limparTimerBlur();
+    setIsInputFocused(false);
+    setIsScreenFocused(false);
     setFullScreenMedia(null);
-  }, []);
+  }, [limparTimerBlur]);
 
   useEffect(() => {
+    const unsubFocus = navigation.addListener?.("focus", () => setIsScreenFocused(true));
     const unsubBlur = navigation.addListener?.("blur", pararTodosVideos);
+    const kbSub = Keyboard.addListener("keyboardDidHide", () => {
+      limparTimerBlur();
+      setIsInputFocused(false);
+    });
     return () => {
       pararTodosVideos();
+      kbSub.remove();
+      if (typeof unsubFocus === "function") unsubFocus();
       if (typeof unsubBlur === "function") unsubBlur();
     };
-  }, [navigation, pararTodosVideos]);
+  }, [navigation, pararTodosVideos, limparTimerBlur]);
 
-  const toggleExpand = useCallback((index: number) => {
-    setActiveVideoId(null);
-    setExpandedIndex((prev) => (prev === index ? -1 : index));
-  }, []);
+  const toggleExpand = useCallback(
+    (index: number) => {
+      limparTimerBlur();
+      setIsInputFocused(false);
+      setExpandedIndex((prev) => (prev === index ? -1 : index));
+    },
+    [limparTimerBlur]
+  );
 
-  const handlePlayVideo = useCallback((exId: string) => {
-    setFullScreenMedia(null);
-    setActiveVideoId(exId);
-  }, []);
-
-  const handleStopVideo = useCallback(() => {
-    setActiveVideoId(null);
-  }, []);
-
-  const handleOpenFullscreen = useCallback((url: string) => {
-    setActiveVideoId(null);
-    setFullScreenMedia(url);
-  }, []);
+  const handleOpenFullscreen = useCallback(
+    (url: string) => {
+      limparTimerBlur();
+      setIsInputFocused(false);
+      setFullScreenMedia(url);
+    },
+    [limparTimerBlur]
+  );
 
   const handleInputFocus = useCallback(() => {
-    setActiveVideoId(null);
-  }, []);
+    limparTimerBlur();
+    setIsInputFocused(true);
+  }, [limparTimerBlur]);
+
+  const handleInputBlur = useCallback(() => {
+    limparTimerBlur();
+    inputBlurTimerRef.current = setTimeout(() => {
+      inputBlurTimerRef.current = null;
+      setIsInputFocused(false);
+    }, 180);
+  }, [limparTimerBlur]);
 
   const handleAbrirCancelar = useCallback(() => {
-    pararTodosVideos();
+    setFullScreenMedia(null);
     abrirModalCancelar();
-  }, [pararTodosVideos, abrirModalCancelar]);
+  }, [abrirModalCancelar]);
 
   const handleAbrirDor = useCallback(
     (exId: string, exNome: string) => {
-      pararTodosVideos();
+      setFullScreenMedia(null);
       abrirModalDor(exId, exNome);
     },
-    [pararTodosVideos, abrirModalDor]
+    [abrirModalDor]
   );
 
   const handleFinalizar = useCallback(() => {
@@ -126,13 +158,14 @@ export function WorkoutSession({ route, navigation }: any) {
     finalizarParaRevisao();
   }, [pararTodosVideos, finalizarParaRevisao]);
 
-  const modalBloqueiaVideo = emDescanso || modalCancelarVisivel || modalDorVisivel || Boolean(fullScreenMedia);
+  const modalBloqueiaVideo =
+    !isScreenFocused || emDescanso || modalCancelarVisivel || modalDorVisivel || Boolean(fullScreenMedia);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 8) }]}>
         <View style={styles.headerTopRow}>
           <TouchableOpacity
             style={styles.btnCloseRed}
@@ -191,7 +224,7 @@ export function WorkoutSession({ route, navigation }: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 16) + 32 },
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
           ]}
           keyboardShouldPersistTaps="handled"
         >
@@ -201,14 +234,14 @@ export function WorkoutSession({ route, navigation }: any) {
               ex={ex}
               index={index}
               isExpanded={expandedIndex === index}
-              isVideoActive={!modalBloqueiaVideo && activeVideoId === String(ex.id)}
+              isVideoActive={!modalBloqueiaVideo && expandedIndex === index}
+              isVideoPaused={isInputFocused}
               volumeKg={volumesAoVivo.porExercicio[ex.id] || 0}
               jaAplicouSugestao={Boolean(sugestaoAplicadaMapa[ex.id])}
               onToggleExpand={toggleExpand}
-              onPlayVideo={handlePlayVideo}
-              onStopVideo={handleStopVideo}
               onOpenFullscreen={handleOpenFullscreen}
               onInputFocus={handleInputFocus}
+              onInputBlur={handleInputBlur}
               onUpdateSerie={atualizarExecucaoSerie}
               onApplySuggestion={aplicarSugestaoExercicio}
               onUpdateObs={atualizarObservacaoAluno}
@@ -288,7 +321,10 @@ export function WorkoutSession({ route, navigation }: any) {
         onRequestClose={() => setFullScreenMedia(null)}
       >
         <View style={styles.fullScreenModalContainer}>
-          <TouchableOpacity style={styles.btnCloseFullScreen} onPress={() => setFullScreenMedia(null)}>
+          <TouchableOpacity
+            style={[styles.btnCloseFullScreen, { top: getSafeTopPadding(insets.top, 8) }]}
+            onPress={() => setFullScreenMedia(null)}
+          >
             <Ionicons name="close" size={24} color="#FFF" />
           </TouchableOpacity>
           {fullScreenMedia ? (

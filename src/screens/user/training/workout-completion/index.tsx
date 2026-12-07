@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -14,13 +13,16 @@ import {
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ModalScroll } from "../../../../components/ui/modal-scroll";
 import { Text, TextInput } from "../../../../components/ui/text";
 import { iosShadow } from "../../../../theme/shadows";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { styles } from "./styles";
 import { useFinalizacaoTreino } from "./use-workout-completion";
 
 export function WorkoutCompletion({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const {
     treinoNome,
     tempoTotal,
@@ -49,13 +51,19 @@ export function WorkoutCompletion({ route, navigation }: any) {
   const corAlerta = alertaModal.tipo === "error" ? "#FF453A" : "#FFD700";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingTop: getSafeTopPadding(insets.top, 14),
+              paddingBottom: getSafeBottomPadding(insets.bottom, 28),
+            },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.successHeader}>

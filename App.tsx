@@ -5,6 +5,7 @@ import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans";
+import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "./src/components/ui/error-boundary";
 import { EntitlementsProvider } from "./src/contexts/entitlements-context";
 import { Routes } from "./src/routes";
@@ -45,11 +46,13 @@ export default function App() {
   }
 
   return (
-    <ErrorBoundary>
-      <EntitlementsProvider>
-        <StatusBar style="light" />
-        <Routes />
-      </EntitlementsProvider>
-    </ErrorBoundary>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <ErrorBoundary>
+        <EntitlementsProvider>
+          <StatusBar style="light" />
+          <Routes />
+        </EntitlementsProvider>
+      </ErrorBoundary>
+    </SafeAreaProvider>
   );
 }

@@ -11,13 +11,13 @@ interface ExerciseSessionCardProps {
   index: number;
   isExpanded: boolean;
   isVideoActive: boolean;
+  isVideoPaused: boolean;
   volumeKg: number;
   jaAplicouSugestao: boolean;
   onToggleExpand: (index: number) => void;
-  onPlayVideo: (exId: string) => void;
-  onStopVideo: () => void;
   onOpenFullscreen: (url: string) => void;
   onInputFocus: () => void;
+  onInputBlur: () => void;
   onUpdateSerie: (exIndex: number, sIndex: number, campo: "reps_feitas" | "carga_feita", valor: string) => void;
   onApplySuggestion: (exIndex: number) => void;
   onUpdateObs: (exIndex: number, valor: string) => void;
@@ -30,13 +30,13 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
   index,
   isExpanded,
   isVideoActive,
+  isVideoPaused,
   volumeKg,
   jaAplicouSugestao,
   onToggleExpand,
-  onPlayVideo,
-  onStopVideo,
   onOpenFullscreen,
   onInputFocus,
+  onInputBlur,
   onUpdateSerie,
   onApplySuggestion,
   onUpdateObs,
@@ -100,8 +100,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                 thumbnailUrl={ex.thumbnail_url}
                 mode="expanded"
                 isVideoActive={isVideoActive}
-                onRequestPlay={() => onPlayVideo(String(ex.id))}
-                onStopVideo={onStopVideo}
+                isVideoPaused={isVideoPaused}
                 onPressExpand={() => onOpenFullscreen(ex.imagem_url)}
               />
             </View>
@@ -208,6 +207,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                     keyboardAppearance="dark"
                     value={valorSeguroInput(serie.reps_feitas)}
                     onFocus={onInputFocus}
+                    onBlur={onInputBlur}
                     onChangeText={(val) => onUpdateSerie(index, sIndex, "reps_feitas", val)}
                     editable={!serie.concluida}
                     placeholder="reps"
@@ -223,6 +223,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                     keyboardAppearance="dark"
                     value={valorSeguroInput(serie.carga_feita)}
                     onFocus={onInputFocus}
+                    onBlur={onInputBlur}
                     onChangeText={(val) => onUpdateSerie(index, sIndex, "carga_feita", val)}
                     editable={!serie.concluida}
                     placeholder="kg"
@@ -266,6 +267,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
               keyboardAppearance="dark"
               value={valorSeguroInput(ex.observacao_aluno)}
               onFocus={onInputFocus}
+              onBlur={onInputBlur}
               onChangeText={(val) => onUpdateObs(index, val)}
               multiline
             />

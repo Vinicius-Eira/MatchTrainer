@@ -7,12 +7,13 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Botao } from "../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { Text } from "../../../../components/ui/text";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { FichaAtivaCard } from "./components/ficha-ativa-card";
 import { HistoricoProgramasModal } from "./components/historico-modal";
 import { WeekDetailView } from "./components/week-detail";
@@ -20,6 +21,7 @@ import { MATCH_COLORS, styles } from "./styles";
 import { useWorkoutList } from "./use-workout-list";
 
 export function WorkoutList({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const params = route?.params || {};
   const conexaoId = params.conexaoId || "1";
   const emAba = Boolean(params.emAba);
@@ -68,7 +70,7 @@ export function WorkoutList({ route, navigation }: any) {
   );
 
   const renderHeader = () => (
-    <View style={styles.topNav}>
+    <View style={[styles.topNav, { paddingTop: getSafeTopPadding(insets.top, 8) }]}>
       {mostrarBotaoVoltar ? (
         <BotaoVoltar onPress={voltar} />
       ) : (
@@ -76,7 +78,7 @@ export function WorkoutList({ route, navigation }: any) {
       )}
 
       <View style={styles.headerTitles}>
-        <Text style={styles.headerTitleCenter} numberOfLines={1} ellipsizeMode="tail">
+        <Text style={styles.headerTitleCenter} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} ellipsizeMode="tail">
           {selectedWeekId ? programName || "Meus treinos" : "Meus treinos"}
         </Text>
         <Text style={styles.headerSubtitleCenter} numberOfLines={1} ellipsizeMode="tail">
@@ -169,7 +171,7 @@ export function WorkoutList({ route, navigation }: any) {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+      <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
         <StatusBar barStyle="light-content" />
         {renderHeader()}
         <View style={styles.center}>
@@ -179,8 +181,12 @@ export function WorkoutList({ route, navigation }: any) {
     );
   }
 
+  const scrollPaddingBottom = emAba
+    ? Math.max(FLOATING_TAB_BAR_PADDING + insets.bottom, getSafeBottomPadding(insets.bottom, 28))
+    : getSafeBottomPadding(insets.bottom, 28);
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
       {renderHeader()}
 
@@ -188,8 +194,7 @@ export function WorkoutList({ route, navigation }: any) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
-          { flexGrow: 1, paddingTop: 10 },
-          emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING },
+          { flexGrow: 1, paddingTop: 10, paddingBottom: scrollPaddingBottom },
         ]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={MATCH_COLORS.primary} />

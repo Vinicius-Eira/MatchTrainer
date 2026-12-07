@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Platform, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Text } from "../ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { getCachedVideoThumbnail, getVideoThumbnailAsync } from "../../utils/video-thumbnail";
 import { isYouTubeUrl } from "../../utils/youtube";
 import { YouTubeThumbnail } from "./youtube-thumbnail";
 
@@ -15,8 +16,8 @@ interface ExerciseMediaPlayerProps {
   mode: ExerciseMediaMode;
   style?: StyleProp<ViewStyle>;
   isVideoActive?: boolean;
+  isVideoPaused?: boolean;
   onRequestPlay?: () => void;
-  onStopVideo?: () => void;
   onPressExpand?: () => void;
 }
 
@@ -31,14 +32,15 @@ export function isNativeVideoUrl(url?: string | null): boolean {
 interface NativeVideoBoxProps {
   url: string;
   mode: ExerciseMediaMode;
+  isPaused: boolean;
   onError: () => void;
   onPressExpand?: () => void;
-  onStopVideo?: () => void;
 }
 
-function NativeVideoBox({ url, mode, onError, onPressExpand, onStopVideo }: NativeVideoBoxProps) {
+function NativeVideoBox({ url, mode, isPaused, onError, onPressExpand }: NativeVideoBoxProps) {
   const isFullscreen = mode === "fullscreen";
   const onErrorRef = useRef(onError);
+  const initialPausedRef = useRef(isPaused);
 
   useEffect(() => {
     onErrorRef.current = onError;
@@ -47,8 +49,20 @@ function NativeVideoBox({ url, mode, onError, onPressExpand, onStopVideo }: Nati
   const player = useVideoPlayer(url, (p) => {
     p.loop = true;
     p.muted = !isFullscreen;
-    p.play();
+    if (!initialPausedRef.current) {
+      p.play();
+    }
   });
+
+  useEffect(() => {
+    try {
+      if (isPaused) {
+        player.pause();
+      } else {
+        player.play();
+      }
+    } catch {}
+  }, [player, isPaused]);
 
   useEffect(() => {
     const subscription = player.addListener("statusChange", ({ status }) => {
@@ -70,13 +84,8 @@ function NativeVideoBox({ url, mode, onError, onPressExpand, onStopVideo }: Nati
         style={styles.fill}
         contentFit={isFullscreen ? "contain" : "cover"}
         surfaceType={Platform.OS === "android" && !isFullscreen ? "textureView" : "surfaceView"}
-        nativeControls
+        nativeControls={isFullscreen}
       />
-      {mode === "expanded" && onStopVideo ? (
-        <TouchableOpacity style={styles.stopCornerBtn} onPress={onStopVideo} activeOpacity={0.8}>
-          <Ionicons name="close" size={16} color="#FFF" />
-        </TouchableOpacity>
-      ) : null}
       {mode === "expanded" && onPressExpand ? (
         <TouchableOpacity style={styles.expandCornerBtn} onPress={onPressExpand} activeOpacity={0.8}>
           <Ionicons name="expand-outline" size={16} color="#FFF" />
@@ -92,21 +101,51 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
   mode,
   style,
   isVideoActive = false,
+  isVideoPaused = false,
   onRequestPlay,
-  onStopVideo,
   onPressExpand,
 }: ExerciseMediaPlayerProps) {
   const cleanUrl = (url || "").trim();
   const cleanThumb = (thumbnailUrl || "").trim();
   const [erroDaUrl, setErroDaUrl] = useState<string | null>(null);
-  const [thumbFalhou, setThumbFalhou] = useState(false);
-  const hasError = erroDaUrl === cleanUrl;
-  const marcarErro = useCallback(() => {
-    setErroDaUrl(cleanUrl);
-  }, [cleanUrl]);
-
+  const [thumbFalhouUrl, setThumbFalhouUrl] = useState<string | null>(null);
+  const [generatedThumbState, setGeneratedThumbState] = useState<{ url: string; uri: string | null } | null>(null);
+  const isNativeVideo = isNativeVideoUrl(cleanUrl);
   const isThumbnail = mode === "thumbnail";
   const isFullscreen = mode === "fullscreen";
+  const thumbFalhou = Boolean(cleanThumb) && thumbFalhouUrl === cleanThumb;
+  const precisaThumbGerada =
+    isNativeVideo && (!cleanThumb || thumbFalhou) && (isThumbnail || (mode === "expanded" && !isVideoActive));
+
+  const cachedThumb = isNativeVideo ? getCachedVideoThumbnail(cleanUrl) : undefined;
+  const generatedThumb =
+    cachedThumb !== undefined
+      ? cachedThumb
+      : generatedThumbState?.url === cleanUrl
+        ? generatedThumbState.uri
+        : null;
+
+  useEffect(() => {
+    if (!precisaThumbGerada || cachedThumb !== undefined) return;
+
+    let cancelled = false;
+    getVideoThumbnailAsync(cleanUrl).then((uri) => {
+      if (!cancelled) {
+        setGeneratedThumbState({ url: cleanUrl, uri });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cleanUrl, precisaThumbGerada, cachedThumb]);
+
+  const hasError = erroDaUrl === cleanUrl;
+  const marcarErro = () => {
+    setErroDaUrl(cleanUrl);
+  };
+
+  const resolvedThumbUri = cleanThumb && !thumbFalhou ? cleanThumb : generatedThumb;
 
   if (!cleanUrl || hasError) {
     return (
@@ -131,22 +170,29 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
     );
   }
 
-  if (isNativeVideoUrl(cleanUrl)) {
+  if (isNativeVideo) {
     if (isThumbnail) {
       return (
         <View style={[styles.container, style]}>
-          {cleanThumb && !thumbFalhou ? (
+          {resolvedThumbUri ? (
             <Image
-              source={{ uri: cleanThumb }}
+              source={{ uri: resolvedThumbUri }}
               style={styles.fill}
               contentFit="cover"
-              onError={() => setThumbFalhou(true)}
+              transition={150}
+              onError={() => {
+                if (resolvedThumbUri === cleanThumb) {
+                  setThumbFalhouUrl(cleanThumb);
+                } else {
+                  setGeneratedThumbState({ url: cleanUrl, uri: null });
+                }
+              }}
             />
           ) : (
-            <MaterialCommunityIcons name="video-outline" size={20} color="#52525B" />
+            <MaterialCommunityIcons name="video-outline" size={22} color="#52525B" />
           )}
           <View style={styles.thumbPlayBadge} pointerEvents="none">
-            <Ionicons name="play" size={13} color="#FF6B00" style={{ marginLeft: 2 }} />
+            <Ionicons name="play" size={12} color="#FFFFFF" style={{ marginLeft: 2 }} />
           </View>
         </View>
       );
@@ -155,24 +201,34 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
     if (mode === "expanded" && !isVideoActive) {
       return (
         <View style={[styles.container, style]}>
-          {cleanThumb && !thumbFalhou ? (
+          {resolvedThumbUri ? (
             <Image
-              source={{ uri: cleanThumb }}
+              source={{ uri: resolvedThumbUri }}
               style={styles.fill}
               contentFit="cover"
-              onError={() => setThumbFalhou(true)}
+              transition={150}
+              onError={() => {
+                if (resolvedThumbUri === cleanThumb) {
+                  setThumbFalhouUrl(cleanThumb);
+                } else {
+                  setGeneratedThumbState({ url: cleanUrl, uri: null });
+                }
+              }}
             />
+          ) : (
+            <MaterialCommunityIcons name="video-outline" size={30} color="#52525B" />
+          )}
+          {onRequestPlay || onPressExpand ? (
+            <TouchableOpacity
+              style={styles.videoPosterOverlay}
+              activeOpacity={0.85}
+              onPress={onRequestPlay || onPressExpand}
+            >
+              <View style={styles.videoPlayCircle}>
+                <Ionicons name="play" size={24} color="#FFF" style={{ marginLeft: 3 }} />
+              </View>
+            </TouchableOpacity>
           ) : null}
-          <TouchableOpacity
-            style={styles.videoPosterOverlay}
-            activeOpacity={0.85}
-            onPress={onRequestPlay || onPressExpand}
-          >
-            <View style={styles.videoPlayCircle}>
-              <Ionicons name="play" size={26} color="#FFF" style={{ marginLeft: 3 }} />
-            </View>
-            <Text style={styles.videoPlayLabel}>Tocar para ver execução</Text>
-          </TouchableOpacity>
           {onPressExpand ? (
             <TouchableOpacity style={styles.expandCornerBtn} onPress={onPressExpand} activeOpacity={0.8}>
               <Ionicons name="expand-outline" size={16} color="#FFF" />
@@ -187,9 +243,9 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
         <NativeVideoBox
           url={cleanUrl}
           mode={mode}
+          isPaused={isVideoPaused}
           onError={marcarErro}
           onPressExpand={onPressExpand}
-          onStopVideo={onStopVideo}
         />
       </View>
     );
@@ -206,7 +262,7 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
       />
       {isThumbnail ? (
         <View style={styles.thumbPlayBadge} pointerEvents="none">
-          <Ionicons name="play" size={14} color="#FFF" style={{ marginLeft: 2 }} />
+          <Ionicons name="play" size={12} color="#FFFFFF" style={{ marginLeft: 2 }} />
         </View>
       ) : mode === "expanded" ? (
         <View style={styles.expandedPlayOverlay} pointerEvents="none">
@@ -262,7 +318,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.58)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.25)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -272,24 +330,17 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: "rgba(11, 11, 17, 0.72)",
+    backgroundColor: "rgba(11, 11, 17, 0.35)",
     justifyContent: "center",
     alignItems: "center",
-    gap: 10,
   },
   videoPlayCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "rgba(255, 107, 0, 0.9)",
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255, 107, 0, 0.88)",
     justifyContent: "center",
     alignItems: "center",
-  },
-  videoPlayLabel: {
-    color: "#E4E4E7",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 0.3,
   },
   expandedPlayOverlay: {
     position: "absolute",
@@ -298,17 +349,6 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "rgba(0,0,0,0.65)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  stopCornerBtn: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
     backgroundColor: "rgba(0,0,0,0.65)",
     justifyContent: "center",
     alignItems: "center",

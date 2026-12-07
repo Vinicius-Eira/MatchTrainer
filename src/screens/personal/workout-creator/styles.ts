@@ -1,4 +1,4 @@
-import { Platform, StatusBar, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 export const WC_COLORS = {
@@ -25,7 +25,6 @@ export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: WC_COLORS.bg,
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0,
   },
   container: { flex: 1 },
   center: {
@@ -40,7 +39,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(12),
+    paddingBottom: verticalScale(12),
     backgroundColor: WC_COLORS.bg,
     borderBottomWidth: 1,
     borderBottomColor: "#14141E",

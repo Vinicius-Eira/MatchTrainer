@@ -182,12 +182,19 @@ export function useWorkoutPreview(navigation: any, route: any) {
         cargaFinal = wt.toLowerCase().includes("kg") ? wt : `${wt} kg`;
       }
 
+      const rawThumb = customData.thumbnail_url || customData.image_url || null;
+      const thumbnailUrl =
+        rawThumb && !/\.(mp4|mov|m4v|webm|mkv|3gp)(\?.*)?$/i.test(String(rawThumb))
+          ? String(rawThumb)
+          : null;
+
       return {
         id: ex.id,
         nome: nomeExercicio,
         grupo_muscular: grupoMuscular,
         tecnica: ex.technique || "Normal",
         imagem_url: mediaUrl,
+        thumbnail_url: thumbnailUrl,
         series: numSeries,
         reps_alvo: ex.reps_target || "--",
         carga_alvo: cargaFinal,

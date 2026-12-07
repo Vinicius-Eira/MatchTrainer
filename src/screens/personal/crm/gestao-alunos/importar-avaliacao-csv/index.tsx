@@ -2,43 +2,53 @@ import React from "react";
 import {
   ActivityIndicator,
   Modal,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { formatarNumeroBR } from "../../../../../domain/avaliacao-fisica/calculations";
 import { theme } from "../../../../../theme/theme";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../utils/responsive";
 import { styles } from "./styles";
 import { useImportarCsv } from "./use-importar-csv";
 
 export function ImportarAvaliacaoCsv({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useImportarCsv(route, navigation);
 
   const corFeedback =
     v.feedback.tipo === "success" ? "#00E676" : v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnClose} onPress={v.cancelar} activeOpacity={0.75}>
           <Ionicons name="close" size={20} color="#FFF" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerKicker}>PLANILHA EXCEL / SHEETS</Text>
-          <Text style={styles.headerTitle}>Importar CSV</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+            Importar CSV
+          </Text>
         </View>
         <View style={{ width: 38 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroCard}>
           <Text style={styles.heroTitle}>Automatize suas planilhas</Text>
           <Text style={styles.heroDesc}>

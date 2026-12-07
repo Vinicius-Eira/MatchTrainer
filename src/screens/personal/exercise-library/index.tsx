@@ -5,10 +5,11 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from '../../../components/ui/text';
+import { getSafeBottomPadding, getSafeTopPadding } from '../../../utils/responsive';
 import { StatusBar } from "expo-status-bar";
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -39,6 +40,7 @@ const ReprodutorVideo = ({ url }: { url: string }) => {
 };
 
 export function ExerciseLibraryScreen({ navigation, route }: any) {
+  const insets = useSafeAreaInsets();
   const { state, actions } = useExerciseLibrary(route, navigation);
   const [brokenGlobalIds, setBrokenGlobalIds] = useState<Record<string, boolean>>({});
 
@@ -166,16 +168,16 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
       <StatusBar style="light" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Feather name="chevron-left" size={26} color={MATCH_COLORS.text} />
         </TouchableOpacity>
         
-        <View style={{ alignItems: 'center' }}>
-          <Text style={styles.headerTitle}>
+        <View style={{ alignItems: 'center', flex: 1, minWidth: 0, paddingHorizontal: 8 }}>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
             {state.isSelectionMode ? 'SELECIONAR EXERCÍCIO' : state.isStudioMode ? 'MEU ESTÚDIO' : 'BIBLIOTECA'}
           </Text>
           {state.isStudioMode && <Text style={styles.headerSubtitle}>Crie seu exercício no botão (+)</Text>}
@@ -231,7 +233,10 @@ export function ExerciseLibraryScreen({ navigation, route }: any) {
           data={visibleExercises}
           keyExtractor={(item, index) => `${item.id}-${index}`}
           renderItem={renderExerciseCard}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
           showsVerticalScrollIndicator={false}
           onEndReached={actions.handleLoadMore}
           onEndReachedThreshold={0.5}

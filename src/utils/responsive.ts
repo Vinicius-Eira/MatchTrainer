@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Dimensions, PixelRatio, useWindowDimensions } from "react-native";
+import { Dimensions, PixelRatio, Platform, StatusBar, useWindowDimensions } from "react-native";
 
 const { width, height } = Dimensions.get("window");
 
@@ -41,12 +41,21 @@ export const widthPercent = (percent: number, max?: number) => {
   return max !== undefined ? Math.min(value, max) : value;
 };
 
-export const HEADER_TITLE_SIZE = toPixel(clamp(moderateScale(19.5, 0.35), 18, 21));
+export const HEADER_TITLE_SIZE = toPixel(clamp(moderateScale(17.5, 0.4), 16, 19));
 export const BACK_BUTTON_SIZE = toPixel(clamp(scale(37), 36, 38));
 export const BACK_ICON_SIZE = toPixel(clamp(moderateScale(19, 0.3), 18, 20));
 export const CTA_HEIGHT = toPixel(clamp(verticalScale(48), 46, 50));
 export const CTA_FONT_SIZE = toPixel(clamp(moderateScale(14.5, 0.3), 14, 15));
 export const BACK_BUTTON_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 } as const;
+
+export function getSafeTopPadding(insetsTop: number, extra: number = 10): number {
+  const androidStatusBar = Platform.OS === "android" ? StatusBar.currentHeight ?? 0 : 0;
+  return Math.max(insetsTop, androidStatusBar) + extra;
+}
+
+export function getSafeBottomPadding(insetsBottom: number, extra: number = 28): number {
+  return Math.max(insetsBottom, 20) + extra;
+}
 
 export function useResponsive() {
   const dims = useWindowDimensions();

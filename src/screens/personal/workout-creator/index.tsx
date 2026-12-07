@@ -5,17 +5,18 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text, TextInput } from "../../../components/ui/text";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import DraggableFlatList, { RenderItemParams } from "react-native-draggable-flatlist";
 import { GestureHandlerRootView, ScrollView } from "react-native-gesture-handler";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsive";
 
 import { AIGeneratorModal } from "../../../components/ai/ai-generator-modal";
 import { DraftExerciseCard } from "../../../components/exercise/draft-exercise-card";
@@ -26,6 +27,7 @@ import { useWorkoutCreator } from "./use-workout-creator";
 const QUICK_OBJECTIVES = ["Hipertrofia", "Emagrecimento", "Força", "Resistência", "Mobilidade"];
 
 export function WorkoutCreator({ navigation, route }: any) {
+  const insets = useSafeAreaInsets();
   const v = useWorkoutCreator(navigation, route);
 
   const weeks = Array.isArray(v.store?.weeks) ? v.store.weeks : [];
@@ -65,10 +67,10 @@ export function WorkoutCreator({ navigation, route }: any) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
         <StatusBar barStyle="light-content" />
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View style={styles.header}>
+          <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
             <TouchableOpacity
               onPress={() => navigation.goBack()}
               disabled={v.isPublishing}
@@ -406,7 +408,10 @@ export function WorkoutCreator({ navigation, route }: any) {
                   )}
                 </View>
               }
-              contentContainerStyle={styles.scrollContent}
+              contentContainerStyle={[
+                styles.scrollContent,
+                { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+              ]}
               showsVerticalScrollIndicator={false}
             />
           </View>

@@ -1,25 +1,30 @@
 import React from "react";
-import { View, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../../components/ui/text";
 import { iosShadow } from "../../../theme/shadows";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsive";
 import { styles } from "./styles";
 import { useAnamnese } from "./use-anamnese";
 
 export function Anamnese({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { loading, temPendente, pendente, historico, abrirQuestionario, voltar } = useAnamnese(navigation);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
-      
-      <View style={styles.header}>
+
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Ionicons name="chevron-back" size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>ANAMNESE & CHECK-IN</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+          ANAMNESE & CHECK-IN
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -28,7 +33,13 @@ export function Anamnese({ navigation }: any) {
           <ActivityIndicator size="large" color="#FF6B00" />
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
+        >
           
           <View style={styles.section}>
               <Text style={styles.sectionTitle}>Ação Necessária</Text>

@@ -1,4 +1,4 @@
-import { Platform, StatusBar, StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 import { BACK_BUTTON_SIZE, CTA_FONT_SIZE, CTA_HEIGHT } from "../../../../utils/responsive";
 
@@ -6,14 +6,12 @@ export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#050505",
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0,
   },
   container: { flex: 1 },
 
   header: {
     backgroundColor: "#07070B",
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === "ios" ? 6 : 10,
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255, 255, 255, 0.06)",

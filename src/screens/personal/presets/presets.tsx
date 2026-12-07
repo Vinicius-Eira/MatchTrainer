@@ -1,12 +1,14 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, SafeAreaView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../../components/ui/text';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { scale, verticalScale } from '../../../utils/responsive';
+import { getSafeBottomPadding, getSafeTopPadding, scale, verticalScale } from '../../../utils/responsive';
 import { supabase } from '../../../services/supabase';
 
 export const Presets = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const [presets, setPresets] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -80,10 +82,10 @@ export const Presets = ({ navigation }: any) => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
       <View style={styles.container}>
         
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
           <TouchableOpacity 
             onPress={() => navigation.goBack()} 
             style={styles.backBtn} 
@@ -92,7 +94,9 @@ export const Presets = ({ navigation }: any) => {
             <Feather name="chevron-left" size={26} color="#FFF" />
           </TouchableOpacity>
           <View style={styles.headerTitleBox}>
-            <Text style={styles.headerTitle}>BIBLIOTECA</Text>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+              BIBLIOTECA
+            </Text>
             <Text style={styles.headerSubtitle}>Modelos e Presets</Text>
           </View>
           <View style={{ width: 40 }} />
@@ -110,6 +114,7 @@ export const Presets = ({ navigation }: any) => {
             renderItem={renderPresetCard}
             contentContainerStyle={[
               styles.listContainer,
+              { paddingBottom: getSafeBottomPadding(insets.bottom, 92) },
               presets.length === 0 && styles.emptyListContainer
             ]}
             showsVerticalScrollIndicator={false}
@@ -127,7 +132,7 @@ export const Presets = ({ navigation }: any) => {
           />
         )}
 
-        <View style={styles.fabContainer}>
+        <View style={[styles.fabContainer, { bottom: Math.max(insets.bottom, 20) + 12 }]}>
           <TouchableOpacity 
             style={styles.fabNeon} 
             activeOpacity={0.8}
@@ -152,7 +157,6 @@ const styles = StyleSheet.create({
     alignItems: 'center', 
     justifyContent: 'space-between', 
     paddingHorizontal: scale(16), 
-    paddingTop: Platform.OS === 'android' ? verticalScale(20) : verticalScale(10), 
     paddingBottom: verticalScale(16), 
     borderBottomWidth: 1, 
     borderBottomColor: '#121214' 

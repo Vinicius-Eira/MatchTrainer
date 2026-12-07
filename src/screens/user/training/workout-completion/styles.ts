@@ -1,11 +1,10 @@
-import { Platform, StatusBar, StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#050505",
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0,
   },
   container: { flex: 1 },
   scrollContent: {

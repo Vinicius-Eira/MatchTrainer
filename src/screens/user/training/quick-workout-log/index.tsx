@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -13,9 +12,11 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ModalScroll } from "../../../../components/ui/modal-scroll";
 import { Text, TextInput } from "../../../../components/ui/text";
 import { theme } from "../../../../theme/theme";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { styles } from "./styles";
 import {
   DURATION_OPTIONS,
@@ -27,15 +28,16 @@ import {
 } from "./use-quick-workout-log";
 
 export function QuickWorkoutLog({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useQuickWorkoutLog(navigation, route);
   const suggestions = QUICK_EXERCISES_BY_GROUP[v.selectedGroup] || [];
   const feedbackColor = v.feedbackModal.type === "error" ? "#FF453A" : "#FFD700";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnCloseRed} onPress={v.handleRequestClose} activeOpacity={0.78}>
           <Ionicons name="close" size={22} color="#FF453A" />
         </TouchableOpacity>
@@ -52,7 +54,10 @@ export function QuickWorkoutLog({ route, navigation }: any) {
 
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
