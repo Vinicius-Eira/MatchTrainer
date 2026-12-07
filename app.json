@@ -9,9 +9,9 @@
     "scheme": "matchtrainer",
     "userInterfaceStyle": "dark",
     "splash": {
-      "image": "./src/assets/images/adaptive-icon.png",
+      "image": "./src/assets/images/match-trainer-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B0B0D"
+      "backgroundColor": "#000000"
     },
     "web": {
       "favicon": "./src/assets/images/favicon.png"
@@ -49,13 +49,13 @@
       [
         "expo-splash-screen",
         {
-          "image": "./src/assets/images/adaptive-icon.png",
-          "imageWidth": 220,
+          "image": "./src/assets/images/match-trainer-logo.png",
+          "imageWidth": 390,
           "resizeMode": "contain",
-          "backgroundColor": "#0B0B0D",
+          "backgroundColor": "#000000",
           "dark": {
-            "image": "./src/assets/images/adaptive-icon.png",
-            "backgroundColor": "#0B0B0D"
+            "image": "./src/assets/images/match-trainer-logo.png",
+            "backgroundColor": "#000000"
           }
         }
       ],
