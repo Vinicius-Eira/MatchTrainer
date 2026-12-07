@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { BrandLogo } from "../../../components/ui/brand-logo";
 import { Text, TextInput } from "../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
@@ -79,7 +80,7 @@ export function AlunoLogin({ navigation }: any) {
               <View style={styles.iconWrapper}>
                 <View style={styles.iconGlow} />
                 <LinearGradient colors={["rgba(255, 107, 0, 0.25)", "rgba(255, 107, 0, 0.02)"]} style={styles.iconCircle}>
-                  <Ionicons name="person" size={32} color={theme.colors.primary} />
+                  <BrandLogo size={moderateScale(44)} />
                 </LinearGradient>
               </View>
               <Text style={styles.title}>

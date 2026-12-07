@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { syncAppIconWithPlan } from "../services/app-icon";
 import { supabase } from "../services/supabase";
 import { initBilling, logoutBilling } from "../services/billing/billing-service";
 import { registrarDispositivo } from "../services/auth/dispositivo";
@@ -448,6 +449,14 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
     if (effective.maxAlunos === null) return true;
     return effective.alunosAtivos < effective.maxAlunos;
   }, [effective, adminLivre]);
+
+  useEffect(() => {
+    if (loading) return;
+    const isPersonalElite = effective.role === "personal" && effective.planTier === "elite";
+    if (!isPersonalElite) {
+      syncAppIconWithPlan(false).catch(() => {});
+    }
+  }, [loading, effective.role, effective.planTier]);
 
   const value = useMemo<EntitlementsContext>(
     () => ({

@@ -1,18 +1,26 @@
 import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   TouchableOpacity,
   View,
 } from "react-native";
+import { BrandLogo } from "../../../components/ui/brand-logo";
 import { Text } from "../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
+import {
+  getActiveAppIcon,
+  isAlternateAppIconSupported,
+  setEliteAppIcon,
+} from "../../../services/app-icon";
 import { supabase } from "../../../services/supabase";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { usePlanAccent } from "../../../theme/plan-accent";
@@ -27,6 +35,66 @@ export function PersonalPerfil({ navigation }: any) {
   const [modalSairVisivel, setModalSairVisivel] = useState(false);
   const [fotoUri, setFotoUri] = useState<string | null>(null);
   const [nomePersonal, setNomePersonal] = useState("");
+  const [eliteIconAtivo, setEliteIconAtivo] = useState(false);
+  const [trocandoIcone, setTrocandoIcone] = useState(false);
+  const [iconFeedback, setIconFeedback] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "info", title: "", message: "" });
+  const suporteIconeAlternativo = isAlternateAppIconSupported();
+
+  useEffect(() => {
+    let mounted = true;
+    getActiveAppIcon()
+      .then((variant) => {
+        if (mounted) setEliteIconAtivo(variant === "elite");
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [accent.isElite]);
+
+  const handleAlternarIconeElite = async (ativar: boolean) => {
+    if (!accent.isElite || trocandoIcone) return;
+    setTrocandoIcone(true);
+    try {
+      const resultado = await setEliteAppIcon(ativar);
+      if (!resultado.supported) {
+        setIconFeedback({
+          visible: true,
+          variant: "info",
+          title: "Disponível na build nativa",
+          message:
+            "A troca do ícone do aplicativo funciona no APK/iOS instalado via EAS Build. No Expo Go o sistema mantém o ícone padrão.",
+        });
+        return;
+      }
+      if (!resultado.ok) {
+        setIconFeedback({
+          visible: true,
+          variant: "warning",
+          title: "Não foi possível trocar o ícone",
+          message: "Tente novamente em alguns instantes.",
+        });
+        return;
+      }
+      setEliteIconAtivo(resultado.activeIcon === "elite");
+      setIconFeedback({
+        visible: true,
+        variant: "success",
+        title: resultado.activeIcon === "elite" ? "Ícone Elite ativado" : "Ícone padrão restaurado",
+        message:
+          resultado.activeIcon === "elite"
+            ? "O ícone roxo exclusivo do Personal Elite foi aplicado na sua tela inicial."
+            : "O ícone laranja padrão do MatchTrainer foi restaurado na sua tela inicial.",
+      });
+    } finally {
+      setTrocandoIcone(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -130,6 +198,40 @@ export function PersonalPerfil({ navigation }: any) {
           )}
         </View>
 
+        {accent.isElite ? (
+          <View style={[s.eliteIconCard, { borderColor: accent.border }]}>
+            <View style={[s.eliteIconPreview, { backgroundColor: "#0B0B0D", borderColor: accent.border }]}>
+              <BrandLogo size={moderateScale(34)} tierOverride={eliteIconAtivo ? "elite" : "free"} />
+            </View>
+            <View style={s.menuText}>
+              <View style={s.eliteIconTitleRow}>
+                <Text style={s.menuLabel}>Ícone do App Elite</Text>
+                <View style={[s.eliteMiniTag, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+                  <Text style={[s.eliteMiniTagText, { color: accent.primaryStrong }]}>ELITE</Text>
+                </View>
+              </View>
+              <Text style={s.menuSub}>
+                {!suporteIconeAlternativo
+                  ? "Ative o ícone roxo exclusivo na build nativa (APK/iOS)"
+                  : eliteIconAtivo
+                    ? "Ícone roxo Elite ativo. Desative para voltar ao laranja."
+                    : "Troque o ícone da tela inicial para a versão roxa Elite."}
+              </Text>
+            </View>
+            {trocandoIcone ? (
+              <ActivityIndicator size="small" color={accent.primary} />
+            ) : (
+              <Switch
+                value={eliteIconAtivo}
+                onValueChange={handleAlternarIconeElite}
+                trackColor={{ false: "#27272A", true: accent.primary }}
+                thumbColor="#FFFFFF"
+                ios_backgroundColor="#27272A"
+              />
+            )}
+          </View>
+        ) : null}
+
         {menuItems.map((item, i) => (
           <TouchableOpacity
             key={i}
@@ -185,6 +287,14 @@ export function PersonalPerfil({ navigation }: any) {
         loading={saindo}
         onConfirm={confirmarLogout}
         onCancel={() => setModalSairVisivel(false)}
+      />
+      <FeedbackModal
+        visible={iconFeedback.visible}
+        variant={iconFeedback.variant}
+        title={iconFeedback.title}
+        message={iconFeedback.message}
+        confirmText="Entendi"
+        onConfirm={() => setIconFeedback((prev) => ({ ...prev, visible: false }))}
       />
     </View>
   );
@@ -300,6 +410,41 @@ const s = StyleSheet.create({
     padding: moderateScale(16),
     marginBottom: verticalScale(10),
   },
+  eliteIconCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#110E1A",
+    borderRadius: moderateScale(14),
+    borderWidth: 1,
+    padding: moderateScale(14),
+    marginBottom: verticalScale(12),
+    gap: scale(10),
+  },
+  eliteIconPreview: {
+    width: moderateScale(46),
+    height: moderateScale(46),
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  eliteIconTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: scale(6),
+  },
+  eliteMiniTag: {
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(2),
+    borderRadius: moderateScale(999),
+    borderWidth: 1,
+  },
+  eliteMiniTagText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(9),
+    letterSpacing: 0.8,
+  },
   menuIcon: {
     width: moderateScale(42),
     height: moderateScale(42),
@@ -308,7 +453,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
-  menuText: { flex: 1 },
+  menuText: { flex: 1, minWidth: 0 },
   menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14), color: "#FFF" },
   menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 2 },
   logoutBtn: {

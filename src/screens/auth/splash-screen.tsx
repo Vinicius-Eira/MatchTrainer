@@ -1,15 +1,23 @@
 import React, { useEffect } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { BrandLogo } from "../../components/ui/brand-logo";
+import { Text } from "../../components/ui/text";
+import { useEntitlements } from "../../contexts/entitlements-context";
 import { supabase } from "../../services/supabase";
 import { isErroDeSessaoInvalida, resolverRotaInicial } from "../../services/auth/rota-inicial";
-import { scale, verticalScale } from "../../utils/responsive";
+import { usePlanAccent } from "../../theme/plan-accent";
+import { theme } from "../../theme/theme";
+import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 
 const TEMPO_MINIMO_MS = 700;
 
 type RotaDestino = { name: string; params?: Record<string, any> };
 
 export function SplashScreen({ navigation }: any) {
+  const { role } = useEntitlements();
+  const accent = usePlanAccent(role === "personal" ? undefined : "free");
+
   useEffect(() => {
     let ativo = true;
     const inicio = Date.now();
@@ -69,12 +77,12 @@ export function SplashScreen({ navigation }: any) {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-
-      <Image
-        source={require("../../assets/images/match-trainer-logo.png")}
-        style={styles.logoImage}
-        resizeMode="contain"
-      />
+      <BrandLogo size={scale(148)} />
+      <Text style={styles.wordmark}>
+        <Text style={[styles.wordmarkAccent, { color: accent.primary }]}>MATCH</Text>
+        TRAINER
+      </Text>
+      <Text style={styles.tagline}>ENCONTRE · CONECTE · EVOLUA</Text>
     </View>
   );
 }
@@ -82,13 +90,29 @@ export function SplashScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000000",
+    backgroundColor: "#0B0B0D",
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: scale(24),
   },
-  logoImage: {
-    width: "100%",
-    maxWidth: scale(400),
-    height: verticalScale(250),
+  wordmark: {
+    marginTop: verticalScale(18),
+    fontFamily: theme.fonts.title,
+    fontSize: moderateScale(34),
+    color: "#FFFFFF",
+    letterSpacing: 3,
+  },
+  wordmarkAccent: {
+    fontFamily: theme.fonts.title,
+    fontSize: moderateScale(34),
+    letterSpacing: 3,
+  },
+  tagline: {
+    marginTop: verticalScale(6),
+    fontFamily: theme.fonts.body,
+    fontSize: moderateScale(11),
+    fontWeight: "700",
+    color: "#A1A1AA",
+    letterSpacing: 2.5,
   },
 });

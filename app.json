@@ -8,6 +8,18 @@
     "icon": "./src/assets/images/icon.png",
     "scheme": "matchtrainer",
     "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./src/assets/images/adaptive-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B0B0D"
+    },
+    "web": {
+      "favicon": "./src/assets/images/favicon.png"
+    },
+    "notification": {
+      "icon": "./src/assets/images/notification-icon.png",
+      "color": "#FF6B00"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vsantzz.matchtrainer",
@@ -26,8 +38,8 @@
     "android": {
       "userInterfaceStyle": "dark",
       "adaptiveIcon": {
-        "backgroundColor": "#050505",
-        "foregroundImage": "./src/assets/images/icon.png"
+        "backgroundColor": "#0B0B0D",
+        "foregroundImage": "./src/assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.vsantzz.MatchTrainer"
@@ -37,13 +49,13 @@
       [
         "expo-splash-screen",
         {
-          "image": "./src/assets/images/match-trainer-logo.png",
-          "imageWidth": 390,
+          "image": "./src/assets/images/adaptive-icon.png",
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#000000",
+          "backgroundColor": "#0B0B0D",
           "dark": {
-            "image": "./src/assets/images/match-trainer-logo.png",
-            "backgroundColor": "#000000"
+            "image": "./src/assets/images/adaptive-icon.png",
+            "backgroundColor": "#0B0B0D"
           }
         }
       ],
@@ -61,7 +73,27 @@
           "isAndroidBackgroundLocationEnabled": false
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./src/assets/images/notification-icon.png",
+          "color": "#FF6B00"
+        }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Elite",
+            "ios": "./src/assets/images/icon-elite.png",
+            "android": {
+              "foregroundImage": "./src/assets/images/adaptive-icon-elite.png",
+              "backgroundColor": "#0B0B0D"
+            }
+          }
+        ]
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
