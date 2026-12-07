@@ -22,6 +22,7 @@ import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../components/ui/pro-badge";
 import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
@@ -66,6 +67,7 @@ export function PersonalDashboard({ navigation }: any) {
     getListaAtiva,
   } = useDashboard(navigation);
   const ent = useEntitlementsView();
+  const accent = usePlanAccent();
   const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
   const [trialExpiredModalVisivel, setTrialExpiredModalVisivel] = useState(false);
   const trialModalChecadoRef = useRef(false);
@@ -265,7 +267,7 @@ export function PersonalDashboard({ navigation }: any) {
   if (loading && !personal && !refreshing) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={accent.primary} />
       </View>
     );
   }
@@ -274,10 +276,26 @@ export function PersonalDashboard({ navigation }: any) {
     <View style={styles.container}>
       <StatusBar style="light" />
 
-      <LinearGradient colors={["#13131C", "#040406"]} style={styles.headerBackground}>
+      <LinearGradient
+        colors={["#13131C", "#040406"]}
+        style={[styles.headerBackground, accent.isElite && { borderColor: accent.border }]}
+      >
         <View style={styles.headerTop}>
-          <View style={{ flex: 1, paddingRight: scale(10) }}>
-            <Text style={styles.greeting}>PAINEL DO TREINADOR</Text>
+          <View style={{ flex: 1, minWidth: 0, paddingRight: scale(10) }}>
+            <View style={styles.greetingRow}>
+              <Text style={[styles.greeting, { color: accent.primary }]}>PAINEL DO TREINADOR</Text>
+              {accent.isElite ? (
+                <View
+                  style={[
+                    styles.eliteBadge,
+                    { backgroundColor: accent.soft, borderColor: accent.border },
+                  ]}
+                >
+                  <Ionicons name="sparkles" size={moderateScale(10)} color={accent.primaryStrong} />
+                  <Text style={[styles.eliteBadgeText, { color: accent.primaryStrong }]}>ELITE</Text>
+                </View>
+              ) : null}
+            </View>
             <Text style={styles.personalName} numberOfLines={1}>
               Olá, {personal?.nome?.split(" ")[0] || "Professor"}
             </Text>
@@ -293,7 +311,7 @@ export function PersonalDashboard({ navigation }: any) {
               onPress={() => navigation.navigate("PersonalPerfil")}
               activeOpacity={0.8}
             >
-              <View style={styles.headerAvatarRing}>
+              <View style={[styles.headerAvatarRing, { borderColor: accent.primary }]}>
                 {fotoPersonalValida ? (
                   <Image source={{ uri: fotoPersonalValida }} style={styles.headerAvatar} />
                 ) : (
@@ -302,7 +320,7 @@ export function PersonalDashboard({ navigation }: any) {
                   </View>
                 )}
               </View>
-              <View style={styles.settingsOverlay}>
+              <View style={[styles.settingsOverlay, { backgroundColor: accent.primary }]}>
                 <Ionicons name="pencil" size={moderateScale(10)} color="#000" />
               </View>
             </TouchableOpacity>
@@ -353,8 +371,8 @@ export function PersonalDashboard({ navigation }: any) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={theme.colors.primary}
-            colors={[theme.colors.primary]}
+            tintColor={accent.primary}
+            colors={[accent.primary]}
           />
         }
       >
@@ -429,19 +447,22 @@ export function PersonalDashboard({ navigation }: any) {
 
         <View style={styles.crmHeader}>
           <View style={styles.sectionTitleRow}>
-            <View style={styles.sectionBar} />
+            <View style={[styles.sectionBar, { backgroundColor: accent.primary }]} />
             <Text style={styles.sectionTitle}>Gestão de Alunos</Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
-              style={styles.actionHeaderBtn}
+              style={[
+                styles.actionHeaderBtn,
+                { backgroundColor: accent.soft, borderColor: accent.primary },
+              ]}
               onPress={handleConvidarAluno}
               activeOpacity={0.8}
             >
               {!ent.limiteAlunosAtingido ? (
-                <Ionicons name="person-add-outline" size={moderateScale(15)} color={theme.colors.primary} />
+                <Ionicons name="person-add-outline" size={moderateScale(15)} color={accent.primary} />
               ) : null}
-              <Text style={styles.actionHeaderBtnText}>
+              <Text style={[styles.actionHeaderBtnText, { color: accent.primary }]}>
                 {ent.maxAlunos !== null && ent.maxAlunos < 999
                   ? `Convidar (${ent.alunosAtivos}/${ent.maxAlunos} vagas)`
                   : "Convidar"}
@@ -453,32 +474,64 @@ export function PersonalDashboard({ navigation }: any) {
 
         <View style={styles.segmentControl}>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "em_contato" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "em_contato" && styles.segmentBtnActive,
+              activeTab === "em_contato" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => setActiveTab("em_contato")}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "em_contato" && styles.segmentTextActive]}>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "em_contato" && styles.segmentTextActive,
+                activeTab === "em_contato" && { color: accent.primary },
+              ]}
+            >
               Novos {emContato.length > 0 ? `(${emContato.length})` : ""}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "aluno_ativo" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "aluno_ativo" && styles.segmentBtnActive,
+              activeTab === "aluno_ativo" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => {
               setActiveTab("aluno_ativo");
               setModalidadeFilter("Todos");
             }}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "aluno_ativo" && styles.segmentTextActive]}>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "aluno_ativo" && styles.segmentTextActive,
+                activeTab === "aluno_ativo" && { color: accent.primary },
+              ]}
+            >
               Ativos {ativos.length > 0 ? `(${ativos.length})` : ""}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "inativo" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "inativo" && styles.segmentBtnActive,
+              activeTab === "inativo" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => setActiveTab("inativo")}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "inativo" && styles.segmentTextActive]}>Inativos</Text>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "inativo" && styles.segmentTextActive,
+                activeTab === "inativo" && { color: accent.primary },
+              ]}
+            >
+              Inativos
+            </Text>
           </TouchableOpacity>
         </View>
 

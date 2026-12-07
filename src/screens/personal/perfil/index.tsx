@@ -15,11 +15,13 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import { supabase } from "../../../services/supabase";
 import { useEntitlements } from "../../../contexts/entitlements-context";
+import { usePlanAccent } from "../../../theme/plan-accent";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 export function PersonalPerfil({ navigation }: any) {
   const ent = useEntitlements();
+  const accent = usePlanAccent();
   const deleteAccount = useDeleteAccount();
   const [saindo, setSaindo] = useState(false);
   const [modalSairVisivel, setModalSairVisivel] = useState(false);
@@ -53,18 +55,18 @@ export function PersonalPerfil({ navigation }: any) {
       label: "Editar Perfil e Vitrine",
       sub: "Foto, CREF, serviços, horários e valores",
       onPress: () => navigation.navigate("PersonalSetup"),
-      color: "#FF6B00",
-      bg: "rgba(255, 107, 0, 0.14)",
-      border: "rgba(255, 107, 0, 0.35)",
+      color: accent.primary,
+      bg: accent.soft,
+      border: accent.border,
     },
     {
       icon: "card-outline" as const,
       label: "Planos",
       sub: `Plano atual: ${ent.planName || "Grátis"}`,
       onPress: () => navigation.navigate("PlanosScreen"),
-      color: "#FF6B00",
-      bg: "rgba(255, 107, 0, 0.14)",
-      border: "rgba(255, 107, 0, 0.35)",
+      color: accent.primary,
+      bg: accent.soft,
+      border: accent.border,
     },
     {
       icon: "document-text-outline" as const,
@@ -90,20 +92,20 @@ export function PersonalPerfil({ navigation }: any) {
     <View style={s.container}>
       <StatusBar style="light" />
 
-      <View style={s.glowTopLeft} />
-      <View style={s.glowBottomRight} />
+      <View style={[s.glowTopLeft, { backgroundColor: accent.primary }]} />
+      <View style={[s.glowBottomRight, { backgroundColor: accent.primary }]} />
 
       <BlurView intensity={80} tint="dark" style={s.header}>
         <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
           <Ionicons name="chevron-back" size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>MEU PERFIL</Text>
+        <Text style={[s.headerTitle, { color: accent.primary }]}>MEU PERFIL</Text>
         <View style={{ width: scale(40) }} />
       </BlurView>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
         <View style={s.avatarSection}>
-          <View style={s.avatarRing}>
+          <View style={[s.avatarRing, { borderColor: accent.primary }]}>
             {fotoUri ? (
               <Image source={{ uri: fotoUri }} style={s.avatar} />
             ) : (
@@ -113,7 +115,19 @@ export function PersonalPerfil({ navigation }: any) {
             )}
           </View>
           {nomePersonal ? <Text style={s.nomeText}>{nomePersonal}</Text> : null}
-          <Text style={s.planBadgeText}>{ent.planName || "Grátis"}</Text>
+          {accent.isElite ? (
+            <View
+              style={[
+                s.eliteBadgePill,
+                { backgroundColor: accent.soft, borderColor: accent.border },
+              ]}
+            >
+              <Ionicons name="sparkles" size={moderateScale(12)} color={accent.primaryStrong} />
+              <Text style={[s.eliteBadgePillText, { color: accent.primaryStrong }]}>ELITE</Text>
+            </View>
+          ) : (
+            <Text style={s.planBadgeText}>{ent.planName || "Grátis"}</Text>
+          )}
         </View>
 
         {menuItems.map((item, i) => (
@@ -260,6 +274,21 @@ const s = StyleSheet.create({
     fontSize: moderateScale(12),
     color: "#FF6B00",
     letterSpacing: 0.5,
+  },
+  eliteBadgePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(5),
+    marginTop: verticalScale(4),
+    paddingHorizontal: scale(12),
+    paddingVertical: verticalScale(4),
+    borderRadius: moderateScale(999),
+    borderWidth: 1,
+  },
+  eliteBadgePillText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(11),
+    letterSpacing: 1.2,
   },
   menuCard: {
     flexDirection: "row",

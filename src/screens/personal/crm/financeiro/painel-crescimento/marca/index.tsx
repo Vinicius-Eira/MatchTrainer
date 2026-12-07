@@ -5,6 +5,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
+import { usePlanAccent } from "../../../../../../theme/plan-accent";
 import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -51,6 +52,7 @@ export function Marca({
   estudioBloqueado = false,
   navigation,
 }: AbaMarcaVitrineProps) {
+  const accent = usePlanAccent();
   const [modalFeedback, setModalFeedback] = useState<{
     visible: boolean;
     title: string;
@@ -162,32 +164,38 @@ export function Marca({
       </View>
 
       <View style={styles.sectionTitleRow}>
-        <Ionicons name="color-wand-outline" size={18} color="#FF6B00" />
+        <Ionicons name="color-wand-outline" size={18} color={accent.primary} />
         <Text style={styles.sectionTitle}>Estúdio de Autoridade</Text>
         {estudioBloqueado ? <ProBadge tier="elite" /> : null}
       </View>
-      <TouchableOpacity style={styles.estudioBannerCard} onPress={onAbrirEstudio} activeOpacity={0.85}>
+      <TouchableOpacity
+        style={[styles.estudioBannerCard, { borderColor: accent.border }]}
+        onPress={onAbrirEstudio}
+        activeOpacity={0.85}
+      >
         <LinearGradient
-          colors={["rgba(255, 107, 0, 0.18)", "transparent"]}
+          colors={[accent.soft, "transparent"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.estudioBannerTop}>
-          <View style={styles.estudioIconBox}>
-            <Ionicons name="images-outline" size={24} color="#FF6B00" />
+          <View style={[styles.estudioIconBox, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+            <Ionicons name="images-outline" size={24} color={accent.primary} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.estudioTag}>STORIES & WHATSAPP</Text>
+            <Text style={[styles.estudioTag, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}>
+              STORIES & WHATSAPP
+            </Text>
             <Text style={styles.estudioTitle}>Gerar Cards da Sua Marca</Text>
             <Text style={styles.estudioDesc}>
               Crie em 1 toque seu Cartão Profissional, Depoimentos 5 estrelas e Marcos de Resultados prontos para postar e atrair novos alunos.
             </Text>
           </View>
         </View>
-        <View style={styles.estudioBtn}>
-          <Text style={styles.estudioBtnText}>Abrir Estúdio de Cards</Text>
-          <Ionicons name="arrow-forward" size={16} color="#FF6B00" />
+        <View style={[styles.estudioBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+          <Text style={[styles.estudioBtnText, { color: accent.primary }]}>Abrir Estúdio de Cards</Text>
+          <Ionicons name="arrow-forward" size={16} color={accent.primary} />
         </View>
       </TouchableOpacity>
 

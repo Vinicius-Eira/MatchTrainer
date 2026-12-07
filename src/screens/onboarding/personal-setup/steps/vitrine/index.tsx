@@ -15,6 +15,7 @@ import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
+import { usePlanAccent } from "../../../../../theme/plan-accent";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { CATEGORIAS_PUBLICACAO, hexToRgba, PALETAS_VITRINE } from "../../constants";
@@ -42,6 +43,7 @@ const LABEL_CAT_CURTA: Record<string, string> = {
 
 export function Vitrine({ state, actions }: { state: any; actions: any }) {
   const { hasFeature } = useEntitlements();
+  const planAccent = usePlanAccent();
   const hasPersonalizacao = hasFeature("vitrine_personalizacao");
   const hasFotosExtras = hasFeature("vitrine_fotos_extras");
   const hasVideoPitch = hasFeature("video_pitch_vitrine");
@@ -615,14 +617,23 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
             style={[
               vStyles.cardBlock,
               {
-                backgroundColor: "#12101A",
-                borderColor: hasVideoPitch ? "rgba(139, 92, 246, 0.45)" : "rgba(139, 92, 246, 0.3)",
+                backgroundColor: planAccent.isElite ? "#12101A" : "#111115",
+                borderColor: planAccent.border,
               },
             ]}
           >
             <View style={vStyles.blockHeaderRow}>
-              <View style={[vStyles.blockIconBadge, { backgroundColor: "rgba(139, 92, 246, 0.16)", borderColor: "rgba(139, 92, 246, 0.45)" }]}>
-                <Ionicons name="videocam-outline" size={18} color="#A78BFA" />
+              <View
+                style={[
+                  vStyles.blockIconBadge,
+                  { backgroundColor: planAccent.soft, borderColor: planAccent.border },
+                ]}
+              >
+                <Ionicons
+                  name="videocam-outline"
+                  size={18}
+                  color={planAccent.isElite ? planAccent.primaryStrong : planAccent.primary}
+                />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -634,7 +645,10 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
             </View>
 
             <TouchableOpacity
-              style={[vStyles.btnOutlineAccent, { backgroundColor: "rgba(139, 92, 246, 0.14)", borderColor: "#8B5CF6" }]}
+              style={[
+                vStyles.btnOutlineAccent,
+                { backgroundColor: planAccent.soft, borderColor: planAccent.primary },
+              ]}
               onPress={() =>
                 hasVideoPitch
                   ? actions.mostrarFeedback("info", "Vídeo Pitch Elite", "Seu plano Elite libera o Vídeo Pitch. Em breve você poderá enviar o vídeo direto aqui.")
@@ -647,8 +661,17 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               }
               activeOpacity={0.85}
             >
-              <Ionicons name={hasVideoPitch ? "videocam" : "lock-closed"} size={16} color="#A78BFA" />
-              <Text style={[vStyles.btnOutlineAccentText, { color: "#C4B5FD" }]}>
+              <Ionicons
+                name={hasVideoPitch ? "videocam" : "lock-closed"}
+                size={16}
+                color={planAccent.isElite ? planAccent.primaryStrong : planAccent.primary}
+              />
+              <Text
+                style={[
+                  vStyles.btnOutlineAccentText,
+                  { color: planAccent.isElite ? "#C4B5FD" : planAccent.primary },
+                ]}
+              >
                 {hasVideoPitch ? "Configurar Vídeo Pitch" : "Desbloquear Vídeo Pitch (Elite)"}
               </Text>
             </TouchableOpacity>

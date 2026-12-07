@@ -74,6 +74,20 @@ export const styles = StyleSheet.create({
     color: "#FFD700",
     letterSpacing: 0.5,
   },
+  eliteStatusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: moderateScale(8),
+    paddingHorizontal: moderateScale(8),
+    paddingVertical: moderateScale(4),
+  },
+  eliteStatusBadgeText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(10),
+    letterSpacing: 0.8,
+  },
   statusMetrics: {
     flexDirection: "row",
     marginTop: verticalScale(14),

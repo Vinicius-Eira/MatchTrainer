@@ -4,6 +4,7 @@ import { Text } from "../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { Botao } from "../../../../components/ui/botao";
 import type { PlanCode } from "../../../../services/billing/billing-service";
+import type { PlanAccent } from "../../../../theme/plan-accent";
 import type { PlanoCard } from "../constants";
 import { styles } from "../styles";
 
@@ -13,6 +14,7 @@ interface PlanoCardItemProps {
   isPersonal: boolean;
   isOnboardingAutonomo: boolean;
   cicloPersonal: "mensal" | "anual";
+  planAccent: PlanAccent;
   onComprar: (code: PlanCode) => void;
   onContinuarGratis: () => void;
 }
@@ -23,6 +25,7 @@ export function PlanoCardItem({
   isPersonal,
   isOnboardingAutonomo,
   cicloPersonal,
+  planAccent,
   onComprar,
   onContinuarGratis,
 }: PlanoCardItemProps) {
@@ -31,10 +34,21 @@ export function PlanoCardItem({
   const periodoExibido = usarAnual ? "/ano" : plano.periodo;
   const codeCompra: PlanCode = usarAnual && plano.anual ? plano.anual.code : plano.code;
   const isAlunoPro = plano.code === "aluno_pro";
-  const accent = plano.destaque ? "#FF6B00" : "#71717A";
+  const isEliteAtual = isAtual && !isOnboardingAutonomo && isPersonal && planAccent.isElite;
+  const accent = isEliteAtual ? planAccent.primary : plano.destaque ? "#FF6B00" : "#71717A";
 
   return (
-    <View style={[styles.planoCard, plano.destaque && styles.planoCardDestaque]}>
+    <View
+      style={[
+        styles.planoCard,
+        plano.destaque && styles.planoCardDestaque,
+        isEliteAtual && {
+          backgroundColor: planAccent.soft,
+          borderWidth: 1.4,
+          borderColor: planAccent.borderStrong,
+        },
+      ]}
+    >
       {plano.badge ? (
         <View style={styles.planoBadgeRow}>
           <View style={styles.planoBadge}>
@@ -47,7 +61,14 @@ export function PlanoCardItem({
       ) : null}
 
       <View style={styles.planoHeader}>
-        <Text style={[styles.planoNome, plano.destaque && styles.planoNomeDestaque]} numberOfLines={1}>
+        <Text
+          style={[
+            styles.planoNome,
+            plano.destaque && styles.planoNomeDestaque,
+            isEliteAtual && { color: planAccent.primaryStrong },
+          ]}
+          numberOfLines={1}
+        >
           {plano.nome}
         </Text>
         <View style={styles.planoPrecoWrap}>
@@ -80,9 +101,16 @@ export function PlanoCardItem({
       </View>
 
       {isAtual && !isOnboardingAutonomo ? (
-        <View style={styles.planoAtualBadge}>
-          <Ionicons name="checkmark-done" size={16} color="#00E676" />
-          <Text style={styles.planoAtualText}>SEU PLANO ATUAL</Text>
+        <View
+          style={[
+            styles.planoAtualBadge,
+            isEliteAtual && { backgroundColor: planAccent.soft, borderColor: planAccent.border },
+          ]}
+        >
+          <Ionicons name="checkmark-done" size={16} color={isEliteAtual ? planAccent.primaryStrong : "#00E676"} />
+          <Text style={[styles.planoAtualText, isEliteAtual && { color: planAccent.primaryStrong }]}>
+            SEU PLANO ATUAL
+          </Text>
         </View>
       ) : isOnboardingAutonomo && plano.preco === "R$ 0" ? (
         <Botao

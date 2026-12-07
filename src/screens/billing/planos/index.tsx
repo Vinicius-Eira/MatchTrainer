@@ -9,6 +9,7 @@ import { DownsellOfferModal } from "../../../components/planos/downsell-offer-mo
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { usePlanAccent } from "../../../theme/plan-accent";
 import { moderateScale, verticalScale } from "../../../utils/responsive";
 import { PlanoCardItem } from "./components/plano-card";
 import { styles } from "./styles";
@@ -31,6 +32,7 @@ export function PlanosScreen({ route, navigation }: any) {
   const [cicloPersonal, setCicloPersonal] = useState<"mensal" | "anual">("mensal");
   const mostrarSeletorCiclo = isPersonal && planos.some((p) => p.anual);
   const [downsellExibido, setDownsellExibido] = useState(false);
+  const planAccent = usePlanAccent(isPersonal ? undefined : "free");
 
   const podeMostrarDownsell =
     ent.isWithin48hWelcome && !ent.isPaidPlan && !ent.isRealAdmin && !assinouNestaSessao;
@@ -100,13 +102,17 @@ export function PlanosScreen({ route, navigation }: any) {
         ) : null}
 
         {!isOnboardingAutonomo ? (
-          <View style={styles.statusCard}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
+          <View style={[styles.statusCard, { borderColor: planAccent.border }]}>
+            <LinearGradient colors={[planAccent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
             <View style={styles.statusRow}>
-              <View style={styles.statusIconBox}>
-                <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color="#FF6B00" />
+              <View style={[styles.statusIconBox, { backgroundColor: planAccent.soft }]}>
+                <MaterialCommunityIcons
+                  name="shield-crown-outline"
+                  size={moderateScale(22)}
+                  color={planAccent.primary}
+                />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.statusLabel}>SEU PLANO ATUAL</Text>
                 <Text style={styles.statusValue}>{ent.planName || "Grátis"}</Text>
               </View>
@@ -114,6 +120,16 @@ export function PlanosScreen({ route, navigation }: any) {
                 <View style={styles.trialBadge}>
                   <Ionicons name="time-outline" size={12} color="#FFD700" />
                   <Text style={styles.trialBadgeText}>{diasTrialRestantes}d TRIAL</Text>
+                </View>
+              ) : planAccent.isElite ? (
+                <View
+                  style={[
+                    styles.eliteStatusBadge,
+                    { backgroundColor: planAccent.soft, borderColor: planAccent.border },
+                  ]}
+                >
+                  <Ionicons name="sparkles" size={12} color={planAccent.primaryStrong} />
+                  <Text style={[styles.eliteStatusBadgeText, { color: planAccent.primaryStrong }]}>ELITE</Text>
                 </View>
               ) : null}
             </View>
@@ -183,10 +199,11 @@ export function PlanosScreen({ route, navigation }: any) {
           <PlanoCardItem
             key={plano.code}
             plano={plano}
-            isAtual={ent.planCode === plano.code}
+            isAtual={ent.planCode === plano.code || (Boolean(plano.anual) && ent.planCode === plano.anual?.code)}
             isPersonal={isPersonal}
             isOnboardingAutonomo={isOnboardingAutonomo}
             cicloPersonal={cicloPersonal}
+            planAccent={planAccent}
             onComprar={handleComprarPlano}
             onContinuarGratis={handleVoltar}
           />

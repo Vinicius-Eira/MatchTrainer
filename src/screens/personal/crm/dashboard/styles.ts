@@ -16,12 +16,32 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.14)",
   },
   headerTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  greetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: scale(8),
+    marginBottom: verticalScale(3),
+  },
   greeting: {
     color: theme.colors.primary,
     fontSize: moderateScale(10.5),
     fontWeight: "900",
     letterSpacing: 1.4,
-    marginBottom: verticalScale(3),
+  },
+  eliteBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(4),
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2.5),
+    borderRadius: moderateScale(999),
+    borderWidth: 1,
+  },
+  eliteBadgeText: {
+    fontSize: moderateScale(9.5),
+    fontWeight: "900",
+    letterSpacing: 1,
   },
   personalName: {
     color: "#FFF",

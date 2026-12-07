@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEntitlements } from "../../contexts/entitlements-context";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
 
@@ -22,8 +24,21 @@ const FALLBACK_LABELS: Record<string, string> = {
 
 export const FLOATING_TAB_BAR_PADDING = 116;
 
-export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+type FloatingTabBarProps = BottomTabBarProps & {
+  usePlanAccentColor?: boolean;
+};
+
+export function FloatingTabBar({
+  state,
+  descriptors,
+  navigation,
+  usePlanAccentColor,
+}: FloatingTabBarProps) {
   const insets = useSafeAreaInsets();
+  const { role } = useEntitlements();
+  const isAlunoRoute = state.routes.some((route) => route.name.startsWith("Autonomo"));
+  const shouldUsePlanAccent = usePlanAccentColor ?? (!isAlunoRoute && role === "personal");
+  const accent = usePlanAccent(shouldUsePlanAccent ? undefined : "free");
   const bottomOffset = Math.max(insets.bottom, 12) + 8;
 
   return (
@@ -57,7 +72,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
           });
         };
 
-        const iconColor = isFocused ? theme.colors.primary : "#71717A";
+        const iconColor = isFocused ? accent.primary : "#71717A";
         const iconSize = 23;
         const fallbackIcon = FALLBACK_ICONS[route.name] || "ellipse-outline";
 
@@ -73,14 +88,33 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             hitSlop={{ top: 8, bottom: 8, left: 10, right: 10 }}
             style={({ pressed }) => [styles.tabItem, pressed && styles.tabItemPressed]}
           >
-            <View style={[styles.iconWrap, isFocused && styles.iconWrapActive]}>
+            <View
+              style={[
+                styles.iconWrap,
+                isFocused && styles.iconWrapActive,
+                isFocused && {
+                  backgroundColor: accent.soft,
+                  borderColor: accent.border,
+                  ...iosShadow({ color: accent.primary, opacity: 0.55, radius: 10 }),
+                },
+              ]}
+            >
               {typeof options.tabBarIcon === "function" ? (
                 options.tabBarIcon({ focused: isFocused, color: iconColor, size: iconSize })
               ) : (
                 <Ionicons name={fallbackIcon} size={iconSize} color={iconColor} />
               )}
             </View>
-            <View style={[styles.activeDot, isFocused && styles.activeDotVisible]} />
+            <View
+              style={[
+                styles.activeDot,
+                isFocused && styles.activeDotVisible,
+                isFocused && {
+                  backgroundColor: accent.primary,
+                  ...iosShadow({ color: accent.primary, opacity: 0.8, radius: 4 }),
+                },
+              ]}
+            />
           </Pressable>
         );
       })}

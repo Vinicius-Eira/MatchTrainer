@@ -5,6 +5,7 @@ import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { useEntitlements } from "../../../../../../contexts/entitlements-context";
+import { usePlanAccent } from "../../../../../../theme/plan-accent";
 import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -28,6 +29,7 @@ export function AbaAquisicaoIA({
   navigation,
 }: AbaAquisicaoIAProps) {
   const { alunosAtivos, maxAlunos } = useEntitlements();
+  const accent = usePlanAccent();
   const vagasTexto =
     maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
   const funil = kpis?.funil;
@@ -80,20 +82,26 @@ export function AbaAquisicaoIA({
 
   return (
     <View>
-      <TouchableOpacity style={styles.iaCard} onPress={onAbrirEstrategistaIA} activeOpacity={0.85}>
-        <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={StyleSheet.absoluteFill} />
+      <TouchableOpacity
+        style={[styles.iaCard, { borderColor: accent.border }]}
+        onPress={onAbrirEstrategistaIA}
+        activeOpacity={0.85}
+      >
+        <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
         <View style={styles.aiHeaderRow}>
-          <Ionicons name="sparkles" size={15} color="#FF6B00" />
-          <Text style={styles.aiTitle}>ESTRATEGISTA MATCHBUSINESS IA</Text>
+          <Ionicons name="sparkles" size={15} color={accent.primary} />
+          <Text style={[styles.aiTitle, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}>
+            ESTRATEGISTA MATCHBUSINESS IA
+          </Text>
           {estrategistaBloqueado ? <ProBadge tier="elite" /> : null}
         </View>
         <Text style={styles.aiHeadline}>Plano de Ação & Scripts de Venda</Text>
         <Text style={styles.aiText}>
           Analise seu funil, ticket e retenção com IA para receber 3 missões práticas da semana e mensagens prontas para fechar alunos no WhatsApp.
         </Text>
-        <View style={styles.estrategistaBtn}>
-          <Text style={styles.estrategistaBtnText}>Gerar Plano da Semana com IA</Text>
-          <Ionicons name="sparkles-outline" size={15} color="#FF6B00" />
+        <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+          <Text style={[styles.estrategistaBtnText, { color: accent.primary }]}>Gerar Plano da Semana com IA</Text>
+          <Ionicons name="sparkles-outline" size={15} color={accent.primary} />
         </View>
       </TouchableOpacity>
 
