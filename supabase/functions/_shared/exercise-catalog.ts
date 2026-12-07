@@ -20,7 +20,6 @@ const STOPWORDS = new Set([
   "e", "para", "pela", "pelo", "por", "ao", "aos", "um", "uma",
 ]);
 
-// Variações frequentes de nome inteiro (aplicadas sobre o texto já sem acento)
 const ALIASES_FRASE: Array<[RegExp, string]> = [
   [/\bpuxada alta\b/g, "puxada frontal"],
   [/\bpulley (frente|frontal)\b/g, "puxada frontal"],
@@ -36,7 +35,6 @@ const ALIASES_FRASE: Array<[RegExp, string]> = [
   [/\bagachamento livre\b(?! com)/g, "agachamento livre com barra"],
 ];
 
-// Sinônimos por palavra (após remover acento)
 const SINONIMOS_TOKEN: Record<string, string> = {
   halter: "halter", halteres: "halter", haltere: "halter", dumbbell: "halter", dumbbells: "halter",
   maquina: "maquina", aparelho: "maquina", machine: "maquina",
@@ -46,7 +44,6 @@ const SINONIMOS_TOKEN: Record<string, string> = {
   unilaterais: "unilateral",
 };
 
-// Equipamentos: se os dois lados citam equipamento e eles divergem, não é o mesmo exercício
 const EQUIPAMENTOS = new Set(["halter", "barra", "polia", "maquina", "smith", "corda", "kettlebell", "elastico", "hack"]);
 
 export function removerAcentos(texto: string): string {
@@ -56,7 +53,6 @@ export function removerAcentos(texto: string): string {
 }
 
 function radical(token: string): string {
-  // Plural e gênero simétricos (rosca/rosco, remadas/remada) sem mexer em palavras curtas
   let t = token;
   if (t.length > 4 && t.endsWith("s")) t = t.slice(0, -1);
   if (t.length > 4 && (t.endsWith("a") || t.endsWith("o"))) t = t.slice(0, -1);
@@ -65,7 +61,7 @@ function radical(token: string): string {
 
 export function tokensExercicio(nome: string): string[] {
   let base = removerAcentos(nome).toLowerCase();
-  base = base.replace(/\bc\/\s*/g, "com ").replace(/\bs\/\s*/g, "sem "); // abreviações "c/" e "s/"
+  base = base.replace(/\bc\/\s*/g, "com ").replace(/\bs\/\s*/g, "sem "); 
   base = base.replace(/[º°]/g, "").replace(/[^a-z0-9\s-]/g, " ").replace(/-/g, " ");
   base = base.replace(/\s+/g, " ").trim();
   for (const [re, sub] of ALIASES_FRASE) base = base.replace(re, sub);
@@ -75,7 +71,7 @@ export function tokensExercicio(nome: string): string[] {
     .filter((t) => t && !STOPWORDS.has(t))
     .map((t) => SINONIMOS_TOKEN[t] || t)
     .map((t) => (EQUIPAMENTOS.has(t) ? t : radical(t)))
-    .filter((t, i, arr) => arr.indexOf(t) === i); // sem palavras repetidas
+    .filter((t, i, arr) => arr.indexOf(t) === i); 
 }
 
 export function normalizarNomeExercicio(nome: string): string {
@@ -83,7 +79,7 @@ export function normalizarNomeExercicio(nome: string): string {
 }
 
 export interface ItemCatalogo {
-  ref: string; // código curto enviado à IA (G12, P3)
+  ref: string; 
   id: string;
   nome: string;
   grupo: string;
@@ -123,8 +119,6 @@ export async function carregarCatalogoIA(supabaseAdmin: any, userId: string): Pr
   const porChave = new Map<string, ItemCatalogo>();
   const itens: ItemCatalogo[] = [];
 
-  // Exercícios próprios primeiro: se o personal já tem o exercício, a IA reutiliza o dele.
-  // Duplicados (mesma chave) são ignorados: fica o mais antigo.
   let p = 0;
   for (const ex of resProprios.data || []) {
     const chave = normalizarNomeExercicio(ex.name);
@@ -164,7 +158,6 @@ export async function carregarCatalogoIA(supabaseAdmin: any, userId: string): Pr
   return itens;
 }
 
-/** Texto compacto para o prompt: uma linha por exercício "REF|Nome|Grupo". */
 export function catalogoParaPrompt(itens: ItemCatalogo[]): string {
   return itens.map((i) => `${i.ref}|${i.nome}|${i.grupo}`).join("\n");
 }
@@ -176,7 +169,6 @@ function equipamentosCompativeis(a: string[], b: string[]): boolean {
   return ea.some((t) => eb.includes(t));
 }
 
-/** Correspondência por nome: exata pela chave; senão, a mais parecida com regras conservadoras. */
 export function buscarPorNome(nome: string, itens: ItemCatalogo[], porChave: Map<string, ItemCatalogo>): ItemCatalogo | null {
   const tokens = tokensExercicio(nome);
   if (tokens.length === 0) return null;
@@ -189,7 +181,6 @@ export function buscarPorNome(nome: string, itens: ItemCatalogo[], porChave: Map
   const setEntrada = new Set(tokens);
 
   for (const item of itens) {
-    // O movimento principal (primeira palavra) precisa ser o mesmo: "rosca" nunca vira "remada"
     if (item.tokens[0] !== tokens[0]) continue;
     if (!equipamentosCompativeis(tokens, item.tokens)) continue;
 
@@ -207,10 +198,7 @@ export function buscarPorNome(nome: string, itens: ItemCatalogo[], porChave: Map
   return melhor;
 }
 
-/**
- * Preenche exercise_id em cada exercício da ficha gerada.
- * Prioridade: código do catálogo (catalog_ref) > UUID devolvido pela IA > nome normalizado.
- */
+
 export function vincularAoCatalogo(ficha: any, itens: ItemCatalogo[]) {
   const porRef = new Map(itens.map((i) => [i.ref.toUpperCase(), i]));
   const porId = new Map(itens.map((i) => [i.id, i]));
@@ -253,7 +241,7 @@ export function vincularAoCatalogo(ficha: any, itens: ItemCatalogo[]) {
           exercise_name: item.nome,
           group_code: item.grupo,
           exercise_id: item.id,
-          catalog_source: item.origem, // "global" = global_exercises | "personal" = exercises
+          catalog_source: item.origem,
           catalog_match: metodo,
           media_url: item.midiaUrl,
         };

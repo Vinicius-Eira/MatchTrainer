@@ -8,9 +8,6 @@ import {
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
 
-// Verificação de CREF é GRATUITA (não consome créditos de IA desde 2026-12-06).
-// Para não virar custo aberto de Gemini, há um teto diário por conta, registrado no
-// ai_credits_ledger com delta 0 (não altera saldo nem o limite diário de IA).
 const LIMITE_DIARIO_CREF = 5;
 
 const corsHeaders = {
@@ -97,7 +94,6 @@ serve(async (req) => {
       });
     }
 
-    // Impede acesso a arquivos de outro usuário
     if (!String(storage_path).startsWith(`${user.id}/`)) {
       return new Response(JSON.stringify({ error: "Caminho de documento não autorizado." }), {
         status: 403,
@@ -107,7 +103,6 @@ serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    // Garante que o CREF não pertença a outro personal
     const crefLimpo = String(cref_informado).trim().toUpperCase();
     const { data: duplicado } = await adminClient
       .from("personals")
@@ -123,7 +118,6 @@ serve(async (req) => {
       });
     }
 
-    // Baixa o documento do bucket privado
     const { data: fileBlob, error: dlErr } = await adminClient.storage
       .from("cref-documentos")
       .download(storage_path);
@@ -207,7 +201,6 @@ Regras:
 
     const parsed: any = aiResult.parsedJson || {};
 
-    // Regra de decisão
     let statusFinal: "aprovado" | "em_analise" | "rejeitado" = "em_analise";
     let motivo = "";
 
@@ -249,7 +242,6 @@ Regras:
         : "O nome na cédula difere um pouco do Nome Público do perfil. Enviamos para conferência manual rápida.";
     }
 
-    // Garante que existe linha do personal antes de salvar verificação
     const { data: existePersonal } = await adminClient
       .from("personals")
       .select("id")

@@ -9,8 +9,6 @@ const RC_TO_PLAN: Record<string, string> = {
   rc_personal_pro_mensal: "personal_pro",
   rc_personal_elite_mensal: "personal_elite",
   rc_aluno_pro_mensal: "aluno_pro",
-  // Anuais: mesmo plano, ciclo anual. Produto fora desta lista não altera
-  // assinatura nenhuma (planCode null): sem fallback para outro plano.
   rc_personal_pro_anual: "personal_pro",
   rc_personal_pro_anual_oferta: "personal_pro",
   rc_personal_elite_anual: "personal_elite",

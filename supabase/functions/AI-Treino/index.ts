@@ -251,7 +251,6 @@ serve(async (req) => {
   }
 
   const inicioTotal = Date.now();
-  // Estado do crédito, para estornar em QUALQUER falha depois do consumo
   let creditoConsumido: null | { supabaseAdmin: any; userId: string; role: string; requestId: string } = null;
 
   try {
@@ -323,7 +322,6 @@ serve(async (req) => {
       .maybeSingle();
     const role = perfilPersonal ? "personal" : "aluno";
 
-    // Corpo lido ANTES de cobrar: JSON inválido ou payload vazio não consome crédito
     let body: any = null;
     try {
       body = await req.json();
@@ -380,7 +378,6 @@ serve(async (req) => {
     }
     creditoConsumido = { supabaseAdmin, userId: user.id, role, requestId };
 
-    // Catálogo da biblioteca (global + exercícios próprios). Falha aqui não bloqueia a IA.
     let catalogo: Awaited<ReturnType<typeof carregarCatalogoIA>> = [];
     try {
       catalogo = await carregarCatalogoIA(supabaseAdmin, user.id);
@@ -562,7 +559,6 @@ ESTRUTURA JSON OBRIGATÓRIA:
 
     systemPrompt += blocoCatalogo;
 
-    // Falhas do modelo ou do JSON caem no catch externo, que estorna o crédito
     const aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
     const normalizedData = normalizeWorkoutPayload(
       aiResult.parsedJson,
@@ -576,7 +572,7 @@ ESTRUTURA JSON OBRIGATÓRIA:
       `[AI-Treino] Concluído em ${Date.now() - inicioTotal}ms | modelo=${aiResult.model} | modo=${isImport ? (csvLimpo ? "import-csv" : "import") : "manual"} | semanasAlvo=${semanasAlvo} | semanasRetornadas=${normalizedData.weeks.length} | catalogo=${catalogo.length} | vinculo=${JSON.stringify(vinculo)}`
     );
 
-    creditoConsumido = null; // sucesso: crédito fica consumido
+    creditoConsumido = null; 
     return jsonResponse({
       success: true,
       data: normalizedData,
@@ -596,7 +592,6 @@ ESTRUTURA JSON OBRIGATÓRIA:
     const status = error?.httpStatus || 500;
     console.error(`[AI-Treino] Erro (${status}, ${Date.now() - inicioTotal}ms):`, error?.message || error);
 
-    // Qualquer falha depois do consumo (modelo, JSON inválido, ficha vazia) devolve o crédito
     if (creditoConsumido) {
       const { supabaseAdmin, userId, role, requestId } = creditoConsumido;
       creditoConsumido = null;
