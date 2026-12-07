@@ -13,29 +13,39 @@ import {
 import { Text, TextInput } from "../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { theme } from "../../../theme/theme";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  CTA_FONT_SIZE,
+  CTA_HEIGHT,
+} from "../../../utils/responsive";
 
 import { useMiniOnboarding } from "./use-mini-onboarding";
 import { styles } from "./styles";
 
 export function MiniOnboarding({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { state, actions } = useMiniOnboarding(route, navigation);
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.glowTop} />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: Math.max(insets.top, 20) + 10 }]}>
         <TouchableOpacity
           style={[styles.btnBack, state.step === 1 && { opacity: 0 }]}
           onPress={() => state.step > 1 && actions.setStep(state.step - 1)}
           disabled={state.step === 1}
           activeOpacity={0.7}
+          hitSlop={BACK_BUTTON_HIT_SLOP}
         >
-          <Ionicons name="chevron-back" size={20} color="#FFF" />
+          <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" />
         </TouchableOpacity>
 
         <View style={styles.progressWrapper}>
@@ -52,7 +62,7 @@ export function MiniOnboarding({ route, navigation }: any) {
           </View>
         </View>
 
-        <View style={{ width: 40 }} />
+        <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -350,7 +360,7 @@ export function MiniOnboarding({ route, navigation }: any) {
         )}
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
         <TouchableOpacity
           style={[footerBtnStyles.btnTransparentNeon, state.loading && { opacity: 0.7 }]}
           onPress={state.step === state.totalPassos ? actions.handleFinalizar : actions.handleNext}
@@ -361,10 +371,10 @@ export function MiniOnboarding({ route, navigation }: any) {
             <ActivityIndicator color={theme.colors.primary} />
           ) : (
             <>
-              <Text style={footerBtnStyles.btnTransparentNeonText}>
+              <Text style={footerBtnStyles.btnTransparentNeonText} numberOfLines={1} adjustsFontSizeToFit>
                 {state.step === state.totalPassos ? "Ver Minha Proposta" : "Avançar Etapa"}
               </Text>
-              <Ionicons name="arrow-forward" size={21} color={theme.colors.primary} style={{ marginLeft: 10 }} />
+              <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 8 }} />
             </>
           )}
         </TouchableOpacity>
@@ -384,22 +394,19 @@ export function MiniOnboarding({ route, navigation }: any) {
 const footerBtnStyles = StyleSheet.create({
   btnTransparentNeon: {
     width: "100%",
-    height: 58,
-    borderRadius: 18,
+    height: CTA_HEIGHT,
+    borderRadius: 14,
     backgroundColor: "rgba(255, 107, 0, 0.08)",
     borderWidth: 1.5,
     borderColor: theme.colors.primary,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
+    paddingHorizontal: 16,
   },
   btnTransparentNeonText: {
     color: theme.colors.primary,
-    fontSize: 17,
+    fontSize: CTA_FONT_SIZE,
     fontWeight: "900",
     letterSpacing: 0.5,
     textTransform: "uppercase",

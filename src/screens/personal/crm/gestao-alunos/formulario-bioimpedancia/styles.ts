@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { HEADER_TITLE_SIZE, moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#040406" },
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: "rgba(255, 107, 0, 0.16)",
     backgroundColor: "#07070B",
   },
-  headerCenter: { alignItems: "center", flex: 1 },
+  headerCenter: { alignItems: "center", flex: 1, minWidth: 0, paddingHorizontal: scale(6) },
   headerKicker: {
     color: theme.colors.primary,
     fontSize: moderateScale(9.5),
@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     color: "#FFF",
-    fontSize: moderateScale(16.5),
+    fontSize: HEADER_TITLE_SIZE,
     fontFamily: theme.fonts.title,
     marginTop: 1,
   },

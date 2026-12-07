@@ -1,6 +1,14 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import {
+  CTA_FONT_SIZE,
+  CTA_HEIGHT,
+  fontScale,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#020202", position: "relative" },
@@ -63,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   stepTitleText: {
     color: "#FFF",
-    fontSize: moderateScale(21),
+    fontSize: HEADER_TITLE_SIZE,
     fontFamily: theme.fonts.title,
     letterSpacing: -0.2,
   },
@@ -110,10 +118,10 @@ export const styles = StyleSheet.create({
   headerTextContainer: { marginBottom: verticalScale(26), alignItems: "center" },
   mainTitle: {
     color: "#FFF",
-    fontSize: moderateScale(30),
+    fontSize: fontScale(24, 20, 26),
     fontFamily: theme.fonts.title,
     marginBottom: verticalScale(6),
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
     textAlign: "center",
   },
   titleHighlight: { color: theme.colors.primary },
@@ -389,9 +397,9 @@ export const styles = StyleSheet.create({
   btnVoltarStepText: { color: "#888", fontSize: moderateScale(14), fontWeight: "800", marginLeft: scale(6) },
   btnAvancarStep: {
     flexDirection: "row",
-    height: verticalScale(50),
-    paddingHorizontal: scale(22),
-    borderRadius: moderateScale(14),
+    height: CTA_HEIGHT,
+    paddingHorizontal: scale(18),
+    borderRadius: moderateScale(13),
     borderWidth: 1.4,
     borderColor: theme.colors.primary,
     justifyContent: "center",
@@ -400,7 +408,7 @@ export const styles = StyleSheet.create({
   },
   btnAvancarStepText: {
     color: theme.colors.primary,
-    fontSize: moderateScale(13),
+    fontSize: CTA_FONT_SIZE,
     fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.5,

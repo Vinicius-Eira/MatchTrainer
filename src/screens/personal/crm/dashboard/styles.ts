@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { HEADER_TITLE_SIZE, moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#040406" },
@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
   },
   personalName: {
     color: "#FFF",
-    fontSize: moderateScale(26),
+    fontSize: Math.min(HEADER_TITLE_SIZE + 2, moderateScale(22)),
     fontFamily: theme.fonts.title,
     letterSpacing: -0.3,
   },
@@ -218,13 +218,14 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: scale(8),
     marginBottom: verticalScale(14),
     marginTop: verticalScale(20),
   },
-  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sectionTitleRow: { flexDirection: "row", alignItems: "center", gap: 8, flex: 1, minWidth: 0 },
   sectionBar: { width: 3, height: verticalScale(16), borderRadius: 2, backgroundColor: theme.colors.primary },
-  sectionTitle: { color: "#FFF", fontSize: moderateScale(20), fontFamily: theme.fonts.title },
-  headerActions: { flexDirection: "row", gap: scale(8) },
+  sectionTitle: { color: "#FFF", fontSize: HEADER_TITLE_SIZE, fontFamily: theme.fonts.title, flexShrink: 1 },
+  headerActions: { flexDirection: "row", gap: scale(8), flexShrink: 0 },
   actionHeaderBtn: {
     flexDirection: "row",
     alignItems: "center",

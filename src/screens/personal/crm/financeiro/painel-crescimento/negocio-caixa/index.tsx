@@ -1,5 +1,5 @@
 import React from "react";
-import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Text } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,7 +8,6 @@ import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { AlunoRiscoItem, BusinessKPIs, formatarMoeda, InsightBusiness } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
-const { width } = Dimensions.get("window");
 const MESES_NOME_CURTO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 interface AbaNegocioCaixaProps {
@@ -42,6 +41,8 @@ export function NegocioCaixa({
   onAbrirInfo,
   navigation,
 }: AbaNegocioCaixaProps) {
+  const { width } = useWindowDimensions();
+  const chartWidth = Math.max(200, width - 92);
   const {
     mrrAtual,
     mrrAnterior,
@@ -209,7 +210,14 @@ export function NegocioCaixa({
         </View>
 
         <View style={styles.mrrValueRow}>
-          <Text style={styles.mrrValue}>{formatarMoeda(mrrAtual)}</Text>
+          <Text
+            style={[styles.mrrValue, { flexShrink: 1 }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {formatarMoeda(mrrAtual)}
+          </Text>
           <View style={[styles.badgeGrowth, { backgroundColor: growthBg, borderColor: `${growthColor}40` }]}>
             <Ionicons name={growthIcon} size={13} color={growthColor} style={{ marginRight: 4 }} />
             <Text style={[styles.badgeGrowthText, { color: growthColor }]}>
@@ -220,13 +228,26 @@ export function NegocioCaixa({
         </View>
 
         <View style={styles.mrrHistoryRow}>
-          <View style={styles.mrrHistoryItem}>
-            <Text style={styles.mrrHistoryLabel}>Mês Anterior</Text>
-            <Text style={styles.mrrHistoryValue}>{formatarMoeda(mrrAnterior)}</Text>
+          <View style={[styles.mrrHistoryItem, { flex: 1, minWidth: 0 }]}>
+            <Text style={styles.mrrHistoryLabel} numberOfLines={1}>
+              Mês Anterior
+            </Text>
+            <Text style={styles.mrrHistoryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {formatarMoeda(mrrAnterior)}
+            </Text>
           </View>
-          <View style={[styles.mrrHistoryItem, { alignItems: "flex-end" }]}>
-            <Text style={styles.mrrHistoryLabel}>Ticket Médio</Text>
-            <Text style={[styles.mrrHistoryValue, { color: "#FF6B00" }]}>{formatarMoeda(ticketMedio)}</Text>
+          <View style={[styles.mrrHistoryItem, { flex: 1, minWidth: 0, alignItems: "flex-end" }]}>
+            <Text style={styles.mrrHistoryLabel} numberOfLines={1}>
+              Ticket Médio
+            </Text>
+            <Text
+              style={[styles.mrrHistoryValue, { color: "#FF6B00" }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {formatarMoeda(ticketMedio)}
+            </Text>
           </View>
         </View>
 
@@ -337,24 +358,41 @@ export function NegocioCaixa({
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 107, 0, 0.14)" }]}>
             <Ionicons name="bar-chart" size={16} color="#FF6B00" />
           </View>
-          <Text style={styles.kpiLabel}>Previsto</Text>
-          <Text style={styles.kpiValue}>{formatarMoeda(kpis?.receita_total)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Previsto
+          </Text>
+          <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+            {formatarMoeda(kpis?.receita_total)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.kpiBox} onPress={() => navigation.navigate("Recebimentos")} activeOpacity={0.8}>
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(0, 230, 118, 0.14)" }]}>
             <Ionicons name="checkmark-circle" size={16} color="#00E676" />
           </View>
-          <Text style={styles.kpiLabel}>Recebido</Text>
-          <Text style={[styles.kpiValue, { color: "#00E676" }]}>{formatarMoeda(kpis?.receita_recebida)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Recebido
+          </Text>
+          <Text
+            style={[styles.kpiValue, { color: "#00E676" }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+          >
+            {formatarMoeda(kpis?.receita_recebida)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.kpiBox} onPress={() => navigation.navigate("Recebimentos")} activeOpacity={0.8}>
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 255, 255, 0.08)" }]}>
             <Ionicons name="time" size={16} color="#E4E4E7" />
           </View>
-          <Text style={styles.kpiLabel}>A Vencer</Text>
-          <Text style={styles.kpiValue}>{formatarMoeda(kpis?.receita_pendente)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            A Vencer
+          </Text>
+          <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+            {formatarMoeda(kpis?.receita_pendente)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -365,8 +403,15 @@ export function NegocioCaixa({
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 59, 48, 0.14)" }]}>
             <Ionicons name="alert-circle" size={16} color="#FF3B30" />
           </View>
-          <Text style={styles.kpiLabel}>Em Atraso</Text>
-          <Text style={[styles.kpiValue, { color: (kpis?.receita_atraso || 0) > 0 ? "#FF3B30" : "#FFF" }]}>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Em Atraso
+          </Text>
+          <Text
+            style={[styles.kpiValue, { color: (kpis?.receita_atraso || 0) > 0 ? "#FF3B30" : "#FFF" }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+          >
             {formatarMoeda(kpis?.receita_atraso)}
           </Text>
         </TouchableOpacity>
@@ -381,11 +426,11 @@ export function NegocioCaixa({
           <>
             <BarChart
               data={chartData}
-              width={width - 88}
+              width={chartWidth}
               height={175}
               maxValue={maxValueY}
-              barWidth={26}
-              spacing={18}
+              barWidth={width <= 360 ? 20 : 26}
+              spacing={width <= 360 ? 12 : 18}
               roundedTop
               isAnimated
               animationDuration={850}

@@ -1,6 +1,6 @@
 import { StyleSheet, Platform, Dimensions } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { BACK_BUTTON_SIZE, fontScale, moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 
@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   glowTop: { position: "absolute", top: -100, alignSelf: "center", width: width, height: 250, backgroundColor: theme.colors.primary, opacity: 0.12, borderRadius: 200 },
 
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: Platform.OS === "ios" ? verticalScale(55) : verticalScale(40), paddingHorizontal: scale(20), paddingBottom: verticalScale(15), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)" },
-  btnBack: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
+  btnBack: { width: BACK_BUTTON_SIZE, height: BACK_BUTTON_SIZE, borderRadius: BACK_BUTTON_SIZE / 2, backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   
   progressWrapper: { flex: 1, alignItems: "center", paddingHorizontal: 15 },
   stepText: { color: "#888", fontSize: moderateScale(10), fontWeight: "900", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 8 },
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
   photoPlaceholderUI: { width: 80, height: 80, borderRadius: 40, backgroundColor: "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)", borderStyle: "dashed", justifyContent: "center", alignItems: "center", marginBottom: 12 },
   photoBtnText: { color: theme.colors.primary, fontSize: 13, fontWeight: "bold", textTransform: "uppercase", letterSpacing: 0.5 },
 
-  sectionTitle: { color: "#FFF", fontSize: moderateScale(28), fontFamily: theme.fonts.title, marginBottom: verticalScale(6), textAlign: "center", letterSpacing: -0.5 },
+  sectionTitle: { color: "#FFF", fontSize: fontScale(24, 20, 26), fontFamily: theme.fonts.title, marginBottom: verticalScale(6), textAlign: "center", letterSpacing: -0.4 },
   titleHighlight: { color: theme.colors.primary },
   sectionSubtitle: { color: "#AAA", fontSize: moderateScale(14), lineHeight: moderateScale(22), textAlign: "center", marginBottom: verticalScale(30), paddingHorizontal: scale(10) },
   highlight: { color: "#FFF", fontWeight: "bold" },

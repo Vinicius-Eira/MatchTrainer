@@ -25,7 +25,15 @@ import { supabase } from "../../../services/supabase";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { usePlanAccent } from "../../../theme/plan-accent";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../utils/responsive";
 
 export function PersonalPerfil({ navigation }: any) {
   const ent = useEntitlements();
@@ -164,11 +172,18 @@ export function PersonalPerfil({ navigation }: any) {
       <View style={[s.glowBottomRight, { backgroundColor: accent.primary }]} />
 
       <BlurView intensity={80} tint="dark" style={s.header}>
-        <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-          <Ionicons name="chevron-back" size={24} color="#FFF" />
+        <TouchableOpacity
+          style={s.btnVoltar}
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.75}
+          hitSlop={BACK_BUTTON_HIT_SLOP}
+        >
+          <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" />
         </TouchableOpacity>
-        <Text style={[s.headerTitle, { color: accent.primary }]}>MEU PERFIL</Text>
-        <View style={{ width: scale(40) }} />
+        <Text style={[s.headerTitle, { color: accent.primary }]} numberOfLines={1} adjustsFontSizeToFit>
+          MEU PERFIL
+        </Text>
+        <View style={{ width: BACK_BUTTON_SIZE }} />
       </BlurView>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -338,9 +353,9 @@ const s = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.06)",
   },
   btnVoltar: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: moderateScale(12),
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: moderateScale(11),
     backgroundColor: "rgba(255, 255, 255, 0.05)",
     justifyContent: "center",
     alignItems: "center",
@@ -348,10 +363,13 @@ const s = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
   headerTitle: {
+    flex: 1,
+    textAlign: "center",
     color: theme.colors.primary,
-    fontSize: moderateScale(13),
+    fontSize: Math.min(HEADER_TITLE_SIZE, moderateScale(15)),
     fontWeight: "900",
-    letterSpacing: 1.5,
+    letterSpacing: 1.4,
+    paddingHorizontal: scale(8),
   },
   scroll: {
     paddingHorizontal: scale(18),

@@ -4,7 +4,14 @@ import { Text } from "./text";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "../../theme/theme";
 import { iosShadow } from "../../theme/shadows";
-import { MAX_FONT_SCALE, moderateScale, scale } from "../../utils/responsive";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  MAX_FONT_SCALE,
+  moderateScale,
+  scale,
+} from "../../utils/responsive";
 
 export interface BotaoVoltarProps {
   onPress: () => void;
@@ -29,7 +36,7 @@ export function BotaoVoltar({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      hitSlop={BACK_BUTTON_HIT_SLOP}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || label || "Voltar"}
       style={({ pressed }) => [
@@ -42,7 +49,7 @@ export function BotaoVoltar({
     >
       <Ionicons
         name={icon}
-        size={moderateScale(comTexto ? 18 : 22)}
+        size={comTexto ? Math.max(18, BACK_ICON_SIZE - 1) : BACK_ICON_SIZE}
         color={theme.colors.primary}
         style={styles.iconGlow}
       />
@@ -57,9 +64,9 @@ export function BotaoVoltar({
 
 const styles = StyleSheet.create({
   button: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: moderateScale(12),
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: moderateScale(11),
     backgroundColor: "rgba(255, 107, 0, 0.11)",
     borderWidth: 1.25,
     borderColor: "rgba(255, 107, 0, 0.55)",

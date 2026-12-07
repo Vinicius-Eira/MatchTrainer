@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEntitlementsView } from "../../../../components/planos/entitlements-view";
 import { TrialExpiredModal } from "../../../../components/planos/trial-expired-modal";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
@@ -34,6 +35,7 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export function PersonalDashboard({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const {
     jornada,
     progressoPct,
@@ -366,7 +368,7 @@ export function PersonalDashboard({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 64 }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -448,7 +450,9 @@ export function PersonalDashboard({ navigation }: any) {
         <View style={styles.crmHeader}>
           <View style={styles.sectionTitleRow}>
             <View style={[styles.sectionBar, { backgroundColor: accent.primary }]} />
-            <Text style={styles.sectionTitle}>Gestão de Alunos</Text>
+            <Text style={styles.sectionTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+              Gestão de Alunos
+            </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity

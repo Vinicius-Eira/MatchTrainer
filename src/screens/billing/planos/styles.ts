@@ -1,5 +1,11 @@
 import { StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import {
+  BACK_BUTTON_SIZE,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#040406" },
@@ -13,12 +19,15 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#1E1E2B",
   },
-  headerPlaceholder: { width: scale(40) },
+  headerPlaceholder: { width: BACK_BUTTON_SIZE },
   headerTitle: {
+    flex: 1,
+    textAlign: "center",
     fontFamily: "BebasNeue_400Regular",
-    fontSize: moderateScale(28),
+    fontSize: HEADER_TITLE_SIZE,
     color: "#FFFFFF",
     letterSpacing: 0.5,
+    paddingHorizontal: scale(8),
   },
   scroll: {
     flexGrow: 1,
@@ -152,13 +161,14 @@ export const styles = StyleSheet.create({
   },
   planoNome: {
     fontFamily: "BebasNeue_400Regular",
-    fontSize: moderateScale(28),
+    fontSize: moderateScale(24),
     color: "#FFFFFF",
     flexShrink: 1,
+    minWidth: 0,
   },
   planoNomeDestaque: { color: "#FF6B00" },
-  planoPrecoWrap: { flexDirection: "row", alignItems: "baseline", flexShrink: 0 },
-  planoPreco: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(20), color: "#FFFFFF" },
+  planoPrecoWrap: { flexDirection: "row", alignItems: "baseline", flexShrink: 1, minWidth: 0 },
+  planoPreco: { fontFamily: "DMSans_700Bold", fontSize: moderateScale(18.5), color: "#FFFFFF" },
   planoPeriodo: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(12), color: "#71717A" },
   planoAnualSub: {
     color: "#00E676",

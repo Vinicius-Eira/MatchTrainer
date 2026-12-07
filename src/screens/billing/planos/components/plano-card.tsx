@@ -72,8 +72,14 @@ export function PlanoCardItem({
           {plano.nome}
         </Text>
         <View style={styles.planoPrecoWrap}>
-          <Text style={styles.planoPreco}>{precoExibido}</Text>
-          {periodoExibido ? <Text style={styles.planoPeriodo}>{periodoExibido}</Text> : null}
+          <Text style={styles.planoPreco} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+            {precoExibido}
+          </Text>
+          {periodoExibido ? (
+            <Text style={styles.planoPeriodo} numberOfLines={1}>
+              {periodoExibido}
+            </Text>
+          ) : null}
         </View>
       </View>
 

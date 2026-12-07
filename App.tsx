@@ -8,16 +8,17 @@ import { DMSans_400Regular } from "@expo-google-fonts/dm-sans";
 import { ErrorBoundary } from "./src/components/ui/error-boundary";
 import { EntitlementsProvider } from "./src/contexts/entitlements-context";
 import { Routes } from "./src/routes";
+import { MAX_FONT_SCALE } from "./src/utils/responsive";
 
 if ((Text as any).defaultProps == null) {
   (Text as any).defaultProps = {};
 }
-(Text as any).defaultProps.maxFontSizeMultiplier = 1.2;
+(Text as any).defaultProps.maxFontSizeMultiplier = MAX_FONT_SCALE;
 
 if ((TextInput as any).defaultProps == null) {
   (TextInput as any).defaultProps = {};
 }
-(TextInput as any).defaultProps.maxFontSizeMultiplier = 1.2;
+(TextInput as any).defaultProps.maxFontSizeMultiplier = MAX_FONT_SCALE;
 
 ExpoSplashScreen.preventAutoHideAsync().catch(() => {});
 

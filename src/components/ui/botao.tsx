@@ -11,7 +11,15 @@ import {
 import { Text } from "./text";
 import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
-import { MAX_FONT_SCALE, moderateScale, scale, verticalScale } from "../../utils/responsive";
+import {
+  clamp,
+  CTA_FONT_SIZE,
+  CTA_HEIGHT,
+  MAX_FONT_SCALE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../utils/responsive";
 
 export type BotaoVariante = "primary" | "secondary" | "ghost" | "danger";
 export type BotaoTamanho = "sm" | "md" | "lg";
@@ -32,9 +40,21 @@ export interface BotaoProps {
 }
 
 const SIZE_STYLES: Record<BotaoTamanho, { minHeight: number; paddingHorizontal: number; fontSize: number }> = {
-  sm: { minHeight: verticalScale(38), paddingHorizontal: scale(14), fontSize: moderateScale(12) },
-  md: { minHeight: verticalScale(48), paddingHorizontal: scale(18), fontSize: moderateScale(13) },
-  lg: { minHeight: verticalScale(54), paddingHorizontal: scale(22), fontSize: moderateScale(14) },
+  sm: {
+    minHeight: clamp(verticalScale(38), 36, 40),
+    paddingHorizontal: scale(12),
+    fontSize: clamp(moderateScale(12.5, 0.3), 12, 13),
+  },
+  md: {
+    minHeight: clamp(CTA_HEIGHT - 1, 46, 48),
+    paddingHorizontal: scale(16),
+    fontSize: clamp(CTA_FONT_SIZE - 0.5, 13.5, 14.5),
+  },
+  lg: {
+    minHeight: clamp(CTA_HEIGHT + 1, 48, 50),
+    paddingHorizontal: scale(18),
+    fontSize: CTA_FONT_SIZE,
+  },
 };
 
 const TEXT_COLORS: Record<BotaoVariante, string> = {

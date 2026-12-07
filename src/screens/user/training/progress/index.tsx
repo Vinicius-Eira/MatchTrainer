@@ -16,6 +16,7 @@ import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab
 import { Text } from "../../../../components/ui/text";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
+import { BACK_BUTTON_SIZE } from "../../../../utils/responsive";
 import { MeuCorpoAluno } from "./body";
 import { StrengthOverview } from "./strength-overview";
 import { styles } from "./styles";
@@ -76,14 +77,14 @@ export function Progress({ route, navigation }: any) {
 
       <View style={styles.header}>
         {emAba ? (
-          <View style={{ width: 40 }} />
+          <View style={{ width: BACK_BUTTON_SIZE }} />
         ) : (
           <BotaoVoltar onPress={v.voltar} />
         )}
-        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
           SUA EVOLUÇÃO
         </Text>
-        <View style={{ width: 40 }} />
+        <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
       <View style={styles.tabSwitchContainer}>

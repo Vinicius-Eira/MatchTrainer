@@ -12,10 +12,12 @@ import {
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PainModal } from "../../../../components/training/pain-modal";
 import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
 import { ModalScroll } from "../../../../components/ui/modal-scroll";
 import { Text } from "../../../../components/ui/text";
+import { BACK_BUTTON_HIT_SLOP, BACK_BUTTON_SIZE, BACK_ICON_SIZE } from "../../../../utils/responsive";
 import { ExerciseSessionCard } from "./components/exercise-session-card";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
@@ -38,6 +40,7 @@ const SessionTimerDisplay = React.memo(function SessionTimerDisplay({
 });
 
 export function WorkoutSession({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const {
     treinoInfo,
     exercicios,
@@ -135,9 +138,9 @@ export function WorkoutSession({ route, navigation }: any) {
             style={styles.btnCloseRed}
             onPress={handleAbrirCancelar}
             activeOpacity={0.78}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
           >
-            <Ionicons name="close" size={22} color="#FF453A" />
+            <Ionicons name="close" size={BACK_ICON_SIZE} color="#FF453A" />
           </TouchableOpacity>
 
           <View style={styles.dynamicIsland}>
@@ -148,7 +151,7 @@ export function WorkoutSession({ route, navigation }: any) {
               {treinoInfo.nome}
             </Text>
           </View>
-          <View style={{ width: 38 }} />
+          <View style={{ width: BACK_BUTTON_SIZE }} />
         </View>
 
         <View style={styles.progressContainer}>
@@ -186,7 +189,10 @@ export function WorkoutSession({ route, navigation }: any) {
       >
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: Math.max(insets.bottom, 16) + 32 },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {exercicios.map((ex, index) => (

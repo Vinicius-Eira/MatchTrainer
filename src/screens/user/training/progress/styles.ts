@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { fontScale, scale } from "../../../../utils/responsive";
+import { BACK_BUTTON_SIZE, fontScale, HEADER_TITLE_SIZE, scale } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -20,9 +20,9 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   btnVoltar: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: 11,
     backgroundColor: "#111114",
     alignItems: "center",
     justifyContent: "center",
@@ -34,9 +34,9 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     textAlign: "center",
     color: "#FFFFFF",
-    fontSize: fontScale(15),
+    fontSize: Math.min(HEADER_TITLE_SIZE, fontScale(18)),
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.8,
   },
   tabSwitchContainer: {
     flexDirection: "row",

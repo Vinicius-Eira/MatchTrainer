@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { ALUNO_STEP_TITLES } from "../../../shared/match-schema";
@@ -26,6 +27,7 @@ import { styles } from "./styles";
 import { useClientSetup } from "./use-aluno-setup";
 
 export function AlunoSetup({ navigation, route }: any) {
+  const insets = useSafeAreaInsets();
   const { state, actions } = useClientSetup(navigation, route);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [confirmarSaida, setConfirmarSaida] = useState(false);
@@ -89,7 +91,7 @@ export function AlunoSetup({ navigation, route }: any) {
         intensity={Platform.OS === "ios" ? 80 : 100}
         tint="dark"
         experimentalBlurMethod="dimezisBlurView"
-        style={styles.headerAbsolute}
+        style={[styles.headerAbsolute, { paddingTop: Math.max(insets.top, 18) + 8 }]}
       >
         <View style={styles.stepperHeader}>
           {mostrarBotaoVoltarTopo ? (
@@ -154,7 +156,10 @@ export function AlunoSetup({ navigation, route }: any) {
 
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, { flexGrow: 1 }]}
+        contentContainerStyle={[
+          styles.content,
+          { flexGrow: 1, paddingBottom: Math.max(insets.bottom, 14) + 104 },
+        ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -164,7 +169,11 @@ export function AlunoSetup({ navigation, route }: any) {
         {state.currentStep === 4 && <Match state={state} actions={actions} />}
       </ScrollView>
 
-      <BlurView intensity={90} tint="dark" style={styles.footerBlur}>
+      <BlurView
+        intensity={90}
+        tint="dark"
+        style={[styles.footerBlur, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}
+      >
         <View style={styles.stepperControls}>
           {state.currentStep > minStep ? (
             <TouchableOpacity style={styles.btnVoltarStep} onPress={actions.passoAnterior} activeOpacity={0.7}>

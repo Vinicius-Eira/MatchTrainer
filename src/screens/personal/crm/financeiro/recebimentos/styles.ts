@@ -1,5 +1,11 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import {
+  BACK_BUTTON_SIZE,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../../../utils/responsive";
 import { modalStyles } from "./modal/modal-styles";
 
 const screenStyles = StyleSheet.create({
@@ -44,9 +50,9 @@ const screenStyles = StyleSheet.create({
     minWidth: 0,
   },
   btnVoltar: {
-    width: scale(34),
-    height: scale(34),
-    borderRadius: moderateScale(12),
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: moderateScale(11),
     backgroundColor: "rgba(255,255,255,0.06)",
     justifyContent: "center",
     alignItems: "center",
@@ -63,7 +69,7 @@ const screenStyles = StyleSheet.create({
     letterSpacing: 1,
   },
   headerTitle: {
-    fontSize: moderateScale(17),
+    fontSize: HEADER_TITLE_SIZE,
     fontWeight: "900",
     color: "#FFF",
     letterSpacing: -0.4,

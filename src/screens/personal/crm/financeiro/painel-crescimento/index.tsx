@@ -11,9 +11,11 @@ import { Text } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
+import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
 import { Marca } from "./marca";
@@ -30,6 +32,7 @@ const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
 ];
 
 export function PainelCrescimento({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { hasFeature, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
   const [estrategistaVisivel, setEstrategistaVisivel] = React.useState(false);
@@ -133,13 +136,22 @@ export function PainelCrescimento({ navigation }: any) {
       <View style={styles.glowBottomRight} />
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-            <Ionicons name="chevron-back" size={20} color="#FFF" style={{ marginLeft: -2 }} />
+        <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }}>
+          <TouchableOpacity
+            style={styles.btnVoltar}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
+          >
+            <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" style={{ marginLeft: -1 }} />
           </TouchableOpacity>
-          <View style={{ marginLeft: 12 }}>
-            <Text style={styles.headerSubtitle}>Central de Marca & Escala</Text>
-            <Text style={styles.headerTitle}>MatchBusiness</Text>
+          <View style={{ marginLeft: 10, flex: 1, minWidth: 0 }}>
+            <Text style={styles.headerSubtitle} numberOfLines={1}>
+              Central de Marca & Escala
+            </Text>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+              MatchBusiness
+            </Text>
           </View>
         </View>
 
@@ -176,7 +188,7 @@ export function PainelCrescimento({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 72 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
       >
         {abaAtiva === "negocio" && (

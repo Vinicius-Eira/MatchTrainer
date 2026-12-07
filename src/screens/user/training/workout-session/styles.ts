@@ -1,5 +1,6 @@
 import { Platform, StatusBar, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
+import { BACK_BUTTON_SIZE, CTA_FONT_SIZE, CTA_HEIGHT } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -24,9 +25,9 @@ export const styles = StyleSheet.create({
     marginBottom: 12,
   },
   btnCloseRed: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: 11,
     backgroundColor: "rgba(255, 59, 48, 0.14)",
     borderWidth: 1.3,
     borderColor: "rgba(255, 59, 48, 0.58)",
@@ -362,8 +363,8 @@ export const styles = StyleSheet.create({
 
   btnFinalizarOutline: {
     marginTop: 8,
-    height: 54,
-    borderRadius: 16,
+    height: CTA_HEIGHT,
+    borderRadius: 14,
     backgroundColor: "rgba(255, 107, 0, 0.14)",
     borderWidth: 1.5,
     borderColor: "#FF6B00",
@@ -374,7 +375,7 @@ export const styles = StyleSheet.create({
   },
   btnFinalizarOutlineText: {
     color: "#FF6B00",
-    fontSize: 14,
+    fontSize: CTA_FONT_SIZE,
     fontWeight: "900",
     letterSpacing: 0.7,
   },

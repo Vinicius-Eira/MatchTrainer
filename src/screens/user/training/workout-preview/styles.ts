@@ -1,6 +1,16 @@
 import { StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
-import { isSmallDevice, moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import {
+  BACK_BUTTON_SIZE,
+  CTA_FONT_SIZE,
+  CTA_HEIGHT,
+  fontScale,
+  HEADER_TITLE_SIZE,
+  isSmallDevice,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -25,9 +35,9 @@ export const styles = StyleSheet.create({
     borderBottomColor: "#111",
   },
   btnVoltar: {
-    width: scale(40),
-    height: scale(40),
-    borderRadius: moderateScale(12),
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: moderateScale(11),
     backgroundColor: "#111114",
     alignItems: "center",
     justifyContent: "center",
@@ -35,10 +45,13 @@ export const styles = StyleSheet.create({
     borderColor: "#1F1F24",
   },
   headerTitle: {
+    flex: 1,
+    textAlign: "center",
     color: "#FFFFFF",
-    fontSize: moderateScale(14),
+    fontSize: Math.min(HEADER_TITLE_SIZE, moderateScale(18)),
     fontWeight: "900",
     letterSpacing: 1,
+    paddingHorizontal: scale(8),
   },
   scrollContent: {
     paddingHorizontal: scale(20),
@@ -71,10 +84,10 @@ export const styles = StyleSheet.create({
   },
   treinoTitle: {
     color: "#FFFFFF",
-    fontSize: moderateScale(30),
+    fontSize: fontScale(24, 20, 26),
     fontWeight: "900",
     textAlign: "center",
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
     marginBottom: verticalScale(8),
   },
   treinoObjetivoBox: {
@@ -374,8 +387,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: verticalScale(16),
-    borderRadius: moderateScale(16),
+    height: CTA_HEIGHT,
+    paddingHorizontal: scale(18),
+    borderRadius: moderateScale(14),
     backgroundColor: "#0D0D10",
     borderWidth: 1.5,
     borderColor: "#FF6B00",
@@ -383,8 +397,8 @@ export const styles = StyleSheet.create({
   },
   premiumBtnStartTextOutline: {
     color: "#FF6B00",
-    fontSize: moderateScale(14),
+    fontSize: CTA_FONT_SIZE,
     fontWeight: "900",
-    letterSpacing: 1,
+    letterSpacing: 0.9,
   },
 });

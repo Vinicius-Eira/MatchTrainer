@@ -17,6 +17,7 @@ import { Botao } from "../../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
 import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { theme } from "../../../../../theme/theme";
+import { BACK_BUTTON_SIZE } from "../../../../../utils/responsive";
 import { formatarValorBR, isoParaBR } from "./bio-helpers";
 import { BioDetalheModal } from "./components/bio-detalhe-modal";
 import { BioFormView } from "./components/bio-form-view";
@@ -38,8 +39,10 @@ export function Bioimpedancia({ route, navigation }: any) {
           accessibilityLabel={v.modoTela === "formulario" ? "Voltar ao resumo" : "Voltar"}
         />
         <View style={styles.headerCenter}>
-          <Text style={styles.headerKicker}>BIOIMPEDÂNCIA</Text>
-          <Text style={styles.headerTitle}>
+          <Text style={styles.headerKicker} numberOfLines={1}>
+            BIOIMPEDÂNCIA
+          </Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
             {v.modoTela === "formulario"
               ? v.revisaoIA.ativa
                 ? "Revisão da Leitura IA"
@@ -47,7 +50,7 @@ export function Bioimpedancia({ route, navigation }: any) {
               : "Avaliação Corporal"}
           </Text>
         </View>
-        <View style={{ width: 40 }} />
+        <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -90,12 +93,23 @@ export function Bioimpedancia({ route, navigation }: any) {
                 ) : ultima ? (
                   <View style={styles.metricsRow}>
                     <View style={styles.metricTile}>
-                      <Text style={styles.metricTileLbl}>PESO</Text>
-                      <Text style={styles.metricTileVal}>{formatarValorBR(ultima.peso)} kg</Text>
+                      <Text style={styles.metricTileLbl} numberOfLines={1}>
+                        PESO
+                      </Text>
+                      <Text style={styles.metricTileVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+                        {formatarValorBR(ultima.peso)} kg
+                      </Text>
                     </View>
                     <View style={styles.metricTile}>
-                      <Text style={styles.metricTileLbl}>GORDURA</Text>
-                      <Text style={[styles.metricTileVal, { color: theme.colors.primary }]}>
+                      <Text style={styles.metricTileLbl} numberOfLines={1}>
+                        GORDURA
+                      </Text>
+                      <Text
+                        style={[styles.metricTileVal, { color: theme.colors.primary }]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
+                      >
                         {formatarValorBR(ultima.percentual_gordura)}%
                       </Text>
                     </View>

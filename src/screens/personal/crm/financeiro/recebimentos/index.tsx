@@ -14,15 +14,18 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
+import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
 import { RecebimentosModals } from "./components/recebimentos-modals";
 import { STATUS_FILTROS, StatusFiltro } from "./constants";
 import { styles } from "./styles";
 import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useRecebimentos(navigation);
   const { hasFeature, planState, canAddAluno, alunosAtivos, maxAlunos, pdfExportsRemaining } = useEntitlements();
   const [upgradeModal, setUpgradeModal] = React.useState<{
@@ -64,14 +67,19 @@ export function Recebimentos({ navigation }: any) {
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-            <Ionicons name="chevron-back" size={18} color="#FFF" style={{ marginLeft: -1 }} />
+          <TouchableOpacity
+            style={styles.btnVoltar}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
+          >
+            <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" style={{ marginLeft: -1 }} />
           </TouchableOpacity>
           <View style={styles.headerTitleBox}>
             <Text style={styles.headerSubtitle} numberOfLines={1}>
               FINANCEIRO
             </Text>
-            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               Recebimentos
             </Text>
           </View>
@@ -150,7 +158,7 @@ export function Recebimentos({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 96 }]}
         refreshControl={<RefreshControl refreshing={v.refreshing} onRefresh={v.onRefresh} tintColor="#FF6B00" />}
       >
         <View style={styles.sectionPadding}>
@@ -182,7 +190,12 @@ export function Recebimentos({ navigation }: any) {
 
             <View style={styles.heroValueRow}>
               <Text style={styles.heroCurrency}>R$</Text>
-              <Text style={styles.heroValue}>
+              <Text
+                style={[styles.heroValue, { flexShrink: 1 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+              >
                 {v.totalGeral.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Text>
             </View>
@@ -366,7 +379,14 @@ export function Recebimentos({ navigation }: any) {
                     </View>
 
                     <View style={styles.cardFinancial}>
-                      <Text style={styles.studentValue}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                      <Text
+                        style={styles.studentValue}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.75}
+                      >
+                        R$ {item.valor.toFixed(2).replace(".", ",")}
+                      </Text>
                       <View style={styles.vencimentoPill}>
                         <Ionicons name="calendar-clear-outline" size={10} color="#A1A1AA" style={{ marginRight: 4 }} />
                         <Text style={styles.studentDate}>
@@ -481,7 +501,7 @@ export function Recebimentos({ navigation }: any) {
         </TouchableOpacity>
       )}
       {v.fabAberto && (
-        <View style={styles.fabMenu}>
+        <View style={[styles.fabMenu, { bottom: Math.max(insets.bottom, 14) + 74 }]}>
           <TouchableOpacity
             style={styles.fabMenuItem}
             onPress={() => {
@@ -542,7 +562,11 @@ export function Recebimentos({ navigation }: any) {
         </View>
       )}
 
-      <TouchableOpacity style={styles.fabPill} activeOpacity={0.88} onPress={() => v.setFabAberto(!v.fabAberto)}>
+      <TouchableOpacity
+        style={[styles.fabPill, { bottom: Math.max(insets.bottom, 14) + 14 }]}
+        activeOpacity={0.88}
+        onPress={() => v.setFabAberto(!v.fabAberto)}
+      >
         <View style={[styles.fabPillIconCircle, v.fabAberto && { backgroundColor: "rgba(255, 59, 48, 0.2)" }]}>
           <MaterialCommunityIcons
             name={v.fabAberto ? "close" : "plus"}

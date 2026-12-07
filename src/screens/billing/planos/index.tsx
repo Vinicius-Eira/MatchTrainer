@@ -60,11 +60,18 @@ export function PlanosScreen({ route, navigation }: any) {
   const pdfLabel = ent.pdfExportsRemaining === null ? "∞" : String(ent.pdfExportsRemaining);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar style="light" />
       <View style={styles.header}>
         {!isOnboardingAutonomo ? <BotaoVoltar onPress={handleVoltar} /> : <View style={styles.headerPlaceholder} />}
-        <Text style={styles.headerTitle}>{isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}</Text>
+        <Text
+          style={styles.headerTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+        >
+          {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}
+        </Text>
         <View style={styles.headerPlaceholder} />
       </View>
 
