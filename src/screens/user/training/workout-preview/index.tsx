@@ -3,6 +3,7 @@ import { View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, Re
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { isNativeVideoUrl } from "../../../../components/exercise/exercise-media-player";
 import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
 import { Text } from "../../../../components/ui/text";
 import { isYouTubeUrl } from "../../../../utils/youtube";
@@ -110,11 +111,15 @@ export function WorkoutPreview({ route, navigation }: any) {
                   <View style={styles.videoContainer}>
                     {ex.imagem_url && isYouTubeUrl(ex.imagem_url) ? (
                       <YouTubeThumbnail url={ex.imagem_url} style={styles.videoThumbnail} />
-                    ) : ex.imagem_url ? (
+                    ) : ex.imagem_url && !isNativeVideoUrl(ex.imagem_url) ? (
                       <Image source={{ uri: ex.imagem_url }} style={styles.videoThumbnail} />
                     ) : (
                       <View style={styles.videoPlaceholder}>
-                        <MaterialCommunityIcons name="weight-lifter" size={38} color="#444" />
+                        <MaterialCommunityIcons
+                          name={ex.imagem_url && isNativeVideoUrl(ex.imagem_url) ? "video-outline" : "weight-lifter"}
+                          size={34}
+                          color="#52525B"
+                        />
                       </View>
                     )}
                     {ex.imagem_url && !isYouTubeUrl(ex.imagem_url) ? (

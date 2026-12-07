@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isNativeVideoUrl } from "../../../../components/exercise/exercise-media-player";
 import { analisarEvolucaoTreinos } from "../../../../domain/training-engine/analytics-engine";
 import {
   calcularResumoExercicio,
@@ -11,10 +12,41 @@ import { HistoricoExercicioAnalise, SessaoTreinoRecord } from "../../../../domai
 import { supabase } from "../../../../services/supabase";
 import { listarExecucoesDoAluno, resolverEscopoAluno } from "../../../../services/treino/aluno-treinos-service";
 
+export function valorSeguroInput(val: unknown): string {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "number") return Number.isFinite(val) ? String(val) : "";
+  const str = String(val);
+  if (str === "NaN" || str === "undefined" || str === "null") return "";
+  return str;
+}
+
+export function sanitizarRepsInput(val: string): string {
+  return valorSeguroInput(val).replace(/[^0-9]/g, "").slice(0, 4);
+}
+
+export function sanitizarCargaInput(val: string): string {
+  const bruto = valorSeguroInput(val).replace(/[^0-9.,]/g, "");
+  let separadorUsado = false;
+  let limpo = "";
+  for (let i = 0; i < bruto.length; i += 1) {
+    const ch = bruto[i];
+    if (ch === "," || ch === ".") {
+      if (separadorUsado) continue;
+      separadorUsado = true;
+      limpo += ch;
+    } else {
+      limpo += ch;
+    }
+  }
+  return limpo.slice(0, 6);
+}
+
 const formatarCargaInput = (val?: number | string | null): string => {
   if (val === null || val === undefined || val === "") return "";
-  const num = Number(String(val).replace(",", "."));
-  if (Number.isNaN(num) || num <= 0) return "";
+  const normalizado = sanitizarCargaInput(String(val)).replace(",", ".");
+  if (!normalizado || normalizado === ".") return "";
+  const num = Number(normalizado);
+  if (!Number.isFinite(num) || num <= 0) return "";
   return Number.isInteger(num) ? String(num) : String(num).replace(".", ",");
 };
 
@@ -31,36 +63,52 @@ export function useWorkoutSession(navigation: any, route: any) {
   const [sugestaoAplicadaMapa, setSugestaoAplicadaMapa] = useState<Record<string, boolean>>({});
 
   const [sentiuDor, setSentiuDor] = useState<boolean>(false);
-  const [tempoTotalTreino, setTempoTotalTreino] = useState(0);
   const [emDescanso, setEmDescanso] = useState(false);
   const [tempoDescansoRestante, setTempoDescansoRestante] = useState(0);
-  const [dataInicio, setDataInicio] = useState(new Date().toISOString());
+  const [dataInicio, setDataInicio] = useState(() => new Date().toISOString());
 
   const [modalCancelarVisivel, setModalCancelarVisivel] = useState(false);
   const [modalDorVisivel, setModalDorVisivel] = useState(false);
   const [exercicioDorId, setExercicioDorId] = useState<string>("");
   const [exercicioDorNome, setExercicioDorNome] = useState<string>("");
 
-  const abrirModalDor = (exId: string, exNome: string) => {
+  const inicioMsRef = useRef<number>(0);
+  const exercicioDorIdRef = useRef<string>("");
+  const exerciciosRef = useRef<any[]>([]);
+
+  useEffect(() => {
+    if (!inicioMsRef.current) {
+      inicioMsRef.current = Date.now();
+    }
+  }, []);
+
+  useEffect(() => {
+    exerciciosRef.current = exercicios;
+  }, [exercicios]);
+
+  const abrirModalDor = useCallback((exId: string, exNome: string) => {
+    exercicioDorIdRef.current = exId;
     setExercicioDorId(exId);
     setExercicioDorNome(exNome);
     setModalDorVisivel(true);
-  };
+  }, []);
 
-  const fecharModalDor = () => {
+  const fecharModalDor = useCallback(() => {
+    exercicioDorIdRef.current = "";
     setModalDorVisivel(false);
     setExercicioDorId("");
     setExercicioDorNome("");
-  };
+  }, []);
 
-  const handleDorRegistradaSucesso = () => {
+  const handleDorRegistradaSucesso = useCallback(() => {
+    const alvoId = exercicioDorIdRef.current;
     setSentiuDor(true);
     setExercicios((prev) =>
-      prev.map((e) => (e.id === exercicioDorId ? { ...e, relato_dor: true } : e))
+      prev.map((e) => (e.id === alvoId ? { ...e, relato_dor: true } : e))
     );
-  };
+  }, []);
 
-  const buscarTreinoParaExecucao = async () => {
+  const buscarTreinoParaExecucao = useCallback(async () => {
     let cid = conexaoId && conexaoId !== "1" ? conexaoId : null;
     let pesoAluno: number | null = null;
 
@@ -119,9 +167,9 @@ export function useWorkoutSession(navigation: any, route: any) {
     const historicoSessoes = (histRes.data || []) as SessaoTreinoRecord[];
 
     return { cid, pesoAluno, diaTreino, dicionario, historicoSessoes };
-  };
+  }, [conexaoId, treinoId]);
 
-  const prepararTreino = ({ cid, pesoAluno, diaTreino, dicionario, historicoSessoes }: any) => {
+  const prepararTreino = useCallback(({ cid, pesoAluno, diaTreino, dicionario, historicoSessoes }: any) => {
     if (cid) setRealConexaoId(cid);
     if (pesoAluno) setPesoCorporalAluno(pesoAluno);
     setTreinoInfo({ id: diaTreino.id, nome: diaTreino.name });
@@ -164,6 +212,9 @@ export function useWorkoutSession(navigation: any, route: any) {
         ex.custom_media_url ||
         null;
 
+      const rawThumb = libData.thumbnail_url || libData.image_url || null;
+      const thumbnailUrl = rawThumb && !isNativeVideoUrl(rawThumb) ? String(rawThumb) : null;
+
       let observacaoAluno = "";
       let seriesHistoricoAntigo: any[] = [];
 
@@ -174,7 +225,7 @@ export function useWorkoutSession(navigation: any, route: any) {
         );
         if (exNoHist) {
           if (Array.isArray(exNoHist.series)) seriesHistoricoAntigo = exNoHist.series;
-          if (exNoHist.observacao_aluno) observacaoAluno = exNoHist.observacao_aluno;
+          if (exNoHist.observacao_aluno) observacaoAluno = valorSeguroInput(exNoHist.observacao_aluno);
         }
       }
 
@@ -201,10 +252,10 @@ export function useWorkoutSession(navigation: any, route: any) {
           id: `${ex.id}-serie-${sIdx + 1}`,
           numero: sIdx + 1,
           tempo_alvo: valorTempo,
-          reps_alvo: ex.reps_target || repsPadraoLimpa,
-          carga_alvo: ex.weight_target || "",
-          reps_feitas: repsPadraoLimpa,
-          carga_feita: cargaInicial,
+          reps_alvo: valorSeguroInput(ex.reps_target) || repsPadraoLimpa,
+          carga_alvo: valorSeguroInput(ex.weight_target),
+          reps_feitas: sanitizarRepsInput(repsPadraoLimpa),
+          carga_feita: sanitizarCargaInput(cargaInicial),
           concluida: false,
         };
       });
@@ -216,6 +267,7 @@ export function useWorkoutSession(navigation: any, route: any) {
         tipo_carga: tipoCarga,
         incremento_kg: incrementoKg,
         imagem_url: mediaUrl,
+        thumbnail_url: thumbnailUrl,
         descanso: Number(ex.rest_seconds) || 60,
         tecnica: ex.technique || ex.tecnica || "Normal",
         observacao_personal: ex.public_note || null,
@@ -226,9 +278,10 @@ export function useWorkoutSession(navigation: any, route: any) {
       };
     });
 
+    inicioMsRef.current = Date.now();
     setExercicios(formatado);
     setDataInicio(new Date().toISOString());
-  };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -240,14 +293,7 @@ export function useWorkoutSession(navigation: any, route: any) {
     return () => {
       isMounted = false;
     };
-  }, [treinoId]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTempoTotalTreino((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  }, [buscarTreinoParaExecucao, prepararTreino]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval>;
@@ -274,14 +320,15 @@ export function useWorkoutSession(navigation: any, route: any) {
     const total = Math.round(resumos.reduce((acc, item) => acc + item.volume, 0));
     return { total, porExercicio };
   }, [exercicios, pesoCorporalAluno]);
-  
-  const formatarTempo = (segundos: number) => {
-    const mins = Math.floor(segundos / 60);
-    const segs = segundos % 60;
-    return `${mins.toString().padStart(2, "0")}:${segs.toString().padStart(2, "0")}`;
-  };
 
-  const recalcularProgresso = (lista: any[]) => {
+  const formatarTempo = useCallback((segundos: number) => {
+    const safe = Number.isFinite(segundos) && segundos > 0 ? Math.floor(segundos) : 0;
+    const mins = Math.floor(safe / 60);
+    const segs = safe % 60;
+    return `${mins.toString().padStart(2, "0")}:${segs.toString().padStart(2, "0")}`;
+  }, []);
+
+  const recalcularProgresso = useCallback((lista: any[]) => {
     let seriesTotais = 0;
     let seriesConcluidas = 0;
     lista.forEach((ex) => {
@@ -289,85 +336,110 @@ export function useWorkoutSession(navigation: any, route: any) {
       seriesConcluidas += ex.series.filter((s: any) => s.concluida).length;
     });
     setProgressoBarra(seriesTotais > 0 ? (seriesConcluidas / seriesTotais) * 100 : 0);
-  };
+  }, []);
 
-  const atualizarExecucaoSerie = (
-    exIndex: number,
-    sIndex: number,
-    campo: "reps_feitas" | "carga_feita",
-    valor: string
-  ) => {
+  const atualizarExecucaoSerie = useCallback(
+    (
+      exIndex: number,
+      sIndex: number,
+      campo: "reps_feitas" | "carga_feita",
+      valor: string
+    ) => {
+      const valorLimpo = campo === "reps_feitas" ? sanitizarRepsInput(valor) : sanitizarCargaInput(valor);
+      setExercicios((prev) => {
+        if (!prev[exIndex] || !prev[exIndex].series?.[sIndex]) return prev;
+        if (prev[exIndex].series[sIndex][campo] === valorLimpo) return prev;
+        const nova = [...prev];
+        const exCopy = { ...nova[exIndex], series: [...nova[exIndex].series] };
+        exCopy.series[sIndex] = { ...exCopy.series[sIndex], [campo]: valorLimpo };
+        nova[exIndex] = exCopy;
+        return nova;
+      });
+    },
+    []
+  );
+
+  const aplicarSugestaoExercicio = useCallback((exIndex: number) => {
+    const alvoAtual = exerciciosRef.current[exIndex];
+    const sugAtual = alvoAtual?.historicoAnalise?.sugestaoProximaSessao;
+    if (!alvoAtual || !sugAtual?.disponivel) return;
+
     setExercicios((prev) => {
-      const nova = [...prev];
-      const exCopy = { ...nova[exIndex], series: [...nova[exIndex].series] };
-      exCopy.series[sIndex] = { ...exCopy.series[sIndex], [campo]: valor };
-      nova[exIndex] = exCopy;
-      return nova;
-    });
-  };
+      const alvo = prev[exIndex];
+      const sug = alvo?.historicoAnalise?.sugestaoProximaSessao;
+      if (!alvo || !sug?.disponivel) return prev;
 
-  const aplicarSugestaoExercicio = (exIndex: number) => {
-    const alvo = exercicios[exIndex];
-    const sug = alvo?.historicoAnalise?.sugestaoProximaSessao;
-    if (!sug?.disponivel) return;
-
-    setExercicios((prev) => {
       const nova = [...prev];
-      const exCopy = { ...nova[exIndex] };
+      const exCopy = { ...alvo };
       exCopy.series = exCopy.series.map((s: any) => {
         if (s.concluida) return s;
         return {
           ...s,
-          carga_feita: sug.cargaSugeridaKg ? formatarCargaInput(sug.cargaSugeridaKg) : s.carga_feita,
-          reps_feitas: sug.repsSugeridas ? String(sug.repsSugeridas) : s.reps_feitas,
+          carga_feita: sug.cargaSugeridaKg
+            ? sanitizarCargaInput(formatarCargaInput(sug.cargaSugeridaKg))
+            : valorSeguroInput(s.carga_feita),
+          reps_feitas: sug.repsSugeridas
+            ? sanitizarRepsInput(String(sug.repsSugeridas))
+            : valorSeguroInput(s.reps_feitas),
         };
       });
       nova[exIndex] = exCopy;
       return nova;
     });
 
-    setSugestaoAplicadaMapa((prev) => ({ ...prev, [alvo.id]: true }));
-  };
+    setSugestaoAplicadaMapa((mapaPrev) => ({ ...mapaPrev, [alvoAtual.id]: true }));
+  }, []);
 
-  const atualizarObservacaoAluno = (exIndex: number, valor: string) => {
+  const atualizarObservacaoAluno = useCallback((exIndex: number, valor: string) => {
+    const seguro = valorSeguroInput(valor);
     setExercicios((prev) => {
+      if (!prev[exIndex]) return prev;
       const nova = [...prev];
-      nova[exIndex] = { ...nova[exIndex], observacao_aluno: valor };
+      nova[exIndex] = { ...nova[exIndex], observacao_aluno: seguro };
       return nova;
     });
-  };
+  }, []);
 
-  const concluirSerie = (exIndex: number, sIndex: number) => {
-    setExercicios((prev) => {
-      const nova = [...prev];
-      const exCopy = { ...nova[exIndex], series: [...nova[exIndex].series] };
-      const jaConcluida = Boolean(exCopy.series[sIndex].concluida);
-      exCopy.series[sIndex] = { ...exCopy.series[sIndex], concluida: !jaConcluida };
-      nova[exIndex] = exCopy;
+  const concluirSerie = useCallback(
+    (exIndex: number, sIndex: number) => {
+      const atualLista = exerciciosRef.current;
+      const alvoEx = atualLista[exIndex];
+      const alvoSerie = alvoEx?.series?.[sIndex];
+      if (!alvoEx || !alvoSerie) return;
 
-      recalcularProgresso(nova);
+      const jaConcluida = Boolean(alvoSerie.concluida);
+      const novaLista = [...atualLista];
+      const exCopy = { ...alvoEx, series: [...alvoEx.series] };
+      exCopy.series[sIndex] = { ...alvoSerie, concluida: !jaConcluida };
+      novaLista[exIndex] = exCopy;
+
+      setExercicios(novaLista);
+      recalcularProgresso(novaLista);
 
       if (!jaConcluida) {
         setTempoDescansoRestante(exCopy.descanso || 60);
         setEmDescanso(true);
       }
+    },
+    [recalcularProgresso]
+  );
 
-      return nova;
-    });
-  };
-
-  const pularDescanso = () => setEmDescanso(false);
-  const abrirModalCancelar = () => setModalCancelarVisivel(true);
-  const fecharModalCancelar = () => setModalCancelarVisivel(false);
-  const confirmarCancelamentoTreino = () => {
+  const pularDescanso = useCallback(() => setEmDescanso(false), []);
+  const abrirModalCancelar = useCallback(() => setModalCancelarVisivel(true), []);
+  const fecharModalCancelar = useCallback(() => setModalCancelarVisivel(false), []);
+  const confirmarCancelamentoTreino = useCallback(() => {
     setModalCancelarVisivel(false);
     navigation.goBack();
-  };
+  }, [navigation]);
 
-  const finalizarParaRevisao = () => {
-    const exerciciosLimpos = exercicios.map(({ historicoAnalise, ...rest }) => rest);
+  const finalizarParaRevisao = useCallback(() => {
+    const baseMs = inicioMsRef.current || new Date(dataInicio).getTime();
+    const tempoTotalSegundos = Number.isFinite(baseMs)
+      ? Math.max(0, Math.floor((Date.now() - baseMs) / 1000))
+      : 0;
+    const exerciciosLimpos = exercicios.map(({ historicoAnalise, thumbnail_url, ...rest }) => rest);
     navigation.replace("WorkoutCompletion", {
-      tempoTotal: tempoTotalTreino,
+      tempoTotal: tempoTotalSegundos,
       conexaoId: realConexaoId || conexaoId,
       treinoId: treinoInfo.id,
       exercicios: exerciciosLimpos,
@@ -375,7 +447,7 @@ export function useWorkoutSession(navigation: any, route: any) {
       dataInicio,
       sentiuDor,
     });
-  };
+  }, [exercicios, navigation, realConexaoId, conexaoId, treinoInfo.id, pesoCorporalAluno, dataInicio, sentiuDor]);
 
   return {
     conexaoId: realConexaoId || conexaoId,
@@ -386,7 +458,6 @@ export function useWorkoutSession(navigation: any, route: any) {
     sugestaoAplicadaMapa,
     emDescanso,
     tempoDescansoRestante,
-    tempoTotalTreino,
     sentiuDor,
     dataInicio,
     modalCancelarVisivel,

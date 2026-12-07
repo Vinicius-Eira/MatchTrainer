@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Animated, Easing, Image, StyleSheet, View } from "react-native";
 import * as Linking from "expo-linking";
+import * as ExpoSplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import {
   isRecuperacaoAtiva,
@@ -18,6 +19,10 @@ type RotaDestino = { name: string; params?: Record<string, any> };
 export function SplashScreen({ navigation }: any) {
   const [logoOpacity] = useState(() => new Animated.Value(0));
   const [logoScale] = useState(() => new Animated.Value(0.94));
+
+  useEffect(() => {
+    ExpoSplashScreen.hideAsync().catch(() => {});
+  }, []);
 
   useEffect(() => {
     const animacao = Animated.parallel([

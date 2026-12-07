@@ -9,7 +9,7 @@
     "scheme": "matchtrainer",
     "userInterfaceStyle": "dark",
     "splash": {
-      "image": "./src/assets/images/match-trainer-logo.png",
+      "image": "./src/assets/images/adaptive-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     },
@@ -49,12 +49,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./src/assets/images/match-trainer-logo.png",
-          "imageWidth": 390,
+          "image": "./src/assets/images/adaptive-icon.png",
+          "imageWidth": 156,
           "resizeMode": "contain",
           "backgroundColor": "#000000",
           "dark": {
-            "image": "./src/assets/images/match-trainer-logo.png",
+            "image": "./src/assets/images/adaptive-icon.png",
             "backgroundColor": "#000000"
           }
         }

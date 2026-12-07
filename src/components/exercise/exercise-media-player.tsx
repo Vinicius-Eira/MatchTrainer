@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Platform, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
 import { Text } from "../ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -11,8 +11,12 @@ export type ExerciseMediaMode = "thumbnail" | "expanded" | "fullscreen";
 
 interface ExerciseMediaPlayerProps {
   url?: string | null;
+  thumbnailUrl?: string | null;
   mode: ExerciseMediaMode;
   style?: StyleProp<ViewStyle>;
+  isVideoActive?: boolean;
+  onRequestPlay?: () => void;
+  onStopVideo?: () => void;
   onPressExpand?: () => void;
 }
 
@@ -29,30 +33,35 @@ interface NativeVideoBoxProps {
   mode: ExerciseMediaMode;
   onError: () => void;
   onPressExpand?: () => void;
+  onStopVideo?: () => void;
 }
 
-function NativeVideoBox({ url, mode, onError, onPressExpand }: NativeVideoBoxProps) {
+function NativeVideoBox({ url, mode, onError, onPressExpand, onStopVideo }: NativeVideoBoxProps) {
   const isFullscreen = mode === "fullscreen";
-  const isThumbnail = mode === "thumbnail";
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   const player = useVideoPlayer(url, (p) => {
     p.loop = true;
     p.muted = !isFullscreen;
-    if (isFullscreen) {
-      p.play();
-    } else if (isThumbnail) {
-      p.currentTime = 0.2;
-    }
+    p.play();
   });
 
   useEffect(() => {
     const subscription = player.addListener("statusChange", ({ status }) => {
-      if (status === "error") onError();
+      if (status === "error") onErrorRef.current();
     });
     return () => {
       subscription.remove();
+      try {
+        player.pause();
+        player.replaceAsync(null).catch(() => {});
+      } catch {}
     };
-  }, [player, onError]);
+  }, [player]);
 
   return (
     <View style={styles.fill}>
@@ -60,12 +69,13 @@ function NativeVideoBox({ url, mode, onError, onPressExpand }: NativeVideoBoxPro
         player={player}
         style={styles.fill}
         contentFit={isFullscreen ? "contain" : "cover"}
-        nativeControls={!isThumbnail}
+        surfaceType={Platform.OS === "android" && !isFullscreen ? "textureView" : "surfaceView"}
+        nativeControls
       />
-      {isThumbnail ? (
-        <View style={styles.thumbPlayBadge} pointerEvents="none">
-          <Ionicons name="play" size={14} color="#FFF" style={{ marginLeft: 2 }} />
-        </View>
+      {mode === "expanded" && onStopVideo ? (
+        <TouchableOpacity style={styles.stopCornerBtn} onPress={onStopVideo} activeOpacity={0.8}>
+          <Ionicons name="close" size={16} color="#FFF" />
+        </TouchableOpacity>
       ) : null}
       {mode === "expanded" && onPressExpand ? (
         <TouchableOpacity style={styles.expandCornerBtn} onPress={onPressExpand} activeOpacity={0.8}>
@@ -76,11 +86,24 @@ function NativeVideoBox({ url, mode, onError, onPressExpand }: NativeVideoBoxPro
   );
 }
 
-export function ExerciseMediaPlayer({ url, mode, style, onPressExpand }: ExerciseMediaPlayerProps) {
+export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
+  url,
+  thumbnailUrl,
+  mode,
+  style,
+  isVideoActive = false,
+  onRequestPlay,
+  onStopVideo,
+  onPressExpand,
+}: ExerciseMediaPlayerProps) {
   const cleanUrl = (url || "").trim();
+  const cleanThumb = (thumbnailUrl || "").trim();
   const [erroDaUrl, setErroDaUrl] = useState<string | null>(null);
+  const [thumbFalhou, setThumbFalhou] = useState(false);
   const hasError = erroDaUrl === cleanUrl;
-  const setHasError = (falhou: boolean) => setErroDaUrl(falhou ? cleanUrl : null);
+  const marcarErro = useCallback(() => {
+    setErroDaUrl(cleanUrl);
+  }, [cleanUrl]);
 
   const isThumbnail = mode === "thumbnail";
   const isFullscreen = mode === "fullscreen";
@@ -109,13 +132,64 @@ export function ExerciseMediaPlayer({ url, mode, style, onPressExpand }: Exercis
   }
 
   if (isNativeVideoUrl(cleanUrl)) {
+    if (isThumbnail) {
+      return (
+        <View style={[styles.container, style]}>
+          {cleanThumb && !thumbFalhou ? (
+            <Image
+              source={{ uri: cleanThumb }}
+              style={styles.fill}
+              contentFit="cover"
+              onError={() => setThumbFalhou(true)}
+            />
+          ) : (
+            <MaterialCommunityIcons name="video-outline" size={20} color="#52525B" />
+          )}
+          <View style={styles.thumbPlayBadge} pointerEvents="none">
+            <Ionicons name="play" size={13} color="#FF6B00" style={{ marginLeft: 2 }} />
+          </View>
+        </View>
+      );
+    }
+
+    if (mode === "expanded" && !isVideoActive) {
+      return (
+        <View style={[styles.container, style]}>
+          {cleanThumb && !thumbFalhou ? (
+            <Image
+              source={{ uri: cleanThumb }}
+              style={styles.fill}
+              contentFit="cover"
+              onError={() => setThumbFalhou(true)}
+            />
+          ) : null}
+          <TouchableOpacity
+            style={styles.videoPosterOverlay}
+            activeOpacity={0.85}
+            onPress={onRequestPlay || onPressExpand}
+          >
+            <View style={styles.videoPlayCircle}>
+              <Ionicons name="play" size={26} color="#FFF" style={{ marginLeft: 3 }} />
+            </View>
+            <Text style={styles.videoPlayLabel}>Tocar para ver execução</Text>
+          </TouchableOpacity>
+          {onPressExpand ? (
+            <TouchableOpacity style={styles.expandCornerBtn} onPress={onPressExpand} activeOpacity={0.8}>
+              <Ionicons name="expand-outline" size={16} color="#FFF" />
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      );
+    }
+
     return (
       <View style={[styles.container, style]}>
         <NativeVideoBox
           url={cleanUrl}
           mode={mode}
-          onError={() => setHasError(true)}
+          onError={marcarErro}
           onPressExpand={onPressExpand}
+          onStopVideo={onStopVideo}
         />
       </View>
     );
@@ -128,7 +202,7 @@ export function ExerciseMediaPlayer({ url, mode, style, onPressExpand }: Exercis
         style={styles.fill}
         contentFit={isFullscreen ? "contain" : "cover"}
         transition={200}
-        onError={() => setHasError(true)}
+        onError={marcarErro}
       />
       {isThumbnail ? (
         <View style={styles.thumbPlayBadge} pointerEvents="none">
@@ -151,7 +225,7 @@ export function ExerciseMediaPlayer({ url, mode, style, onPressExpand }: Exercis
   }
 
   return <View style={[styles.container, style]}>{imageNode}</View>;
-}
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -188,9 +262,34 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.62)",
+    backgroundColor: "rgba(0,0,0,0.7)",
     justifyContent: "center",
     alignItems: "center",
+  },
+  videoPosterOverlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(11, 11, 17, 0.72)",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 10,
+  },
+  videoPlayCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "rgba(255, 107, 0, 0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  videoPlayLabel: {
+    color: "#E4E4E7",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.3,
   },
   expandedPlayOverlay: {
     position: "absolute",
@@ -199,6 +298,17 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
+    backgroundColor: "rgba(0,0,0,0.65)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  stopCornerBtn: {
+    position: "absolute",
+    top: 10,
+    left: 10,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: "rgba(0,0,0,0.65)",
     justifyContent: "center",
     alignItems: "center",
