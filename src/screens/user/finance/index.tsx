@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { Text } from "../../../components/ui/text";
 import { styles } from "./styles";
 import { useFinance, FinanceStatus } from "./use-finance";
 
@@ -58,7 +59,9 @@ export function Finance({ navigation }: any) {
               <Text style={styles.valueLabel}>PRÓXIMA FATURA</Text>
               
               <View style={styles.valueRow}>
-                <Text style={styles.valueText}>{detalhes.valor}</Text>
+                <Text style={styles.valueText} numberOfLines={1} adjustsFontSizeToFit>
+                  {detalhes.valor}
+                </Text>
               </View>
 
               <View style={styles.dateBadge}>

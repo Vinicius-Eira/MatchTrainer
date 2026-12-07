@@ -7,8 +7,6 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -16,6 +14,8 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { PainModal } from "../../../../components/training/pain-modal";
 import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 
@@ -210,8 +210,10 @@ export function WorkoutSession({ route, navigation }: any) {
 
                       {sugestao?.disponivel ? (
                         <View style={styles.smartLoadBody}>
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.smartLoadTitle}>{sugestao.tituloCurto}</Text>
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={styles.smartLoadTitle} numberOfLines={2}>
+                              {sugestao.tituloCurto}
+                            </Text>
                             <Text style={styles.smartLoadSub} numberOfLines={2}>
                               {sugestao.explicacao}
                             </Text>
@@ -370,14 +372,16 @@ export function WorkoutSession({ route, navigation }: any) {
         <View style={styles.restModalContainer}>
           <BlurView intensity={35} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.restModalBox}>
-            <MaterialCommunityIcons name="timer-sand" size={44} color="#00E676" style={{ marginBottom: 10 }} />
-            <Text style={styles.restModalTitle}>Tempo de Descanso</Text>
-            <Text style={styles.restModalTime}>{formatarTempo(tempoDescansoRestante)}</Text>
+            <ModalScroll centered>
+              <MaterialCommunityIcons name="timer-sand" size={44} color="#00E676" style={{ marginBottom: 10 }} />
+              <Text style={styles.restModalTitle}>Tempo de Descanso</Text>
+              <Text style={styles.restModalTime}>{formatarTempo(tempoDescansoRestante)}</Text>
 
-            <TouchableOpacity style={styles.restModalBtn} onPress={pularDescanso} activeOpacity={0.82}>
-              <Text style={styles.restModalBtnText}>PULAR DESCANSO</Text>
-              <Ionicons name="play-skip-forward" size={18} color="#FFF" style={{ marginLeft: 8 }} />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.restModalBtn} onPress={pularDescanso} activeOpacity={0.82}>
+                <Text style={styles.restModalBtnText}>PULAR DESCANSO</Text>
+                <Ionicons name="play-skip-forward" size={18} color="#FFF" style={{ marginLeft: 8 }} />
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -386,31 +390,37 @@ export function WorkoutSession({ route, navigation }: any) {
         <View style={styles.cancelModalOverlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.cancelModalCard}>
-            <View style={styles.cancelIconRing}>
-              <Ionicons name="close-circle-outline" size={34} color="#FF453A" />
-            </View>
-            <Text style={styles.cancelKicker}>ENCERRAR SESSÃO</Text>
-            <Text style={styles.cancelTitle}>Cancelar treino?</Text>
-            <Text style={styles.cancelSubtitle}>
-              As séries registradas nesta sessão serão descartadas e não entrarão no seu histórico de evolução.
-            </Text>
+            <ModalScroll centered>
+              <View style={styles.cancelIconRing}>
+                <Ionicons name="close-circle-outline" size={34} color="#FF453A" />
+              </View>
+              <Text style={styles.cancelKicker}>ENCERRAR SESSÃO</Text>
+              <Text style={styles.cancelTitle}>Cancelar treino?</Text>
+              <Text style={styles.cancelSubtitle}>
+                As séries registradas nesta sessão serão descartadas e não entrarão no seu histórico de evolução.
+              </Text>
 
-            <View style={styles.cancelBtnsRow}>
-              <TouchableOpacity
-                style={styles.btnContinuarTreino}
-                onPress={fecharModalCancelar}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.btnContinuarText}>Continuar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.btnConfirmarCancelar}
-                onPress={confirmarCancelamentoTreino}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.btnConfirmarCancelarText}>Sair</Text>
-              </TouchableOpacity>
-            </View>
+              <View style={styles.cancelBtnsRow}>
+                <TouchableOpacity
+                  style={styles.btnContinuarTreino}
+                  onPress={fecharModalCancelar}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.btnContinuarText} numberOfLines={1} adjustsFontSizeToFit>
+                    Continuar
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnConfirmarCancelar}
+                  onPress={confirmarCancelamentoTreino}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.btnConfirmarCancelarText} numberOfLines={1}>
+                    Sair
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

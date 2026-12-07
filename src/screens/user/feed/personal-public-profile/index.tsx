@@ -4,7 +4,6 @@ import {
   Image,
   Platform,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -12,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "../../../../components/ui/text";
 import { Authority } from "./authority";
 import { Profile } from "./profile";
 import { Results } from "./results";
@@ -268,17 +268,25 @@ export function PersonalPublicProfile({ route, navigation }: any) {
               {temAmbosPrecos ? (
                 <>
                   <View style={styles.priceTile}>
-                    <Text style={styles.priceTileLabel}>Consultoria Online</Text>
+                    <Text style={styles.priceTileLabel} numberOfLines={1}>
+                      Consultoria Online
+                    </Text>
                     <View style={styles.priceTileValRow}>
-                      <Text style={[styles.priceTileVal, { color: accent }]}>R$ {personal.preco_consultoria}</Text>
+                      <Text style={[styles.priceTileVal, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit>
+                        R$ {personal.preco_consultoria}
+                      </Text>
                       <Text style={styles.priceTileUnit}>/mês</Text>
                     </View>
                   </View>
 
                   <View style={styles.priceTile}>
-                    <Text style={styles.priceTileLabel}>Presencial</Text>
+                    <Text style={styles.priceTileLabel} numberOfLines={1}>
+                      Presencial
+                    </Text>
                     <View style={styles.priceTileValRow}>
-                      <Text style={styles.priceTileVal}>R$ {personal.preco_presencial}</Text>
+                      <Text style={styles.priceTileVal} numberOfLines={1} adjustsFontSizeToFit>
+                        R$ {personal.preco_presencial}
+                      </Text>
                       <Text style={styles.priceTileUnit}>/aula</Text>
                     </View>
                   </View>
@@ -336,7 +344,13 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 activeOpacity={0.8}
               >
                 <Ionicons name={tab.icon as any} size={15} color={ativa ? accent : "#71717A"} />
-                <Text style={[styles.tabText, ativa && { color: accent, fontWeight: "900" }]}>{tab.label}</Text>
+                <Text
+                  style={[styles.tabText, ativa && { color: accent, fontWeight: "900" }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {tab.label}
+                </Text>
               </TouchableOpacity>
             );
           })}

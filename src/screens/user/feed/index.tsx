@@ -5,7 +5,6 @@ import {
   Modal,
   RefreshControl,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -16,6 +15,8 @@ import { theme } from "../../../theme/theme";
 import { MatchAnalysisModal } from "@/src/components/feed/match-analysis-modal";
 import { MatchCard } from "@/src/components/feed/match-card";
 import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
+import { ModalScroll } from "../../../components/ui/modal-scroll";
+import { Text } from "../../../components/ui/text";
 import { styles } from "./styles";
 import { RAIO_PRESETS, useFeedPersonal } from "./use-feed-personal";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
@@ -53,11 +54,13 @@ export function FeedPersonal({ navigation }: any) {
           <View style={styles.logoIconBadge}>
             <Ionicons name="flash" size={16} color={theme.colors.primary} />
           </View>
-          <View>
-            <Text style={styles.headerTitle}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
               MATCH<Text style={{ color: theme.colors.primary }}>TRAINER</Text>
             </Text>
-            <Text style={styles.headerSubTag}>Seleção Inteligente</Text>
+            <Text style={styles.headerSubTag} numberOfLines={1}>
+              Seleção Inteligente
+            </Text>
           </View>
         </View>
 
@@ -113,7 +116,7 @@ export function FeedPersonal({ navigation }: any) {
                     onPress={() => actions.selecionarPreset(km)}
                     activeOpacity={0.8}
                   >
-                    <Text style={[styles.radarPresetText, ativo && styles.radarPresetTextActive]}>
+                    <Text style={[styles.radarPresetText, ativo && styles.radarPresetTextActive]} numberOfLines={1} adjustsFontSizeToFit>
                       {km} km
                     </Text>
                   </TouchableOpacity>
@@ -221,41 +224,43 @@ export function FeedPersonal({ navigation }: any) {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.propostaCard}>
-            <View style={styles.propostaAvatarBox}>
-              <Image
-                source={{ uri: state.dadosNovaProposta?.personals?.foto_url || FALLBACK_AVATAR }}
-                style={{ width: "100%", height: "100%" }}
-              />
-            </View>
+            <ModalScroll centered>
+              <View style={styles.propostaAvatarBox}>
+                <Image
+                  source={{ uri: state.dadosNovaProposta?.personals?.foto_url || FALLBACK_AVATAR }}
+                  style={{ width: "100%", height: "100%" }}
+                />
+              </View>
 
-            <Ionicons name="mail-unread" size={28} color={theme.colors.primary} style={{ marginBottom: 8 }} />
-            <Text style={styles.propostaTitle}>Você recebeu uma proposta!</Text>
-            <Text style={styles.propostaDesc}>
-              {nomeProposta} enviou as condições do acompanhamento. Revise os termos ou converse no chat antes de
-              assinar.
-            </Text>
+              <Ionicons name="mail-unread" size={28} color={theme.colors.primary} style={{ marginBottom: 8 }} />
+              <Text style={styles.propostaTitle}>Você recebeu uma proposta!</Text>
+              <Text style={styles.propostaDesc}>
+                {nomeProposta} enviou as condições do acompanhamento. Revise os termos ou converse no chat antes de
+                assinar.
+              </Text>
 
-            <View style={styles.propostaBtns}>
-              <TouchableOpacity style={styles.btnPropostaGreen} onPress={actions.irParaProposta} activeOpacity={0.85}>
-                <Text style={styles.btnPropostaGreenText}>Ver Proposta Completa</Text>
-              </TouchableOpacity>
+              <View style={styles.propostaBtns}>
+                <TouchableOpacity style={styles.btnPropostaGreen} onPress={actions.irParaProposta} activeOpacity={0.85}>
+                  <Text style={styles.btnPropostaGreenText}>Ver Proposta Completa</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.btnActionOutlined}
-                onPress={actions.irParaChatNovaProposta}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.btnActionTextNeon}>Conversar no Chat</Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnActionOutlined}
+                  onPress={actions.irParaChatNovaProposta}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.btnActionTextNeon}>Conversar no Chat</Text>
+                </TouchableOpacity>
 
-              <TouchableOpacity
-                style={styles.btnPropostaGhost}
-                onPress={actions.fecharModalNovaProposta}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.btnPropostaGhostText}>Decidir Depois</Text>
-              </TouchableOpacity>
-            </View>
+                <TouchableOpacity
+                  style={styles.btnPropostaGhost}
+                  onPress={actions.fecharModalNovaProposta}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.btnPropostaGhostText}>Decidir Depois</Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

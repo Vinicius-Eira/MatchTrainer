@@ -3,8 +3,6 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -13,6 +11,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { RESUMO_FINALIDADE_SAUDE } from "../../../../services/lgpd/lgpd-service";
 import {
   OPCOES_ACOMPANHAMENTO_ALUNO,

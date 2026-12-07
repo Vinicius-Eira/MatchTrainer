@@ -1,9 +1,10 @@
 import React from "react";
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, RefreshControl, Image } from "react-native";
+import { View, ScrollView, TouchableOpacity, ActivityIndicator, SafeAreaView, RefreshControl, Image } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { YouTubeThumbnail } from "../../../../components/exercise/youtube-thumbnail";
+import { Text } from "../../../../components/ui/text";
 import { isYouTubeUrl } from "../../../../utils/youtube";
 import { styles } from "./styles";
 import { useWorkoutPreview } from "./use-workout-preview";
@@ -68,18 +69,30 @@ export function WorkoutPreview({ route, navigation }: any) {
           <View style={styles.macroStatsContainer}>
             <LinearGradient colors={["rgba(255, 107, 0, 0.08)", "transparent"]} style={styles.macroStatsGradient} />
             <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue}>{exercicios.length}</Text>
-              <Text style={styles.macroStatLabel}>Exercícios</Text>
+              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+                {exercicios.length}
+              </Text>
+              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+                Exercícios
+              </Text>
             </View>
             <View style={styles.macroStatDivider} />
             <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue}>{treino.total_series}</Text>
-              <Text style={styles.macroStatLabel}>Séries</Text>
+              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+                {treino.total_series}
+              </Text>
+              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+                Séries
+              </Text>
             </View>
             <View style={styles.macroStatDivider} />
             <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue}>{treino.duracao}</Text>
-              <Text style={styles.macroStatLabel}>Estimado</Text>
+              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+                {treino.duracao}
+              </Text>
+              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+                Estimado
+              </Text>
             </View>
           </View>
         </View>
@@ -129,20 +142,28 @@ export function WorkoutPreview({ route, navigation }: any) {
 
                     <View style={styles.premiumMetricsBlock}>
                       <View style={styles.premiumMetricRow}>
-                        <Text style={styles.premiumMetricLabel}>Séries / Reps</Text>
-                        <Text style={styles.premiumMetricValue}>
+                        <Text style={styles.premiumMetricLabel} numberOfLines={1}>
+                          Séries / Reps
+                        </Text>
+                        <Text style={styles.premiumMetricValue} numberOfLines={1} adjustsFontSizeToFit>
                           {ex.series} <Text style={styles.metricSubText}>×</Text> {ex.reps_alvo}
                         </Text>
                       </View>
 
                       <View style={styles.premiumMetricRowHighlight}>
-                        <Text style={styles.premiumMetricLabelDestaque}>Carga Alvo</Text>
-                        <Text style={styles.premiumMetricValueDestaque}>{ex.carga_alvo || '--'}</Text>
+                        <Text style={styles.premiumMetricLabelDestaque} numberOfLines={1}>
+                          Carga Alvo
+                        </Text>
+                        <Text style={styles.premiumMetricValueDestaque} numberOfLines={1} adjustsFontSizeToFit>
+                          {ex.carga_alvo || "--"}
+                        </Text>
                       </View>
 
                       <View style={styles.premiumMetricRow}>
-                        <Text style={styles.premiumMetricLabel}>Descanso</Text>
-                        <Text style={styles.premiumMetricValue}>
+                        <Text style={styles.premiumMetricLabel} numberOfLines={1}>
+                          Descanso
+                        </Text>
+                        <Text style={styles.premiumMetricValue} numberOfLines={1} adjustsFontSizeToFit>
                           {ex.descanso} <Text style={styles.metricSubText}>s</Text>
                         </Text>
                       </View>

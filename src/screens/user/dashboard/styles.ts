@@ -1,4 +1,5 @@
 import { Platform, StyleSheet, StatusBar } from "react-native";
+import { iosShadow } from "../../../theme/shadows";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 const STATUSBAR_HEIGHT = Platform.OS === 'android' ? StatusBar.currentHeight : 0;
@@ -9,22 +10,23 @@ export const styles = StyleSheet.create({
   scrollContent: { paddingBottom: verticalScale(80) },
   absoluteFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
 
-  studentHeader: { 
-    flexDirection: "row", 
-    justifyContent: "space-between", 
-    alignItems: "center", 
-    paddingHorizontal: scale(20), 
+  studentHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: scale(8),
+    paddingHorizontal: scale(16),
     paddingTop: Platform.OS === "ios" ? verticalScale(50) : (STATUSBAR_HEIGHT || 0) + verticalScale(15),
-    paddingBottom: verticalScale(15), 
-    borderBottomWidth: 1, 
-    borderBottomColor: "#111", 
-    backgroundColor: "#0A0A0A" 
+    paddingBottom: verticalScale(15),
+    borderBottomWidth: 1,
+    borderBottomColor: "#111",
+    backgroundColor: "#0A0A0A",
   },
-  studentHeaderLeft: { flexDirection: "row", alignItems: "center", flex: 1 },
-  studentAvatar: { width: scale(44), height: scale(44), borderRadius: moderateScale(22), borderWidth: 1, borderColor: "#333" },
+  studentHeaderLeft: { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 },
+  studentAvatar: { width: scale(44), height: scale(44), borderRadius: moderateScale(22), borderWidth: 1, borderColor: "#333", flexShrink: 0 },
   studentGreeting: { color: "#FFF", fontSize: moderateScale(16), fontWeight: "bold" },
   studentSub: { color: "#888", fontSize: moderateScale(12) },
-  studentHeaderRight: { flexDirection: "row", alignItems: "center" },
+  studentHeaderRight: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
   btnIcon: { width: scale(40), height: scale(40), borderRadius: moderateScale(20), backgroundColor: "#151515", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "#222" },
 
   dashboardSection: { paddingHorizontal: scale(20), marginTop: verticalScale(20) },
@@ -42,13 +44,13 @@ export const styles = StyleSheet.create({
   btnTrainerAction: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: verticalScale(14), borderRightWidth: 1, borderRightColor: "#151515" },
   btnTrainerActionText: { color: "#FFF", fontSize: moderateScale(13), fontWeight: "bold" },
 
-  calendarRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: verticalScale(8), backgroundColor: "#0A0A0A", padding: scale(16), borderRadius: moderateScale(20), borderWidth: 1, borderColor: "#1A1A1A" },
-  dayBox: { alignItems: "center", width: scale(38), paddingVertical: verticalScale(10), borderRadius: moderateScale(12), backgroundColor: "#111", borderWidth: 1, borderColor: "#222" },
+  calendarRow: { flexDirection: "row", justifyContent: "space-between", gap: 4, marginBottom: verticalScale(8), backgroundColor: "#0A0A0A", padding: scale(12), borderRadius: moderateScale(20), borderWidth: 1, borderColor: "#1A1A1A" },
+  dayBox: { flex: 1, minWidth: 0, maxWidth: 46, alignItems: "center", paddingVertical: verticalScale(10), paddingHorizontal: 2, borderRadius: moderateScale(12), backgroundColor: "#111", borderWidth: 1, borderColor: "#222" },
   dayBoxHoje: { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.4)" },
   dayLabel: { color: "#888", fontSize: moderateScale(10), fontWeight: "bold", marginBottom: verticalScale(6) },
   dayDate: { color: "#CCC", fontSize: moderateScale(15), fontWeight: "900" },
   statusDot: { width: scale(6), height: scale(6), borderRadius: moderateScale(3), marginTop: verticalScale(6) },
-  statusDotConcluido: { width: scale(14), height: scale(14), borderRadius: moderateScale(7), backgroundColor: "#00E676", justifyContent: "center", alignItems: "center", marginTop: verticalScale(3), shadowColor: "#00E676", shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 4, elevation: 3 },
+  statusDotConcluido: { width: scale(14), height: scale(14), borderRadius: moderateScale(7), backgroundColor: "#00E676", justifyContent: "center", alignItems: "center", marginTop: verticalScale(3), ...iosShadow({ color: "#00E676", opacity: 0.8, radius: 4 }) },
   emptyHintText: { color: "#555", fontSize: moderateScale(12), textAlign: "center", fontStyle: "italic", marginBottom: verticalScale(15) },
 
   checkinCardPendente: { flexDirection: "row", backgroundColor: "rgba(255, 107, 0, 0.1)", borderRadius: moderateScale(20), padding: scale(16), borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.4)", marginBottom: verticalScale(15), alignItems: "center" },
@@ -65,19 +67,15 @@ export const styles = StyleSheet.create({
   btnVerTodos: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 107, 0, 0.1)', paddingHorizontal: scale(12), paddingVertical: verticalScale(6), borderRadius: moderateScale(12) },
   btnVerTodosText: { color: "#FF6B00", fontSize: moderateScale(12), fontWeight: "bold", marginRight: scale(4) },
 
-  premiumWorkoutCard: { 
-    backgroundColor: "#0A0A0C", 
-    borderRadius: moderateScale(24), 
-    borderWidth: 1, 
-    borderColor: "#1A1A20", 
-    overflow: "hidden", 
-    padding: scale(20), 
-    shadowColor: "#FF6B00", 
-    shadowOffset: { width: 0, height: 8 }, 
-    shadowOpacity: 0.15, 
-    shadowRadius: 20, 
-    elevation: 8, 
-    marginBottom: verticalScale(20) 
+  premiumWorkoutCard: {
+    backgroundColor: "#0A0A0C",
+    borderRadius: moderateScale(24),
+    borderWidth: 1,
+    borderColor: "#1A1A20",
+    overflow: "hidden",
+    padding: scale(20),
+    ...iosShadow({ color: "#FF6B00", opacity: 0.15, radius: 20, offsetY: 8 }),
+    marginBottom: verticalScale(20),
   },
   premiumWorkoutHeader: { 
     flexDirection: "row", 
@@ -139,20 +137,16 @@ export const styles = StyleSheet.create({
     marginHorizontal: scale(12) 
   },
 
-  premiumBtnStartOutline: { 
-    flexDirection: "row", 
-    alignItems: "center", 
-    justifyContent: "center", 
-    paddingVertical: verticalScale(14), 
-    borderRadius: moderateScale(16), 
-    backgroundColor: "rgba(255, 107, 0, 0.05)", 
+  premiumBtnStartOutline: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: verticalScale(14),
+    borderRadius: moderateScale(16),
+    backgroundColor: "rgba(255, 107, 0, 0.05)",
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.5)",
-    shadowColor: "#FF6B00", 
-    shadowOffset: { width: 0, height: 0 }, 
-    shadowOpacity: 0.2, 
-    shadowRadius: 10, 
-    elevation: 3 
+    ...iosShadow({ color: "#FF6B00", opacity: 0.2, radius: 10 }),
   },
   premiumBtnStartTextOutline: { 
     color: "#FF6B00", 
@@ -195,20 +189,16 @@ export const styles = StyleSheet.create({
     lineHeight: moderateScale(20) 
   },
 
-  feedbackBubble: { 
-    backgroundColor: "#0A0A0D", 
-    borderRadius: moderateScale(20), 
-    padding: scale(18), 
-    borderWidth: 1, 
-    borderColor: "rgba(255, 107, 0, 0.45)", 
-    marginBottom: verticalScale(14), 
+  feedbackBubble: {
+    backgroundColor: "#0A0A0D",
+    borderRadius: moderateScale(20),
+    padding: scale(18),
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.45)",
+    marginBottom: verticalScale(14),
     overflow: "hidden",
     position: "relative",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 14,
-    elevation: 6,
+    ...iosShadow({ color: "#FF6B00", opacity: 0.18, radius: 14, offsetY: 6 }),
   },
   feedbackHeaderRow: {
     flexDirection: "row",
@@ -280,6 +270,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     paddingTop: verticalScale(10),
     borderTopWidth: 1,
     borderTopColor: "#181820",
@@ -287,6 +278,8 @@ export const styles = StyleSheet.create({
   feedbackMetaPill: {
     flexDirection: "row",
     alignItems: "center",
+    flex: 1,
+    minWidth: 0,
   },
   feedbackOnlineDot: {
     width: scale(6),
@@ -294,15 +287,18 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(3),
     backgroundColor: "#00E676",
     marginRight: scale(6),
+    flexShrink: 0,
   },
   feedbackMetaPillText: {
     color: "#888",
     fontSize: moderateScale(11),
     fontWeight: "600",
+    flexShrink: 1,
   },
   feedbackReadMoreRow: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 0,
   },
   feedbackReadMoreText: {
     color: "#FF6B00",
@@ -342,15 +338,12 @@ export const styles = StyleSheet.create({
   feedbackModalCard: {
     backgroundColor: "#0A0A0E",
     borderRadius: moderateScale(24),
-    padding: scale(22),
+    padding: scale(20),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.5)",
     overflow: "hidden",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 10,
+    maxHeight: "90%",
+    ...iosShadow({ color: "#FF6B00", opacity: 0.25, radius: 20, offsetY: 8 }),
   },
   feedbackModalHeader: {
     flexDirection: "row",
@@ -567,8 +560,9 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.5)",
-    marginLeft: scale(12),
+    marginLeft: scale(10),
     gap: scale(5),
+    flexShrink: 0,
   },
   autonomoBannerBtnText: {
     color: "#FF6B00",

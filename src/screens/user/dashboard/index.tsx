@@ -1,11 +1,14 @@
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState, useEffect } from "react";
-import { ActivityIndicator, Image, Modal, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Modal, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { ModalScroll } from "../../../components/ui/modal-scroll";
+import { Text } from "../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
+import { iosShadow } from "../../../theme/shadows";
 import { AutonomoContent } from "./components/autonomo-content";
 import { CONSTANTS } from "./constants";
 import { styles } from "./styles";
@@ -308,9 +311,13 @@ export function AlunoDashboard({ route, navigation }: any) {
               <Ionicons name="person" size={20} color="#666" />
             </View>
           )}
-          <View style={{ marginLeft: 12 }}>
-            <Text style={styles.studentGreeting}>Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text></Text>
-            <Text style={styles.studentSub}>Pronto para o treino de hoje?</Text>
+          <View style={{ marginLeft: 12, flex: 1, minWidth: 0 }}>
+            <Text style={styles.studentGreeting} numberOfLines={1}>
+              Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text>
+            </Text>
+            <Text style={styles.studentSub} numberOfLines={1}>
+              Pronto para o treino de hoje?
+            </Text>
           </View>
         </View>
         <View style={styles.studentHeaderRight}>
@@ -386,11 +393,24 @@ export function AlunoDashboard({ route, navigation }: any) {
                   <Text style={[styles.dayDate, isHoje && { color: "#FFF" }, isConcluido && { color: "#00E676", fontWeight: "bold" }]}>{dia.data}</Text>
 
                   {isConcluido ? (
-                    <View style={[styles.statusDot, { backgroundColor: "#00E676", shadowColor: "#00E676", shadowOpacity: 0.8, shadowRadius: 6, justifyContent: "center", alignItems: "center" }]}>
+                    <View
+                      style={[
+                        styles.statusDot,
+                        { backgroundColor: "#00E676", justifyContent: "center", alignItems: "center" },
+                        iosShadow({ color: "#00E676", opacity: 0.8, radius: 6 }),
+                      ]}
+                    >
                       <Ionicons name="checkmark-sharp" size={10} color="#000" />
                     </View>
                   ) : (
-                    <View style={[styles.statusDot, isHoje ? { backgroundColor: "#FF6B00", shadowColor: "#FF6B00", shadowOpacity: 0.8, shadowRadius: 5 } : { backgroundColor: "transparent" }]} />
+                    <View
+                      style={[
+                        styles.statusDot,
+                        isHoje
+                          ? [{ backgroundColor: "#FF6B00" }, iosShadow({ color: "#FF6B00", opacity: 0.8, radius: 5 })]
+                          : { backgroundColor: "transparent" },
+                      ]}
+                    />
                   )}
                 </View>
               );
@@ -427,8 +447,10 @@ export function AlunoDashboard({ route, navigation }: any) {
             </View>
           )}
 
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 25, marginBottom: 15 }}>
-            <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>Treino do Dia</Text>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 25, marginBottom: 15 }}>
+            <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 0, flex: 1, minWidth: 0 }]} numberOfLines={1}>
+              Treino do Dia
+            </Text>
             <TouchableOpacity
               style={styles.btnVerTodos}
               onPress={() => (financeiroInfo.acessoBloqueado ? avisarBloqueio() : navigation.navigate("WorkoutList", { conexaoId: realConexaoId }))}
@@ -534,11 +556,15 @@ export function AlunoDashboard({ route, navigation }: any) {
               <View style={styles.feedbackMetaFooter}>
                 <View style={styles.feedbackMetaPill}>
                   <View style={styles.feedbackOnlineDot} />
-                  <Text style={styles.feedbackMetaPillText}>Acompanhamento de Evolução</Text>
+                  <Text style={styles.feedbackMetaPillText} numberOfLines={1}>
+                    Acompanhamento de Evolução
+                  </Text>
                 </View>
 
                 <View style={styles.feedbackReadMoreRow}>
-                  <Text style={styles.feedbackReadMoreText}>Ler completo</Text>
+                  <Text style={styles.feedbackReadMoreText} numberOfLines={1}>
+                    Ler completo
+                  </Text>
                   <Ionicons name="chevron-forward" size={13} color="#FF6B00" />
                 </View>
               </View>
@@ -568,18 +594,23 @@ export function AlunoDashboard({ route, navigation }: any) {
                 style={{ textShadowColor: finProps.cor, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 8 }}
               />
             </View>
-            <View style={{ flex: 1, marginLeft: 12, marginRight: 8 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <Text style={styles.financeiroTitle}>{finProps.titulo}</Text>
-                <View style={{
-                  backgroundColor: finProps.cor + "22",
-                  paddingHorizontal: 8,
-                  paddingVertical: 3,
-                  borderRadius: 6,
-                  borderWidth: 1,
-                  borderColor: finProps.cor + "55",
-                }}>
-                  <Text style={{ color: finProps.cor, fontSize: 9.5, fontWeight: "900", letterSpacing: 0.5 }}>
+            <View style={{ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 4 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                <Text style={[styles.financeiroTitle, { flex: 1, minWidth: 0 }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {finProps.titulo}
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: finProps.cor + "22",
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                    borderRadius: 6,
+                    borderWidth: 1,
+                    borderColor: finProps.cor + "55",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Text style={{ color: finProps.cor, fontSize: 9.5, fontWeight: "900", letterSpacing: 0.5 }} numberOfLines={1}>
                     {finProps.badgeTexto}
                   </Text>
                 </View>
@@ -642,60 +673,68 @@ export function AlunoDashboard({ route, navigation }: any) {
           <View style={styles.feedbackModalCard}>
             <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "transparent"]} style={styles.absoluteFill} />
 
-            <View style={styles.feedbackModalHeader}>
-              <View style={styles.feedbackIconBadge}>
-                <Ionicons name="chatbubble-ellipses" size={18} color="#FF6B00" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.feedbackLabelUpper}>ACOMPANHAMENTO</Text>
-                <Text style={styles.feedbackModalTitle}>Feedback do Treinador</Text>
-              </View>
-              <TouchableOpacity style={styles.feedbackModalCloseBtn} onPress={() => setModalRecadoVisivel(false)}>
-                <Ionicons name="close" size={20} color="#888" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.feedbackModalStatsGrid}>
-              <View style={styles.feedbackModalStatBox}>
-                <Text style={styles.feedbackModalStatLabel}>TREINADOR</Text>
-                <Text style={styles.feedbackModalStatValue} numberOfLines={1}>
-                  Prof. {personal.nome?.split(" ")[0] || "Personal"}
-                </Text>
-              </View>
-              {dataRecadoPersonal ? (
-                <View style={styles.feedbackModalStatBox}>
-                  <Text style={styles.feedbackModalStatLabel}>DATA</Text>
-                  <Text style={[styles.feedbackModalStatValue, { color: "#FF6B00" }]}>
-                    {dataRecadoPersonal}
+            <ModalScroll>
+              <View style={styles.feedbackModalHeader}>
+                <View style={styles.feedbackIconBadge}>
+                  <Ionicons name="chatbubble-ellipses" size={18} color="#FF6B00" />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.feedbackLabelUpper}>ACOMPANHAMENTO</Text>
+                  <Text style={styles.feedbackModalTitle} numberOfLines={1} adjustsFontSizeToFit>
+                    Feedback do Treinador
                   </Text>
                 </View>
-              ) : null}
-            </View>
+                <TouchableOpacity style={styles.feedbackModalCloseBtn} onPress={() => setModalRecadoVisivel(false)}>
+                  <Ionicons name="close" size={20} color="#888" />
+                </TouchableOpacity>
+              </View>
 
-            <View style={styles.feedbackModalMessageBox}>
-              <Text style={styles.feedbackModalMessageLabel}>MENSAGEM DO SEU PERSONAL:</Text>
-              <Text style={styles.feedbackModalMessageText}>{recadoPersonal}</Text>
-            </View>
+              <View style={styles.feedbackModalStatsGrid}>
+                <View style={styles.feedbackModalStatBox}>
+                  <Text style={styles.feedbackModalStatLabel}>TREINADOR</Text>
+                  <Text style={styles.feedbackModalStatValue} numberOfLines={1}>
+                    Prof. {personal.nome?.split(" ")[0] || "Personal"}
+                  </Text>
+                </View>
+                {dataRecadoPersonal ? (
+                  <View style={styles.feedbackModalStatBox}>
+                    <Text style={styles.feedbackModalStatLabel}>DATA</Text>
+                    <Text style={[styles.feedbackModalStatValue, { color: "#FF6B00" }]} numberOfLines={1}>
+                      {dataRecadoPersonal}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
 
-            <View style={styles.feedbackModalActionsRow}>
-              <TouchableOpacity
-                style={styles.feedbackModalBtnSecondary}
-                onPress={() => {
-                  setModalRecadoVisivel(false);
-                  navigation.navigate("Progress", { conexaoId: realConexaoId });
-                }}
-              >
-                <Ionicons name="trending-up" size={16} color="#FF6B00" style={{ marginRight: 6 }} />
-                <Text style={styles.feedbackModalBtnSecondaryText}>SUA EVOLUÇÃO</Text>
-              </TouchableOpacity>
+              <View style={styles.feedbackModalMessageBox}>
+                <Text style={styles.feedbackModalMessageLabel}>MENSAGEM DO SEU PERSONAL:</Text>
+                <Text style={styles.feedbackModalMessageText}>{recadoPersonal}</Text>
+              </View>
 
-              <TouchableOpacity
-                style={styles.feedbackModalBtnPrimary}
-                onPress={() => setModalRecadoVisivel(false)}
-              >
-                <Text style={styles.feedbackModalBtnPrimaryText}>FECHAR</Text>
-              </TouchableOpacity>
-            </View>
+              <View style={styles.feedbackModalActionsRow}>
+                <TouchableOpacity
+                  style={styles.feedbackModalBtnSecondary}
+                  onPress={() => {
+                    setModalRecadoVisivel(false);
+                    navigation.navigate("Progress", { conexaoId: realConexaoId });
+                  }}
+                >
+                  <Ionicons name="trending-up" size={16} color="#FF6B00" style={{ marginRight: 6 }} />
+                  <Text style={styles.feedbackModalBtnSecondaryText} numberOfLines={1} adjustsFontSizeToFit>
+                    SUA EVOLUÇÃO
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.feedbackModalBtnPrimary}
+                  onPress={() => setModalRecadoVisivel(false)}
+                >
+                  <Text style={styles.feedbackModalBtnPrimaryText} numberOfLines={1}>
+                    FECHAR
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

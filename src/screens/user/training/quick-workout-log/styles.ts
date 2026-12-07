@@ -1,4 +1,5 @@
 import { Platform, StatusBar, StyleSheet } from "react-native";
+import { iosShadow } from "../../../../theme/shadows";
 import { theme } from "../../../../theme/theme";
 
 export const styles = StyleSheet.create({
@@ -30,7 +31,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  headerCenter: { alignItems: "center" },
+  headerCenter: { flex: 1, minWidth: 0, alignItems: "center", paddingHorizontal: 8 },
   headerKicker: {
     color: theme.colors.primary,
     fontSize: 9.5,
@@ -111,6 +112,7 @@ export const styles = StyleSheet.create({
   customInputRow: { flexDirection: "row", gap: 8, alignItems: "center" },
   customInput: {
     flex: 1,
+    minWidth: 0,
     height: 44,
     backgroundColor: "#111119",
     borderWidth: 1,
@@ -123,7 +125,7 @@ export const styles = StyleSheet.create({
   },
   btnAddCustom: {
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "rgba(255, 107, 0, 0.16)",
     borderWidth: 1.3,
@@ -131,6 +133,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    flexShrink: 0,
   },
   btnAddCustomText: { color: theme.colors.primary, fontSize: 12, fontWeight: "900" },
 
@@ -195,7 +198,9 @@ export const styles = StyleSheet.create({
   loadTypeRow: { flexDirection: "row", gap: 6, marginBottom: 12 },
   loadTypeChip: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 6,
+    paddingHorizontal: 4,
     borderRadius: 8,
     backgroundColor: "#13131C",
     borderWidth: 1,
@@ -229,6 +234,7 @@ export const styles = StyleSheet.create({
   setNumText: { width: 24, textAlign: "center", color: "#D4D4D8", fontSize: 13, fontWeight: "900" },
   setInput: {
     flex: 1,
+    minWidth: 0,
     height: 38,
     backgroundColor: "#0A0A0F",
     borderWidth: 1,
@@ -282,7 +288,9 @@ export const styles = StyleSheet.create({
   chipsRow: { flexDirection: "row", gap: 7, marginBottom: 16 },
   optionChip: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 9,
+    paddingHorizontal: 4,
     borderRadius: 11,
     backgroundColor: "#13131D",
     borderWidth: 1,
@@ -328,11 +336,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    shadowColor: "#00E676",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.28,
-    shadowRadius: 12,
-    elevation: 6,
+    ...iosShadow({ color: "#00E676", opacity: 0.28, radius: 12, offsetY: 4 }),
   },
   btnSaveText: { color: "#000000", fontSize: 14, fontWeight: "900", letterSpacing: 0.6 },
 
@@ -346,6 +350,7 @@ export const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 340,
+    maxHeight: "90%",
     backgroundColor: "#0C0C12",
     borderRadius: 24,
     padding: 24,
@@ -397,9 +402,11 @@ export const styles = StyleSheet.create({
   summaryPillRow: { flexDirection: "row", gap: 8, width: "100%", marginBottom: 18 },
   summaryPillBox: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#12121C",
     borderRadius: 13,
     paddingVertical: 10,
+    paddingHorizontal: 4,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#222234",

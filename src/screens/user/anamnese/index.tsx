@@ -1,8 +1,10 @@
 import React from "react";
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "../../../components/ui/text";
+import { iosShadow } from "../../../theme/shadows";
 import { styles } from "./styles";
 import { useAnamnese } from "./use-anamnese";
 
@@ -62,21 +64,19 @@ export function Anamnese({ navigation }: any) {
                       </TouchableOpacity>
                   </View>
               ) : (
-                  <LinearGradient 
-                      colors={["#0A0A0A", "#111111"]} 
-                      style={{
+                  <LinearGradient
+                      colors={["#0A0A0A", "#111111"]}
+                      style={[
+                        {
                           padding: 24,
                           borderRadius: 16,
                           borderWidth: 1,
                           borderColor: "rgba(0, 230, 118, 0.2)",
                           alignItems: "center",
                           marginTop: 10,
-                          shadowColor: "#00E676",
-                          shadowOffset: { width: 0, height: 4 },
-                          shadowOpacity: 0.1,
-                          shadowRadius: 12,
-                          elevation: 3
-                      }}
+                        },
+                        iosShadow({ color: "#00E676", opacity: 0.1, radius: 12, offsetY: 4 }),
+                      ]}
                   >
                       <View style={{
                           width: 64, 

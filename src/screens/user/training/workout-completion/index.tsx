@@ -8,14 +8,15 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
+import { Text, TextInput } from "../../../../components/ui/text";
+import { iosShadow } from "../../../../theme/shadows";
 import { styles } from "./styles";
 import { useFinalizacaoTreino } from "./use-workout-completion";
 
@@ -69,7 +70,9 @@ export function WorkoutCompletion({ route, navigation }: any) {
             <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.statsGradient} />
             <View style={styles.volumeHeroLeft}>
               <Text style={styles.volumeHeroKicker}>VOLUME TOTAL MOVIMENTADO</Text>
-              <Text style={styles.volumeHeroValue}>{volumeTotalFormatado}</Text>
+              <Text style={styles.volumeHeroValue} numberOfLines={1} adjustsFontSizeToFit>
+                {volumeTotalFormatado}
+              </Text>
               <Text style={styles.volumeHeroSub}>
                 {totalReps} repetições válidas registradas nesta sessão
               </Text>
@@ -84,24 +87,36 @@ export function WorkoutCompletion({ route, navigation }: any) {
 
             <View style={styles.statBox}>
               <Ionicons name="timer-outline" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue}>{tempoTotal}</Text>
-              <Text style={styles.statLabel}>Duração</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                {tempoTotal}
+              </Text>
+              <Text style={styles.statLabel} numberOfLines={1}>
+                Duração
+              </Text>
             </View>
 
             <View style={styles.statDivider} />
 
             <View style={styles.statBox}>
               <Ionicons name="checkmark-done-circle-outline" size={20} color="#00E676" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue}>{seriesResumo}</Text>
-              <Text style={styles.statLabel}>Séries Feitas</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                {seriesResumo}
+              </Text>
+              <Text style={styles.statLabel} numberOfLines={1}>
+                Séries Feitas
+              </Text>
             </View>
 
             <View style={styles.statDivider} />
 
             <View style={styles.statBox}>
               <MaterialCommunityIcons name="dumbbell" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue}>{maiorCargaTreino}</Text>
-              <Text style={styles.statLabel}>Maior Carga</Text>
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
+                {maiorCargaTreino}
+              </Text>
+              <Text style={styles.statLabel} numberOfLines={1}>
+                Maior Carga
+              </Text>
             </View>
           </View>
 
@@ -186,11 +201,7 @@ export function WorkoutCompletion({ route, navigation }: any) {
                       selecionado && {
                         backgroundColor: opcao.cor,
                         borderColor: opcao.cor,
-                        shadowColor: opcao.cor,
-                        elevation: 4,
-                        shadowOpacity: 0.4,
-                        shadowOffset: { width: 0, height: 4 },
-                        shadowRadius: 8,
+                        ...iosShadow({ color: opcao.cor, opacity: 0.4, radius: 8, offsetY: 4 }),
                       },
                     ]}
                     onPress={() => setIntensidade(opcao.label)}
@@ -201,7 +212,11 @@ export function WorkoutCompletion({ route, navigation }: any) {
                       color={selecionado ? "#000" : opcao.cor}
                       style={{ marginBottom: 4 }}
                     />
-                    <Text style={[styles.intensityText, selecionado && { color: "#000", fontWeight: "900" }]}>
+                    <Text
+                      style={[styles.intensityText, selecionado && { color: "#000", fontWeight: "900" }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
                       {opcao.label}
                     </Text>
                   </TouchableOpacity>
@@ -247,27 +262,29 @@ export function WorkoutCompletion({ route, navigation }: any) {
         <View style={styles.modalOverlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[styles.modalCard, { borderColor: `${corAlerta}75` }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: `${corAlerta}1F`, borderColor: `${corAlerta}75` },
-              ]}
-            >
-              <Ionicons
-                name={alertaModal.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
-                size={30}
-                color={corAlerta}
-              />
-            </View>
-            <Text style={styles.modalTitle}>{alertaModal.titulo}</Text>
-            <Text style={styles.modalMessage}>{alertaModal.mensagem}</Text>
-            <TouchableOpacity
-              style={[styles.modalBtn, { backgroundColor: `${corAlerta}20`, borderColor: corAlerta }]}
-              onPress={fecharAlerta}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.modalBtnText, { color: corAlerta }]}>Entendi</Text>
-            </TouchableOpacity>
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: `${corAlerta}1F`, borderColor: `${corAlerta}75` },
+                ]}
+              >
+                <Ionicons
+                  name={alertaModal.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
+                  size={30}
+                  color={corAlerta}
+                />
+              </View>
+              <Text style={styles.modalTitle}>{alertaModal.titulo}</Text>
+              <Text style={styles.modalMessage}>{alertaModal.mensagem}</Text>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: `${corAlerta}20`, borderColor: corAlerta }]}
+                onPress={fecharAlerta}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.modalBtnText, { color: corAlerta }]}>Entendi</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

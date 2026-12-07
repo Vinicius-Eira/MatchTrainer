@@ -7,8 +7,6 @@ import {
   Modal,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -17,6 +15,7 @@ import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
@@ -214,9 +213,13 @@ function ConteudoEditorVitrine({
   return (
     <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerSub}>ESTÚDIO DA VITRINE</Text>
-          <Text style={styles.headerTitle}>Personalizar Mini-Instagram</Text>
+        <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+          <Text style={styles.headerSub} numberOfLines={1}>
+            ESTÚDIO DA VITRINE
+          </Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+            Personalizar Mini-Instagram
+          </Text>
         </View>
         <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
           <Ionicons name="close" size={20} color="#FFF" />

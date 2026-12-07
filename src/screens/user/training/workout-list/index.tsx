@@ -4,7 +4,6 @@ import {
   RefreshControl,
   ScrollView,
   StatusBar,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -13,6 +12,7 @@ import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Botao } from "../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
+import { Text } from "../../../../components/ui/text";
 import { FichaAtivaCard } from "./components/ficha-ativa-card";
 import { HistoricoProgramasModal } from "./components/historico-modal";
 import { WeekDetailView } from "./components/week-detail";
@@ -94,9 +94,13 @@ export function WorkoutList({ route, navigation }: any) {
         <View style={styles.quickLogIconBox}>
           <MaterialCommunityIcons name="dumbbell" size={22} color={MATCH_COLORS.primary} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.quickLogKicker}>TREINOU FORA DA FICHA?</Text>
-          <Text style={styles.quickLogTitle}>Registrar Treino Livre</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.quickLogKicker} numberOfLines={1}>
+            TREINOU FORA DA FICHA?
+          </Text>
+          <Text style={styles.quickLogTitle} numberOfLines={1} adjustsFontSizeToFit>
+            Registrar Treino Livre
+          </Text>
           <Text style={styles.quickLogSub} numberOfLines={2}>
             {qtdTreinosLivres > 0
               ? `${qtdTreinosLivres} ${qtdTreinosLivres === 1 ? "treino livre registrado" : "treinos livres registrados"} • Envia ao personal`
@@ -115,23 +119,27 @@ export function WorkoutList({ route, navigation }: any) {
   const renderHeroProgressCard = () => (
     <View style={styles.heroCard}>
       <View style={styles.heroTopRow}>
-        <View style={{ flex: 1, paddingRight: 15 }}>
-          <Text style={styles.heroObjective} numberOfLines={1}>
+        <View style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+          <Text style={styles.heroObjective} numberOfLines={1} adjustsFontSizeToFit>
             {programObjective}
           </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4, minWidth: 0 }}>
             <MaterialCommunityIcons
               name="stairs-up"
               size={16}
               color={MATCH_COLORS.primary}
               style={{ marginRight: 6 }}
             />
-            <Text style={styles.heroLevel}>{programName || programLevel}</Text>
+            <Text style={[styles.heroLevel, { flex: 1, minWidth: 0 }]} numberOfLines={1}>
+              {programName || programLevel}
+            </Text>
           </View>
         </View>
         <View style={styles.heroBadge}>
           <Ionicons name="calendar-outline" size={14} color={MATCH_COLORS.primary} />
-          <Text style={styles.heroBadgeText}>{dataDeHoje}</Text>
+          <Text style={styles.heroBadgeText} numberOfLines={1}>
+            {dataDeHoje}
+          </Text>
         </View>
       </View>
 
@@ -189,17 +197,21 @@ export function WorkoutList({ route, navigation }: any) {
       >
         {visualizandoProgramaAntigo ? (
           <View style={styles.oldProgramBanner}>
-            <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }}>
               <Ionicons name="archive" size={18} color="#FF6B00" style={{ marginRight: 10 }} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.oldProgramBannerTitle}>VISUALIZANDO FICHA ANTERIOR</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.oldProgramBannerTitle} numberOfLines={1}>
+                  VISUALIZANDO FICHA ANTERIOR
+                </Text>
                 <Text style={styles.oldProgramBannerSub} numberOfLines={1}>
                   {programName}
                 </Text>
               </View>
             </View>
             <TouchableOpacity style={styles.btnVoltarAtual} onPress={voltarParaProgramaAtual}>
-              <Text style={styles.btnVoltarAtualText}>Ficha Atual</Text>
+              <Text style={styles.btnVoltarAtualText} numberOfLines={1}>
+                Ficha Atual
+              </Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -223,8 +235,10 @@ export function WorkoutList({ route, navigation }: any) {
               <View style={styles.previousTriggerIconBox}>
                 <Ionicons name="time-outline" size={20} color="#FF6B00" />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.previousTriggerTitle}>Treinos e Fichas Anteriores</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.previousTriggerTitle} numberOfLines={1} adjustsFontSizeToFit>
+                  Treinos e Fichas Anteriores
+                </Text>
                 <Text style={styles.previousTriggerSub}>
                   {programasAnteriores.length}{" "}
                   {programasAnteriores.length === 1

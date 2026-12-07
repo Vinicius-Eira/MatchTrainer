@@ -5,8 +5,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -16,6 +14,7 @@ import { StatusBar } from "expo-status-bar";
 import { Botao } from "../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { theme } from "../../../../theme/theme";
 import { PrivacidadeContaSection } from "./components/privacidade-conta-section";
 import { styles } from "./styles";
@@ -99,14 +98,14 @@ export function EditarPerfilAluno({ navigation }: any) {
           </View>
 
           <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginRight: 8 }]}>
               <Text style={styles.label}>Nascimento</Text>
               <View style={[styles.inputContainer, state.inputFocado === "nasc" && styles.inputContainerFocused]}>
                 <Ionicons name="calendar-outline" size={18} color={state.inputFocado === "nasc" ? theme.colors.primary : "#FF6B00"} style={styles.inputIcon} />
                 <TextInput style={[styles.inputHalf, webOutline]} keyboardType="number-pad" maxLength={10} value={state.dataNascimento} placeholder="DD/MM/AAAA" placeholderTextColor="#666" onChangeText={actions.formatarData} onFocus={() => actions.setInputFocado("nasc")} onBlur={() => actions.setInputFocado(null)} keyboardAppearance="dark" />
               </View>
             </View>
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginLeft: 8 }]}>
               <Text style={styles.label}>WhatsApp</Text>
               <View style={[styles.inputContainer, state.inputFocado === "whats" && styles.inputContainerFocused]}>
                 <MaterialCommunityIcons name="whatsapp" size={18} color={state.inputFocado === "whats" ? theme.colors.primary : "#FF6B00"} style={styles.inputIcon} />
@@ -136,13 +135,13 @@ export function EditarPerfilAluno({ navigation }: any) {
           </TouchableOpacity>
 
           <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginRight: 8 }]}>
               <Text style={styles.label}>Cidade</Text>
               <View style={[styles.inputContainer, state.inputFocado === "cidade" && styles.inputContainerFocused]}>
                 <TextInput style={[styles.inputLocation, webOutline]} value={state.cidade} onChangeText={actions.setCidade} placeholder="Sua cidade" placeholderTextColor="#666" onFocus={() => actions.setInputFocado("cidade")} onBlur={() => actions.setInputFocado(null)} keyboardAppearance="dark" />
               </View>
             </View>
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginLeft: 8 }]}>
               <Text style={styles.label}>Bairro</Text>
               <View style={[styles.inputContainer, state.inputFocado === "bairro" && styles.inputContainerFocused]}>
                 <TextInput style={[styles.inputLocation, webOutline]} value={state.bairro} onChangeText={actions.setBairro} placeholder="Seu bairro" placeholderTextColor="#666" onFocus={() => actions.setInputFocado("bairro")} onBlur={() => actions.setInputFocado(null)} keyboardAppearance="dark" />
@@ -160,14 +159,14 @@ export function EditarPerfilAluno({ navigation }: any) {
           </View>
 
           <View style={styles.row}>
-            <View style={[styles.formGroup, { flex: 1, marginRight: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginRight: 8 }]}>
               <Text style={styles.label}>Peso (kg)</Text>
               <View style={[styles.inputContainer, state.inputFocado === "peso" && styles.inputContainerFocused]}>
                 <MaterialCommunityIcons name="scale-bathroom" size={18} color={state.inputFocado === "peso" ? theme.colors.primary : "#FF6B00"} style={styles.inputIcon} />
                 <TextInput style={[styles.inputHalf, webOutline]} keyboardType="decimal-pad" maxLength={6} value={state.peso} onChangeText={actions.formatarPeso} placeholder="Ex: 80.5" placeholderTextColor="#666" onFocus={() => actions.setInputFocado("peso")} onBlur={() => actions.setInputFocado(null)} keyboardAppearance="dark" />
               </View>
             </View>
-            <View style={[styles.formGroup, { flex: 1, marginLeft: 8 }]}>
+            <View style={[styles.formGroup, { flex: 1, minWidth: 0, marginLeft: 8 }]}>
               <Text style={styles.label}>Altura (cm)</Text>
               <View style={[styles.inputContainer, state.inputFocado === "altura" && styles.inputContainerFocused]}>
                 <MaterialCommunityIcons name="human-male-height" size={18} color={state.inputFocado === "altura" ? theme.colors.primary : "#FF6B00"} style={styles.inputIcon} />
@@ -180,7 +179,7 @@ export function EditarPerfilAluno({ navigation }: any) {
             <View style={styles.targetIconBox}>
               <Ionicons name="flag" size={20} color={theme.colors.primary} />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.targetTitle}>Sua Meta de Peso (kg)</Text>
               <TextInput style={[styles.targetInput, webOutline]} placeholder="Ex: 70.0" placeholderTextColor="#555" keyboardType="decimal-pad" maxLength={5} value={state.metaPeso} onChangeText={actions.formatarMetaPeso} keyboardAppearance="dark" />
             </View>

@@ -1,4 +1,5 @@
 import { Platform, StatusBar, StyleSheet } from "react-native";
+import { iosShadow } from "../../../../theme/shadows";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -34,13 +35,14 @@ export const styles = StyleSheet.create({
   },
   dynamicIsland: {
     flex: 1,
+    minWidth: 0,
     marginHorizontal: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#111118",
     paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 20,
     borderWidth: 1,
     borderColor: "#222230",
@@ -110,11 +112,7 @@ export const styles = StyleSheet.create({
   },
   cardContainerExpanded: {
     borderColor: "rgba(255, 107, 0, 0.45)",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 4,
+    ...iosShadow({ color: "#FF6B00", opacity: 0.15, radius: 12, offsetY: 4 }),
   },
   cardContainerCompleted: {
     borderColor: "rgba(0, 230, 118, 0.35)",
@@ -148,7 +146,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  cardInfo: { flex: 1, marginRight: 8 },
+  cardInfo: { flex: 1, minWidth: 0, marginRight: 8 },
   cardTitle: { color: "#FFFFFF", fontSize: 15, fontWeight: "900", marginBottom: 3 },
   cardSubtitle: { color: "#8E8E93", fontSize: 11.5, fontWeight: "600" },
   cardIconBox: { justifyContent: "center", alignItems: "center", width: 30 },
@@ -202,14 +200,15 @@ export const styles = StyleSheet.create({
   },
   smartLoadTopRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 6,
     gap: 6,
   },
-  smartLoadKickerRow: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 1 },
+  smartLoadKickerRow: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 1, minWidth: 0 },
   smartLoadKicker: { color: "#FF6B00", fontSize: 9.5, fontWeight: "900", letterSpacing: 0.6 },
-  smartBadgesRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  smartBadgesRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
   smartPrPill: {
     backgroundColor: "rgba(0, 230, 118, 0.12)",
     borderWidth: 1,
@@ -247,6 +246,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 10,
+    flexShrink: 0,
   },
   btnAplicarSugestaoAplicado: {
     backgroundColor: "rgba(0, 230, 118, 0.15)",
@@ -292,7 +292,7 @@ export const styles = StyleSheet.create({
   serieAlvoMini: { color: "#646474", fontSize: 9, fontWeight: "700", marginTop: 1 },
   textDimmed: { color: "#52525B" },
 
-  serieColInput: { flex: 1 },
+  serieColInput: { flex: 1, minWidth: 0 },
   inputSerie: {
     backgroundColor: "#0A0A0F",
     borderWidth: 1,
@@ -389,6 +389,7 @@ export const styles = StyleSheet.create({
   restModalBox: {
     width: "100%",
     maxWidth: 320,
+    maxHeight: "90%",
     backgroundColor: "#0C0C12",
     borderRadius: 24,
     padding: 24,
@@ -440,17 +441,14 @@ export const styles = StyleSheet.create({
   cancelModalCard: {
     width: "100%",
     maxWidth: 340,
+    maxHeight: "90%",
     backgroundColor: "#0C0A0D",
     borderRadius: 24,
     padding: 24,
     alignItems: "center",
     borderWidth: 1.5,
     borderColor: "rgba(255, 59, 48, 0.58)",
-    shadowColor: "#FF3B30",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 16,
-    elevation: 10,
+    ...iosShadow({ color: "#FF3B30", opacity: 0.28, radius: 16, offsetY: 6 }),
   },
   cancelIconRing: {
     width: 68,

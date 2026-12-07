@@ -1,9 +1,8 @@
-import { Dimensions, Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { Platform, StyleSheet } from "react-native";
+import { moderateScale, scale, SCREEN_WIDTH, verticalScale } from "../../../../../utils/responsive";
 
-const { width } = Dimensions.get("window");
 const GRID_GAP = 3;
-const TILE_SIZE = (width - GRID_GAP * 2) / 3;
+const TILE_SIZE = (SCREEN_WIDTH - GRID_GAP * 2) / 3;
 
 export const styles = StyleSheet.create({
     wrapper: { paddingBottom: verticalScale(24) },
@@ -141,7 +140,7 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "#24242E",
     },
-    lightboxImage: { width: "100%", height: width * 1.08, backgroundColor: "#000" },
+    lightboxImage: { width: "100%", height: SCREEN_WIDTH * 1.08, backgroundColor: "#000" },
     lightboxBody: { padding: scale(18) },
     lightboxMetricPill: {
         alignSelf: "flex-start",

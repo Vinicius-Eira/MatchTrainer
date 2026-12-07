@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "../../../../../components/ui/text";
 import { CategoriaPublicacao, PublicacaoVitrine } from "../use-personal-public-profile";
 import { ResultViewerModal } from "./result-viewer-modal";
 import { styles } from "./styles";
@@ -22,6 +23,8 @@ const FILTROS: { id: CategoriaPublicacao; label: string }[] = [
 ];
 
 export function Results({ publicacoes, isOwner, onPublicarNovo, onSelectPublicacao }: ResultsProps) {
+    const { width } = useWindowDimensions();
+    const tileSize = Math.floor((width - 6) / 3);
     const [filtro, setFiltro] = useState<CategoriaPublicacao>("todos");
     const [pubSelecionada, setPubSelecionada] = useState<PublicacaoVitrine | null>(null);
 
@@ -81,7 +84,7 @@ export function Results({ publicacoes, isOwner, onPublicarNovo, onSelectPublicac
                     {listaFiltrada.map((pub) => (
                         <TouchableOpacity
                             key={pub.id}
-                            style={styles.tile}
+                            style={[styles.tile, { width: tileSize, height: Math.round(tileSize * 1.18) }]}
                             onPress={() => handleAbrirPublicacao(pub)}
                             activeOpacity={0.88}
                         >

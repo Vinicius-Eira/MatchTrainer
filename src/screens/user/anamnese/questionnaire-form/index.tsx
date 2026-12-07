@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TouchableOpacity, SafeAreaView, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { styles } from "./styles";
 import { useQuestionnaireForm } from "./use-questionnaire-form";
 

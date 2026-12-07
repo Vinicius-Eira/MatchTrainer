@@ -7,14 +7,13 @@ import {
   Platform,
   ScrollView,
   Switch,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "../show-case/showcase-upload";
 import { styles } from "./styles";
@@ -140,9 +139,13 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.headerSub}>FEED DA VITRINE</Text>
-            <Text style={styles.headerTitle}>Nova Publicação</Text>
+          <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              FEED DA VITRINE
+            </Text>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+              Nova Publicação
+            </Text>
           </View>
           <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
             <Ionicons name="close" size={20} color="#FFF" />

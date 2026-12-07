@@ -1,8 +1,9 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Botao } from "../../../../components/ui/botao";
+import { Text } from "../../../../components/ui/text";
 import { styles } from "../styles";
 
 interface AutonomoHeroProps {
@@ -37,11 +38,13 @@ export function AutonomoHeroCard({ treinoHoje, onIniciarTreino, onNovoTreino }: 
       <LinearGradient colors={["#1A0B02", "#0A0A0C"]} style={styles.absoluteFill} />
       <View style={styles.premiumWorkoutBadge}>
         <Ionicons name="flame" size={12} color="#FF6B00" />
-        <Text style={styles.premiumWorkoutBadgeText}>
+        <Text style={styles.premiumWorkoutBadgeText} numberOfLines={1}>
           {treinoHoje.nome_semana ? `${treinoHoje.nome_semana.toUpperCase()} • PRÓXIMO` : "PRÓXIMO TREINO"}
         </Text>
       </View>
-      <Text style={styles.premiumWorkoutTitle}>{treinoHoje.nome}</Text>
+      <Text style={styles.premiumWorkoutTitle} numberOfLines={2}>
+        {treinoHoje.nome}
+      </Text>
       <Text style={styles.premiumWorkoutObjective} numberOfLines={1}>
         {treinoHoje.nome_programa} • {treinoHoje.objetivo}
       </Text>

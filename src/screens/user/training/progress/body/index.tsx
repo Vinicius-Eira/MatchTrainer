@@ -1,7 +1,8 @@
 import React, { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { CorpoAnatomicoSvg } from "../../../../../components/physical-assessment/anatomical-body-svg";
+import { Text } from "../../../../../components/ui/text";
 import {
   formatarDataBR,
   formatarDataCurtaBR,
@@ -10,6 +11,7 @@ import {
 } from "../../../../../domain/avaliacao-fisica/calculations";
 import { DeltaIndicador } from "../../../../../domain/avaliacao-fisica/types";
 import { theme } from "../../../../../theme/theme";
+import { fontScale, scale } from "../../../../../utils/responsive";
 
 const BADGE_METODO: Record<string, { label: string; cor: string }> = {
   bioimpedancia: { label: "BIO", cor: "#FF6B00" },
@@ -47,19 +49,23 @@ const CardCorpoAluno = ({
     <View style={cs.metricTop}>
       <View style={cs.metricTitleRow}>
         <Ionicons name={icone} size={14} color={theme.colors.primary} style={{ marginRight: 5 }} />
-        <Text style={cs.metricTitle} numberOfLines={1}>
+        <Text style={cs.metricTitle} numberOfLines={1} adjustsFontSizeToFit>
           {titulo}
         </Text>
       </View>
       {delta?.disponivel && delta.texto ? (
         <View style={[cs.deltaBadge, { backgroundColor: `${delta.cor}1A`, borderColor: `${delta.cor}55` }]}>
-          <Text style={[cs.deltaText, { color: delta.cor }]}>{delta.texto}</Text>
+          <Text style={[cs.deltaText, { color: delta.cor }]} numberOfLines={1} adjustsFontSizeToFit>
+            {delta.texto}
+          </Text>
         </View>
       ) : null}
     </View>
 
     <View style={cs.metricValRow}>
-      <Text style={[cs.metricVal, { color: destaqueCor }]}>{valor}</Text>
+      <Text style={[cs.metricVal, { color: destaqueCor }]} numberOfLines={1} adjustsFontSizeToFit>
+        {valor}
+      </Text>
       {unidade ? <Text style={cs.metricUnit}>{unidade}</Text> : null}
     </View>
 
@@ -91,7 +97,9 @@ export function MeuCorpoAluno({
   onAbrirLaudoOriginal,
   isAutonomo = false,
 }: any) {
+  const { width: windowWidth } = useWindowDimensions();
   const temTmb = parseNumeroBr(bioAtual?.taxa_metabolica_basal) !== null;
+  const measurePillWidth = Math.max(120, Math.floor((windowWidth - scale(16) * 2 - scale(16) * 2 - 2 - 8) / 2));
 
   const medidasPrincipais = useMemo(
     () =>
@@ -117,9 +125,11 @@ export function MeuCorpoAluno({
         <View style={cs.btnEnviarBioIcon}>
           <Ionicons name="sparkles-outline" size={18} color={theme.colors.primary} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={cs.btnEnviarBioTitle}>Enviar minha Bioimpedância (IA)</Text>
-          <Text style={cs.btnEnviarBioSub}>
+        <View style={cs.btnEnviarBioTextWrap}>
+          <Text style={cs.btnEnviarBioTitle} numberOfLines={2}>
+            Enviar minha Bioimpedância (IA)
+          </Text>
+          <Text style={cs.btnEnviarBioSub} numberOfLines={2}>
             {isAutonomo
               ? "Importe PDF ou foto do exame para acompanhar sua evolução corporal"
               : "Importe PDF ou foto do exame e compartilhe com seu personal"}
@@ -131,8 +141,10 @@ export function MeuCorpoAluno({
       {avaliacoes.length > 0 ? (
         <View style={cs.historyWrap}>
           <View style={cs.historyHeader}>
-            <Text style={cs.historyLabel}>SUAS AVALIAÇÕES ({avaliacoes.length})</Text>
-            <Text style={cs.compareHint}>
+            <Text style={cs.historyLabel} numberOfLines={1}>
+              SUAS AVALIAÇÕES ({avaliacoes.length})
+            </Text>
+            <Text style={cs.compareHint} numberOfLines={1}>
               {bioAnterior
                 ? `Comparando com ${formatarDataCurtaBR(bioAnterior.data_registro)}`
                 : "Ponto de partida"}
@@ -186,9 +198,11 @@ export function MeuCorpoAluno({
 
       {bioAtual ? (
         <View style={cs.refBar}>
-          <View style={{ flex: 1 }}>
-            <Text style={cs.refTitle}>Avaliação de {formatarDataBR(bioAtual.data_registro)}</Text>
-            <Text style={cs.refSub}>
+          <View style={cs.refTextWrap}>
+            <Text style={cs.refTitle} numberOfLines={1} adjustsFontSizeToFit>
+              Avaliação de {formatarDataBR(bioAtual.data_registro)}
+            </Text>
+            <Text style={cs.refSub} numberOfLines={2}>
               {metadataAtual?.fabricante ? `${metadataAtual.fabricante} • ` : ""}
               {getTagAvaliacao(bioAtual).label}
               {metadataAtual?.objetivo_avaliacao ? ` • Foco: ${metadataAtual.objetivo_avaliacao}` : ""}
@@ -289,9 +303,11 @@ export function MeuCorpoAluno({
         <View style={cs.tmbIconBg}>
           <Ionicons name="flame" size={26} color={temTmb ? theme.colors.primary : "#52525B"} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={cs.tmbBody}>
           <View style={cs.tmbTopRow}>
-            <Text style={[cs.tmbKicker, !temTmb && { color: "#71717A" }]}>TAXA METABÓLICA BASAL</Text>
+            <Text style={[cs.tmbKicker, !temTmb && { color: "#71717A" }]} numberOfLines={1} adjustsFontSizeToFit>
+              TAXA METABÓLICA BASAL
+            </Text>
             {temTmb && comparacaoAtual?.tmb?.disponivel && comparacaoAtual.tmb.texto ? (
               <View
                 style={[
@@ -299,7 +315,9 @@ export function MeuCorpoAluno({
                   { backgroundColor: `${comparacaoAtual.tmb.cor}1A`, borderColor: `${comparacaoAtual.tmb.cor}55` },
                 ]}
               >
-                <Text style={[cs.deltaText, { color: comparacaoAtual.tmb.cor }]}>{comparacaoAtual.tmb.texto}</Text>
+                <Text style={[cs.deltaText, { color: comparacaoAtual.tmb.cor }]} numberOfLines={1}>
+                  {comparacaoAtual.tmb.texto}
+                </Text>
               </View>
             ) : null}
           </View>
@@ -307,7 +325,9 @@ export function MeuCorpoAluno({
           {temTmb ? (
             <>
               <View style={cs.metricValRow}>
-                <Text style={cs.tmbVal}>{formatarNumeroBR(bioAtual?.taxa_metabolica_basal, 0)}</Text>
+                <Text style={cs.tmbVal} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatarNumeroBR(bioAtual?.taxa_metabolica_basal, 0)}
+                </Text>
                 <Text style={cs.metricUnit}>kcal/dia</Text>
               </View>
               <Text style={cs.tmbSub}>
@@ -344,9 +364,13 @@ export function MeuCorpoAluno({
           </View>
           <View style={cs.chipsGrid}>
             {medidasPrincipais.map((m) => (
-              <View key={m.lbl} style={cs.measurePill}>
-                <Text style={cs.measureLbl}>{m.lbl}</Text>
-                <Text style={cs.measureVal}>{formatarNumeroBR(m.val)} cm</Text>
+              <View key={m.lbl} style={[cs.measurePill, { width: measurePillWidth }]}>
+                <Text style={cs.measureLbl} numberOfLines={1} adjustsFontSizeToFit>
+                  {m.lbl}
+                </Text>
+                <Text style={cs.measureVal} numberOfLines={1}>
+                  {formatarNumeroBR(m.val)} cm
+                </Text>
               </View>
             ))}
           </View>
@@ -357,7 +381,7 @@ export function MeuCorpoAluno({
 }
 
 const cs = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingBottom: 42 },
+  container: { paddingHorizontal: scale(16), paddingBottom: 42 },
 
   btnEnviarBio: {
     flexDirection: "row",
@@ -377,14 +401,23 @@ const cs = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 11,
+    flexShrink: 0,
   },
-  btnEnviarBioTitle: { color: "#FFF", fontSize: 13.5, fontWeight: "900" },
-  btnEnviarBioSub: { color: "#A1A1AA", fontSize: 11, marginTop: 2 },
+  btnEnviarBioTextWrap: { flex: 1, minWidth: 0, marginRight: 6 },
+  btnEnviarBioTitle: { color: "#FFF", fontSize: fontScale(13.5), fontWeight: "900" },
+  btnEnviarBioSub: { color: "#A1A1AA", fontSize: fontScale(11), marginTop: 2 },
 
   historyWrap: { marginBottom: 14 },
-  historyHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  historyLabel: { color: "#8E8E93", fontSize: 10, fontWeight: "900", letterSpacing: 0.9 },
-  compareHint: { color: "#71717A", fontSize: 11, fontWeight: "600" },
+  historyHeader: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 8,
+  },
+  historyLabel: { color: "#8E8E93", fontSize: fontScale(10), fontWeight: "900", letterSpacing: 0.9, flexShrink: 1 },
+  compareHint: { color: "#71717A", fontSize: fontScale(11), fontWeight: "600", flexShrink: 1 },
   historyScroll: { gap: 8, paddingVertical: 2 },
   historyPill: {
     backgroundColor: "#0E0E14",
@@ -425,11 +458,12 @@ const cs = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
   },
-  recompText: { color: "#00E676", fontSize: 11.5, fontWeight: "700", lineHeight: 16.5, flex: 1 },
+  recompText: { color: "#00E676", fontSize: fontScale(11.5), fontWeight: "700", lineHeight: 16.5, flex: 1, minWidth: 0 },
 
   refBar: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 8,
     backgroundColor: "#0D0D14",
     borderRadius: 15,
     padding: 13,
@@ -437,8 +471,9 @@ const cs = StyleSheet.create({
     borderColor: "#1F1F2E",
     marginBottom: 16,
   },
-  refTitle: { color: "#FFF", fontSize: 13.5, fontWeight: "900" },
-  refSub: { color: "#8E8E93", fontSize: 11, fontWeight: "600", marginTop: 2 },
+  refTextWrap: { flex: 1, minWidth: 0 },
+  refTitle: { color: "#FFF", fontSize: fontScale(13.5), fontWeight: "900" },
+  refSub: { color: "#8E8E93", fontSize: fontScale(11), fontWeight: "600", marginTop: 2 },
   btnLaudo: {
     flexDirection: "row",
     alignItems: "center",
@@ -449,33 +484,42 @@ const cs = StyleSheet.create({
     backgroundColor: "rgba(255, 107, 0, 0.12)",
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.45)",
+    flexShrink: 0,
   },
-  btnLaudoText: { color: theme.colors.primary, fontSize: 11, fontWeight: "900" },
+  btnLaudoText: { color: theme.colors.primary, fontSize: fontScale(11), fontWeight: "900" },
 
-  sectionTitle: { color: "#FFF", fontSize: 16, fontWeight: "900", marginBottom: 12, marginTop: 4 },
+  sectionTitle: { color: "#FFF", fontSize: fontScale(16), fontWeight: "900", marginBottom: 12, marginTop: 4 },
   gridRow: { flexDirection: "row", gap: 10, marginBottom: 10 },
   metricCard: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#0B0B11",
     borderRadius: 18,
-    padding: 14,
+    padding: scale(13),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.26)",
   },
-  metricTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 },
-  metricTitleRow: { flexDirection: "row", alignItems: "center", flex: 1 },
-  metricTitle: { color: "#8E8E93", fontSize: 9.5, fontWeight: "900", letterSpacing: 0.4 },
-  deltaBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, borderWidth: 1, marginLeft: 4 },
+  metricTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 4, marginBottom: 8 },
+  metricTitleRow: { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 },
+  metricTitle: { color: "#8E8E93", fontSize: 9.5, fontWeight: "900", letterSpacing: 0.4, flexShrink: 1 },
+  deltaBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    borderWidth: 1,
+    flexShrink: 0,
+    maxWidth: "48%",
+  },
   deltaText: { fontSize: 9.5, fontWeight: "900" },
-  metricValRow: { flexDirection: "row", alignItems: "baseline", marginBottom: 6 },
-  metricVal: { fontSize: 22, fontWeight: "900" },
-  metricUnit: { color: "#71717A", fontSize: 12, fontWeight: "700", marginLeft: 4 },
-  metricSub: { color: "#71717A", fontSize: 10.5, lineHeight: 14 },
+  metricValRow: { flexDirection: "row", alignItems: "baseline", marginBottom: 6, maxWidth: "100%" },
+  metricVal: { fontSize: fontScale(22), fontWeight: "900", flexShrink: 1 },
+  metricUnit: { color: "#71717A", fontSize: fontScale(12), fontWeight: "700", marginLeft: 4, flexShrink: 0 },
+  metricSub: { color: "#71717A", fontSize: fontScale(10.5), lineHeight: 14 },
 
   tmbCard: {
     backgroundColor: "#140D06",
     borderRadius: 18,
-    padding: 15,
+    padding: scale(15),
     marginTop: 4,
     marginBottom: 18,
     borderWidth: 1.2,
@@ -492,36 +536,38 @@ const cs = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
+    flexShrink: 0,
   },
-  tmbTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  tmbKicker: { color: theme.colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 0.6 },
-  tmbVal: { color: "#FFF", fontSize: 25, fontWeight: "900" },
-  tmbSub: { color: "#A1A1AA", fontSize: 10.5, marginTop: 2 },
-  tmbEmpty: { color: "#71717A", fontSize: 11.5, lineHeight: 16.5, marginTop: 4 },
+  tmbBody: { flex: 1, minWidth: 0 },
+  tmbTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 6 },
+  tmbKicker: { color: theme.colors.primary, fontSize: fontScale(10), fontWeight: "900", letterSpacing: 0.6, flex: 1, minWidth: 0 },
+  tmbVal: { color: "#FFF", fontSize: fontScale(25), fontWeight: "900", flexShrink: 1 },
+  tmbSub: { color: "#A1A1AA", fontSize: fontScale(10.5), marginTop: 2 },
+  tmbEmpty: { color: "#71717A", fontSize: fontScale(11.5), lineHeight: 16.5, marginTop: 4 },
 
   extraCard: {
     backgroundColor: "#0B0B11",
     borderRadius: 20,
-    padding: 16,
+    padding: scale(16),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.25)",
     marginBottom: 16,
   },
   extraHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-  extraTitle: { color: "#FFF", fontSize: 15, fontWeight: "900", flex: 1 },
+  extraTitle: { color: "#FFF", fontSize: fontScale(15), fontWeight: "900", flex: 1, minWidth: 0 },
   chipsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   measurePill: {
-    width: "48%",
     backgroundColor: "#12121B",
     borderRadius: 12,
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     paddingVertical: 9,
     borderWidth: 1,
     borderColor: "#202030",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 4,
   },
-  measureLbl: { color: "#8E8E93", fontSize: 11, fontWeight: "700" },
-  measureVal: { color: "#FFF", fontSize: 12.5, fontWeight: "900" },
+  measureLbl: { color: "#8E8E93", fontSize: fontScale(11), fontWeight: "700", flex: 1, minWidth: 0 },
+  measureVal: { color: "#FFF", fontSize: fontScale(12), fontWeight: "900", flexShrink: 0 },
 });

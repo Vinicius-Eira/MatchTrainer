@@ -1,6 +1,7 @@
 import React from "react";
-import { Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Text } from "../../../../../components/ui/text";
 import { styles } from "../styles";
 import type { MappedProgramHistory } from "../use-workout-list";
 
@@ -57,7 +58,7 @@ export function HistoricoProgramasModal({
                       <MaterialCommunityIcons name="clipboard-text-clock-outline" size={22} color="#FF6B00" />
                     </View>
 
-                    <View style={{ flex: 1, marginRight: 10 }}>
+                    <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
                       <Text style={styles.progTitle} numberOfLines={1}>
                         {prog.nome}
                       </Text>
@@ -92,18 +93,24 @@ export function HistoricoProgramasModal({
                       {prog.semanas.map((sem) => (
                         <View key={sem.id} style={styles.weekBlock}>
                           <View style={styles.weekHeaderRow}>
-                            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                            <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }}>
                               <Ionicons name="calendar-outline" size={14} color="#FF6B00" style={{ marginRight: 6 }} />
-                              <Text style={styles.weekTitle}>{sem.nome}</Text>
+                              <Text style={[styles.weekTitle, { flexShrink: 1 }]} numberOfLines={1}>
+                                {sem.nome}
+                              </Text>
                             </View>
-                            <Text style={styles.weekDateText}>{sem.date_range_formatted}</Text>
+                            <Text style={[styles.weekDateText, { flexShrink: 0 }]} numberOfLines={1}>
+                              {sem.date_range_formatted}
+                            </Text>
                           </View>
 
                           {sem.dias.map((dia) => (
                             <View key={dia.id} style={styles.dayRowCard}>
-                              <View style={{ flex: 1, marginRight: 10 }}>
-                                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                                  <Text style={styles.dayNameText}>{dia.nome}</Text>
+                              <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+                                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4, minWidth: 0 }}>
+                                  <Text style={[styles.dayNameText, { flexShrink: 1 }]} numberOfLines={1}>
+                                    {dia.nome}
+                                  </Text>
                                   {dia.is_completed ? (
                                     <View style={styles.doneMiniBadge}>
                                       <Ionicons name="checkmark-done" size={11} color="#00E676" />
@@ -111,7 +118,7 @@ export function HistoricoProgramasModal({
                                     </View>
                                   ) : null}
                                 </View>
-                                <Text style={styles.daySubInfo}>
+                                <Text style={styles.daySubInfo} numberOfLines={2}>
                                   {dia.dia_semana} • {dia.qtd_exercicios} exercícios • {dia.duracao_estimada}
                                 </Text>
                               </View>

@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { Image, RefreshControl, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Image, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { ProBadge } from "../../../../components/ui/pro-badge";
+import { Text } from "../../../../components/ui/text";
 import { useEntitlements, type FeatureKey } from "../../../../contexts/entitlements-context";
+import { iosShadow } from "../../../../theme/shadows";
 import { parsePreferenciasAluno } from "../../../onboarding/aluno-setup/aluno-onboarding-routing";
 import type { DiaSemana } from "../constants";
 import { styles } from "../styles";
@@ -108,11 +110,13 @@ export function AutonomoContent({
               <Ionicons name="person" size={20} color="#666" />
             </View>
           )}
-          <View style={{ marginLeft: 12, flex: 1 }}>
+          <View style={{ marginLeft: 12, flex: 1, minWidth: 0 }}>
             <Text style={styles.studentGreeting} numberOfLines={1}>
               Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text>
             </Text>
-            <Text style={styles.studentSub}>Treinando por conta própria</Text>
+            <Text style={styles.studentSub} numberOfLines={1}>
+              Treinando por conta própria
+            </Text>
           </View>
         </TouchableOpacity>
 
@@ -164,11 +168,24 @@ export function AutonomoContent({
                     {dia.data}
                   </Text>
                   {isConcluido ? (
-                    <View style={[styles.statusDot, { backgroundColor: "#00E676", shadowColor: "#00E676", shadowOpacity: 0.8, shadowRadius: 6, justifyContent: "center", alignItems: "center" }]}>
+                    <View
+                      style={[
+                        styles.statusDot,
+                        { backgroundColor: "#00E676", justifyContent: "center", alignItems: "center" },
+                        iosShadow({ color: "#00E676", opacity: 0.8, radius: 6 }),
+                      ]}
+                    >
                       <Ionicons name="checkmark-sharp" size={10} color="#000" />
                     </View>
                   ) : (
-                    <View style={[styles.statusDot, isHoje ? { backgroundColor: "#FF6B00", shadowColor: "#FF6B00", shadowOpacity: 0.8, shadowRadius: 5 } : { backgroundColor: "transparent" }]} />
+                    <View
+                      style={[
+                        styles.statusDot,
+                        isHoje
+                          ? [{ backgroundColor: "#FF6B00" }, iosShadow({ color: "#FF6B00", opacity: 0.8, radius: 5 })]
+                          : { backgroundColor: "transparent" },
+                      ]}
+                    />
                   )}
                 </View>
               );
@@ -180,8 +197,8 @@ export function AutonomoContent({
         </View>
 
         <View style={styles.dashboardSection}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 12 }}>
+            <Text style={[styles.sectionTitle, { marginBottom: 0, flex: 1, minWidth: 0 }]} numberOfLines={1} adjustsFontSizeToFit>
               {treinoHoje ? "Próximo Treino" : "Sua Ficha de Treino"}
             </Text>
             <TouchableOpacity style={styles.btnVerTodos} onPress={abrirTreinos} activeOpacity={0.8}>
@@ -226,9 +243,13 @@ export function AutonomoContent({
                   <MaterialCommunityIcons name={item.icon} size={20} color={item.accent} />
                 )}
               </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={styles.autonomoFeatureTitle}>{item.label}</Text>
-                <Text style={styles.autonomoFeatureDesc} numberOfLines={1}>{item.desc}</Text>
+              <View style={{ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 8 }}>
+                <Text style={styles.autonomoFeatureTitle} numberOfLines={1}>
+                  {item.label}
+                </Text>
+                <Text style={styles.autonomoFeatureDesc} numberOfLines={1}>
+                  {item.desc}
+                </Text>
               </View>
               {item.locked ? <ProBadge tier="pro" compact /> : <Ionicons name="chevron-forward" size={18} color={item.accent} />}
             </TouchableOpacity>
@@ -239,7 +260,7 @@ export function AutonomoContent({
           <Text style={styles.sectionTitle}>Acompanhamento Profissional</Text>
           <TouchableOpacity style={styles.autonomoBannerMatch} activeOpacity={0.85} onPress={mudarParaMatch}>
             <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.absoluteFill} />
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.autonomoBannerTitle}>
                 {aguardandoMatch ? "Suas preferências de Match estão salvas" : "Quer acompanhamento profissional?"}
               </Text>

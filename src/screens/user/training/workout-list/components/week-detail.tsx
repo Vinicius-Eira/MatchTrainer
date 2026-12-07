@@ -1,7 +1,8 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Botao } from "../../../../../components/ui/botao";
+import { Text } from "../../../../../components/ui/text";
 import { MATCH_COLORS } from "../styles";
 import type { MappedWeek } from "../use-workout-list";
 
@@ -66,9 +67,13 @@ export function WeekDetailView({
           <View style={ws.weekIconBox}>
             <Ionicons name="calendar" size={20} color={MATCH_COLORS.primary} />
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={ws.weekSummaryTitle}>{activeWeek.nome}</Text>
-            <Text style={ws.weekSummaryDate}>{activeWeek.date_range_formatted || "Datas não definidas"}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={ws.weekSummaryTitle} numberOfLines={1} adjustsFontSizeToFit>
+              {activeWeek.nome}
+            </Text>
+            <Text style={ws.weekSummaryDate} numberOfLines={2}>
+              {activeWeek.date_range_formatted || "Datas não definidas"}
+            </Text>
           </View>
         </View>
         <View style={ws.weekSummaryFooter}>
@@ -185,7 +190,7 @@ const ws = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.06)",
   },
-  weekSummaryFooterText: { color: "#CCC", fontSize: 12.5, marginLeft: 6, fontWeight: "600" },
+  weekSummaryFooterText: { color: "#CCC", fontSize: 12.5, marginLeft: 6, fontWeight: "600", flex: 1, minWidth: 0 },
   notesCard: {
     backgroundColor: "#121214",
     padding: 18,
@@ -222,7 +227,7 @@ const ws = StyleSheet.create({
   doneBadgeText: { color: MATCH_COLORS.success, fontSize: 10, fontWeight: "900", marginLeft: 4, letterSpacing: 0.5 },
   dayTitle: { color: "#FFF", fontSize: 22, fontWeight: "900", marginBottom: 4, letterSpacing: 0.5 },
   dayObjective: { color: "#888", fontSize: 14, marginBottom: 18, fontWeight: "600" },
-  dayMetaRow: { flexDirection: "row", gap: 16, marginBottom: 20 },
+  dayMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginBottom: 20 },
   dayMetaItem: { flexDirection: "row", alignItems: "center" },
   dayMetaText: { color: "#CCC", fontSize: 12, marginLeft: 6, fontWeight: "700" },
 });

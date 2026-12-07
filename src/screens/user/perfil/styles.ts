@@ -72,8 +72,10 @@ export const styles = StyleSheet.create({
   },
   lgpdStatusRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     marginTop: verticalScale(12),
     paddingTop: verticalScale(12),
     borderTopWidth: 1,
@@ -84,6 +86,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(5),
     borderRadius: moderateScale(10),
     borderWidth: 1,
+    flexShrink: 0,
   },
   lgpdPillText: {
     fontSize: moderateScale(11),

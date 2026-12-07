@@ -1,6 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Text } from "../../../../../components/ui/text";
+import { iosShadow } from "../../../../../theme/shadows";
 import { MATCH_COLORS } from "../styles";
 import type { MappedWeek } from "../use-workout-list";
 
@@ -30,8 +32,8 @@ export function FichaAtivaCard({
           <View style={cs.iconBox}>
             <MaterialCommunityIcons name="clipboard-text-outline" size={22} color={MATCH_COLORS.primary} />
           </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={cs.kicker}>
+          <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
+            <Text style={cs.kicker} numberOfLines={1}>
               {visualizandoProgramaAntigo ? "FICHA ANTERIOR" : "FICHA ATIVA"}
             </Text>
             <Text style={cs.title} numberOfLines={2}>
@@ -45,7 +47,7 @@ export function FichaAtivaCard({
       {semanaAtualObj ? (
         <View style={cs.datePill}>
           <Ionicons name="calendar-outline" size={14} color={MATCH_COLORS.primary} />
-          <Text style={cs.dateText}>
+          <Text style={cs.dateText} numberOfLines={2}>
             {semanasCount > 1
               ? `Atual: ${semanaAtualObj.nome} • ${semanaAtualObj.date_range_formatted || ""}`
               : semanaAtualObj.date_range_formatted || "Datas não definidas"}
@@ -86,15 +88,11 @@ const cs = StyleSheet.create({
   card: {
     backgroundColor: "#121214",
     borderRadius: 20,
-    padding: 20,
+    padding: 18,
     marginBottom: 16,
     borderWidth: 1.2,
     borderColor: "rgba(255, 107, 0, 0.55)",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 5,
+    ...iosShadow({ color: "#FF6B00", opacity: 0.25, radius: 12, offsetY: 4 }),
   },
   headerRow: {
     flexDirection: "row",
@@ -102,7 +100,7 @@ const cs = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 14,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", flex: 1, paddingRight: 10 },
+  headerLeft: { flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0, paddingRight: 10 },
   iconBox: {
     width: 44,
     height: 44,
@@ -130,11 +128,12 @@ const cs = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
     alignSelf: "flex-start",
+    maxWidth: "100%",
     marginBottom: 14,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.06)",
   },
-  dateText: { color: "#E4E4E7", fontSize: 12.5, marginLeft: 7, fontWeight: "700" },
+  dateText: { color: "#E4E4E7", fontSize: 12.5, marginLeft: 7, fontWeight: "700", flexShrink: 1 },
   badgesRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", marginBottom: 16 },
   badgeOrange: {
     flexDirection: "row",

@@ -90,7 +90,7 @@ export const perfilStyles = StyleSheet.create({
     alignItems: "center",
     marginRight: scale(12),
   },
-  menuText: { flex: 1 },
+  menuText: { flex: 1, minWidth: 0 },
   menuLabel: { fontFamily: "DMSans_600SemiBold", fontSize: moderateScale(14.5), color: "#FFF" },
   menuSub: { fontFamily: "DMSans_400Regular", fontSize: moderateScale(11.5), color: "#71717A", marginTop: 3 },
   logoutWrap: { marginTop: verticalScale(24) },

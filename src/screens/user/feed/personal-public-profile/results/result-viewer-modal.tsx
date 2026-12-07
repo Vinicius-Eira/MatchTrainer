@@ -1,11 +1,10 @@
 import React from "react";
-import { Dimensions, Image, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
+import { Text } from "../../../../../components/ui/text";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
 import type { PublicacaoVitrine } from "../use-personal-public-profile";
-
-const { width, height } = Dimensions.get("window");
 
 const LABEL_CATEGORIA: Record<string, string> = {
   resultado: "Resultado Real",
@@ -21,6 +20,8 @@ interface ResultViewerModalProps {
 }
 
 export function ResultViewerModal({ publicacao, accent = "#FF6B00", onClose }: ResultViewerModalProps) {
+  const { width, height } = useWindowDimensions();
+  const stageHeight = Math.min(width * 1.05, height * 0.58);
   const catLabel = LABEL_CATEGORIA[publicacao?.categoria || "resultado"] || "Vitrine";
 
   return (
@@ -39,8 +40,8 @@ export function ResultViewerModal({ publicacao, accent = "#FF6B00", onClose }: R
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.scrollContent}>
           {publicacao?.imagem_url ? (
-            <View style={s.imageStage}>
-              <Image source={{ uri: publicacao.imagem_url }} style={s.image} resizeMode="contain" />
+            <View style={[s.imageStage, { width, minHeight: stageHeight, maxHeight: height * 0.62 }]}>
+              <Image source={{ uri: publicacao.imagem_url }} style={[s.image, { height: stageHeight }]} resizeMode="contain" />
             </View>
           ) : null}
 
@@ -100,14 +101,11 @@ const s = StyleSheet.create({
   },
   scrollContent: { paddingBottom: verticalScale(40) },
   imageStage: {
-    width,
-    minHeight: Math.min(width * 1.05, height * 0.58),
-    maxHeight: height * 0.62,
     backgroundColor: "#000",
     justifyContent: "center",
     alignItems: "center",
   },
-  image: { width: "100%", height: Math.min(width * 1.08, height * 0.58) },
+  image: { width: "100%" },
   bodyCard: {
     margin: scale(16),
     padding: scale(18),

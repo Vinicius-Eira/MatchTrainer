@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { iosShadow } from "../../../../theme/shadows";
+import { isSmallDevice, moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -117,17 +118,15 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.55)",
     overflow: "hidden",
     position: "relative",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 5,
+    ...iosShadow({ color: "#FF6B00", opacity: 0.15, radius: 12, offsetY: 4 }),
   },
   macroStatsGradient: {
     ...StyleSheet.absoluteFill,
   },
   macroStat: {
     flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 4,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -173,8 +172,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   videoContainer: {
-    width: scale(118),
-    height: verticalScale(124),
+    width: isSmallDevice ? 92 : scale(108),
+    height: isSmallDevice ? 104 : verticalScale(116),
     borderRadius: moderateScale(16),
     backgroundColor: "#141418",
     overflow: "hidden",
@@ -183,6 +182,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#26262F",
     position: "relative",
+    flexShrink: 0,
   },
   videoThumbnail: {
     width: "100%",
@@ -209,7 +209,8 @@ export const styles = StyleSheet.create({
 
   exercicioMainInfo: {
     flex: 1,
-    marginLeft: scale(16),
+    minWidth: 0,
+    marginLeft: scale(12),
     justifyContent: "space-between",
   },
   exercicioNome: {
@@ -241,26 +242,30 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 6,
   },
   premiumMetricLabel: {
     color: "#9E9EA8",
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11.5),
     fontWeight: "700",
+    flexShrink: 1,
   },
   premiumMetricValue: {
     color: "#FFFFFF",
-    fontSize: moderateScale(13.5),
+    fontSize: moderateScale(13),
     fontWeight: "900",
+    flexShrink: 0,
   },
   metricSubText: {
     color: "#888888",
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11.5),
     fontWeight: "700",
   },
   premiumMetricRowHighlight: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 6,
     backgroundColor: "rgba(255, 107, 0, 0.12)",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(6),
@@ -270,13 +275,15 @@ export const styles = StyleSheet.create({
   },
   premiumMetricLabelDestaque: {
     color: "#FF6B00",
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(11.5),
     fontWeight: "800",
+    flexShrink: 1,
   },
   premiumMetricValueDestaque: {
     color: "#FF6B00",
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(13.5),
     fontWeight: "900",
+    flexShrink: 0,
   },
 
   seriesHistoryBox: {
@@ -372,11 +379,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#0D0D10",
     borderWidth: 1.5,
     borderColor: "#FF6B00",
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+    ...iosShadow({ color: "#FF6B00", opacity: 0.35, radius: 12 }),
   },
   premiumBtnStartTextOutline: {
     color: "#FF6B00",

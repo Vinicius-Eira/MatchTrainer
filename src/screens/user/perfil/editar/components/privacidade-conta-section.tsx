@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
+import { Text } from "../../../../../components/ui/text";
 import { useDeleteAccount } from "../../../../../hooks/use-delete-account";
 import {
   buscarMeusConsentimentosLGPD,
@@ -215,7 +216,7 @@ const ps = StyleSheet.create({
     paddingHorizontal: scale(15),
     gap: scale(12),
   },
-  rowTextWrap: { flex: 1 },
+  rowTextWrap: { flex: 1, minWidth: 0 },
   rowTitle: { color: "#E4E4E7", fontSize: moderateScale(13.5), fontWeight: "700" },
   rowSub: { color: "#71717A", fontSize: moderateScale(11), marginTop: 2 },
   divider: { height: 1, backgroundColor: "#171722", marginHorizontal: scale(15) },
