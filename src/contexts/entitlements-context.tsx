@@ -260,6 +260,8 @@ const EntitlementsCtx = createContext<EntitlementsContext>({
 export function EntitlementsProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<EntitlementsData>(DEFAULT_DATA);
   const [loading, setLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [entitlementsConfirmed, setEntitlementsConfirmed] = useState(false);
   const [simulatedPlan, setSimulatedPlanState] = useState<SimulatedPlan>(null);
   const [simulatedTrialEndsAt, setSimulatedTrialEndsAt] = useState<string | null>(null);
   const [agoraMs, setAgoraMs] = useState(0);
@@ -274,6 +276,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
 
   const resetarEstado = useCallback(() => {
     setData(DEFAULT_DATA);
+    setEntitlementsConfirmed(false);
     setSimulatedPlanState(null);
     setSimulatedTrialEndsAt(null);
   }, []);
@@ -285,16 +288,19 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const fetchEntitlements = useCallback(async () => {
+    setLoading(true);
     try {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
         userIdAtualRef.current = null;
+        setIsAuthenticated(false);
         resetarEstado();
         return;
       }
 
+      setIsAuthenticated(true);
       if (userIdAtualRef.current !== user.id) {
         userIdAtualRef.current = user.id;
         resetarEstado();
@@ -315,6 +321,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
 
       if (error || !rpcData || rpcData.error) {
         console.log("Erro ao buscar entitlements:", error?.message || rpcData?.error);
+        setEntitlementsConfirmed(false);
         setData({ ...DEFAULT_DATA, role });
         setSimulatedPlanState(null);
         setSimulatedTrialEndsAt(null);
@@ -352,9 +359,11 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         freeGrantMotivo: FREE_GRANT_MOTIVOS.includes(row.free_grant_motivo) ? row.free_grant_motivo : null,
         features: Array.isArray(row.features) ? row.features : [],
       });
+      setEntitlementsConfirmed(Boolean(role && planTier));
       setAgoraMs(Date.now());
     } catch (err) {
       console.log("Erro inesperado em entitlements:", err);
+      setEntitlementsConfirmed(false);
       resetarEstado();
     } finally {
       setLoading(false);
@@ -371,6 +380,8 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         const novoUserId = session?.user?.id ?? null;
         if (novoUserId && userIdAtualRef.current !== novoUserId) {
           userIdAtualRef.current = novoUserId;
+          setLoading(true);
+          setIsAuthenticated(true);
           resetarEstado();
         }
         fetchEntitlements();
@@ -381,6 +392,7 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
       if (event === "SIGNED_OUT") {
         logoutBilling().catch(() => {});
         userIdAtualRef.current = null;
+        setIsAuthenticated(false);
         resetarEstado();
       }
     });
@@ -452,11 +464,25 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (loading) return;
+    if (!entitlementsConfirmed) return;
+    if (!isAuthenticated) return;
+    if (data.isRealAdmin) return;
+    if (simulatedPlan === "personal_elite") return;
+    if (!effective.role || !effective.planTier) return;
+
     const isPersonalElite = effective.role === "personal" && effective.planTier === "elite";
     if (!isPersonalElite) {
       syncAppIconWithPlan(false).catch(() => {});
     }
-  }, [loading, effective.role, effective.planTier]);
+  }, [
+    loading,
+    entitlementsConfirmed,
+    isAuthenticated,
+    data.isRealAdmin,
+    simulatedPlan,
+    effective.role,
+    effective.planTier,
+  ]);
 
   const value = useMemo<EntitlementsContext>(
     () => ({

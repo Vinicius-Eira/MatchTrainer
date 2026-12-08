@@ -79,14 +79,17 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   const formatarDataBR = (dataIso?: string | null) => {
-    if (!dataIso) return null;
+    if (typeof dataIso !== "string" || !dataIso.trim()) return null;
     try {
       const limpo = dataIso.split("T")[0];
       if (limpo.length === 10 && limpo.includes("-")) {
         const parts = limpo.split("-");
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        if (parts.length === 3 && parts.every((p) => /^\d+$/.test(p))) {
+          return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
       }
       const d = new Date(dataIso);
+      if (Number.isNaN(d.getTime())) return null;
       return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
     } catch {
       return null;
@@ -152,24 +155,25 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   const processarDados = (programa: any, execucoes: any[]) => {
+    const safeExecucoes = Array.isArray(execucoes) ? execucoes.filter(Boolean) : [];
     const nomeRotina =
-      programa?.name && programa.name.trim()
+      typeof programa?.name === "string" && programa.name.trim()
         ? programa.name.trim()
-        : programa?.objective && programa.objective.trim()
+        : typeof programa?.objective === "string" && programa.objective.trim()
           ? programa.objective.trim()
           : "Treino Personalizado";
 
-    let weeksSource = programa?.training_weeks || [];
-    const legacyDays = programa?.workout_days || [];
+    let weeksSource = Array.isArray(programa?.training_weeks) ? programa.training_weeks.filter(Boolean) : [];
+    const legacyDays = Array.isArray(programa?.workout_days) ? programa.workout_days.filter(Boolean) : [];
 
     if (weeksSource.length === 0 && legacyDays.length > 0) {
       weeksSource = [
         {
-          id: `legacy-week-${programa.id}`,
+          id: `legacy-week-${programa?.id ?? "default"}`,
           name: "Semana 1",
           start_date: null,
           end_date: null,
-          general_notes: programa.general_observation || "",
+          general_notes: typeof programa?.general_observation === "string" ? programa.general_observation : "",
           workout_days: legacyDays,
         },
       ];
@@ -186,8 +190,13 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     }
 
     const sortedWeeks = [...weeksSource].sort((a: any, b: any) => {
-      if (a.start_date && b.start_date) return new Date(a.start_date).getTime() - new Date(b.start_date).getTime();
-      return (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" });
+      const tA = typeof a?.start_date === "string" ? new Date(a.start_date).getTime() : NaN;
+      const tB = typeof b?.start_date === "string" ? new Date(b.start_date).getTime() : NaN;
+      if (Number.isFinite(tA) && Number.isFinite(tB)) return tA - tB;
+      return String(a?.name || "").localeCompare(String(b?.name || ""), undefined, {
+        numeric: true,
+        sensitivity: "base",
+      });
     });
 
     let sumTreinos = 0;
@@ -198,7 +207,8 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     const dataHoje = new Date();
     dataHoje.setHours(0, 0, 0, 0);
 
-    const dataCriacaoPrograma = programa?.created_at ? new Date(programa.created_at) : new Date();
+    const parsedCriacao = programa?.created_at ? new Date(programa.created_at) : new Date();
+    const dataCriacaoPrograma = Number.isNaN(parsedCriacao.getTime()) ? new Date() : parsedCriacao;
     const baseCriacaoLocal = new Date(
       dataCriacaoPrograma.getFullYear(),
       dataCriacaoPrograma.getMonth(),
@@ -210,36 +220,41 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     );
 
     const idsConcluidosSet = new Set(
-      execucoes.filter((exec) => Boolean(exec.treino_id)).map((exec) => String(exec.treino_id))
+      safeExecucoes.filter((exec) => Boolean(exec?.treino_id)).map((exec) => String(exec.treino_id))
     );
 
     const semanasMapeadas: MappedWeek[] = sortedWeeks.map((week: any, index: number) => {
-      const sortedDays = [...(week.workout_days || [])].sort(
-        (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
+      const rawDays = Array.isArray(week?.workout_days) ? week.workout_days.filter(Boolean) : [];
+      const sortedDays = [...rawDays].sort(
+        (a: any, b: any) => (Number(a?.order_index) || 0) - (Number(b?.order_index) || 0)
       );
       let concluidosNaSemana = 0;
+      const weekId = String(week?.id ?? `week-${index}`);
+      const weekName = typeof week?.name === "string" && week.name.trim() ? week.name.trim() : `Semana ${index + 1}`;
 
       const diasMapeados: MappedDay[] = sortedDays.map((dia: any, idx: number) => {
-        const completed = idsConcluidosSet.has(String(dia.id));
+        const diaId = String(dia?.id ?? `${weekId}-day-${idx}`);
+        const completed = idsConcluidosSet.has(diaId);
         if (completed) {
           concluidosNaSemana++;
           sumConcluidosGeral++;
         }
 
+        const plannedList = Array.isArray(dia?.planned_exercises) ? dia.planned_exercises.filter(Boolean) : [];
         const diaSemana = DIAS_SEMANA[idx % 7];
         const feedbackDoTreino =
-          dia.planned_exercises?.find((ex: any) => ex.public_note && ex.public_note.trim().length > 0)?.public_note ||
-          "";
+          plannedList.find((ex: any) => typeof ex?.public_note === "string" && ex.public_note.trim().length > 0)
+            ?.public_note || "";
 
         return {
-          id: dia.id,
-          nome: dia.name,
-          objetivo: programa?.objective || "Treinamento",
-          qtd_exercicios: dia.planned_exercises?.length || 0,
-          qtd_series: (dia.planned_exercises?.length || 0) * 3,
-          duracao_estimada: `${Math.max(30, (dia.planned_exercises?.length || 0) * 8)} min`,
+          id: diaId,
+          nome: typeof dia?.name === "string" && dia.name.trim() ? dia.name.trim() : `Treino ${idx + 1}`,
+          objetivo: typeof programa?.objective === "string" && programa.objective.trim() ? programa.objective : "Treinamento",
+          qtd_exercicios: plannedList.length,
+          qtd_series: plannedList.length * 3,
+          duracao_estimada: `${Math.max(30, plannedList.length * 8)} min`,
           is_completed: completed,
-          week_id: week.id,
+          week_id: weekId,
           dia_semana: diaSemana,
           feedback_treino: feedbackDoTreino,
         };
@@ -247,10 +262,10 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
 
       sumTreinos += diasMapeados.length;
 
-      let sDate = week.start_date ? week.start_date.split("T")[0] : null;
-      let eDate = week.end_date ? week.end_date.split("T")[0] : null;
+      let sDate = typeof week?.start_date === "string" ? week.start_date.split("T")[0] : null;
+      let eDate = typeof week?.end_date === "string" ? week.end_date.split("T")[0] : null;
 
-      if (!sDate || !eDate) {
+      if (!sDate || !eDate || sDate.split("-").length !== 3 || eDate.split("-").length !== 3) {
         const inicioFixo = new Date(baseCriacaoLocal);
         inicioFixo.setDate(inicioFixo.getDate() + index * 7);
 
@@ -262,30 +277,39 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
       }
 
       if (sDate && eDate && !weekPorDataReal) {
-        const [sY, sM, sD] = sDate.split("-").map(Number);
-        const [eY, eM, eD] = eDate.split("-").map(Number);
-        const startLocal = new Date(sY, sM - 1, sD, 0, 0, 0, 0);
-        const endLocal = new Date(eY, eM - 1, eD, 23, 59, 59, 999);
+        const sParts = sDate.split("-").map(Number);
+        const eParts = eDate.split("-").map(Number);
+        if (
+          sParts.length === 3 &&
+          eParts.length === 3 &&
+          sParts.every(Number.isFinite) &&
+          eParts.every(Number.isFinite)
+        ) {
+          const startLocal = new Date(sParts[0], sParts[1] - 1, sParts[2], 0, 0, 0, 0);
+          const endLocal = new Date(eParts[0], eParts[1] - 1, eParts[2], 23, 59, 59, 999);
 
-        if (dataHoje >= startLocal && dataHoje <= endLocal && concluidosNaSemana < diasMapeados.length) {
-          weekPorDataReal = week.id;
+          if (dataHoje >= startLocal && dataHoje <= endLocal && concluidosNaSemana < diasMapeados.length) {
+            weekPorDataReal = weekId;
+          }
         }
       }
 
       if (!primeiraWeekComPendentes && concluidosNaSemana < diasMapeados.length && diasMapeados.length > 0) {
-        primeiraWeekComPendentes = week.id;
+        primeiraWeekComPendentes = weekId;
       }
 
-      const tituloHierarquico = `${nomeRotina} / ${week.name}`;
+      const tituloHierarquico = `${nomeRotina} / ${weekName}`;
+      const inicioBR = formatarDataBR(sDate);
+      const fimBR = formatarDataBR(eDate);
 
       return {
-        id: week.id,
-        nome: week.name,
+        id: weekId,
+        nome: weekName,
         titulo_formatado: tituloHierarquico,
         start_date: sDate,
         end_date: eDate,
-        date_range_formatted: `${formatarDataBR(sDate)} até ${formatarDataBR(eDate)}`,
-        general_notes: week.general_notes || "",
+        date_range_formatted: inicioBR && fimBR ? `${inicioBR} até ${fimBR}` : null,
+        general_notes: typeof week?.general_notes === "string" ? week.general_notes : "",
         qtd_treinos: diasMapeados.length,
         qtd_concluidos: concluidosNaSemana,
         dias: diasMapeados,
@@ -307,8 +331,9 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   const aplicarProgramaNaTela = (progRaw: any, execucoes: any[], isAntigo: boolean) => {
-    const dbObjective = progRaw.objective || "Hipertrofia e Evolução";
-    setProgramIdAtual(progRaw.id);
+    if (!progRaw) return;
+    const dbObjective = typeof progRaw.objective === "string" && progRaw.objective.trim() ? progRaw.objective : "Hipertrofia e Evolução";
+    setProgramIdAtual(progRaw.id ?? null);
     setProgramObjective(dbObjective);
     setProgramLevel("Intermediário");
     setVisualizandoProgramaAntigo(isAntigo);
@@ -346,19 +371,20 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     setConexaoId(result.cid);
     if (result.pesoUsuario) setPesoCorporal(result.pesoUsuario);
 
-    const livresCount = (result.execucoes || []).filter(
+    const safeExecucoes = Array.isArray(result.execucoes) ? result.execucoes.filter(Boolean) : [];
+    const livresCount = safeExecucoes.filter(
       (e: any) => e.origem === "registro_rapido" || !e.treino_id
     ).length;
     setQtdTreinosLivres(livresCount);
 
-    const todosRaw = result.listaProgramas || [];
+    const todosRaw = Array.isArray(result.listaProgramas) ? result.listaProgramas.filter(Boolean) : [];
 
     if (todosRaw.length > 0) {
       const principalRaw = todosRaw.find((p: any) => p.is_active !== false) || todosRaw[0];
-      aplicarProgramaNaTela(principalRaw, result.execucoes, false);
+      aplicarProgramaNaTela(principalRaw, safeExecucoes, false);
 
       const mapeadosHistorico: MappedProgramHistory[] = todosRaw.map((p: any) => {
-        const proc = processarDados(p, result.execucoes);
+        const proc = processarDados(p, safeExecucoes);
         return {
           id: p.id,
           nome: proc.programNameTratado,
@@ -374,11 +400,18 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
       setTodosProgramasMapeados(mapeadosHistorico);
       setProgramasAnteriores(mapeadosHistorico.filter((p) => p.id !== principalRaw.id && p.total_treinos > 0));
     } else {
+      setProgramIdAtual(null);
       setProgramName("Meus Treinos");
       setProgramObjective("Aguardando Rotina");
       setProgramLevel("");
       setSemanas([]);
+      setTotalTreinos(0);
+      setTreinosConcluidosGeral(0);
+      setCurrentAutoWeekId(null);
+      setSelectedWeekId(null);
+      setTodosProgramasMapeados([]);
       setProgramasAnteriores([]);
+      setVisualizandoProgramaAntigo(false);
     }
   };
 
@@ -420,10 +453,12 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
+    const unsubscribe = navigation?.addListener?.("focus", () => {
       void carregarDados();
     });
-    return unsubscribe;
+    return () => {
+      if (typeof unsubscribe === "function") unsubscribe();
+    };
   }, [navigation, conexaoId]);
 
   const onRefresh = async () => {
@@ -433,6 +468,7 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   };
 
   const openWorkoutList = (treinoId: string) => {
+    if (!treinoId) return;
     setHistoricoModalVisivel(false);
     navigation.navigate("WorkoutPreview", { treinoId, conexaoId });
   };
@@ -447,11 +483,12 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
   const handleBack = () => {
     if (selectedWeekId) setSelectedWeekId(null);
     else if (visualizandoProgramaAntigo) voltarParaProgramaAtual();
-    else navigation.goBack();
+    else navigation?.goBack?.();
   };
 
-  const activeWeek = selectedWeekId ? semanas.find((s) => s.id === selectedWeekId) : null;
-  const progressoPercentual = totalTreinos > 0 ? (treinosConcluidosGeral / totalTreinos) * 100 : 0;
+  const activeWeek = selectedWeekId ? semanas.find((s) => s.id === selectedWeekId) || null : null;
+  const rawPct = totalTreinos > 0 ? (treinosConcluidosGeral / totalTreinos) * 100 : 0;
+  const progressoPercentual = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, rawPct)) : 0;
 
   return {
     loading,

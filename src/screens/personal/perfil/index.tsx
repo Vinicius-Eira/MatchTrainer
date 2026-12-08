@@ -45,6 +45,7 @@ export function PersonalPerfil({ navigation }: any) {
   const [nomePersonal, setNomePersonal] = useState("");
   const [eliteIconAtivo, setEliteIconAtivo] = useState(false);
   const [trocandoIcone, setTrocandoIcone] = useState(false);
+  const [confirmarTrocaIcone, setConfirmarTrocaIcone] = useState<boolean | null>(null);
   const [iconFeedback, setIconFeedback] = useState<{
     visible: boolean;
     variant: FeedbackModalVariant;
@@ -65,7 +66,7 @@ export function PersonalPerfil({ navigation }: any) {
     };
   }, [accent.isElite]);
 
-  const handleAlternarIconeElite = async (ativar: boolean) => {
+  const executarTrocaIconeElite = async (ativar: boolean) => {
     if (!accent.isElite || trocandoIcone) return;
     setTrocandoIcone(true);
     try {
@@ -102,6 +103,15 @@ export function PersonalPerfil({ navigation }: any) {
     } finally {
       setTrocandoIcone(false);
     }
+  };
+
+  const handleAlternarIconeElite = (ativar: boolean) => {
+    if (!accent.isElite || trocandoIcone || ativar === eliteIconAtivo) return;
+    if (suporteIconeAlternativo && Platform.OS === "android") {
+      setConfirmarTrocaIcone(ativar);
+      return;
+    }
+    void executarTrocaIconeElite(ativar);
   };
 
   useEffect(() => {
@@ -302,6 +312,22 @@ export function PersonalPerfil({ navigation }: any) {
         loading={saindo}
         onConfirm={confirmarLogout}
         onCancel={() => setModalSairVisivel(false)}
+      />
+      <FeedbackModal
+        visible={confirmarTrocaIcone !== null}
+        variant="info"
+        title={confirmarTrocaIcone ? "Ativar ícone Elite?" : "Restaurar ícone padrão?"}
+        message="No Android, o sistema reinicia o aplicativo por alguns segundos para atualizar o ícone na tela inicial. Isso é normal e não indica erro no app."
+        confirmText={confirmarTrocaIcone ? "Ativar ícone" : "Restaurar ícone"}
+        cancelText="Cancelar"
+        onConfirm={() => {
+          const destino = confirmarTrocaIcone;
+          setConfirmarTrocaIcone(null);
+          if (destino !== null) {
+            void executarTrocaIconeElite(destino);
+          }
+        }}
+        onCancel={() => setConfirmarTrocaIcone(null)}
       />
       <FeedbackModal
         visible={iconFeedback.visible}

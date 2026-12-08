@@ -11,11 +11,13 @@ import {
 } from "react-native";
 import { Text, TextInput } from "../../../../components/ui/text";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "../../../../services/supabase";
 import { theme } from "../../../../theme/theme";
+import { getSafeBottomPadding } from "../../../../utils/responsive";
 
 export function AnamneseBuilder({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const conexaoIdTarget = route?.params?.conexaoIdTarget;
 
   const [title, setTitle] = useState("Questionário Inicial VIP");
@@ -199,15 +201,28 @@ export function AnamneseBuilder({ route, navigation }: any) {
         )}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <TouchableOpacity style={styles.btnAddQuestion} onPress={() => setModalVisible(true)}>
-          <Feather name="plus" size={20} color={theme.colors.primary} />
-          <Text style={styles.btnAddQuestionText}>Nova Pergunta</Text>
+      <View style={[styles.footer, { paddingBottom: getSafeBottomPadding(insets.bottom, 14) }]}>
+        <TouchableOpacity style={styles.btnAddQuestion} onPress={() => setModalVisible(true)} activeOpacity={0.82}>
+          <Feather name="plus" size={16} color={theme.colors.primary} />
+          <Text
+            style={styles.btnAddQuestionText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Nova Pergunta
+          </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.btnSave} onPress={enviarParaOAluno} disabled={loading}>
-          <LinearGradient colors={["#00E676", "#00B259"]} style={[StyleSheet.absoluteFill, { borderRadius: 16 }]} />
-          <Text style={styles.btnSaveText}>{loading ? "ENVIANDO..." : "ENVIAR ANAMNESE"}</Text>
+        <TouchableOpacity style={styles.btnSave} onPress={enviarParaOAluno} disabled={loading} activeOpacity={0.82}>
+          <Text
+            style={styles.btnSaveText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            {loading ? "ENVIANDO..." : "ENVIAR ANAMNESE"}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -221,8 +236,10 @@ export function AnamneseBuilder({ route, navigation }: any) {
             <Text style={{ fontSize: 14, color: "#AAA", textAlign: "center", marginBottom: 25, lineHeight: 22 }}>
               O questionário foi disponibilizado com sucesso na tela inicial do seu aluno.
             </Text>
-            <TouchableOpacity style={{ backgroundColor: "#00E676", width: "100%", paddingVertical: 16, borderRadius: 16, alignItems: "center" }} onPress={() => { setModalSucessoVisivel(false); navigation.goBack(); }} activeOpacity={0.8}>
-              <Text style={{ color: "#000", fontSize: 15, fontWeight: "900", textTransform: "uppercase" }}>Voltar à Ficha</Text>
+            <TouchableOpacity style={styles.btnVoltarFicha} onPress={() => { setModalSucessoVisivel(false); navigation.goBack(); }} activeOpacity={0.8}>
+              <Text style={styles.btnVoltarFichaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                Voltar à Ficha
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -265,7 +282,14 @@ export function AnamneseBuilder({ route, navigation }: any) {
                 </TouchableOpacity>
               </View>
               <TouchableOpacity style={styles.btnConfirmAdd} onPress={handleAddQuestion}>
-                <Text style={styles.btnConfirmAddText}>Adicionar ao Formulário</Text>
+                <Text
+                  style={styles.btnConfirmAddText}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  Adicionar ao Formulário
+                </Text>
               </TouchableOpacity>
               <View style={{ height: 20 }} />
             </ScrollView>
@@ -300,11 +324,95 @@ const styles = StyleSheet.create({
   optionPill: { backgroundColor: theme.colors.surfaceLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: theme.colors.borderLight },
   optionPillText: { color: theme.colors.textSecondary, fontSize: 11 },
   deleteBtn: { position: "absolute", bottom: 16, right: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(255,59,48,0.1)", justifyContent: "center", alignItems: "center" },
-  footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", padding: 20, paddingTop: 15, backgroundColor: theme.colors.background, borderTopWidth: 1, borderColor: theme.colors.borderLight, gap: 12 },
-  btnAddQuestion: { flex: 1, flexDirection: "row", justifyContent: "center", alignItems: "center", backgroundColor: theme.colors.surfaceLight, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.primary, gap: 8 },
-  btnAddQuestionText: { color: theme.colors.primary, fontSize: 14, fontWeight: "bold" },
-  btnSave: { flex: 1, height: 55, justifyContent: "center", alignItems: "center", borderRadius: 16 },
-  btnSaveText: { color: "#000", fontSize: 15, fontWeight: "900", textTransform: "uppercase" },
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    backgroundColor: theme.colors.background,
+    borderTopWidth: 1,
+    borderColor: theme.colors.borderLight,
+    gap: 10,
+  },
+  btnAddQuestion: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: theme.colors.surfaceLight,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    borderColor: theme.colors.primary,
+    paddingHorizontal: 10,
+    gap: 6,
+    overflow: "hidden",
+    shadowColor: "transparent",
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 0,
+  },
+  btnAddQuestionText: {
+    color: theme.colors.primary,
+    fontSize: 12.5,
+    fontWeight: "800",
+    flexShrink: 1,
+  },
+  btnSave: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 12,
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#00E676",
+    paddingHorizontal: 10,
+    overflow: "hidden",
+    shadowColor: "transparent",
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 0,
+  },
+  btnSaveText: {
+    color: "#00E676",
+    fontSize: 12.5,
+    fontWeight: "900",
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    flexShrink: 1,
+    textAlign: "center",
+  },
+  btnVoltarFicha: {
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#00E676",
+    width: "100%",
+    height: 44,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "transparent",
+    shadowOpacity: 0,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 0,
+  },
+  btnVoltarFichaText: {
+    color: "#00E676",
+    fontSize: 13.5,
+    fontWeight: "900",
+    textTransform: "uppercase",
+    flexShrink: 1,
+  },
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   modalContent: { backgroundColor: theme.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: Platform.OS === "ios" ? 40 : 24, maxHeight: "90%" },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 20 },
@@ -320,6 +428,6 @@ const styles = StyleSheet.create({
   switchLabel: { color: theme.colors.text, fontSize: 14, fontWeight: "600" },
   checkbox: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: theme.colors.textMuted, justifyContent: "center", alignItems: "center" },
   checkboxActive: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },
-  btnConfirmAdd: { backgroundColor: theme.colors.primary, paddingVertical: 16, borderRadius: 12, alignItems: "center" },
-  btnConfirmAddText: { color: "#000", fontSize: 15, fontWeight: "900", textTransform: "uppercase" },
+  btnConfirmAdd: { backgroundColor: theme.colors.primary, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 12, alignItems: "center", overflow: "hidden" },
+  btnConfirmAddText: { color: "#000", fontSize: 13.5, fontWeight: "900", textTransform: "uppercase", flexShrink: 1 },
 });

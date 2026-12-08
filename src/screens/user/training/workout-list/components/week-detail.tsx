@@ -96,7 +96,7 @@ export function WeekDetailView({
         </View>
       ) : null}
 
-      {activeWeek.dias.map((treino) => {
+      {(activeWeek?.dias || []).map((treino) => {
         const isCompleted = treino.is_completed;
         return (
           <View key={treino.id} style={[ws.dayCard, isCompleted && ws.dayCardDone]}>

@@ -68,7 +68,7 @@ export async function getActiveAppIcon(): Promise<AppIconVariant> {
   if (mod) {
     try {
       const current = mod.getAppIconName();
-      if (current && current.toLowerCase() === ELITE_APP_ICON_NAME.toLowerCase()) {
+      if (current === ELITE_APP_ICON_NAME) {
         return "elite";
       }
       return "default";
@@ -93,7 +93,15 @@ export async function setEliteAppIcon(enabled: boolean): Promise<AppIconChangeRe
     };
   }
 
+  const target: AppIconVariant = enabled ? "elite" : "default";
+
   try {
+    const current = await getActiveAppIcon();
+    if (current === target) {
+      await AsyncStorage.setItem(STORAGE_KEY, target).catch(() => {});
+      return { ok: true, supported: true, activeIcon: target };
+    }
+
     if (enabled) {
       await mod.setAlternateAppIcon(ELITE_APP_ICON_NAME);
       await AsyncStorage.setItem(STORAGE_KEY, "elite").catch(() => {});

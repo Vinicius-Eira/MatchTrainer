@@ -157,7 +157,12 @@ export function WorkoutList({ route, navigation }: any) {
       </View>
 
       <View style={styles.progressBarContainer}>
-        <View style={[styles.progressBarFill, { width: `${progressoPercentual}%` }]} />
+        <View
+          style={[
+            styles.progressBarFill,
+            { width: `${Math.max(0, Math.min(100, Number.isFinite(progressoPercentual) ? progressoPercentual : 0))}%` },
+          ]}
+        />
       </View>
       <Text style={styles.progressDisclaimer}>
         {totalTreinos > 0

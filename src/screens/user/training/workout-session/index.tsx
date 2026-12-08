@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -48,6 +49,8 @@ const SessionTimerDisplay = React.memo(function SessionTimerDisplay({
 export function WorkoutSession({ route, navigation }: any) {
   const insets = useSafeAreaInsets();
   const {
+    loading,
+    erroCarregamento,
     treinoInfo,
     exercicios,
     progressoBarra,
@@ -120,9 +123,10 @@ export function WorkoutSession({ route, navigation }: any) {
 
   const handleOpenFullscreen = useCallback(
     (url: string) => {
+      if (typeof url !== "string" || !url.trim()) return;
       limparTimerBlur();
       setIsInputFocused(false);
-      setFullScreenMedia(url);
+      setFullScreenMedia(url.trim());
     },
     [limparTimerBlur]
   );
@@ -158,8 +162,17 @@ export function WorkoutSession({ route, navigation }: any) {
     finalizarParaRevisao();
   }, [pararTodosVideos, finalizarParaRevisao]);
 
+  const progressoSeguro = Number.isFinite(progressoBarra)
+    ? Math.max(0, Math.min(100, progressoBarra))
+    : 0;
+  const listaExercicios = Array.isArray(exercicios) ? exercicios : [];
   const modalBloqueiaVideo =
-    !isScreenFocused || emDescanso || modalCancelarVisivel || modalDorVisivel || Boolean(fullScreenMedia);
+    loading ||
+    !isScreenFocused ||
+    emDescanso ||
+    modalCancelarVisivel ||
+    modalDorVisivel ||
+    Boolean(fullScreenMedia);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
@@ -199,7 +212,7 @@ export function WorkoutSession({ route, navigation }: any) {
                   </Text>
                 </View>
               ) : null}
-              <Text style={styles.progressValue}>{Math.floor(progressoBarra)}%</Text>
+              <Text style={styles.progressValue}>{Math.floor(progressoSeguro)}%</Text>
             </View>
           </View>
           <View style={styles.progressBarTrack}>
@@ -207,8 +220,8 @@ export function WorkoutSession({ route, navigation }: any) {
               style={[
                 styles.progressBarFill,
                 {
-                  width: `${progressoBarra}%`,
-                  backgroundColor: progressoBarra === 100 ? "#00E676" : "#FF6B00",
+                  width: `${progressoSeguro}%`,
+                  backgroundColor: progressoSeguro === 100 ? "#00E676" : "#FF6B00",
                 },
               ]}
             />
@@ -228,32 +241,68 @@ export function WorkoutSession({ route, navigation }: any) {
           ]}
           keyboardShouldPersistTaps="handled"
         >
-          {exercicios.map((ex, index) => (
-            <ExerciseSessionCard
-              key={ex.id}
-              ex={ex}
-              index={index}
-              isExpanded={expandedIndex === index}
-              isVideoActive={!modalBloqueiaVideo && expandedIndex === index}
-              isVideoPaused={isInputFocused}
-              volumeKg={volumesAoVivo.porExercicio[ex.id] || 0}
-              jaAplicouSugestao={Boolean(sugestaoAplicadaMapa[ex.id])}
-              onToggleExpand={toggleExpand}
-              onOpenFullscreen={handleOpenFullscreen}
-              onInputFocus={handleInputFocus}
-              onInputBlur={handleInputBlur}
-              onUpdateSerie={atualizarExecucaoSerie}
-              onApplySuggestion={aplicarSugestaoExercicio}
-              onUpdateObs={atualizarObservacaoAluno}
-              onToggleSerieDone={concluirSerie}
-              onOpenPain={handleAbrirDor}
-            />
-          ))}
+          {loading ? (
+            <View style={{ paddingVertical: 64, alignItems: "center", justifyContent: "center" }}>
+              <ActivityIndicator size="large" color="#FF6B00" />
+            </View>
+          ) : erroCarregamento ? (
+            <View style={{ paddingVertical: 56, paddingHorizontal: 16, alignItems: "center" }}>
+              <MaterialCommunityIcons name="clipboard-alert-outline" size={44} color="#71717A" />
+              <Text style={{ color: "#E4E4E7", fontSize: 15, fontWeight: "700", marginTop: 12, textAlign: "center" }}>
+                {erroCarregamento}
+              </Text>
+              <TouchableOpacity
+                style={[styles.btnFinalizarOutline, { marginTop: 20, width: "100%" }]}
+                onPress={confirmarCancelamentoTreino}
+                activeOpacity={0.82}
+              >
+                <Text
+                  style={[styles.btnFinalizarOutlineText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  VOLTAR AOS TREINOS
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              {listaExercicios.map((ex, index) => (
+                <ExerciseSessionCard
+                  key={ex.id}
+                  ex={ex}
+                  index={index}
+                  isExpanded={expandedIndex === index}
+                  isVideoActive={!modalBloqueiaVideo && expandedIndex === index}
+                  isVideoPaused={isInputFocused}
+                  volumeKg={volumesAoVivo.porExercicio[ex.id] || 0}
+                  jaAplicouSugestao={Boolean(sugestaoAplicadaMapa[ex.id])}
+                  onToggleExpand={toggleExpand}
+                  onOpenFullscreen={handleOpenFullscreen}
+                  onInputFocus={handleInputFocus}
+                  onInputBlur={handleInputBlur}
+                  onUpdateSerie={atualizarExecucaoSerie}
+                  onApplySuggestion={aplicarSugestaoExercicio}
+                  onUpdateObs={atualizarObservacaoAluno}
+                  onToggleSerieDone={concluirSerie}
+                  onOpenPain={handleAbrirDor}
+                />
+              ))}
 
-          <TouchableOpacity style={styles.btnFinalizarOutline} onPress={handleFinalizar} activeOpacity={0.82}>
-            <Text style={styles.btnFinalizarOutlineText}>FINALIZAR TREINO</Text>
-            <Ionicons name="flag" size={18} color="#FF6B00" />
-          </TouchableOpacity>
+              <TouchableOpacity style={styles.btnFinalizarOutline} onPress={handleFinalizar} activeOpacity={0.82}>
+                <Text
+                  style={[styles.btnFinalizarOutlineText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  FINALIZAR TREINO
+                </Text>
+                <Ionicons name="flag" size={18} color="#FF6B00" />
+              </TouchableOpacity>
+            </>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -267,7 +316,14 @@ export function WorkoutSession({ route, navigation }: any) {
               <Text style={styles.restModalTime}>{formatarTempo(tempoDescansoRestante)}</Text>
 
               <TouchableOpacity style={styles.restModalBtn} onPress={pularDescanso} activeOpacity={0.82}>
-                <Text style={styles.restModalBtnText}>PULAR DESCANSO</Text>
+                <Text
+                  style={[styles.restModalBtnText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  PULAR DESCANSO
+                </Text>
                 <Ionicons name="play-skip-forward" size={18} color="#FFF" style={{ marginLeft: 8 }} />
               </TouchableOpacity>
             </ModalScroll>
@@ -295,7 +351,12 @@ export function WorkoutSession({ route, navigation }: any) {
                   onPress={fecharModalCancelar}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.btnContinuarText} numberOfLines={1} adjustsFontSizeToFit>
+                  <Text
+                    style={[styles.btnContinuarText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     Continuar
                   </Text>
                 </TouchableOpacity>
@@ -304,7 +365,12 @@ export function WorkoutSession({ route, navigation }: any) {
                   onPress={confirmarCancelamentoTreino}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.btnConfirmarCancelarText} numberOfLines={1}>
+                  <Text
+                    style={[styles.btnConfirmarCancelarText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     Sair
                   </Text>
                 </TouchableOpacity>

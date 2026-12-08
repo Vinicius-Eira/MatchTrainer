@@ -194,7 +194,14 @@ export function Marca({
           </View>
         </View>
         <View style={[styles.estudioBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
-          <Text style={[styles.estudioBtnText, { color: accent.primary }]}>Abrir Estúdio de Cards</Text>
+          <Text
+            style={[styles.estudioBtnText, { color: accent.primary }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Abrir Estúdio de Cards
+          </Text>
           <Ionicons name="arrow-forward" size={16} color={accent.primary} />
         </View>
       </TouchableOpacity>
@@ -246,13 +253,25 @@ export function Marca({
               size={16}
               color={indicacaoCopiada ? "#00E676" : "#FFF"}
             />
-            <Text style={[styles.btnIndicacaoSecText, indicacaoCopiada && { color: "#00E676" }]}>
+            <Text
+              style={[styles.btnIndicacaoSecText, indicacaoCopiada && { color: "#00E676" }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
               {indicacaoCopiada ? "Copiado!" : "Copiar Texto"}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.btnIndicacaoPri} onPress={onCompartilharIndicacao} activeOpacity={0.85}>
             <Ionicons name="share-social-outline" size={16} color="#FF6B00" />
-            <Text style={styles.btnIndicacaoPriText}>Enviar no WhatsApp</Text>
+            <Text
+              style={styles.btnIndicacaoPriText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              Enviar no WhatsApp
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

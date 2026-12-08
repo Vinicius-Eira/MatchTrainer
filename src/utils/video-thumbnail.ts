@@ -6,6 +6,30 @@ const memoryCache = new Map<string, string | null>();
 const pendingRequests = new Map<string, Promise<string | null>>();
 let extractionQueue: Promise<void> = Promise.resolve();
 
+const THUMBNAIL_TIMEOUT_MS = 4000;
+const SAFE_PROTOCOL_REGEX = /^(https?:\/\/|file:\/\/|content:\/\/)/i;
+const LOCAL_PROTOCOL_REGEX = /^(file:\/\/|content:\/\/)/i;
+const INVALID_URL_CHARS_REGEX = /[\s\u0000-\u001F\u007F]/;
+
+export function isValidVideoThumbnailUrl(url?: string | null): boolean {
+  if (typeof url !== "string") return false;
+  const clean = url.trim();
+  if (!clean || clean.length > 2048) return false;
+  if (INVALID_URL_CHARS_REGEX.test(clean)) return false;
+  if (!SAFE_PROTOCOL_REGEX.test(clean)) return false;
+  try {
+    const parsed = new URL(clean);
+    return Boolean(parsed.protocol);
+  } catch {
+    return LOCAL_PROTOCOL_REGEX.test(clean);
+  }
+}
+
+export function isLocalVideoUri(url?: string | null): boolean {
+  if (typeof url !== "string") return false;
+  return LOCAL_PROTOCOL_REGEX.test(url.trim());
+}
+
 function hashUrl(url: string): string {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
@@ -20,18 +44,56 @@ function hashUrl(url: string): string {
 }
 
 function getDiskCachePath(url: string): string | null {
-  if (!FileSystem.cacheDirectory) return null;
-  return `${FileSystem.cacheDirectory}mt_vthumb_${hashUrl(url)}.jpg`;
+  try {
+    if (!FileSystem.cacheDirectory) return null;
+    return `${FileSystem.cacheDirectory}mt_vthumb_${hashUrl(url)}.jpg`;
+  } catch {
+    return null;
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(fallback);
+      }
+    }, timeoutMs);
+
+    promise
+      .then((value) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(value);
+        }
+      })
+      .catch(() => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(fallback);
+        }
+      });
+  });
 }
 
 export function getCachedVideoThumbnail(url?: string | null): string | null | undefined {
-  const cleanUrl = (url || "").trim();
+  if (typeof url !== "string") return null;
+  const cleanUrl = url.trim();
   if (!cleanUrl) return null;
   return memoryCache.get(cleanUrl);
 }
 
 async function extractThumbnailSerialized(cleanUrl: string): Promise<string | null> {
-  if (Platform.OS === "web") {
+  if (Platform.OS === "web" || !isValidVideoThumbnailUrl(cleanUrl)) {
+    memoryCache.set(cleanUrl, null);
+    return null;
+  }
+
+  if (Platform.OS === "android" && !isLocalVideoUri(cleanUrl)) {
     memoryCache.set(cleanUrl, null);
     return null;
   }
@@ -49,21 +111,17 @@ async function extractThumbnailSerialized(cleanUrl: string): Promise<string | nu
 
   let generatedUri: string | null = null;
   try {
-    const result = await VideoThumbnails.getThumbnailAsync(cleanUrl, {
-      time: 400,
-      quality: 0.65,
-    });
-    generatedUri = result?.uri || null;
+    const result = await withTimeout(
+      VideoThumbnails.getThumbnailAsync(cleanUrl, {
+        time: 300,
+        quality: 0.6,
+      }),
+      THUMBNAIL_TIMEOUT_MS,
+      null
+    );
+    generatedUri = result && typeof result.uri === "string" && result.uri.trim() ? result.uri : null;
   } catch {
-    try {
-      const fallbackResult = await VideoThumbnails.getThumbnailAsync(cleanUrl, {
-        time: 0,
-        quality: 0.65,
-      });
-      generatedUri = fallbackResult?.uri || null;
-    } catch {
-      generatedUri = null;
-    }
+    generatedUri = null;
   }
 
   if (!generatedUri) {
@@ -88,8 +146,14 @@ async function extractThumbnailSerialized(cleanUrl: string): Promise<string | nu
 }
 
 export function getVideoThumbnailAsync(url?: string | null): Promise<string | null> {
-  const cleanUrl = (url || "").trim();
-  if (!cleanUrl || Platform.OS === "web") {
+  if (typeof url !== "string") return Promise.resolve(null);
+  const cleanUrl = url.trim();
+  if (!cleanUrl || Platform.OS === "web" || !isValidVideoThumbnailUrl(cleanUrl)) {
+    return Promise.resolve(null);
+  }
+
+  if (Platform.OS === "android" && !isLocalVideoUri(cleanUrl)) {
+    memoryCache.set(cleanUrl, null);
     return Promise.resolve(null);
   }
 

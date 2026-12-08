@@ -96,7 +96,12 @@ export function FeedbackModal({
                 disabled={loading}
                 activeOpacity={0.8}
               >
-                <Text style={styles.btnSecondaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                <Text
+                  style={[styles.btnSecondaryText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
                   {cancelText}
                 </Text>
               </TouchableOpacity>
@@ -110,7 +115,12 @@ export function FeedbackModal({
                 {loading ? (
                   <ActivityIndicator size="small" color={cfg.color} />
                 ) : (
-                  <Text style={[styles.btnPrimaryText, { color: cfg.color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  <Text
+                    style={[styles.btnPrimaryText, { color: cfg.color, flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     {confirmText}
                   </Text>
                 )}
@@ -126,7 +136,14 @@ export function FeedbackModal({
               {loading ? (
                 <ActivityIndicator size="small" color={cfg.color} />
               ) : (
-                <Text style={[styles.btnPrimaryText, { color: cfg.color }]}>{confirmText}</Text>
+                <Text
+                  style={[styles.btnPrimaryText, { color: cfg.color, flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {confirmText}
+                </Text>
               )}
             </TouchableOpacity>
           )}

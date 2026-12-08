@@ -33,24 +33,32 @@ const formatarTempo = (segundosTotais: number) => {
 const formatarKGs = (pesoTotal: number) => pesoTotal.toLocaleString("pt-BR");
 
 const calcularStreak = (execucoes: any[]) => {
-  if (!execucoes || execucoes.length === 0) return 0;
+  if (!Array.isArray(execucoes) || execucoes.length === 0) return 0;
   const datasUnicas = Array.from(
     new Set(
-      execucoes.map((e) => {
-        const d = new Date(e.data_inicio || e.criado_em || e.created_at);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      })
+      execucoes
+        .filter(Boolean)
+        .map((e) => {
+          const rawDate = e.data_inicio || e.criado_em || e.created_at;
+          if (!rawDate) return null;
+          const d = new Date(rawDate);
+          if (Number.isNaN(d.getTime())) return null;
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        })
+        .filter((d): d is string => Boolean(d))
     )
   )
     .sort()
     .reverse();
+
+  if (datasUnicas.length === 0) return 0;
 
   let streakCount = 1;
   for (let i = 0; i < datasUnicas.length - 1; i++) {
     const atual = new Date(datasUnicas[i]);
     const anterior = new Date(datasUnicas[i + 1]);
     const diffDias = Math.round((atual.getTime() - anterior.getTime()) / (1000 * 3600 * 24));
-    if (diffDias <= 3) streakCount++;
+    if (Number.isFinite(diffDias) && diffDias <= 3) streakCount++;
     else break;
   }
   return streakCount;
@@ -203,14 +211,18 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
             }
           }
 
-          const dateObj = new Date(exec.data_inicio || exec.criado_em || exec.created_at);
-          if (dateObj >= trintaDiasAtras) contUltimos30Dias++;
+          const rawDate = exec.data_inicio || exec.criado_em || exec.created_at;
+          const dateObj = rawDate ? new Date(rawDate) : new Date(NaN);
+          const dataValida = !Number.isNaN(dateObj.getTime());
+          if (dataValida && dateObj >= trintaDiasAtras) contUltimos30Dias++;
 
-          const dataExec = dateObj.toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          });
+          const dataExec = dataValida
+            ? dateObj.toLocaleDateString("pt-BR", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "--/--/----";
 
           const duracaoSecs = Number(exec.tempo_total_segundos) || 0;
           tempoTotalSegundosGeral += duracaoSecs;

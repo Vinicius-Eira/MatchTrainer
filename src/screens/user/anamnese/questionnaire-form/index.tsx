@@ -158,11 +158,25 @@ export function QuestionnaireForm({ route, navigation }: any) {
             <TouchableOpacity style={[styles.btnSubmit, enviando && { opacity: 0.7 }]} onPress={validarEEnviar} activeOpacity={0.9} disabled={enviando}>
               <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.btnGradient} />
               {enviando ? (
-                <Text style={styles.btnSubmitText}>SALVANDO...</Text>
+                <Text
+                  style={[styles.btnSubmitText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  SALVANDO...
+                </Text>
               ) : (
                 <>
-                  <Ionicons name="paper-plane" size={20} color="#FFF" />
-                  <Text style={styles.btnSubmitText}>FINALIZAR E ENVIAR</Text>
+                  <Ionicons name="paper-plane" size={18} color="#FFF" />
+                  <Text
+                    style={[styles.btnSubmitText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    FINALIZAR E ENVIAR
+                  </Text>
                 </>
               )}
             </TouchableOpacity>

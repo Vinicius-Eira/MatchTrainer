@@ -43,9 +43,11 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
   onToggleSerieDone,
   onOpenPain,
 }: ExerciseSessionCardProps) {
-  const isCompleted = ex.series.length > 0 && ex.series.every((s: any) => s.concluida);
-  const temTecnicaEspecial = ex.tecnica && ex.tecnica !== "Normal";
-  const analise = ex.historicoAnalise;
+  const series = Array.isArray(ex?.series) ? ex.series.filter(Boolean) : [];
+  const safeVolumeKg = Number.isFinite(volumeKg) && volumeKg > 0 ? volumeKg : 0;
+  const isCompleted = series.length > 0 && series.every((s: any) => s.concluida);
+  const temTecnicaEspecial = ex?.tecnica && ex.tecnica !== "Normal";
+  const analise = ex?.historicoAnalise;
   const sugestao = analise?.sugestaoProximaSessao;
 
   return (
@@ -72,8 +74,8 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
             {ex.nome}
           </Text>
           <Text style={styles.cardSubtitle} numberOfLines={1}>
-            {ex.series.length} séries • {ex.grupo_muscular}
-            {volumeKg > 0 ? ` • ${volumeKg.toLocaleString("pt-BR")} kg` : ""}
+            {series.length} séries • {ex.grupo_muscular || "Geral"}
+            {safeVolumeKg > 0 ? ` • ${safeVolumeKg.toLocaleString("pt-BR")} kg` : ""}
             {temTecnicaEspecial ? (
               <Text style={{ color: "#FF6B00", fontWeight: "bold" }}> • {ex.tecnica}</Text>
             ) : null}
@@ -128,7 +130,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                   </View>
                 ) : null}
                 <View style={styles.smartVolPill}>
-                  <Text style={styles.smartVolText}>Vol {volumeKg.toLocaleString("pt-BR")} kg</Text>
+                  <Text style={styles.smartVolText}>Vol {safeVolumeKg.toLocaleString("pt-BR")} kg</Text>
                 </View>
               </View>
             </View>
@@ -154,7 +156,12 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                     size={13}
                     color={jaAplicouSugestao ? "#00E676" : "#FF6B00"}
                   />
-                  <Text style={[styles.btnAplicarText, jaAplicouSugestao && { color: "#00E676" }]}>
+                  <Text
+                    style={[styles.btnAplicarText, { flexShrink: 1 }, jaAplicouSugestao && { color: "#00E676" }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     {jaAplicouSugestao ? "Aplicado" : "Aplicar"}
                   </Text>
                 </TouchableOpacity>
@@ -174,8 +181,8 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
             <Text style={styles.seriesHeaderCheck}>OK</Text>
           </View>
 
-          {ex.series.map((serie: any, sIndex: number) => {
-            const isAtiva = !serie.concluida && (sIndex === 0 || ex.series[sIndex - 1].concluida);
+          {series.map((serie: any, sIndex: number) => {
+            const isAtiva = !serie.concluida && (sIndex === 0 || Boolean(series[sIndex - 1]?.concluida));
             return (
               <View
                 key={serie.id}

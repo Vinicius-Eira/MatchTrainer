@@ -77,7 +77,9 @@ export function FichaAtivaCard({
       </View>
 
       <View style={cs.ctaBar}>
-        <Text style={cs.ctaText}>Abrir Ficha de Treino</Text>
+        <Text style={cs.ctaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          Abrir Ficha de Treino
+        </Text>
         <Feather name="arrow-right" size={15} color={MATCH_COLORS.primary} />
       </View>
     </TouchableOpacity>
@@ -173,11 +175,13 @@ const cs = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "rgba(255, 107, 0, 0.12)",
     borderWidth: 1,
     borderColor: MATCH_COLORS.primary,
     gap: 6,
+    overflow: "hidden",
   },
   ctaText: {
     color: MATCH_COLORS.primary,
@@ -185,5 +189,6 @@ const cs = StyleSheet.create({
     fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.8,
+    flexShrink: 1,
   },
 });

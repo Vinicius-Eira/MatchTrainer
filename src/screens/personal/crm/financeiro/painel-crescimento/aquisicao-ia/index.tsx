@@ -89,18 +89,32 @@ export function AbaAquisicaoIA({
       >
         <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
         <View style={styles.aiHeaderRow}>
-          <Ionicons name="trending-up" size={15} color={accent.primary} />
-          <Text style={[styles.aiTitle, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}>
-            ESTRATEGISTA MATCHBUSINESS IA
-          </Text>
-          {estrategistaBloqueado ? <ProBadge tier="elite" /> : null}
+          <View style={styles.aiHeaderLeft}>
+            <Ionicons name="trending-up" size={14} color={accent.primary} />
+            <Text
+              style={[styles.aiTitle, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              ESTRATEGISTA MATCHBUSINESS IA
+            </Text>
+          </View>
+          {estrategistaBloqueado ? <ProBadge tier="elite" compact /> : null}
         </View>
         <Text style={styles.aiHeadline}>Plano de Ação & Scripts de Venda</Text>
         <Text style={styles.aiText}>
           Analise seu funil, ticket e retenção com IA para receber 3 missões práticas da semana e mensagens prontas para fechar alunos no WhatsApp.
         </Text>
         <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
-          <Text style={[styles.estrategistaBtnText, { color: accent.primary }]}>Gerar Plano da Semana com IA</Text>
+          <Text
+            style={[styles.estrategistaBtnText, { color: accent.primary }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Gerar Plano da Semana com IA
+          </Text>
           <Ionicons name="flash-outline" size={15} color={accent.primary} />
         </View>
       </TouchableOpacity>
@@ -214,7 +228,9 @@ export function AbaAquisicaoIA({
           activeOpacity={0.85}
         >
           <Ionicons name="chatbubbles-outline" size={16} color="#FF6B00" />
-          <Text style={styles.btnPriText}>Abrir Conversas do Match</Text>
+          <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            Abrir Conversas do Match
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -252,7 +268,9 @@ export function AbaAquisicaoIA({
             activeOpacity={0.8}
           >
             <Ionicons name="list-outline" size={16} color="#FFF" />
-            <Text style={styles.btnSecText}>Gerenciar</Text>
+            <Text style={styles.btnSecText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              Gerenciar
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.btnPri}
@@ -262,7 +280,7 @@ export function AbaAquisicaoIA({
             {!limiteAlunosAtingido ? (
               <Ionicons name="person-add-outline" size={16} color="#FF6B00" />
             ) : null}
-            <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {vagasTexto ? `Convite (${vagasTexto})` : "Novo Convite"}
             </Text>
             {limiteAlunosAtingido ? <ProBadge tier="pro" compact /> : null}

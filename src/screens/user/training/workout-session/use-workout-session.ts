@@ -51,8 +51,10 @@ const formatarCargaInput = (val?: number | string | null): string => {
 };
 
 export function useWorkoutSession(navigation: any, route: any) {
-  const { treinoId, conexaoId } = route.params || {};
+  const { treinoId, conexaoId } = route?.params || {};
 
+  const [loading, setLoading] = useState(true);
+  const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
   const [realConexaoId, setRealConexaoId] = useState<string | null>(
     conexaoId && conexaoId !== "1" ? conexaoId : null
   );
@@ -109,6 +111,10 @@ export function useWorkoutSession(navigation: any, route: any) {
   }, []);
 
   const buscarTreinoParaExecucao = useCallback(async () => {
+    if (!treinoId) {
+      throw new Error("Treino não encontrado.");
+    }
+
     let cid = conexaoId && conexaoId !== "1" ? conexaoId : null;
     let pesoAluno: number | null = null;
 
@@ -141,9 +147,11 @@ export function useWorkoutSession(navigation: any, route: any) {
       .eq("id", treinoId)
       .single();
 
-    if (errDia) throw errDia;
+    if (errDia || !diaTreino) throw errDia || new Error("Treino indisponível.");
 
-    const listaPlanejados = diaTreino.planned_exercises || [];
+    const listaPlanejados = Array.isArray(diaTreino.planned_exercises)
+      ? diaTreino.planned_exercises.filter(Boolean)
+      : [];
     const exerciseIds = listaPlanejados.map((pe: any) => pe.exercise_id).filter(Boolean);
     const globalExerciseIds = listaPlanejados.map((pe: any) => pe.global_exercise_id).filter(Boolean);
 
@@ -163,30 +171,36 @@ export function useWorkoutSession(navigation: any, route: any) {
         : Promise.resolve({ data: [] }),
     ]);
 
-    const dicionario = [...(exRes.data || []), ...(globalRes.data || [])];
-    const historicoSessoes = (histRes.data || []) as SessaoTreinoRecord[];
+    const dicionario = [...(Array.isArray(exRes.data) ? exRes.data : []), ...(Array.isArray(globalRes.data) ? globalRes.data : [])];
+    const historicoSessoes = (Array.isArray(histRes.data) ? histRes.data : []) as SessaoTreinoRecord[];
 
     return { cid, pesoAluno, diaTreino, dicionario, historicoSessoes };
   }, [conexaoId, treinoId]);
 
   const prepararTreino = useCallback(({ cid, pesoAluno, diaTreino, dicionario, historicoSessoes }: any) => {
+    if (!diaTreino) return;
     if (cid) setRealConexaoId(cid);
     if (pesoAluno) setPesoCorporalAluno(pesoAluno);
-    setTreinoInfo({ id: diaTreino.id, nome: diaTreino.name });
+    setTreinoInfo({ id: diaTreino.id || "", nome: diaTreino.name || "Treino" });
 
-    const analiseGeral = analisarEvolucaoTreinos(historicoSessoes || [], pesoAluno);
+    const safeDicionario = Array.isArray(dicionario) ? dicionario.filter(Boolean) : [];
+    const safeHistorico = Array.isArray(historicoSessoes) ? historicoSessoes.filter(Boolean) : [];
+
+    const analiseGeral = analisarEvolucaoTreinos(safeHistorico, pesoAluno);
     const mapaAnaliseEx = new Map<string, HistoricoExercicioAnalise>();
-    analiseGeral.exercicios.forEach((item) => mapaAnaliseEx.set(item.chaveNormalizada, item));
+    (analiseGeral?.exercicios || []).forEach((item) => mapaAnaliseEx.set(item.chaveNormalizada, item));
 
-    const historicoDesteTreino = (historicoSessoes || []).find(
+    const historicoDesteTreino = safeHistorico.find(
       (h: any) => String(h.treino_id) === String(diaTreino.id)
     );
 
-    const listaOriginal = diaTreino.planned_exercises || [];
+    const listaOriginal = Array.isArray(diaTreino.planned_exercises)
+      ? diaTreino.planned_exercises.filter(Boolean)
+      : [];
 
-    const formatado = listaOriginal.map((ex: any) => {
+    const formatado = listaOriginal.map((ex: any, exIdx: number) => {
       const libData =
-        dicionario.find((d: any) => d.id === ex.exercise_id || d.id === ex.global_exercise_id) || {};
+        safeDicionario.find((d: any) => d.id === ex.exercise_id || d.id === ex.global_exercise_id) || {};
 
       const nomeOriginal =
         libData.name ||
@@ -213,7 +227,10 @@ export function useWorkoutSession(navigation: any, route: any) {
         null;
 
       const rawThumb = libData.thumbnail_url || libData.image_url || null;
-      const thumbnailUrl = rawThumb && !isNativeVideoUrl(rawThumb) ? String(rawThumb) : null;
+      const thumbnailUrl =
+        typeof rawThumb === "string" && rawThumb.trim() && !isNativeVideoUrl(rawThumb)
+          ? rawThumb.trim()
+          : null;
 
       let observacaoAluno = "";
       let seriesHistoricoAntigo: any[] = [];
@@ -221,10 +238,10 @@ export function useWorkoutSession(navigation: any, route: any) {
       if (historicoDesteTreino && Array.isArray(historicoDesteTreino.dados_execucao)) {
         const exNoHist = historicoDesteTreino.dados_execucao.find(
           (he: any) =>
-            String(he.id) === String(ex.id) || normalizarTextoChave(he.nome) === chaveNorm
+            he && (String(he.id) === String(ex.id) || normalizarTextoChave(he.nome) === chaveNorm)
         );
         if (exNoHist) {
-          if (Array.isArray(exNoHist.series)) seriesHistoricoAntigo = exNoHist.series;
+          if (Array.isArray(exNoHist.series)) seriesHistoricoAntigo = exNoHist.series.filter(Boolean);
           if (exNoHist.observacao_aluno) observacaoAluno = valorSeguroInput(exNoHist.observacao_aluno);
         }
       }
@@ -233,7 +250,9 @@ export function useWorkoutSession(navigation: any, route: any) {
       const repsPadraoLimpa = faixaAlvo ? String(faixaAlvo.min) : "10";
       const cargaAlvoPadrao = formatarCargaInput(ex.weight_target);
 
-      const numSeries = Number(ex.sets) || 3;
+      const parsedSets = Number(ex.sets);
+      const numSeries = Number.isFinite(parsedSets) && parsedSets > 0 ? Math.min(30, Math.floor(parsedSets)) : 3;
+      const exId = ex.id ?? `ex-session-${exIdx}`;
       const arrayDeSeries = Array.from({ length: numSeries }).map((_, sIdx) => {
         let valorTempo = "60s";
         if (ex.rest_seconds) valorTempo = `${ex.rest_seconds}s`;
@@ -249,7 +268,7 @@ export function useWorkoutSession(navigation: any, route: any) {
         }
 
         return {
-          id: `${ex.id}-serie-${sIdx + 1}`,
+          id: `${exId}-serie-${sIdx + 1}`,
           numero: sIdx + 1,
           tempo_alvo: valorTempo,
           reps_alvo: valorSeguroInput(ex.reps_target) || repsPadraoLimpa,
@@ -261,12 +280,12 @@ export function useWorkoutSession(navigation: any, route: any) {
       });
 
       return {
-        id: ex.id,
+        id: exId,
         nome: nomeOriginal,
         grupo_muscular: libData.muscle_group || ex.group_code || "Geral",
         tipo_carga: tipoCarga,
         incremento_kg: incrementoKg,
-        imagem_url: mediaUrl,
+        imagem_url: typeof mediaUrl === "string" ? mediaUrl.trim() : null,
         thumbnail_url: thumbnailUrl,
         descanso: Number(ex.rest_seconds) || 60,
         tecnica: ex.technique || ex.tecnica || "Normal",
@@ -281,15 +300,26 @@ export function useWorkoutSession(navigation: any, route: any) {
     inicioMsRef.current = Date.now();
     setExercicios(formatado);
     setDataInicio(new Date().toISOString());
+    setErroCarregamento(null);
   }, []);
 
   useEffect(() => {
     let isMounted = true;
     buscarTreinoParaExecucao()
       .then((dados) => {
-        if (isMounted && dados) prepararTreino(dados);
+        if (isMounted && dados) {
+          prepararTreino(dados);
+        }
       })
-      .catch((err) => console.log("Erro ao carregar execução:", err));
+      .catch((err) => {
+        console.log("Erro ao carregar execução:", err);
+        if (isMounted) {
+          setErroCarregamento("Não foi possível carregar os exercícios deste treino.");
+        }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
     return () => {
       isMounted = false;
     };
@@ -310,15 +340,19 @@ export function useWorkoutSession(navigation: any, route: any) {
   }, [emDescanso, tempoDescansoRestante]);
 
   const volumesAoVivo = useMemo(() => {
-    const resumos = exercicios.map((ex) => ({
-      id: ex.id,
-      volume: calcularResumoExercicio(ex, pesoCorporalAluno).volumeTotalKg,
-    }));
+    const lista = Array.isArray(exercicios) ? exercicios : [];
+    const resumos = lista.map((ex) => {
+      const vol = calcularResumoExercicio(ex, pesoCorporalAluno).volumeTotalKg;
+      return {
+        id: ex.id,
+        volume: Number.isFinite(vol) ? vol : 0,
+      };
+    });
     const porExercicio: Record<string, number> = Object.fromEntries(
       resumos.map((item) => [item.id, Math.round(item.volume)])
     );
     const total = Math.round(resumos.reduce((acc, item) => acc + item.volume, 0));
-    return { total, porExercicio };
+    return { total: Number.isFinite(total) ? total : 0, porExercicio };
   }, [exercicios, pesoCorporalAluno]);
 
   const formatarTempo = useCallback((segundos: number) => {
@@ -450,6 +484,8 @@ export function useWorkoutSession(navigation: any, route: any) {
   }, [exercicios, navigation, realConexaoId, conexaoId, treinoInfo.id, pesoCorporalAluno, dataInicio, sentiuDor]);
 
   return {
+    loading,
+    erroCarregamento,
     conexaoId: realConexaoId || conexaoId,
     treinoInfo,
     exercicios,

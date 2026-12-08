@@ -4,7 +4,12 @@ import { Text } from "../ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { getCachedVideoThumbnail, getVideoThumbnailAsync } from "../../utils/video-thumbnail";
+import {
+  getCachedVideoThumbnail,
+  getVideoThumbnailAsync,
+  isLocalVideoUri,
+  isValidVideoThumbnailUrl,
+} from "../../utils/video-thumbnail";
 import { isYouTubeUrl } from "../../utils/youtube";
 import { YouTubeThumbnail } from "./youtube-thumbnail";
 
@@ -24,9 +29,45 @@ interface ExerciseMediaPlayerProps {
 const VIDEO_EXT_REGEX = /\.(mp4|mov|m4v|webm|mkv|3gp)$/i;
 
 export function isNativeVideoUrl(url?: string | null): boolean {
-  if (!url || isYouTubeUrl(url)) return false;
+  if (typeof url !== "string" || !url.trim() || isYouTubeUrl(url)) return false;
   const cleanUrl = url.split("?")[0].split("#")[0].trim();
   return VIDEO_EXT_REGEX.test(cleanUrl);
+}
+
+interface MediaErrorBoundaryProps {
+  resetKey: string;
+  onError: () => void;
+  fallback: React.ReactNode;
+  children: React.ReactNode;
+}
+
+interface MediaErrorBoundaryState {
+  hasError: boolean;
+}
+
+class MediaErrorBoundary extends React.Component<MediaErrorBoundaryProps, MediaErrorBoundaryState> {
+  state: MediaErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): MediaErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  componentDidUpdate(prevProps: MediaErrorBoundaryProps) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
 }
 
 interface NativeVideoBoxProps {
@@ -41,41 +82,80 @@ function NativeVideoBox({ url, mode, isPaused, onError, onPressExpand }: NativeV
   const isFullscreen = mode === "fullscreen";
   const onErrorRef = useRef(onError);
   const initialPausedRef = useRef(isPaused);
+  const mountedRef = useRef(true);
+  const validSource = isValidVideoThumbnailUrl(url) ? url : null;
 
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
 
-  const player = useVideoPlayer(url, (p) => {
-    p.loop = true;
-    p.muted = !isFullscreen;
-    if (!initialPausedRef.current) {
-      p.play();
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const player = useVideoPlayer(validSource, (p) => {
+    try {
+      p.loop = true;
+      p.muted = !isFullscreen;
+      if (validSource && !initialPausedRef.current) {
+        p.play();
+      }
+    } catch {
+      if (mountedRef.current) {
+        onErrorRef.current();
+      }
     }
   });
 
   useEffect(() => {
+    if (!validSource) {
+      onErrorRef.current();
+      return;
+    }
+    if (!mountedRef.current) return;
     try {
       if (isPaused) {
         player.pause();
       } else {
         player.play();
       }
-    } catch {}
-  }, [player, isPaused]);
+    } catch {
+      if (mountedRef.current) {
+        onErrorRef.current();
+      }
+    }
+  }, [player, isPaused, validSource]);
 
   useEffect(() => {
-    const subscription = player.addListener("statusChange", ({ status }) => {
-      if (status === "error") onErrorRef.current();
-    });
+    let subscription: { remove: () => void } | null = null;
+    try {
+      subscription = player.addListener("statusChange", (payload) => {
+        if (payload?.status === "error" && mountedRef.current) {
+          onErrorRef.current();
+        }
+      });
+    } catch {
+      if (mountedRef.current) {
+        onErrorRef.current();
+      }
+    }
+
     return () => {
-      subscription.remove();
+      try {
+        subscription?.remove();
+      } catch {}
       try {
         player.pause();
-        player.replaceAsync(null).catch(() => {});
       } catch {}
     };
   }, [player]);
+
+  if (!validSource) {
+    return null;
+  }
 
   return (
     <View style={styles.fill}>
@@ -105,17 +185,27 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
   onRequestPlay,
   onPressExpand,
 }: ExerciseMediaPlayerProps) {
-  const cleanUrl = (url || "").trim();
-  const cleanThumb = (thumbnailUrl || "").trim();
+  const cleanUrl = typeof url === "string" ? url.trim() : "";
+  const rawThumb = typeof thumbnailUrl === "string" ? thumbnailUrl.trim() : "";
+  const cleanThumb = isValidVideoThumbnailUrl(rawThumb) && !isNativeVideoUrl(rawThumb) ? rawThumb : "";
+  const urlValida = isValidVideoThumbnailUrl(cleanUrl);
+
   const [erroDaUrl, setErroDaUrl] = useState<string | null>(null);
   const [thumbFalhouUrl, setThumbFalhouUrl] = useState<string | null>(null);
   const [generatedThumbState, setGeneratedThumbState] = useState<{ url: string; uri: string | null } | null>(null);
-  const isNativeVideo = isNativeVideoUrl(cleanUrl);
+
+  const isNativeVideo = urlValida && isNativeVideoUrl(cleanUrl);
   const isThumbnail = mode === "thumbnail";
   const isFullscreen = mode === "fullscreen";
   const thumbFalhou = Boolean(cleanThumb) && thumbFalhouUrl === cleanThumb;
-  const precisaThumbGerada =
-    isNativeVideo && (!cleanThumb || thumbFalhou) && (isThumbnail || (mode === "expanded" && !isVideoActive));
+
+  const permiteExtrairThumb =
+    isNativeVideo &&
+    !isThumbnail &&
+    mode === "expanded" &&
+    !isVideoActive &&
+    (!cleanThumb || thumbFalhou) &&
+    (Platform.OS !== "android" || isLocalVideoUri(cleanUrl));
 
   const cachedThumb = isNativeVideo ? getCachedVideoThumbnail(cleanUrl) : undefined;
   const generatedThumb =
@@ -126,40 +216,48 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
         : null;
 
   useEffect(() => {
-    if (!precisaThumbGerada || cachedThumb !== undefined) return;
+    if (!permiteExtrairThumb || cachedThumb !== undefined) return;
 
     let cancelled = false;
-    getVideoThumbnailAsync(cleanUrl).then((uri) => {
-      if (!cancelled) {
-        setGeneratedThumbState({ url: cleanUrl, uri });
-      }
-    });
+    getVideoThumbnailAsync(cleanUrl)
+      .then((uri) => {
+        if (!cancelled) {
+          setGeneratedThumbState({ url: cleanUrl, uri });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setGeneratedThumbState({ url: cleanUrl, uri: null });
+        }
+      });
 
     return () => {
       cancelled = true;
     };
-  }, [cleanUrl, precisaThumbGerada, cachedThumb]);
+  }, [cleanUrl, permiteExtrairThumb, cachedThumb]);
 
   const hasError = erroDaUrl === cleanUrl;
   const marcarErro = () => {
     setErroDaUrl(cleanUrl);
   };
 
-  const resolvedThumbUri = cleanThumb && !thumbFalhou ? cleanThumb : generatedThumb;
+  const resolvedThumbUri = cleanThumb && !thumbFalhou ? cleanThumb : !isThumbnail ? generatedThumb : null;
 
-  if (!cleanUrl || hasError) {
-    return (
-      <View style={[styles.fallbackBox, style]}>
-        <MaterialCommunityIcons
-          name={hasError ? "video-off-outline" : "weight-lifter"}
-          size={isThumbnail ? 24 : 32}
-          color="#52525B"
-        />
-        {!isThumbnail ? (
-          <Text style={styles.fallbackText}>Demonstração indisponível</Text>
-        ) : null}
-      </View>
-    );
+  const unavailableNode = (
+    <View style={[styles.fallbackBox, style]}>
+      <MaterialCommunityIcons
+        name={hasError ? "video-off-outline" : "weight-lifter"}
+        size={isThumbnail ? 24 : 32}
+        color="#52525B"
+      />
+      {!isThumbnail ? (
+        <Text style={styles.fallbackText}>Demonstração indisponível</Text>
+      ) : null}
+    </View>
+  );
+
+  if (!cleanUrl || !urlValida || hasError) {
+    return unavailableNode;
   }
 
   if (isYouTubeUrl(cleanUrl)) {
@@ -183,8 +281,6 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
               onError={() => {
                 if (resolvedThumbUri === cleanThumb) {
                   setThumbFalhouUrl(cleanThumb);
-                } else {
-                  setGeneratedThumbState({ url: cleanUrl, uri: null });
                 }
               }}
             />
@@ -240,13 +336,15 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
 
     return (
       <View style={[styles.container, style]}>
-        <NativeVideoBox
-          url={cleanUrl}
-          mode={mode}
-          isPaused={isVideoPaused}
-          onError={marcarErro}
-          onPressExpand={onPressExpand}
-        />
+        <MediaErrorBoundary resetKey={`${cleanUrl}-${mode}`} onError={marcarErro} fallback={unavailableNode}>
+          <NativeVideoBox
+            url={cleanUrl}
+            mode={mode}
+            isPaused={isVideoPaused}
+            onError={marcarErro}
+            onPressExpand={onPressExpand}
+          />
+        </MediaErrorBoundary>
       </View>
     );
   }

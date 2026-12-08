@@ -41,19 +41,19 @@ export interface BotaoProps {
 
 const SIZE_STYLES: Record<BotaoTamanho, { minHeight: number; paddingHorizontal: number; fontSize: number }> = {
   sm: {
-    minHeight: clamp(verticalScale(38), 36, 40),
+    minHeight: clamp(verticalScale(36), 34, 38),
     paddingHorizontal: scale(12),
-    fontSize: clamp(moderateScale(12.5, 0.3), 12, 13),
+    fontSize: clamp(moderateScale(12, 0.3), 11.5, 12.5),
   },
   md: {
-    minHeight: clamp(CTA_HEIGHT - 1, 46, 48),
-    paddingHorizontal: scale(16),
-    fontSize: clamp(CTA_FONT_SIZE - 0.5, 13.5, 14.5),
+    minHeight: clamp(CTA_HEIGHT - 2, 44, 46),
+    paddingHorizontal: scale(14),
+    fontSize: clamp(CTA_FONT_SIZE - 0.5, 13, 14),
   },
   lg: {
-    minHeight: clamp(CTA_HEIGHT + 1, 48, 50),
-    paddingHorizontal: scale(18),
-    fontSize: CTA_FONT_SIZE,
+    minHeight: clamp(CTA_HEIGHT, 46, 48),
+    paddingHorizontal: scale(16),
+    fontSize: clamp(CTA_FONT_SIZE, 13.5, 14.5),
   },
 };
 
@@ -120,7 +120,7 @@ export function Botao({
             ]}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.85}
+            minimumFontScale={0.8}
             maxFontSizeMultiplier={MAX_FONT_SCALE}
           >
             {title}
@@ -138,6 +138,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     flexDirection: "row",
+    maxWidth: "100%",
+    overflow: "hidden",
   },
   fullWidth: {
     width: "100%",

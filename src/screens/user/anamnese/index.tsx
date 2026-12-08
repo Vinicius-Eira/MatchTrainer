@@ -70,7 +70,14 @@ export function Anamnese({ navigation }: any) {
                           activeOpacity={0.8} 
                           onPress={() => abrirQuestionario(pendente.id, pendente.titulo)}
                       >
-                          <Text style={styles.btnRespondText}>RESPONDER AGORA</Text>
+                          <Text
+                            style={[styles.btnRespondText, { flexShrink: 1 }]}
+                            numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.8}
+                          >
+                            RESPONDER AGORA
+                          </Text>
                           <Ionicons name="arrow-forward" size={16} color="#000" style={{ marginLeft: 6 }} />
                       </TouchableOpacity>
                   </View>

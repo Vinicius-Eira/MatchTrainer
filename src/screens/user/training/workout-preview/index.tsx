@@ -30,7 +30,29 @@ export function WorkoutPreview({ route, navigation }: any) {
     );
   }
 
-  if (!treino) return null;
+  if (!treino) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
+        <StatusBar style="light" />
+        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
+          <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={BACK_BUTTON_HIT_SLOP}>
+            <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            VISÃO GERAL
+          </Text>
+          <View style={{ width: BACK_BUTTON_SIZE }} />
+        </View>
+        <View style={[styles.container, styles.center, { paddingHorizontal: 24 }]}>
+          <MaterialCommunityIcons name="clipboard-alert-outline" size={44} color="#52525B" />
+          <Text style={{ color: "#A1A1AA", fontSize: 14, textAlign: "center", marginTop: 12 }}>
+            Não foi possível carregar este treino agora.
+          </Text>
+        </View>
+        <FeedbackModal {...feedbackModal} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
@@ -209,7 +231,14 @@ export function WorkoutPreview({ route, navigation }: any) {
         <LinearGradient colors={["transparent", "rgba(5,5,5,0.9)", "#050505"]} style={styles.footerGradient} />
         
         <TouchableOpacity style={styles.premiumBtnStartOutline} activeOpacity={0.8} onPress={iniciarTreino}>
-          <Text style={styles.premiumBtnStartTextOutline}>COMEÇAR A SUAR</Text>
+          <Text
+            style={[styles.premiumBtnStartTextOutline, { flexShrink: 1 }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            COMEÇAR A SUAR
+          </Text>
           <Ionicons name="arrow-forward" size={18} color="#FF6B00" style={{ marginLeft: 8 }} />
         </TouchableOpacity>
       </View>
