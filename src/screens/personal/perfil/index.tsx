@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { WelcomeEliteModal } from "../../../components/planos/welcome-elite-modal";
 import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import {
   getActiveAppIcon,
@@ -46,6 +47,7 @@ export function PersonalPerfil({ navigation }: any) {
   const [eliteIconAtivo, setEliteIconAtivo] = useState(false);
   const [trocandoIcone, setTrocandoIcone] = useState(false);
   const [confirmarTrocaIcone, setConfirmarTrocaIcone] = useState<boolean | null>(null);
+  const [eliteWelcomeVisivel, setEliteWelcomeVisivel] = useState(false);
   const [iconFeedback, setIconFeedback] = useState<{
     visible: boolean;
     variant: FeedbackModalVariant;
@@ -257,6 +259,25 @@ export function PersonalPerfil({ navigation }: any) {
           </View>
         ) : null}
 
+        {accent.isElite ? (
+          <TouchableOpacity
+            style={[s.eliteBenefitsBtn, { borderColor: accent.border }]}
+            activeOpacity={0.82}
+            onPress={() => setEliteWelcomeVisivel(true)}
+          >
+            <Ionicons name="diamond-outline" size={moderateScale(16)} color={accent.primaryStrong} />
+            <Text
+              style={[s.eliteBenefitsBtnText, { color: accent.primaryStrong }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              Ver benefícios Elite
+            </Text>
+            <Ionicons name="chevron-forward" size={moderateScale(15)} color={accent.primaryStrong} />
+          </TouchableOpacity>
+        ) : null}
+
         {menuItems.map((item, i) => (
           <TouchableOpacity
             key={i}
@@ -336,6 +357,11 @@ export function PersonalPerfil({ navigation }: any) {
         message={iconFeedback.message}
         confirmText="Entendi"
         onConfirm={() => setIconFeedback((prev) => ({ ...prev, visible: false }))}
+      />
+      <WelcomeEliteModal
+        visible={eliteWelcomeVisivel}
+        onClose={() => setEliteWelcomeVisivel(false)}
+        onOpenEliteIcon={() => setEliteWelcomeVisivel(false)}
       />
     </View>
   );
@@ -488,6 +514,26 @@ const s = StyleSheet.create({
     fontFamily: "DMSans_700Bold",
     fontSize: moderateScale(9),
     letterSpacing: 0.8,
+  },
+  eliteBenefitsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    backgroundColor: "transparent",
+    borderRadius: moderateScale(12),
+    borderWidth: 1.4,
+    minHeight: verticalScale(42),
+    paddingHorizontal: scale(14),
+    marginBottom: verticalScale(12),
+    overflow: "hidden",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  eliteBenefitsBtnText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(13),
+    flexShrink: 1,
   },
   menuIcon: {
     width: moderateScale(42),

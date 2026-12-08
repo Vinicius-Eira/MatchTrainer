@@ -19,6 +19,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEntitlementsView } from "../../../../components/planos/entitlements-view";
 import { TrialExpiredModal } from "../../../../components/planos/trial-expired-modal";
+import {
+  hasSeenWelcomeElite,
+  markWelcomeEliteSeen,
+  WelcomeEliteModal,
+} from "../../../../components/planos/welcome-elite-modal";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../components/ui/pro-badge";
 import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
@@ -72,7 +77,9 @@ export function PersonalDashboard({ navigation }: any) {
   const accent = usePlanAccent();
   const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
   const [trialExpiredModalVisivel, setTrialExpiredModalVisivel] = useState(false);
+  const [welcomeEliteVisivel, setWelcomeEliteVisivel] = useState(false);
   const trialModalChecadoRef = useRef(false);
+  const welcomeEliteChecadoRef = useRef(false);
 
   const storageKeyTrialExpired = `@matchtrainer:plan_notice_dismissed:${ent.freeGrantBlocked ? "blocked" : "expired"}:${personal?.id || "anon"}`;
 
@@ -89,6 +96,30 @@ export function PersonalDashboard({ navigation }: any) {
         });
     }
   }, [ent.loading, ent.trialExpired, ent.freeGrantBlocked, ent.planState, personal?.id, storageKeyTrialExpired]);
+
+  useEffect(() => {
+    if (ent.loading || !personal?.id || welcomeEliteChecadoRef.current) return;
+    if (ent.role === "personal" && accent.isElite) {
+      welcomeEliteChecadoRef.current = true;
+      hasSeenWelcomeElite(personal.id)
+        .then((seen) => {
+          if (!seen) setWelcomeEliteVisivel(true);
+        })
+        .catch(() => {});
+    }
+  }, [ent.loading, ent.role, accent.isElite, personal?.id]);
+
+  const fecharWelcomeElite = () => {
+    setWelcomeEliteVisivel(false);
+    if (personal?.id) {
+      void markWelcomeEliteSeen(personal.id);
+    }
+  };
+
+  const abrirIconeElitePeloWelcome = () => {
+    fecharWelcomeElite();
+    navigation.navigate("PersonalPerfil");
+  };
 
   const dispensarModalTrialExpirado = async () => {
     setTrialExpiredModalVisivel(false);
@@ -711,6 +742,12 @@ export function PersonalDashboard({ navigation }: any) {
         visible={trialExpiredModalVisivel}
         onVerPlanos={handleVerPlanosTrialExpirado}
         onContinuarGratis={dispensarModalTrialExpirado}
+      />
+
+      <WelcomeEliteModal
+        visible={welcomeEliteVisivel}
+        onClose={fecharWelcomeElite}
+        onOpenEliteIcon={abrirIconeElitePeloWelcome}
       />
     </View>
   );

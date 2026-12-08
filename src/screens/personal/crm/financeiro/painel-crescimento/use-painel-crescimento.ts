@@ -166,6 +166,7 @@ export function usePainelCrescimento(
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [kpis, setKpis] = useState<BusinessKPIs | null>(null);
+  const [personalUserId, setPersonalUserId] = useState<string | null>(null);
 
   const [modalMetaVisivel, setModalMetaVisivel] = useState(false);
   const [novaMetaValor, setNovaMetaValor] = useState("");
@@ -192,6 +193,7 @@ export function usePainelCrescimento(
         data: { session },
       } = await supabase.auth.getSession();
       if (!session?.user) return;
+      setPersonalUserId(session.user.id);
 
       const { data, error } = await supabase.rpc("get_business_kpis");
       if (error) throw error;
@@ -397,7 +399,7 @@ export function usePainelCrescimento(
     return {
       icone: "rocket",
       cor: "#00E676",
-      titulo: "Operação Saudável — Hora de Escalar",
+      titulo: "Operação Saudável: Hora de Escalar",
       texto:
         faltamReais > 0
           ? `Sua base está estável. Com mais ${alunosParaMeta} aluno(s) no seu ticket de ${formatarMoeda(ticketReferencia)}, você bate sua meta mensal.`
@@ -421,6 +423,7 @@ export function usePainelCrescimento(
   };
 
   return {
+    personalUserId,
     abaAtiva,
     setAbaAtiva,
     loading,

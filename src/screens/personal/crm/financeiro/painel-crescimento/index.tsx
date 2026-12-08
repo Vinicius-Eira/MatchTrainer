@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -18,6 +18,11 @@ import { useEntitlementsView } from "../../../../../components/planos/entitlemen
 import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
+import {
+  GuiaRapidoModal,
+  hasSeenMatchBusinessGuide,
+  markMatchBusinessGuideSeen,
+} from "./guia-rapido-modal";
 import { Marca } from "./marca";
 import { NegocioCaixa } from "./negocio-caixa";
 import { Painel } from "./painel";
@@ -35,7 +40,9 @@ export function PainelCrescimento({ navigation }: any) {
   const insets = useSafeAreaInsets();
   const { hasFeature, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
-  const [estrategistaVisivel, setEstrategistaVisivel] = React.useState(false);
+  const [estrategistaVisivel, setEstrategistaVisivel] = useState(false);
+  const [guiaVisivel, setGuiaVisivel] = useState(false);
+  const guiaChecadoRef = useRef(false);
   const [upgradeModal, setUpgradeModal] = useState<{
     visible: boolean;
     tier: UpgradeTier;
@@ -62,6 +69,7 @@ export function PainelCrescimento({ navigation }: any) {
   };
 
   const {
+    personalUserId,
     abaAtiva,
     setAbaAtiva,
     loading,
@@ -89,6 +97,21 @@ export function PainelCrescimento({ navigation }: any) {
     insightAtual,
     metricas,
   } = usePainelCrescimento(navigation, { onNovoConvite: handleNovoConvite });
+
+  useEffect(() => {
+    if (loading || guiaChecadoRef.current) return;
+    guiaChecadoRef.current = true;
+    hasSeenMatchBusinessGuide(personalUserId)
+      .then((seen) => {
+        if (!seen) setGuiaVisivel(true);
+      })
+      .catch(() => {});
+  }, [loading, personalUserId]);
+
+  const fecharGuia = () => {
+    setGuiaVisivel(false);
+    void markMatchBusinessGuideSeen(personalUserId);
+  };
 
   const handleAbrirEstudio = () => {
     if (!podeEstudio) {
@@ -156,16 +179,19 @@ export function PainelCrescimento({ navigation }: any) {
         </View>
 
         <TouchableOpacity
-          style={styles.btnInfo}
-          onPress={() =>
-            abrirInfo(
-              "MatchBusiness 2.0",
-              "Aqui você controla o faturamento recorrente, fortalece sua marca para atrair mais alunos e acompanha cada lead até a assinatura do contrato.",
-              "Alterne entre as 3 abas no topo: Negócio (caixa e retenção), Marca (autoridade e indicação) e Aquisição (funil e vendas)."
-            )
-          }
+          style={styles.btnComoFunciona}
+          onPress={() => setGuiaVisivel(true)}
+          activeOpacity={0.8}
         >
-          <Ionicons name="information-circle-outline" size={24} color="#FF6B00" />
+          <Ionicons name="help-circle-outline" size={16} color="#FF6B00" />
+          <Text
+            style={styles.btnComoFuncionaText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Como funciona
+          </Text>
         </TouchableOpacity>
       </BlurView>
 
@@ -200,6 +226,8 @@ export function PainelCrescimento({ navigation }: any) {
             onExecutarInsight={executarAcaoInsight}
             onAbrirModalMeta={abrirModalMeta}
             onAbrirInfo={abrirInfo}
+            onAbrirAbaMarca={() => setAbaAtiva("marca")}
+            onNovoConvite={handleNovoConvite}
             navigation={navigation}
           />
         )}
@@ -268,6 +296,8 @@ export function PainelCrescimento({ navigation }: any) {
         message={feedback.message}
         onConfirm={fecharFeedback}
       />
+
+      <GuiaRapidoModal visible={guiaVisivel} onClose={fecharGuia} />
     </View>
   );
 }

@@ -58,9 +58,23 @@ export function Painel({
             </View>
             <Text style={styles.infoModalText}>{infoDados.texto}</Text>
             <View style={styles.infoModalDicaBox}>
-              <Ionicons name="bulb" size={22} color="#FF6B00" />
+              <Ionicons name="bulb" size={20} color="#FF6B00" />
               <Text style={styles.infoModalDicaText}>{infoDados.dica}</Text>
             </View>
+            <TouchableOpacity
+              style={styles.btnEntendiInfo}
+              onPress={() => setModalInfoVisivel(false)}
+              activeOpacity={0.82}
+            >
+              <Text
+                style={styles.btnEntendiInfoText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
+                Entendi
+              </Text>
+            </TouchableOpacity>
             </ModalScroll>
           </View>
         </KeyboardAvoidingView>
@@ -103,7 +117,14 @@ export function Painel({
               {salvandoMeta ? (
                 <ActivityIndicator color="#FF6B00" />
               ) : (
-                <Text style={styles.btnConfirmarText}>Salvar Meta Mensal</Text>
+                <Text
+                  style={styles.btnConfirmarText}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  Salvar Meta Mensal
+                </Text>
               )}
             </TouchableOpacity>
             </ModalScroll>

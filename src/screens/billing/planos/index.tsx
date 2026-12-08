@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
+import { WelcomeEliteModal } from "../../../components/planos/welcome-elite-modal";
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
@@ -29,6 +30,7 @@ export function PlanosScreen({ route, navigation }: any) {
   } = usePlanos(navigation, focoInicial);
 
   const [downsellVisivel, setDownsellVisivel] = useState(false);
+  const [eliteWelcomeVisivel, setEliteWelcomeVisivel] = useState(false);
   const [cicloPersonal, setCicloPersonal] = useState<"mensal" | "anual">("mensal");
   const mostrarSeletorCiclo = isPersonal && planos.some((p) => p.anual);
   const [downsellExibido, setDownsellExibido] = useState(false);
@@ -169,6 +171,44 @@ export function PlanosScreen({ route, navigation }: any) {
                 </View>
               ) : null}
             </View>
+
+            {isPersonal && planAccent.isElite ? (
+              <TouchableOpacity
+                style={{
+                  marginTop: verticalScale(12),
+                  minHeight: verticalScale(40),
+                  borderRadius: moderateScale(10),
+                  borderWidth: 1.4,
+                  borderColor: planAccent.border,
+                  backgroundColor: "transparent",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  shadowOpacity: 0,
+                  elevation: 0,
+                }}
+                activeOpacity={0.82}
+                onPress={() => setEliteWelcomeVisivel(true)}
+              >
+                <Ionicons name="diamond-outline" size={14} color={planAccent.primaryStrong} />
+                <Text
+                  style={{
+                    color: planAccent.primaryStrong,
+                    fontSize: moderateScale(12.5),
+                    fontWeight: "900",
+                    flexShrink: 1,
+                  }}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  Ver benefícios Elite
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={planAccent.primaryStrong} />
+              </TouchableOpacity>
+            ) : null}
           </View>
         ) : null}
 
@@ -308,6 +348,14 @@ export function PlanosScreen({ route, navigation }: any) {
         loading={boostLoading}
         onConfirm={handleConfirmarBoost}
         onCancel={handleCancelarBoost}
+      />
+      <WelcomeEliteModal
+        visible={eliteWelcomeVisivel}
+        onClose={() => setEliteWelcomeVisivel(false)}
+        onOpenEliteIcon={() => {
+          setEliteWelcomeVisivel(false);
+          navigation.navigate("PersonalPerfil");
+        }}
       />
     </SafeAreaView>
   );

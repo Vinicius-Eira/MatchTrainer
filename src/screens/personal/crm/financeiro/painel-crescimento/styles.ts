@@ -71,6 +71,28 @@ export const styles = StyleSheet.create({
     marginLeft: scale(4),
     opacity: 0.85,
   },
+  btnComoFunciona: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(5),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(6),
+    borderRadius: moderateScale(999),
+    backgroundColor: "#141418",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.42)",
+    marginLeft: scale(8),
+    flexShrink: 0,
+    maxWidth: scale(132),
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  btnComoFuncionaText: {
+    color: "#FF6B00",
+    fontSize: moderateScale(11),
+    fontWeight: "800",
+    flexShrink: 1,
+  },
 
   tabsWrapper: {
     flexDirection: "row",
