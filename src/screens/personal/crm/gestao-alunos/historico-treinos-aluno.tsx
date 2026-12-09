@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -40,12 +40,27 @@ interface Treino {
 }
 
 export function HistoricoTreinosAluno({ route, navigation }: any) {
-  const { alunoId, alunoNome } = route.params;
+  const { alunoId, alunoNome } = route?.params || {};
   const [treinos, setTreinos] = useState<Treino[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const isMountedRef = useRef(true);
 
-  const carregarHistorico = async () => {
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const carregarHistorico = useCallback(async () => {
+    if (!alunoId) {
+      if (isMountedRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+      return;
+    }
     try {
       const { data, error } = await supabase
         .from("training_programs")
@@ -54,23 +69,28 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
         .eq("status", "arquivado")
         .order("created_at", { ascending: false });
 
+      if (!isMountedRef.current) return;
       if (error) throw error;
-      setTreinos(data || []);
+      setTreinos(Array.isArray(data) ? data : []);
     } catch (error) {
       console.log("Erro ao buscar histórico:", error);
-      Alert.alert("Erro", "Não foi possível carregar o histórico de fichas.");
+      if (isMountedRef.current) {
+        Alert.alert("Erro", "Não foi possível carregar o histórico de fichas.");
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  };
+  }, [alunoId]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       carregarHistorico();
     });
     return unsubscribe;
-  }, [navigation, alunoId]);
+  }, [navigation, carregarHistorico]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -134,7 +154,8 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
   };
 
   const renderItem = ({ item }: { item: Treino }) => {
-    const dataCriacao = item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : "--";
+    const parsedDate = item?.created_at ? new Date(item.created_at) : null;
+    const dataCriacao = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString('pt-BR') : "--";
 
     return (
       <TouchableOpacity 
@@ -192,18 +213,33 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
       <StatusBar barStyle="light-content" backgroundColor="transparent" {...({ translucent: true } as any)} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: MATCH_COLORS.surfaceDark }]} />
 
-      <BlurView intensity={Platform.OS === "ios" ? 40 : 100} tint="dark" style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
-          <Feather name="arrow-left" size={22} color={MATCH_COLORS.text} />
-        </TouchableOpacity>
-        
-        <View style={styles.headerTextCenter}>
-          <Text style={styles.headerSubtitle}>HISTÓRICO ARQUIVADO</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>{alunoNome}</Text>
+      {Platform.OS === "ios" ? (
+        <BlurView intensity={40} tint="dark" style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
+            <Feather name="arrow-left" size={22} color={MATCH_COLORS.text} />
+          </TouchableOpacity>
+          
+          <View style={styles.headerTextCenter}>
+            <Text style={styles.headerSubtitle}>HISTÓRICO ARQUIVADO</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>{alunoNome || "Aluno"}</Text>
+          </View>
+          
+          <View style={{ width: scale(40) }} /> 
+        </BlurView>
+      ) : (
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton}>
+            <Feather name="arrow-left" size={22} color={MATCH_COLORS.text} />
+          </TouchableOpacity>
+          
+          <View style={styles.headerTextCenter}>
+            <Text style={styles.headerSubtitle}>HISTÓRICO ARQUIVADO</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>{alunoNome || "Aluno"}</Text>
+          </View>
+          
+          <View style={{ width: scale(40) }} /> 
         </View>
-        
-        <View style={{ width: scale(40) }} /> 
-      </BlurView>
+      )}
 
       {loading && !refreshing ? (
         <View style={styles.center}>
@@ -212,8 +248,12 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
       ) : (
         <FlatList
           data={treinos}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item, idx) => String(item?.id || `hist-${idx}`)}
           renderItem={renderItem}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === "android"}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={

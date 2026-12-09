@@ -16,6 +16,7 @@ export interface FeedbackModalProps {
   confirmText?: string;
   cancelText?: string;
   loading?: boolean;
+  useNativeModal?: boolean;
   onConfirm?: () => void;
   onCancel?: () => void;
 }
@@ -63,6 +64,7 @@ export function FeedbackModal({
   confirmText = "Entendi",
   cancelText,
   loading = false,
+  useNativeModal = true,
   onConfirm,
   onCancel,
 }: FeedbackModalProps) {
@@ -74,12 +76,15 @@ export function FeedbackModal({
     else if (onConfirm) onConfirm();
   };
 
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View style={styles.overlay}>
-        <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
-        <View style={[styles.card, { borderColor: cfg.borderSoft, shadowColor: cfg.color }]}>
-          <ScrollView style={styles.cardScroll} contentContainerStyle={styles.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
+  if (!useNativeModal && !visible) {
+    return null;
+  }
+
+  const content = (
+    <View style={[styles.overlay, !useNativeModal && StyleSheet.absoluteFill, !useNativeModal && { zIndex: 9999 }]}>
+      {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
+      <View style={[styles.card, { borderColor: cfg.borderSoft, shadowColor: cfg.color }]}>
+        <ScrollView style={styles.cardScroll} contentContainerStyle={styles.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={[styles.iconRing, { backgroundColor: cfg.bgSoft, borderColor: cfg.borderSoft }]}>
             <Ionicons name={cfg.icon} size={32} color={cfg.color} />
           </View>
@@ -147,9 +152,18 @@ export function FeedbackModal({
               )}
             </TouchableOpacity>
           )}
-          </ScrollView>
-        </View>
+        </ScrollView>
       </View>
+    </View>
+  );
+
+  if (!useNativeModal) {
+    return content;
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+      {content}
     </Modal>
   );
 }

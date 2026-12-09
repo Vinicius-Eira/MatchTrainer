@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AITrainingParams } from "../../../components/ai/ai-generator-modal";
+import { isNativeVideoUrl } from "../../../components/exercise/exercise-media-player";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
 import { WorkoutService } from "../../../services/workout-service";
 import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
 import { getAiCreditFeedback, parseAiCreditError } from "../../../utils/ai-credits";
+import { isValidVideoThumbnailUrl } from "../../../utils/video-thumbnail";
+import { isYouTubeUrl } from "../../../utils/youtube";
 import { vincularExerciciosDoCatalogo } from "./exercise-matcher";
 
 interface FeedbackState {
@@ -19,6 +22,12 @@ interface FeedbackState {
   onConfirm?: () => void;
 }
 
+export interface PreviewMediaState {
+  url: string;
+  title: string;
+  thumbnailUrl?: string;
+}
+
 const INITIAL_FEEDBACK: FeedbackState = {
   visible: false,
   variant: "warning",
@@ -26,32 +35,54 @@ const INITIAL_FEEDBACK: FeedbackState = {
   message: "",
 };
 
+const toSafeFieldString = (val: unknown, fallback = ""): string => {
+  if (val === null || val === undefined) return fallback;
+  if (typeof val === "number") return Number.isFinite(val) ? String(val) : fallback;
+  if (typeof val === "string") {
+    const trimmed = val.trim().toLowerCase();
+    if (trimmed === "nan" || trimmed === "undefined" || trimmed === "null") return fallback;
+    return val;
+  }
+  return fallback;
+};
+
+const resolveImageThumbnail = (...candidates: unknown[]): string => {
+  for (const candidate of candidates) {
+    const raw = toSafeFieldString(candidate).trim();
+    if (!raw) continue;
+    if (isYouTubeUrl(raw) || isNativeVideoUrl(raw)) continue;
+    if (isValidVideoThumbnailUrl(raw)) return raw;
+  }
+  return "";
+};
+
 const mapDayFromDB = (day: any) => ({
-  id: day.id,
-  name: day.name,
-  exercises: (day.planned_exercises || []).map((ex: any) => {
-    const origin = ex.exercises || ex.global_exercises || {};
+  id: toSafeFieldString(day?.id).trim() || `day_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+  name: toSafeFieldString(day?.name, "Treino A").trim() || "Treino A",
+  exercises: (Array.isArray(day?.planned_exercises) ? day.planned_exercises : []).map((ex: any) => {
+    const origin = ex?.exercises || ex?.global_exercises || {};
+    const videoUrl = toSafeFieldString(origin.video_url).trim();
+    const gifUrl = toSafeFieldString(origin.gif_url).trim();
+    const customMediaUrl = toSafeFieldString(ex?.custom_media_url).trim();
 
     return {
-      id: ex.id,
-      exercise_id: ex.exercise_id || null,
-      global_exercise_id: ex.global_exercise_id || null,
-      exercise_name: origin.name || ex.name || "Exercício Salvo",
-
-      thumbnail_url: origin.thumbnail_url || origin.gif_url || origin.video_url || ex.custom_media_url || "",
-      gif_url: origin.gif_url || "",
-      video_url: origin.video_url || "",
-
-      group_code: origin.muscle_group || origin.primaryMuscle || ex.group_code || "",
-      sets: ex.sets || "3",
-      reps_target: ex.reps_target || "10-12",
-      weight_target: ex.weight_target || "",
-      rest_seconds: ex.rest_seconds || "60",
-      technique: ex.technique || "Normal",
-      public_note: ex.public_note || "",
-      private_note: ex.private_note || "",
-      custom_media_url: ex.custom_media_url || "",
-      target_rpe: ex.target_rpe || "",
+      id: toSafeFieldString(ex?.id).trim() || `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      exercise_id: ex?.exercise_id || null,
+      global_exercise_id: ex?.global_exercise_id || null,
+      exercise_name: toSafeFieldString(origin.name || ex?.name, "Exercício Salvo").trim() || "Exercício Salvo",
+      thumbnail_url: resolveImageThumbnail(origin.thumbnail_url, gifUrl, customMediaUrl),
+      gif_url: gifUrl,
+      video_url: videoUrl,
+      group_code: toSafeFieldString(origin.muscle_group || origin.primaryMuscle || ex?.group_code, "Geral").trim() || "Geral",
+      sets: toSafeFieldString(ex?.sets, "3").trim() || "3",
+      reps_target: toSafeFieldString(ex?.reps_target, "10-12"),
+      weight_target: toSafeFieldString(ex?.weight_target, ""),
+      rest_seconds: toSafeFieldString(ex?.rest_seconds, "60").trim() || "60",
+      technique: toSafeFieldString(ex?.technique, "Normal").trim() || "Normal",
+      public_note: toSafeFieldString(ex?.public_note, ""),
+      private_note: toSafeFieldString(ex?.private_note, ""),
+      custom_media_url: customMediaUrl,
+      target_rpe: toSafeFieldString(ex?.target_rpe, ""),
     };
   }),
 });
@@ -76,30 +107,76 @@ export function useWorkoutCreator(navigation: any, route: any) {
   const [isAIModalVisible, setIsAIModalVisible] = useState(() => (openAIOnMount || openImportOnMount) && !programIdToEdit);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
   const [aiError, setAIError] = useState<string | null>(null);
+  const [previewMedia, setPreviewMedia] = useState<PreviewMediaState | null>(null);
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showAISuccessModal, setShowAISuccessModal] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState>(INITIAL_FEEDBACK);
 
-  const clearAIError = () => setAIError(null);
-  const closeFeedback = () => setFeedback((prev) => ({ ...prev, visible: false }));
-
-  const showFeedback = (cfg: Omit<FeedbackState, "visible">) => {
-    setFeedback({ ...cfg, visible: true });
-  };
+  const isMountedRef = useRef(true);
+  const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (modalTimerRef.current) {
+        clearTimeout(modalTimerRef.current);
+        modalTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const openAfterModalClose = useCallback((fn: () => void) => {
+    if (modalTimerRef.current) {
+      clearTimeout(modalTimerRef.current);
+    }
+    modalTimerRef.current = setTimeout(() => {
+      modalTimerRef.current = null;
+      if (isMountedRef.current) {
+        fn();
+      }
+    }, 240);
+  }, []);
+
+  const clearAIError = useCallback(() => setAIError(null), []);
+  const closeFeedback = useCallback(() => setFeedback((prev) => ({ ...prev, visible: false })), []);
+
+  const showFeedback = useCallback((cfg: Omit<FeedbackState, "visible">) => {
+    if (!isMountedRef.current) return;
+    setPreviewMedia(null);
+    setFeedback({ ...cfg, visible: true });
+  }, []);
+
+  const handleOpenPreviewMedia = useCallback((url: string, title: string, thumbnailUrl?: string) => {
+    if (!url || !isMountedRef.current) return;
+    setPreviewMedia({ url, title, thumbnailUrl });
+  }, []);
+
+  const handleClosePreviewMedia = useCallback(() => {
+    setPreviewMedia(null);
+  }, []);
+
+  const handleCardFeedback = useCallback(
+    (variant: FeedbackModalVariant, title: string, message: string) => {
+      showFeedback({ variant, title, message, onConfirm: closeFeedback });
+    },
+    [showFeedback, closeFeedback]
+  );
+
+  useEffect(() => {
+    let active = true;
+
     const loadWorkout = async () => {
       if (!programIdToEdit) {
-        if (typeof store?.reset === "function") {
-          store.reset();
-        }
+        useWorkoutCreatorStore.getState().reset();
         return;
       }
 
       setIsLoading(true);
       try {
         const { data, error } = await WorkoutService.getWorkoutById(programIdToEdit);
+        if (!active || !isMountedRef.current) return;
         if (error) throw new Error(error);
         if (data) {
           let mappedWeeks: any[] = [];
@@ -109,8 +186,8 @@ export function useWorkoutCreator(navigation: any, route: any) {
               name: week.name,
               start_date: week.start_date,
               end_date: week.end_date,
-              generalObservation: week.general_notes || "",
-              days: (week.workout_days || []).map((day: any) => mapDayFromDB(day)),
+              generalObservation: toSafeFieldString(week.general_notes, ""),
+              days: (Array.isArray(week.workout_days) ? week.workout_days : []).map((day: any) => mapDayFromDB(day)),
             }));
           } else if (Array.isArray(data.workout_days)) {
             mappedWeeks = [
@@ -119,14 +196,20 @@ export function useWorkoutCreator(navigation: any, route: any) {
                 name: "Semana 1",
                 start_date: null,
                 end_date: null,
-                generalObservation: data.general_observation || "",
+                generalObservation: toSafeFieldString(data.general_observation, ""),
                 days: data.workout_days.map((day: any) => mapDayFromDB(day)),
               },
             ];
           }
-          store?.hydrateWorkout?.(data.name || "", data.objective || "", mappedWeeks, data.id);
+          useWorkoutCreatorStore.getState().hydrateWorkout(
+            toSafeFieldString(data.name, ""),
+            toSafeFieldString(data.objective, ""),
+            mappedWeeks,
+            data.id
+          );
         }
       } catch (err: any) {
+        if (!active || !isMountedRef.current) return;
         showFeedback({
           variant: "danger",
           title: "Erro ao Carregar",
@@ -134,42 +217,57 @@ export function useWorkoutCreator(navigation: any, route: any) {
           onConfirm: closeFeedback,
         });
       } finally {
-        setIsLoading(false);
+        if (active && isMountedRef.current) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadWorkout();
-  }, [programIdToEdit]);
+
+    return () => {
+      active = false;
+    };
+  }, [programIdToEdit, showFeedback, closeFeedback]);
 
   const aiInitialMode: "import" | "manual" = openImportOnMount ? "import" : "manual";
 
-
   const handleOpenImportModal = async () => {
     try {
+      setPreviewMedia(null);
       setIsImportModalVisible(true);
       setIsFetchingPresets(true);
       const result = await WorkoutService.getGlobalPresets();
+      if (!isMountedRef.current) return;
       if (result && result.success) {
         setPresetsList(Array.isArray(result.data) ? result.data : []);
       } else {
         setIsImportModalVisible(false);
-        showFeedback({
-          variant: "danger",
-          title: "Erro ao Carregar Modelos",
-          message: result?.error || "Falha ao carregar os modelos salvos.",
-          onConfirm: closeFeedback,
+        const errMsg = result?.error || "Falha ao carregar os modelos salvos.";
+        openAfterModalClose(() => {
+          showFeedback({
+            variant: "danger",
+            title: "Erro ao Carregar Modelos",
+            message: errMsg,
+            onConfirm: closeFeedback,
+          });
         });
       }
     } catch {
+      if (!isMountedRef.current) return;
       setIsImportModalVisible(false);
-      showFeedback({
-        variant: "danger",
-        title: "Erro de Conexão",
-        message: "Ocorreu um erro ao tentar buscar os modelos.",
-        onConfirm: closeFeedback,
+      openAfterModalClose(() => {
+        showFeedback({
+          variant: "danger",
+          title: "Erro de Conexão",
+          message: "Ocorreu um erro ao tentar buscar os modelos.",
+          onConfirm: closeFeedback,
+        });
       });
     } finally {
-      setIsFetchingPresets(false);
+      if (isMountedRef.current) {
+        setIsFetchingPresets(false);
+      }
     }
   };
 
@@ -178,6 +276,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
     setIsLoading(true);
     try {
       const { data, error } = await WorkoutService.getWorkoutById(presetId);
+      if (!isMountedRef.current) return;
       if (error) throw new Error(error);
       if (data) {
         let mappedWeeks: any[] = [];
@@ -185,16 +284,16 @@ export function useWorkoutCreator(navigation: any, route: any) {
         if (Array.isArray(data.training_weeks) && data.training_weeks.length > 0) {
           mappedWeeks = data.training_weeks.map((week: any, wIndex: number) => ({
             id: `imp_w_${Date.now()}_${wIndex}`,
-            name: week.name,
+            name: toSafeFieldString(week?.name, `Semana ${wIndex + 1}`),
             start_date: null,
             end_date: null,
-            generalObservation: week.general_notes || "",
-            days: (week.workout_days || []).map((day: any, dIndex: number) => {
+            generalObservation: toSafeFieldString(week?.general_notes, ""),
+            days: (Array.isArray(week?.workout_days) ? week.workout_days : []).map((day: any, dIndex: number) => {
               const d = mapDayFromDB(day);
-              d.id = `imp_d_${Date.now()}_${dIndex}`;
+              d.id = `imp_d_${Date.now()}_${wIndex}_${dIndex}`;
               d.exercises = d.exercises.map((e: any, eIndex: number) => ({
                 ...e,
-                id: `imp_e_${Date.now()}_${eIndex}`,
+                id: `imp_e_${Date.now()}_${wIndex}_${dIndex}_${eIndex}`,
               }));
               return d;
             }),
@@ -206,13 +305,13 @@ export function useWorkoutCreator(navigation: any, route: any) {
               name: "Semana 1",
               start_date: null,
               end_date: null,
-              generalObservation: data.general_observation || "",
+              generalObservation: toSafeFieldString(data.general_observation, ""),
               days: data.workout_days.map((day: any, dIndex: number) => {
                 const d = mapDayFromDB(day);
                 d.id = `imp_d_${Date.now()}_${dIndex}`;
                 d.exercises = d.exercises.map((e: any, eIndex: number) => ({
                   ...e,
-                  id: `imp_e_${Date.now()}_${eIndex}`,
+                  id: `imp_e_${Date.now()}_${dIndex}_${eIndex}`,
                 }));
                 return d;
               }),
@@ -220,25 +319,37 @@ export function useWorkoutCreator(navigation: any, route: any) {
           ];
         }
 
-        store?.hydrateWorkout?.(data.name || "", data.objective || "", mappedWeeks, null);
-        showFeedback({
-          variant: "success",
-          kicker: "MODELO IMPORTADO",
-          title: "Pronto para editar!",
-          message: "O modelo e todas as mídias dos exercícios foram carregados na ficha.",
-          confirmText: "Continuar",
-          onConfirm: closeFeedback,
+        useWorkoutCreatorStore.getState().hydrateWorkout(
+          toSafeFieldString(data.name, ""),
+          toSafeFieldString(data.objective, ""),
+          mappedWeeks,
+          null
+        );
+        openAfterModalClose(() => {
+          showFeedback({
+            variant: "success",
+            kicker: "MODELO IMPORTADO",
+            title: "Pronto para editar!",
+            message: "O modelo e todas as mídias dos exercícios foram carregados na ficha.",
+            confirmText: "Continuar",
+            onConfirm: closeFeedback,
+          });
         });
       }
     } catch {
-      showFeedback({
-        variant: "danger",
-        title: "Erro ao Importar",
-        message: "Não foi possível importar este modelo agora.",
-        onConfirm: closeFeedback,
+      if (!isMountedRef.current) return;
+      openAfterModalClose(() => {
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Importar",
+          message: "Não foi possível importar este modelo agora.",
+          onConfirm: closeFeedback,
+        });
       });
     } finally {
-      setIsLoading(false);
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -253,8 +364,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
         if (parsedBody && typeof parsedBody.error === "string" && parsedBody.error.trim()) {
           return parsedBody.error.trim();
         }
-      } catch {
-      }
+      } catch {}
     }
 
     const rawMsg = String(error?.message || "");
@@ -298,6 +408,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
       );
 
       const { data, error } = await Promise.race([invokePromise, timeoutPromise]);
+      if (!isMountedRef.current) return;
 
       if (error || !data?.success || !data?.data) {
         let parsedBody: any = data;
@@ -308,8 +419,8 @@ export function useWorkoutCreator(navigation: any, route: any) {
         if (creditErr) {
           const fb = getAiCreditFeedback(creditErr);
           setIsAIModalVisible(false);
-          refreshEntitlements();
-          setTimeout(() => {
+          refreshEntitlements().catch(() => {});
+          openAfterModalClose(() => {
             setFeedback({
               visible: true,
               variant: "warning",
@@ -322,24 +433,28 @@ export function useWorkoutCreator(navigation: any, route: any) {
                 navigation.navigate("PlanosScreen", { foco: "planos", origem: "ai_treino" });
               },
             });
-          }, 150);
+          });
           return;
         }
         const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, data);
-        setAIError(mensagemAmigavel);
+        if (isMountedRef.current) {
+          setAIError(mensagemAmigavel);
+        }
         return;
       }
 
       const treinoIA = data.data;
       if (!Array.isArray(treinoIA.weeks) || treinoIA.weeks.length === 0) {
-        setAIError("A IA retornou uma ficha incompleta. Seus dados foram mantidos; toque em Tentar Novamente.");
+        if (isMountedRef.current) {
+          setAIError("A IA retornou uma ficha incompleta. Seus dados foram mantidos; toque em Tentar Novamente.");
+        }
         return;
       }
 
       const temExerciciosSemVinculoServidor = (treinoIA.weeks || []).some((w: any) =>
-        (w.days || []).some((d: any) =>
-          (d.exercises || []).some(
-            (ex: any) => !ex.exercise_id || (ex.catalog_source !== "global" && ex.catalog_source !== "personal") || !ex.media_url
+        (w?.days || []).some((d: any) =>
+          (d?.exercises || []).some(
+            (ex: any) => !ex?.exercise_id || (ex?.catalog_source !== "global" && ex?.catalog_source !== "personal") || !ex?.media_url
           )
         )
       );
@@ -372,26 +487,42 @@ export function useWorkoutCreator(navigation: any, route: any) {
         vincularExerciciosDoCatalogo(treinoIA.weeks, [], []);
       }
 
-      store?.hydrateWorkout?.(treinoIA.programName || "Projeto IA", treinoIA.objective || "", treinoIA.weeks || [], null);
+      if (!isMountedRef.current) return;
+
+      useWorkoutCreatorStore.getState().hydrateWorkout(
+        toSafeFieldString(treinoIA.programName, "Projeto IA"),
+        toSafeFieldString(treinoIA.objective, ""),
+        treinoIA.weeks || [],
+        null
+      );
 
       if (typeof data.remaining === "number") {
         await refreshEntitlements().catch(() => {});
       } else {
         refreshEntitlements().catch(() => {});
       }
+
+      if (!isMountedRef.current) return;
       setAIError(null);
       setIsAIModalVisible(false);
-      setShowAISuccessModal(true);
+      openAfterModalClose(() => {
+        setShowAISuccessModal(true);
+      });
     } catch (error: any) {
       const mensagemAmigavel = await extrairMensagemErroEdgeFunction(error, null);
-      setAIError(mensagemAmigavel);
+      if (isMountedRef.current) {
+        setAIError(mensagemAmigavel);
+      }
     } finally {
-      setIsGeneratingAI(false);
+      if (isMountedRef.current) {
+        setIsGeneratingAI(false);
+      }
     }
   };
 
   const handleSaveAndPublish = async () => {
-    if (!store?.programName?.trim()) {
+    const currentState = useWorkoutCreatorStore.getState();
+    if (!currentState.programName?.trim()) {
       showFeedback({
         variant: "warning",
         kicker: "CAMPO OBRIGATÓRIO",
@@ -414,62 +545,82 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
     setIsPublishing(true);
 
-    const dataInicialBase = new Date();
-    const weeksList = Array.isArray(store?.weeks) ? store.weeks : [];
+    try {
+      const dataInicialBase = new Date();
+      const weeksList = Array.isArray(currentState.weeks) ? currentState.weeks : [];
 
-    const cleanedWeeks = weeksList.map((week, index) => {
-      let finalStart = week.start_date;
-      let finalEnd = week.end_date;
+      const cleanedWeeks = weeksList.map((week, index) => {
+        let finalStart = week.start_date;
+        let finalEnd = week.end_date;
 
-      if (!finalStart || !finalEnd) {
-        const startDate = new Date(dataInicialBase);
-        startDate.setDate(startDate.getDate() + index * 7);
+        if (!finalStart || !finalEnd) {
+          const startDate = new Date(dataInicialBase);
+          startDate.setDate(startDate.getDate() + index * 7);
 
-        const endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 6);
+          const endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 6);
 
-        finalStart = startDate.toISOString().split("T")[0];
-        finalEnd = endDate.toISOString().split("T")[0];
-      }
+          finalStart = startDate.toISOString().split("T")[0];
+          finalEnd = endDate.toISOString().split("T")[0];
+        }
 
-      return {
-        ...week,
-        start_date: finalStart,
-        end_date: finalEnd,
-        days: (Array.isArray(week.days) ? week.days : []).map((day) => ({
-          ...day,
-          exercises: (Array.isArray(day.exercises) ? day.exercises : []).map((ex) => ({
-            ...ex,
-            exercise_id: ex.exercise_id || undefined,
-            global_exercise_id: ex.global_exercise_id || undefined,
-            public_note: ex.public_note || undefined,
-            private_note: ex.private_note || undefined,
+        return {
+          ...week,
+          start_date: finalStart,
+          end_date: finalEnd,
+          days: (Array.isArray(week.days) ? week.days : []).map((day) => ({
+            ...day,
+            exercises: (Array.isArray(day.exercises) ? day.exercises : []).map((ex) => ({
+              ...ex,
+              sets: toSafeFieldString(ex.sets, "3").trim() || "3",
+              reps_target: toSafeFieldString(ex.reps_target, "10-12").trim() || "10-12",
+              weight_target: toSafeFieldString(ex.weight_target, "").trim(),
+              rest_seconds: toSafeFieldString(ex.rest_seconds, "60").trim() || "60",
+              exercise_id: ex.exercise_id || undefined,
+              global_exercise_id: ex.global_exercise_id || undefined,
+              public_note: ex.public_note || undefined,
+              private_note: ex.private_note || undefined,
+            })),
           })),
-        })),
-      };
-    });
-
-    const result = await WorkoutService.publishWorkout(
-      isPresetMode || isAutonomous ? null : studentId,
-      store.programName,
-      store.objective || "",
-      cleanedWeeks as any,
-      store.programId,
-      isPresetMode,
-      isAutonomous
-    );
-    setIsPublishing(false);
-
-    if (result.success) {
-      store?.reset?.();
-      setShowSuccessModal(true);
-    } else {
-      showFeedback({
-        variant: "danger",
-        title: "Erro ao Salvar",
-        message: result.error || "Não foi possível publicar a ficha agora.",
-        onConfirm: closeFeedback,
+        };
       });
+
+      const result = await WorkoutService.publishWorkout(
+        isPresetMode || isAutonomous ? null : studentId,
+        currentState.programName,
+        currentState.objective || "",
+        cleanedWeeks as any,
+        currentState.programId,
+        isPresetMode,
+        isAutonomous
+      );
+
+      if (!isMountedRef.current) return;
+
+      if (result.success) {
+        useWorkoutCreatorStore.getState().reset();
+        setShowSuccessModal(true);
+      } else {
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Salvar",
+          message: result.error || "Não foi possível publicar a ficha agora.",
+          onConfirm: closeFeedback,
+        });
+      }
+    } catch (error: any) {
+      if (isMountedRef.current) {
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Salvar",
+          message: error?.message || "Não foi possível publicar a ficha agora.",
+          onConfirm: closeFeedback,
+        });
+      }
+    } finally {
+      if (isMountedRef.current) {
+        setIsPublishing(false);
+      }
     }
   };
 
@@ -482,7 +633,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
       cancelText: "Cancelar",
       confirmText: "Excluir",
       onConfirm: () => {
-        store?.removeWeek?.(weekId);
+        useWorkoutCreatorStore.getState().removeWeek(weekId);
         closeFeedback();
       },
     });
@@ -497,7 +648,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
       cancelText: "Cancelar",
       confirmText: "Excluir",
       onConfirm: () => {
-        store?.removeDay?.(weekId, dayId);
+        useWorkoutCreatorStore.getState().removeDay(weekId, dayId);
         closeFeedback();
       },
     });
@@ -514,30 +665,48 @@ export function useWorkoutCreator(navigation: any, route: any) {
       onConfirm: async () => {
         closeFeedback();
         setIsLoading(true);
-        const { error } = await supabase
-          .from("training_programs")
-          .update({ is_active: false, status: "arquivado" })
-          .eq("id", programIdToEdit);
-        setIsLoading(false);
+        try {
+          const { error } = await supabase
+            .from("training_programs")
+            .update({ is_active: false, status: "arquivado" })
+            .eq("id", programIdToEdit);
+          if (!isMountedRef.current) return;
+          setIsLoading(false);
 
-        if (error) {
-          showFeedback({
-            variant: "danger",
-            title: "Erro ao Arquivar",
-            message: "Não foi possível arquivar esta ficha agora.",
-            onConfirm: closeFeedback,
-          });
-        } else {
-          showFeedback({
-            variant: "success",
-            kicker: "FICHA ARQUIVADA",
-            title: "Movida para o histórico!",
-            message: "Você pode consultar ou restaurar esta ficha quando quiser.",
-            confirmText: "Voltar",
-            onConfirm: () => {
-              closeFeedback();
-              navigation.goBack();
-            },
+          if (error) {
+            openAfterModalClose(() => {
+              showFeedback({
+                variant: "danger",
+                title: "Erro ao Arquivar",
+                message: "Não foi possível arquivar esta ficha agora.",
+                onConfirm: closeFeedback,
+              });
+            });
+          } else {
+            openAfterModalClose(() => {
+              showFeedback({
+                variant: "success",
+                kicker: "FICHA ARQUIVADA",
+                title: "Movida para o histórico!",
+                message: "Você pode consultar ou restaurar esta ficha quando quiser.",
+                confirmText: "Voltar",
+                onConfirm: () => {
+                  closeFeedback();
+                  navigation.goBack();
+                },
+              });
+            });
+          }
+        } catch {
+          if (!isMountedRef.current) return;
+          setIsLoading(false);
+          openAfterModalClose(() => {
+            showFeedback({
+              variant: "danger",
+              title: "Erro ao Arquivar",
+              message: "Não foi possível arquivar esta ficha agora.",
+              onConfirm: closeFeedback,
+            });
           });
         }
       },
@@ -555,27 +724,45 @@ export function useWorkoutCreator(navigation: any, route: any) {
       onConfirm: async () => {
         closeFeedback();
         setIsLoading(true);
-        const { error } = await supabase.from("training_programs").delete().eq("id", programIdToEdit);
-        setIsLoading(false);
+        try {
+          const { error } = await supabase.from("training_programs").delete().eq("id", programIdToEdit);
+          if (!isMountedRef.current) return;
+          setIsLoading(false);
 
-        if (error) {
-          showFeedback({
-            variant: "danger",
-            title: "Erro ao Excluir",
-            message: "Não foi possível excluir esta ficha agora.",
-            onConfirm: closeFeedback,
-          });
-        } else {
-          showFeedback({
-            variant: "success",
-            kicker: "FICHA EXCLUÍDA",
-            title: "Removida com sucesso",
-            message: "A ficha foi apagada definitivamente.",
-            confirmText: "Voltar",
-            onConfirm: () => {
-              closeFeedback();
-              navigation.goBack();
-            },
+          if (error) {
+            openAfterModalClose(() => {
+              showFeedback({
+                variant: "danger",
+                title: "Erro ao Excluir",
+                message: "Não foi possível excluir esta ficha agora.",
+                onConfirm: closeFeedback,
+              });
+            });
+          } else {
+            openAfterModalClose(() => {
+              showFeedback({
+                variant: "success",
+                kicker: "FICHA EXCLUÍDA",
+                title: "Removida com sucesso",
+                message: "A ficha foi apagada definitivamente.",
+                confirmText: "Voltar",
+                onConfirm: () => {
+                  closeFeedback();
+                  navigation.goBack();
+                },
+              });
+            });
+          }
+        } catch {
+          if (!isMountedRef.current) return;
+          setIsLoading(false);
+          openAfterModalClose(() => {
+            showFeedback({
+              variant: "danger",
+              title: "Erro ao Excluir",
+              message: "Não foi possível excluir esta ficha agora.",
+              onConfirm: closeFeedback,
+            });
           });
         }
       },
@@ -598,6 +785,10 @@ export function useWorkoutCreator(navigation: any, route: any) {
     aiError,
     aiInitialMode,
     clearAIError,
+    previewMedia,
+    handleOpenPreviewMedia,
+    handleClosePreviewMedia,
+    handleCardFeedback,
     showSuccessModal,
     setShowSuccessModal,
     showAISuccessModal,

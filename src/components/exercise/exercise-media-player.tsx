@@ -26,7 +26,7 @@ interface ExerciseMediaPlayerProps {
   onPressExpand?: () => void;
 }
 
-const VIDEO_EXT_REGEX = /\.(mp4|mov|m4v|webm|mkv|3gp)$/i;
+const VIDEO_EXT_REGEX = /\.(mp4|mov|m4v|webm|mkv|3gp|avi)$/i;
 
 export function isNativeVideoUrl(url?: string | null): boolean {
   if (typeof url !== "string" || !url.trim() || isYouTubeUrl(url)) return false;
@@ -163,7 +163,7 @@ function NativeVideoBox({ url, mode, isPaused, onError, onPressExpand }: NativeV
         player={player}
         style={styles.fill}
         contentFit={isFullscreen ? "contain" : "cover"}
-        surfaceType={Platform.OS === "android" && !isFullscreen ? "textureView" : "surfaceView"}
+        surfaceType={Platform.OS === "android" ? "textureView" : "surfaceView"}
         nativeControls={isFullscreen}
       />
       {mode === "expanded" && onPressExpand ? (

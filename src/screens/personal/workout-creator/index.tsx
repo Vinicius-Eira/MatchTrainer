@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -20,6 +20,7 @@ import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsi
 
 import { AIGeneratorModal } from "../../../components/ai/ai-generator-modal";
 import { DraftExerciseCard } from "../../../components/exercise/draft-exercise-card";
+import { ExerciseMediaPlayer } from "../../../components/exercise/exercise-media-player";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { styles, WC_COLORS } from "./styles";
 import { useWorkoutCreator } from "./use-workout-creator";
@@ -38,6 +39,7 @@ export function WorkoutCreator({ navigation, route }: any) {
 
   const programNameValue = typeof v.store?.programName === "string" ? v.store.programName : "";
   const objectiveValue = typeof v.store?.objective === "string" ? v.store.objective : "";
+  const activeDayId = v.store?.activeDayId || activeDayData?.id || "";
 
   const headerTitle = v.isPresetMode
     ? v.programIdToEdit
@@ -47,13 +49,18 @@ export function WorkoutCreator({ navigation, route }: any) {
       ? "Editar Ficha"
       : "Nova Ficha";
 
-  const renderExerciseItem = ({ item, drag, isActive }: RenderItemParams<any>) => (
-    <DraftExerciseCard
-      dayId={v.store?.activeDayId || activeDayData?.id || ""}
-      exercise={item}
-      drag={drag}
-      isActive={isActive}
-    />
+  const renderExerciseItem = useCallback(
+    ({ item, drag, isActive }: RenderItemParams<any>) => (
+      <DraftExerciseCard
+        dayId={activeDayId}
+        exercise={item}
+        drag={drag}
+        isActive={isActive}
+        onPreviewMedia={v.handleOpenPreviewMedia}
+        onFeedback={v.handleCardFeedback}
+      />
+    ),
+    [activeDayId, v.handleOpenPreviewMedia, v.handleCardFeedback]
   );
 
   if (v.isLoading) {
@@ -91,17 +98,17 @@ export function WorkoutCreator({ navigation, route }: any) {
             </View>
 
             <View style={styles.headerActionsRight}>
-              {v.programIdToEdit && !v.isPresetMode && (
+              {v.programIdToEdit && !v.isPresetMode ? (
                 <TouchableOpacity onPress={v.handleArchiveWorkout} style={styles.iconActionBtn} activeOpacity={0.8}>
                   <Feather name="archive" size={16} color={WC_COLORS.textSecondary} />
                 </TouchableOpacity>
-              )}
+              ) : null}
 
-              {v.programIdToEdit && (
+              {v.programIdToEdit ? (
                 <TouchableOpacity onPress={v.handleDeleteWorkout} style={styles.iconActionDanger} activeOpacity={0.8}>
                   <Feather name="trash-2" size={16} color={WC_COLORS.danger} />
                 </TouchableOpacity>
-              )}
+              ) : null}
 
               <TouchableOpacity
                 style={[styles.publishBtn, (v.isPublishing || exercises.length === 0) && styles.publishBtnDisabled]}
@@ -121,13 +128,16 @@ export function WorkoutCreator({ navigation, route }: any) {
           <View style={styles.container}>
             <DraggableFlatList
               data={exercises}
-              keyExtractor={(item, idx) => String(item?.id || idx)}
+              keyExtractor={(item, idx) => String(item?.id || `draft-${idx}`)}
               onDragEnd={({ data }) => {
-                if (v.store?.activeWeekId && v.store?.activeDayId) {
-                  v.store?.reorderExercises?.(v.store.activeWeekId, v.store.activeDayId, data);
+                if (v.store?.activeWeekId && activeDayId) {
+                  v.store?.reorderExercises?.(v.store.activeWeekId, activeDayId, data);
                 }
               }}
               renderItem={renderExerciseItem}
+              initialNumToRender={8}
+              maxToRenderPerBatch={6}
+              windowSize={5}
               automaticallyAdjustKeyboardInsets={true}
               ListEmptyComponent={
                 <View style={styles.emptyExercisesCard}>
@@ -142,11 +152,14 @@ export function WorkoutCreator({ navigation, route }: any) {
               }
               ListHeaderComponent={
                 <View style={styles.headerBody}>
-                  {!v.isPresetMode && (
+                  {!v.isPresetMode ? (
                     <View style={styles.shortcutsRow}>
                       <TouchableOpacity
                         style={styles.shortcutCardAI}
-                        onPress={() => v.setIsAIModalVisible(true)}
+                        onPress={() => {
+                          v.handleClosePreviewMedia();
+                          v.setIsAIModalVisible(true);
+                        }}
                         activeOpacity={0.82}
                       >
                         <View style={styles.shortcutIconAI}>
@@ -180,7 +193,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                         </View>
                       </TouchableOpacity>
                     </View>
-                  )}
+                  ) : null}
 
                   <View style={styles.programCard}>
                     <Text style={styles.fieldCaption}>Nome da ficha</Text>
@@ -260,7 +273,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                                 </Text>
                               </TouchableOpacity>
 
-                              {isActive && weeks.length > 1 && (
+                              {isActive && weeks.length > 1 ? (
                                 <TouchableOpacity
                                   style={styles.chipRemoveBtn}
                                   onPress={() => v.requestRemoveWeek(week.id, week.name)}
@@ -268,7 +281,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                                 >
                                   <Feather name="x" size={11} color={WC_COLORS.danger} />
                                 </TouchableOpacity>
-                              )}
+                              ) : null}
                             </View>
                           );
                         })}
@@ -284,7 +297,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                       </ScrollView>
                     </View>
 
-                    {activeWeekData && (
+                    {activeWeekData ? (
                       <>
                         <View style={styles.scheduleDivider} />
                         <View>
@@ -301,7 +314,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                             contentContainerStyle={styles.scheduleScroll}
                           >
                             {days.map((day: any) => {
-                              const isActive = v.store?.activeDayId === day.id;
+                              const isActive = activeDayId === day.id;
                               const qtdEx = Array.isArray(day.exercises) ? day.exercises.length : 0;
                               return (
                                 <View key={day.id} style={[styles.dayChip, isActive && styles.dayChipActive]}>
@@ -327,7 +340,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                                     </View>
                                   </TouchableOpacity>
 
-                                  {isActive && days.length > 1 && (
+                                  {isActive && days.length > 1 ? (
                                     <TouchableOpacity
                                       style={styles.chipRemoveBtn}
                                       onPress={() => v.requestRemoveDay(activeWeekData.id, day.id, day.name)}
@@ -335,7 +348,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                                     >
                                       <Feather name="x" size={11} color={WC_COLORS.danger} />
                                     </TouchableOpacity>
-                                  )}
+                                  ) : null}
                                 </View>
                               );
                             })}
@@ -351,10 +364,10 @@ export function WorkoutCreator({ navigation, route }: any) {
                           </ScrollView>
                         </View>
                       </>
-                    )}
+                    ) : null}
                   </View>
 
-                  {activeDayData && (
+                  {activeDayData ? (
                     <View style={styles.sectionBar}>
                       <View style={styles.sectionTitleRow}>
                         <Text style={styles.sectionTitle}>Exercícios</Text>
@@ -362,33 +375,34 @@ export function WorkoutCreator({ navigation, route }: any) {
                           <Text style={styles.sectionCountText}>{exercises.length}</Text>
                         </View>
                       </View>
-                      {exercises.length > 1 && (
+                      {exercises.length > 1 ? (
                         <View style={styles.dragHintRow}>
                           <Ionicons name="swap-vertical-outline" size={13} color={WC_COLORS.textDim} />
                           <Text style={styles.dragHintText}>Segure para reordenar</Text>
                         </View>
-                      )}
+                      ) : null}
                     </View>
-                  )}
+                  ) : null}
                 </View>
               }
               ListFooterComponent={
                 <View style={styles.footerBody}>
                   <TouchableOpacity
                     style={styles.addExerciseBtn}
-                    onPress={() =>
+                    onPress={() => {
+                      v.handleClosePreviewMedia();
                       navigation.navigate("ExerciseLibrary", {
                         isSelectionMode: true,
-                        dayId: v.store?.activeDayId || activeDayData?.id,
-                      })
-                    }
+                        dayId: activeDayId,
+                      });
+                    }}
                     activeOpacity={0.84}
                   >
                     <Ionicons name="add-circle-outline" size={21} color={WC_COLORS.primary} />
                     <Text style={styles.addExerciseText}>ADICIONAR EXERCÍCIO</Text>
                   </TouchableOpacity>
 
-                  {activeWeekData && (
+                  {activeWeekData ? (
                     <View style={styles.notesCard}>
                       <View style={styles.notesHeader}>
                         <Ionicons name="document-text-outline" size={16} color={WC_COLORS.primary} />
@@ -401,11 +415,11 @@ export function WorkoutCreator({ navigation, route }: any) {
                         keyboardAppearance="dark"
                         multiline
                         textAlignVertical="top"
-                        value={activeWeekData.generalObservation || ""}
+                        value={typeof activeWeekData.generalObservation === "string" ? activeWeekData.generalObservation : ""}
                         onChangeText={(obs) => v.store?.setGeneralObservation?.(activeWeekData.id, obs)}
                       />
                     </View>
-                  )}
+                  ) : null}
                 </View>
               }
               contentContainerStyle={[
@@ -415,6 +429,42 @@ export function WorkoutCreator({ navigation, route }: any) {
               showsVerticalScrollIndicator={false}
             />
           </View>
+
+          <Modal
+            visible={Boolean(v.previewMedia)}
+            transparent
+            animationType="fade"
+            onRequestClose={v.handleClosePreviewMedia}
+          >
+            <View style={styles.videoPreviewOverlay}>
+              <View style={styles.videoPreviewCard}>
+                <View style={styles.videoPreviewHeader}>
+                  <Text style={styles.videoPreviewTitle} numberOfLines={1}>
+                    {v.previewMedia?.title || "Demonstração"}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={v.handleClosePreviewMedia}
+                    style={styles.modalCloseRedBtn}
+                    activeOpacity={0.8}
+                  >
+                    <Feather name="x" size={19} color={WC_COLORS.danger} />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.videoPreviewPlayerBox}>
+                  {v.previewMedia ? (
+                    <ExerciseMediaPlayer
+                      url={v.previewMedia.url}
+                      thumbnailUrl={v.previewMedia.thumbnailUrl}
+                      mode="expanded"
+                      isVideoActive={true}
+                      isVideoPaused={false}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  ) : null}
+                </View>
+              </View>
+            </View>
+          </Modal>
 
           <AIGeneratorModal
             visible={v.isAIModalVisible}
@@ -438,7 +488,7 @@ export function WorkoutCreator({ navigation, route }: any) {
             onRequestClose={() => v.setIsImportModalVisible(false)}
           >
             <View style={styles.modalOverlay}>
-              <BlurView intensity={Platform.OS === "ios" ? 35 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              {Platform.OS === "ios" ? <BlurView intensity={35} tint="dark" style={StyleSheet.absoluteFill} /> : null}
               <View style={styles.modalContainer}>
                 <View style={styles.modalHeader}>
                   <Text style={styles.modalTitle}>Importar Modelo</Text>
@@ -464,7 +514,11 @@ export function WorkoutCreator({ navigation, route }: any) {
                 ) : (
                   <FlatList
                     data={v.presetsList}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item, idx) => String(item?.id || `preset-${idx}`)}
+                    initialNumToRender={10}
+                    maxToRenderPerBatch={8}
+                    windowSize={5}
+                    removeClippedSubviews={Platform.OS === "android"}
                     showsVerticalScrollIndicator={false}
                     renderItem={({ item }) => (
                       <TouchableOpacity
@@ -472,8 +526,8 @@ export function WorkoutCreator({ navigation, route }: any) {
                         onPress={() => v.handleSelectPresetToImport(item.id)}
                         activeOpacity={0.82}
                       >
-                        <Text style={styles.presetCardTitle}>{item.name}</Text>
-                        {item.objective ? <Text style={styles.presetCardObjective}>{item.objective}</Text> : null}
+                        <Text style={styles.presetCardTitle}>{item?.name || "Modelo"}</Text>
+                        {item?.objective ? <Text style={styles.presetCardObjective}>{item.objective}</Text> : null}
                         <View style={styles.presetCardAction}>
                           <Text style={styles.presetCardActionText}>Usar este modelo</Text>
                           <Feather name="arrow-right" size={15} color={WC_COLORS.primary} />
@@ -486,9 +540,17 @@ export function WorkoutCreator({ navigation, route }: any) {
             </View>
           </Modal>
 
-          <Modal visible={v.showSuccessModal} transparent animationType="fade">
+          <Modal
+            visible={v.showSuccessModal}
+            transparent
+            animationType="fade"
+            onRequestClose={() => {
+              v.setShowSuccessModal(false);
+              navigation.goBack();
+            }}
+          >
             <View style={styles.celebrationOverlay}>
-              <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
               <View style={styles.celebrationCard}>
                 <View style={styles.celebrationIconRing}>
                   <Ionicons name="checkmark-done" size={36} color={WC_COLORS.success} />
@@ -515,9 +577,14 @@ export function WorkoutCreator({ navigation, route }: any) {
             </View>
           </Modal>
 
-          <Modal visible={v.showAISuccessModal} transparent animationType="fade">
+          <Modal
+            visible={v.showAISuccessModal}
+            transparent
+            animationType="fade"
+            onRequestClose={() => v.setShowAISuccessModal(false)}
+          >
             <View style={styles.celebrationOverlay}>
-              <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+              {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
               <View style={styles.celebrationCard}>
                 <View style={styles.celebrationIconRing}>
                   <MaterialCommunityIcons name="robot-excited-outline" size={38} color={WC_COLORS.success} />

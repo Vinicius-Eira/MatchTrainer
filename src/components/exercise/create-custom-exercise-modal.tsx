@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Text, TextInput } from '../ui/text';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -33,22 +33,39 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ visible: boolean; variant: FeedbackModalVariant; title: string; message: string }>({ visible: false, variant: 'warning', title: '', message: '' });
 
+  const isMountedRef = useRef(true);
   const [aberturaAnterior, setAberturaAnterior] = useState<{ visible: boolean; initialData: typeof initialData } | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   if (!aberturaAnterior || aberturaAnterior.visible !== visible || aberturaAnterior.initialData !== initialData) {
     setAberturaAnterior({ visible, initialData });
-    if (visible && initialData?.id) {
-      setName(initialData.name || '');
-      const rawMuscle = initialData.primaryMuscle || initialData.group_code || '';
-      const matched = MUSCLE_OPTIONS.find((opt) => opt.toLowerCase() === String(rawMuscle).toLowerCase());
+    if (!visible) {
+      if (feedback.visible) {
+        setFeedback((prev) => ({ ...prev, visible: false }));
+      }
+    } else if (initialData?.id) {
+      setName(typeof initialData.name === 'string' ? initialData.name : '');
+      const rawMuscle = typeof initialData.primaryMuscle === 'string'
+        ? initialData.primaryMuscle
+        : typeof initialData.group_code === 'string'
+          ? initialData.group_code
+          : '';
+      const matched = MUSCLE_OPTIONS.find((opt) => opt.toLowerCase() === rawMuscle.toLowerCase());
       setMuscle(matched || rawMuscle || '');
-      setEquipment(initialData.equipment && initialData.equipment !== 'Geral' ? initialData.equipment : '');
+      const rawEquip = typeof initialData.equipment === 'string' ? initialData.equipment : '';
+      setEquipment(rawEquip && rawEquip !== 'Geral' ? rawEquip : '');
       const media = String(initialData.video_url || initialData.gif_url || '').trim();
       setExistingMediaUrl(media);
       setYoutubeUrl(isYouTubeUrl(media) ? media : '');
       setMediaUri(null);
       setMediaMeta({});
-    } else if (visible) {
+    } else {
       setName('');
       setMuscle('');
       setEquipment('');
@@ -62,11 +79,21 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
   const ytCheck = youtubeUrl.trim() ? validarYouTubeUrl(youtubeUrl) : null;
   const ytThumb = ytCheck?.videoId ? getYouTubeThumbnailUrl(ytCheck.videoId) : null;
 
+  const handleRequestClose = () => {
+    if (isSaving || isPickingVideo) return;
+    if (feedback.visible) {
+      setFeedback((prev) => ({ ...prev, visible: false }));
+      return;
+    }
+    onClose();
+  };
+
   const pickMedia = async () => {
     setIsPickingVideo(true);
     setUploadStatusText('Preparando vídeo...');
     try {
       const picked = await pickExerciseVideoFromGallery();
+      if (!isMountedRef.current) return;
       if (picked.status === 'canceled') return;
       if (picked.status === 'error') {
         setFeedback({ visible: true, variant: 'warning', title: picked.title, message: picked.message });
@@ -76,13 +103,21 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       setMediaMeta({ fileSize: picked.video.fileSize, mimeType: picked.video.mimeType, duration: picked.video.duration });
       setYoutubeUrl('');
     } finally {
-      setIsPickingVideo(false);
-      setUploadStatusText(null);
+      if (isMountedRef.current) {
+        setIsPickingVideo(false);
+        setUploadStatusText(null);
+      }
     }
   };
 
   const resetForm = () => {
-    setName(''); setMuscle(''); setEquipment(''); setYoutubeUrl(''); setMediaUri(null); setMediaMeta({}); setExistingMediaUrl('');
+    setName('');
+    setMuscle('');
+    setEquipment('');
+    setYoutubeUrl('');
+    setMediaUri(null);
+    setMediaMeta({});
+    setExistingMediaUrl('');
   };
 
   const handleSave = async () => {
@@ -104,7 +139,9 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
       } else if (mediaUri) {
         const erroDuracao = validarDuracaoVideoExercicio(mediaMeta.duration);
         if (erroDuracao) throw new Error(erroDuracao);
-        setUploadStatusText('Baixando vídeo do iCloud e enviando...');
+        if (isMountedRef.current) {
+          setUploadStatusText('Enviando vídeo...');
+        }
         const uploadResult = await ExerciseService.uploadExerciseMedia(mediaUri, true, buildExerciseUploadOptions(mediaMeta));
         if (!uploadResult.success) throw new Error(uploadResult.error || 'Falha ao subir o vídeo. Tente novamente.');
         finalMediaUrl = uploadResult.url || '';
@@ -114,8 +151,11 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) throw new Error('Usuário não autenticado.');
         const { error } = await supabase.from('exercises').update({
-          name: name.trim(), muscle_group: muscle.trim(), equipment: equipment.trim() || 'Geral',
-          video_url: finalMediaUrl || null, gif_url: finalMediaUrl || null,
+          name: name.trim(),
+          muscle_group: muscle.trim(),
+          equipment: equipment.trim() || 'Geral',
+          video_url: finalMediaUrl || null,
+          gif_url: finalMediaUrl || null,
         }).eq('id', initialData.id).eq('personal_id', session.user.id);
         if (error) throw new Error(error.message);
       } else {
@@ -123,22 +163,27 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
         if (!result.success) throw new Error(result.error || 'Não foi possível salvar o exercício.');
       }
 
+      if (!isMountedRef.current) return;
       resetForm();
       onSuccess();
       onClose();
     } catch (error: any) {
-      setFeedback({ visible: true, variant: 'danger', title: 'Erro ao Salvar', message: error?.message || 'Não foi possível salvar o exercício.' });
+      if (isMountedRef.current) {
+        setFeedback({ visible: true, variant: 'danger', title: 'Erro ao Salvar', message: error?.message || 'Não foi possível salvar o exercício.' });
+      }
     } finally {
-      setIsSaving(false);
-      setUploadStatusText(null);
+      if (isMountedRef.current) {
+        setIsSaving(false);
+        setUploadStatusText(null);
+      }
     }
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={handleRequestClose}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={s.overlay}>
-          <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={onClose} />
+          <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={handleRequestClose} />
 
           <View style={s.container}>
             <View style={s.dragIndicator} />
@@ -151,7 +196,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
                     {isEditing ? 'Atualize nome, grupo muscular ou mídia' : 'Adicione um exercício à sua biblioteca'}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={onClose} disabled={isSaving} style={s.closeButton}>
+                <TouchableOpacity onPress={handleRequestClose} disabled={isSaving} style={s.closeButton}>
                   <Feather name="x" size={22} color={C.textMuted} />
                 </TouchableOpacity>
               </View>
@@ -282,7 +327,14 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
           </View>
         </View>
       </KeyboardAvoidingView>
-      <FeedbackModal visible={feedback.visible} variant={feedback.variant} title={feedback.title} message={feedback.message} onConfirm={() => setFeedback(p => ({ ...p, visible: false }))} />
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        useNativeModal={false}
+        onConfirm={() => setFeedback(p => ({ ...p, visible: false }))}
+      />
     </Modal>
   );
 };

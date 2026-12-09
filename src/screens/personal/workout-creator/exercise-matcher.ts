@@ -1,4 +1,7 @@
+import { isNativeVideoUrl } from "../../../components/exercise/exercise-media-player";
 import { grupoMuscularCanonico, normalizarBusca } from "../../../data/catalogo/normalizar-exercicio";
+import { isValidVideoThumbnailUrl } from "../../../utils/video-thumbnail";
+import { isYouTubeUrl } from "../../../utils/youtube";
 
 export interface CatalogExerciseRow {
   id: string;
@@ -21,6 +24,26 @@ const SYNONYM_CANONICAL_MAP: Record<string, string> = {
   "chest press inclinado": "supino inclinado na maquina",
 };
 
+const safeFieldString = (value: unknown, fallback = ""): string => {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === "number") return Number.isFinite(value) ? String(value) : fallback;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed.toLowerCase() === "nan" || trimmed.toLowerCase() === "undefined" || trimmed.toLowerCase() === "null") {
+      return fallback;
+    }
+    return value;
+  }
+  return fallback;
+};
+
+const safeImageThumb = (url?: string | null): string => {
+  const clean = safeFieldString(url).trim();
+  if (!clean) return "";
+  if (isYouTubeUrl(clean) || isNativeVideoUrl(clean)) return "";
+  return isValidVideoThumbnailUrl(clean) ? clean : "";
+};
+
 export function normalizarNomeExercicio(texto?: string | null): string {
   const base = normalizarBusca(texto);
   if (!base) return "";
@@ -34,10 +57,11 @@ function temMidiaValida(item: CatalogExerciseRow): boolean {
 
 function aplicarMidiaServidor(ex: any, mediaUrl: string, isPersonal: boolean) {
   const urlLimpa = mediaUrl.trim();
-  const isVideo = /\.(mp4|mov|m4v|webm)(\?|$)/i.test(urlLimpa) || /youtu\.?be/i.test(urlLimpa);
+  const isVideo = /\.(mp4|mov|m4v|webm|mkv|3gp|avi)(\?|$)/i.test(urlLimpa) || /youtu\.?be/i.test(urlLimpa);
   ex.media_url = urlLimpa || null;
   ex.video_url = isVideo ? urlLimpa : "";
   ex.gif_url = isVideo ? "" : urlLimpa;
+  ex.thumbnail_url = isVideo ? safeImageThumb(ex.thumbnail_url) : safeImageThumb(urlLimpa);
   if (isPersonal && urlLimpa) {
     ex.custom_media_url = urlLimpa;
   }
@@ -56,6 +80,7 @@ export function vincularExerciciosDoCatalogo(
   const byNome = new Map<string, CatalogExerciseRow>();
 
   catalogo.forEach((item) => {
+    if (!item) return;
     if (item.id && !byId.has(item.id)) {
       byId.set(item.id, item);
     }
@@ -68,15 +93,30 @@ export function vincularExerciciosDoCatalogo(
   });
 
   (weeks || []).forEach((week: any) => {
-    (week.days || []).forEach((day: any) => {
-      (day.exercises || []).forEach((ex: any) => {
+    if (!week || !Array.isArray(week.days)) return;
+    week.days.forEach((day: any) => {
+      if (!day || !Array.isArray(day.exercises)) return;
+      day.exercises.forEach((ex: any) => {
+        if (!ex || typeof ex !== "object") return;
+        ex.exercise_name = safeFieldString(ex.exercise_name || ex.name, "Exercício").trim() || "Exercício";
+        ex.sets = safeFieldString(ex.sets, "3").trim() || "3";
+        ex.reps_target = safeFieldString(ex.reps_target, "10-12");
+        ex.weight_target = safeFieldString(ex.weight_target, "");
+        ex.rest_seconds = safeFieldString(ex.rest_seconds, "60").trim() || "60";
+        ex.technique = safeFieldString(ex.technique, "Normal").trim() || "Normal";
+        ex.public_note = safeFieldString(ex.public_note, "");
+        ex.private_note = safeFieldString(ex.private_note, "");
+        ex.target_rpe = safeFieldString(ex.target_rpe, "");
+
         if (ex.group_code) {
-          ex.group_code = grupoMuscularCanonico(ex.group_code);
+          ex.group_code = grupoMuscularCanonico(safeFieldString(ex.group_code));
+        } else {
+          ex.group_code = "Geral";
         }
 
-        const serverId = String(ex.exercise_id || ex.global_exercise_id || "").trim();
+        const serverId = safeFieldString(ex.exercise_id || ex.global_exercise_id).trim();
         const serverSource = ex.catalog_source as "global" | "personal" | null | undefined;
-        const serverMedia = String(ex.media_url || "").trim();
+        const serverMedia = safeFieldString(ex.media_url).trim();
 
         if (serverId && (serverSource === "global" || serverSource === "personal")) {
           if (serverSource === "global") {
@@ -91,9 +131,9 @@ export function vincularExerciciosDoCatalogo(
             aplicarMidiaServidor(ex, serverMedia, serverSource === "personal");
           } else {
             const matchById = byId.get(serverId);
-            ex.gif_url = matchById?.gif_url || "";
-            ex.video_url = matchById?.video_url || "";
-            ex.thumbnail_url = matchById?.thumbnail_url || "";
+            ex.gif_url = safeFieldString(matchById?.gif_url).trim();
+            ex.video_url = safeFieldString(matchById?.video_url).trim();
+            ex.thumbnail_url = safeImageThumb(matchById?.thumbnail_url || matchById?.gif_url);
           }
 
           ex.id = Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
@@ -112,14 +152,14 @@ export function vincularExerciciosDoCatalogo(
             ex.exercise_id = match.id;
             ex.global_exercise_id = null;
           }
-          const resolvedMedia = serverMedia || String(match.video_url || match.gif_url || "").trim();
+          const resolvedMedia = serverMedia || safeFieldString(match.video_url || match.gif_url).trim();
           if (resolvedMedia) {
             aplicarMidiaServidor(ex, resolvedMedia, !match.isGlobal);
           } else {
             ex.gif_url = "";
             ex.video_url = "";
           }
-          ex.thumbnail_url = match.thumbnail_url || "";
+          ex.thumbnail_url = safeImageThumb(match.thumbnail_url || match.gif_url);
         } else {
           ex.global_exercise_id = null;
           ex.exercise_id = null;

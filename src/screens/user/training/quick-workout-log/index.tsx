@@ -138,9 +138,9 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                 <View style={styles.exTopRow}>
                   <View style={{ flex: 1 }}>
                     <View style={styles.exGroupBadge}>
-                      <Text style={styles.exGroupBadgeText}>{ex.grupo_muscular.toUpperCase()}</Text>
+                      <Text style={styles.exGroupBadgeText}>{String(ex.grupo_muscular || "Geral").toUpperCase()}</Text>
                     </View>
-                    <Text style={styles.exName}>{ex.nome}</Text>
+                    <Text style={styles.exName}>{ex.nome || "Exercício"}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.btnRemoveEx}
@@ -195,7 +195,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                       keyboardAppearance="dark"
                       placeholder="10"
                       placeholderTextColor="#4B4B58"
-                      value={s.reps_feitas}
+                      value={typeof s.reps_feitas === "string" ? s.reps_feitas : ""}
                       onChangeText={(txt) => v.updateSetField(ex.id, s.id, "reps_feitas", txt)}
                       maxLength={4}
                     />
@@ -205,7 +205,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                       keyboardAppearance="dark"
                       placeholder="0"
                       placeholderTextColor="#4B4B58"
-                      value={s.carga_feita}
+                      value={typeof s.carga_feita === "string" ? s.carga_feita : ""}
                       onChangeText={(txt) => v.updateSetField(ex.id, s.id, "carga_feita", txt)}
                       maxLength={6}
                     />
@@ -316,7 +316,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
         onRequestClose={() => v.setCancelModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: "rgba(255, 59, 48, 0.58)" }]}>
             <ModalScroll centered>
               <View
@@ -355,7 +355,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
 
       <Modal visible={v.feedbackModal.visible} transparent animationType="fade" onRequestClose={v.closeFeedback}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: `${feedbackColor}75` }]}>
             <ModalScroll centered>
               <View
@@ -386,7 +386,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
 
       <Modal visible={v.successModal.visible} transparent animationType="fade" onRequestClose={v.finishSuccess}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: "rgba(0, 230, 118, 0.5)" }]}>
             <ModalScroll centered>
               <View

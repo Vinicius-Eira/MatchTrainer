@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../../components/ui/text';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
@@ -14,11 +14,13 @@ export const Presets = ({ navigation }: any) => {
 
   useFocusEffect(
     useCallback(() => {
+      let active = true;
+
       const fetchPresets = async () => {
         setIsLoading(true);
         try {
           const { data: { session } } = await supabase.auth.getSession();
-          if (!session?.user) return;
+          if (!active || !session?.user) return;
 
           const { data, error } = await supabase
             .from('training_programs')
@@ -33,21 +35,29 @@ export const Presets = ({ navigation }: any) => {
             .is('student_id', null)
             .order('created_at', { ascending: false });
 
+          if (!active) return;
           if (error) throw error;
-          setPresets(data || []);
+          setPresets(Array.isArray(data) ? data : []);
         } catch (error) {
           console.error("Erro ao buscar presets:", error);
         } finally {
-          setIsLoading(false);
+          if (active) {
+            setIsLoading(false);
+          }
         }
       };
 
       fetchPresets();
+      return () => {
+        active = false;
+      };
     }, [])
   );
 
-  const renderPresetCard = ({ item }: { item: any }) => {
-    const qtdDias = item.workout_days ? item.workout_days.length : 0;
+  const renderPresetCard = useCallback(({ item }: { item: any }) => {
+    const qtdDias = Array.isArray(item?.workout_days) ? item.workout_days.length : 0;
+    const parsedDate = item?.created_at ? new Date(item.created_at) : null;
+    const dateText = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString('pt-BR') : '';
 
     return (
       <TouchableOpacity 
@@ -60,8 +70,8 @@ export const Presets = ({ navigation }: any) => {
             <MaterialCommunityIcons name="layers-outline" size={24} color="#FF6B00" />
           </View>
           <View style={styles.cardInfo}>
-            <Text style={styles.cardTitle} numberOfLines={1}>{item.name}</Text>
-            <Text style={styles.cardSubtitle} numberOfLines={1}>{item.objective || 'Nenhum objetivo definido'}</Text>
+            <Text style={styles.cardTitle} numberOfLines={1}>{item?.name || 'Modelo sem nome'}</Text>
+            <Text style={styles.cardSubtitle} numberOfLines={1}>{item?.objective || 'Nenhum objetivo definido'}</Text>
           </View>
           <View style={styles.actionArrow}>
             <Feather name="arrow-right" size={18} color="#FF6B00" />
@@ -73,13 +83,11 @@ export const Presets = ({ navigation }: any) => {
             <Ionicons name="calendar-clear-outline" size={14} color="#A0A0A5" />
             <Text style={styles.tagText}>{qtdDias} {qtdDias === 1 ? 'Dia' : 'Dias'} de Treino</Text>
           </View>
-          <Text style={styles.dateText}>
-            {item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : ''}
-          </Text>
+          <Text style={styles.dateText}>{dateText}</Text>
         </View>
       </TouchableOpacity>
     );
-  };
+  }, [navigation]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
@@ -110,8 +118,12 @@ export const Presets = ({ navigation }: any) => {
         ) : (
           <FlatList
             data={presets}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, idx) => String(item?.id || `preset-${idx}`)}
             renderItem={renderPresetCard}
+            initialNumToRender={10}
+            maxToRenderPerBatch={8}
+            windowSize={5}
+            removeClippedSubviews={Platform.OS === 'android'}
             contentContainerStyle={[
               styles.listContainer,
               { paddingBottom: getSafeBottomPadding(insets.bottom, 92) },

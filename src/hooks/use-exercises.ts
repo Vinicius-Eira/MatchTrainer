@@ -27,10 +27,14 @@ export const useExercises = () => {
       setExercises(data || []);
       setError(null);
     } catch (err: any) {
-      setError('Erro ao buscar exercícios.');
+      if (isActive()) {
+        setError('Erro ao buscar exercícios.');
+      }
       console.error(err);
     } finally {
-      setIsLoading(false);
+      if (isActive()) {
+        setIsLoading(false);
+      }
     }
   }, [query, activeFilter]);
 

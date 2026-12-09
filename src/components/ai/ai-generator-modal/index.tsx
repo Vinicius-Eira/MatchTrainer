@@ -54,7 +54,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
     <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={v.handleCloseModal}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <View style={styles.overlay}>
-          <BlurView intensity={Platform.OS === "ios" ? 35 : 90} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={35} tint="dark" style={StyleSheet.absoluteFill} /> : null}
 
           <View style={styles.container}>
             <View style={styles.header}>
@@ -500,6 +500,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
         variant={v.localFeedback.variant}
         title={v.localFeedback.title}
         message={v.localFeedback.message}
+        useNativeModal={false}
         onConfirm={v.closeLocalFeedback}
         onCancel={v.closeLocalFeedback}
       />

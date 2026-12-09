@@ -270,7 +270,14 @@ export function TabTreinosEvolucao({
                       </Text>
                     </View>
                     <View style={{ height: 6, backgroundColor: "#1A1A1A", borderRadius: 3, overflow: "hidden" }}>
-                      <View style={{ width: `${item.percentual}%`, height: "100%", backgroundColor: barColor, borderRadius: 3 }} />
+                      <View
+                        style={{
+                          width: `${Math.max(0, Math.min(100, Number.isFinite(Number(item?.percentual)) ? Number(item.percentual) : 0))}%`,
+                          height: "100%",
+                          backgroundColor: barColor,
+                          borderRadius: 3,
+                        }}
+                      />
                     </View>
                   </View>
                 );
@@ -400,7 +407,14 @@ export function TabTreinosEvolucao({
                       </View>
 
                       <View style={{ height: 5, backgroundColor: "#1F1F24", borderRadius: 3, overflow: "hidden", marginBottom: 6 }}>
-                        <View style={{ width: `${analise.percentual}%`, height: "100%", backgroundColor: analise.cor, borderRadius: 3 }} />
+                        <View
+                          style={{
+                            width: `${Math.max(0, Math.min(100, Number.isFinite(Number(analise?.percentual)) ? Number(analise.percentual) : 0))}%`,
+                            height: "100%",
+                            backgroundColor: analise.cor,
+                            borderRadius: 3,
+                          }}
+                        />
                       </View>
 
                       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>

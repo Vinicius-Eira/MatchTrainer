@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TipoCarga } from "../../../../domain/training-engine/types";
 import {
   calcularResumoSessao,
@@ -79,7 +79,18 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
     conexaoIdSalva: string | null;
   }>({ visible: false, volumeKg: 0, totalSets: 0, exercisesCount: 0, conexaoIdSalva: null });
 
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const showFeedback = (type: "warning" | "error", title: string, message: string) => {
+    if (!isMountedRef.current) return;
+    setCancelModalVisible(false);
     setFeedbackModal({ visible: true, type, title, message });
   };
 
@@ -118,12 +129,22 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
   };
 
   const updateSetField = (exId: string, setId: string, field: "reps_feitas" | "carga_feita", value: string) => {
+    const raw = typeof value === "string" ? value : "";
+    let sanitized = raw;
+    if (field === "reps_feitas") {
+      sanitized = raw.replace(/[^0-9]/g, "").slice(0, 4);
+    } else {
+      const cleaned = raw.replace(/[^0-9.,]/g, "");
+      const parts = cleaned.split(/[.,]/);
+      sanitized = parts.length <= 1 ? cleaned.slice(0, 6) : `${parts[0]}.${parts.slice(1).join("")}`.slice(0, 6);
+    }
+
     setExercises((prev) =>
       prev.map((ex) =>
         ex.id === exId
           ? {
               ...ex,
-              series: ex.series.map((s) => (s.id === setId ? { ...s, [field]: value } : s)),
+              series: ex.series.map((s) => (s.id === setId ? { ...s, [field]: sanitized } : s)),
             }
           : ex
       )
@@ -204,10 +225,13 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
       },
       pesoCorporal
     );
+    const volumeRaw = Number.isFinite(calc.volumeTotalKg) ? calc.volumeTotalKg : 0;
+    const validSetsRaw = Number.isFinite(calc.totalSeriesValidas) ? calc.totalSeriesValidas : 0;
+    const totalRepsRaw = Number.isFinite(calc.totalReps) ? calc.totalReps : 0;
     return {
-      volumeKg: Math.round(calc.volumeTotalKg),
-      validSets: calc.totalSeriesValidas,
-      totalReps: calc.totalReps,
+      volumeKg: Math.round(volumeRaw),
+      validSets: validSetsRaw,
+      totalReps: totalRepsRaw,
     };
   }, [normalizedPayload, durationMinutes, selectedRpe, pesoCorporal]);
 
@@ -286,6 +310,7 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
 
       if (error) throw error;
 
+      if (!isMountedRef.current) return;
       setSuccessModal({
         visible: true,
         volumeKg: liveSummary.volumeKg,
@@ -294,9 +319,13 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
         conexaoIdSalva: cidFinal || null,
       });
     } catch (err: any) {
-      showFeedback("error", "Erro ao Salvar", err?.message || "Não foi possível salvar seu treino livre agora.");
+      if (isMountedRef.current) {
+        showFeedback("error", "Erro ao Salvar", err?.message || "Não foi possível salvar seu treino livre agora.");
+      }
     } finally {
-      setSaving(false);
+      if (isMountedRef.current) {
+        setSaving(false);
+      }
     }
   };
 

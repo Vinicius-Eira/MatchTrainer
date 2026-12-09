@@ -26,20 +26,26 @@ export function DraftExerciseExpandedDetails({
   onUploadGallery,
   onFeedback,
 }: DraftExerciseExpandedDetailsProps) {
-  const existingMedia = exercise.custom_media_url || exercise.video_url || "";
+  const existingMedia = typeof exercise?.custom_media_url === "string" && exercise.custom_media_url
+    ? exercise.custom_media_url
+    : typeof exercise?.video_url === "string"
+      ? exercise.video_url
+      : "";
   const [ytInput, setYtInput] = useState(isYouTubeUrl(existingMedia) ? existingMedia : "");
+  const [midiaAnterior, setMidiaAnterior] = useState(exercise?.custom_media_url);
 
-  const [midiaAnterior, setMidiaAnterior] = useState(exercise.custom_media_url);
-
-  if (midiaAnterior !== exercise.custom_media_url) {
-    setMidiaAnterior(exercise.custom_media_url);
-    if (isYouTubeUrl(exercise.custom_media_url || "")) {
-      setYtInput(exercise.custom_media_url);
+  if (midiaAnterior !== exercise?.custom_media_url) {
+    setMidiaAnterior(exercise?.custom_media_url);
+    const customUrl = typeof exercise?.custom_media_url === "string" ? exercise.custom_media_url : "";
+    if (isYouTubeUrl(customUrl)) {
+      setYtInput(customUrl);
     }
   }
 
   const ytTrimmed = ytInput.trim();
   const ytCheck = ytTrimmed ? validarYouTubeUrl(ytTrimmed) : null;
+  const publicNoteValue = typeof exercise?.public_note === "string" ? exercise.public_note : "";
+  const privateNoteValue = typeof exercise?.private_note === "string" ? exercise.private_note : "";
 
   const handleApplyYouTube = () => {
     if (!ytTrimmed) {
@@ -139,7 +145,7 @@ export function DraftExerciseExpandedDetails({
           placeholderTextColor="#555"
           multiline
           textAlignVertical="top"
-          value={exercise.public_note}
+          value={publicNoteValue}
           onChangeText={(text) => onUpdate("public_note", text)}
         />
       </View>
@@ -155,7 +161,7 @@ export function DraftExerciseExpandedDetails({
           placeholderTextColor="#555"
           multiline
           textAlignVertical="top"
-          value={exercise.private_note}
+          value={privateNoteValue}
           onChangeText={(text) => onUpdate("private_note", text)}
         />
       </View>
