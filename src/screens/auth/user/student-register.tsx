@@ -8,15 +8,16 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../components/ui/text";
+import * as Linking from "expo-linking";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { validateStrongPassword } from "../../../utils/password-validation";
 
 export function AlunoCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
@@ -37,7 +38,8 @@ export function AlunoCadastro({ navigation }: any) {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) return setFeedback({ visible: true, variant: "warning", title: "E-mail Inválido", message: "Por favor, digite um e-mail válido." });
-    if (senha.length < 6) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "A senha deve ter no mínimo 6 caracteres." });
+    const pwdCheck = validateStrongPassword(senha);
+    if (!pwdCheck.valid) return setFeedback({ visible: true, variant: "warning", title: "Senha Fraca", message: pwdCheck.message });
     if (senha !== confirmarSenha) return setFeedback({ visible: true, variant: "warning", title: "Atenção", message: "As senhas não coincidem." });
 
     setLoading(true);
@@ -48,7 +50,7 @@ export function AlunoCadastro({ navigation }: any) {
         password: senha,
         options: {
           data: { nome: nome.trim(), tipo: "cliente" },
-          emailRedirectTo: "exp://192.168.15.26:8081/--/AlunoLogin", 
+          emailRedirectTo: Linking.createURL("AlunoLogin"),
         },
       });
 
@@ -123,12 +125,25 @@ export function AlunoCadastro({ navigation }: any) {
               <TouchableOpacity onPress={() => setMostrarSenha(!mostrarSenha)} style={styles.eyeIcon}><Ionicons name={mostrarSenha ? "eye-off-outline" : "eye-outline"} size={20} color={mostrarSenha ? theme.colors.primary : "#555"} /></TouchableOpacity>
             </View>
 
+            {senha.length > 0 && (() => {
+              const pw = validateStrongPassword(senha);
+              const labels = { fraca: "Mínimo 8 caracteres", media: "Senha boa", forte: "Senha forte" };
+              return (
+                <View style={styles.passwordStrength}>
+                  <View style={[styles.strengthBar, pw.hasMinLength && styles.strengthBarActive]} />
+                  <View style={[styles.strengthBar, pw.hasGoodLength && styles.strengthBarActive]} />
+                  <View style={[styles.strengthBar, pw.strength === "forte" && styles.strengthBarActive]} />
+                  <Text style={styles.strengthText}>{labels[pw.strength]}</Text>
+                </View>
+              );
+            })()}
+
             <View style={[styles.inputContainer, inputFocado === "confirmar" && styles.inputContainerFocused]}>
               <Ionicons name="shield-checkmark-outline" size={20} color={inputFocado === "confirmar" ? theme.colors.primary : "#555"} style={styles.icon} />
-              <TextInput 
-                style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]} 
-                placeholder="Repita a senha" 
-                placeholderTextColor="#555" 
+              <TextInput
+                style={[styles.input, Platform.OS === "web" ? { outlineStyle: "none" as any } : {}]}
+                placeholder="Repita a senha"
+                placeholderTextColor="#555"
                 secureTextEntry={!mostrarConfirmarSenha} 
                 value={confirmarSenha} 
                 onChangeText={setConfirmarSenha} 
@@ -198,10 +213,8 @@ export function AlunoCadastro({ navigation }: any) {
             </View>
             <Text style={styles.modalTitle}>Quase lá!</Text>
             <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
-            <TouchableOpacity style={styles.modalBtn} onPress={() => { setModalSucesso(false); navigation.navigate("AlunoLogin"); }} activeOpacity={0.8}>
-               <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.modalBtnGradient}>
-                <Text style={styles.modalBtnText}>Ir para o Login</Text>
-               </LinearGradient>
+            <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("AlunoLogin"); }} activeOpacity={0.8}>
+              <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -241,6 +254,10 @@ const styles = StyleSheet.create({
   eyeIcon: { paddingHorizontal: scale(16), height: "100%", justifyContent: "center" },
   input: { flex: 1, color: "#FFF", fontFamily: theme.fonts.body, fontSize: moderateScale(15), height: "100%", backgroundColor: "transparent" },
 
+  passwordStrength: { flexDirection: "row", alignItems: "center", gap: scale(6), marginTop: verticalScale(-8), marginBottom: verticalScale(4), paddingHorizontal: scale(4) },
+  strengthBar: { width: scale(40), height: 3, borderRadius: 2, backgroundColor: "#1A1A1A" },
+  strengthBarActive: { backgroundColor: "#00E676" },
+  strengthText: { fontFamily: theme.fonts.body, fontSize: moderateScale(11), color: "#71717A", marginLeft: scale(4) },
   buttonContainer: { marginTop: verticalScale(10) },
   
   btnOutline: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(18), borderWidth: 1, borderColor: theme.colors.primary, justifyContent: "center", alignItems: "center", position: "relative", overflow: "hidden" },
@@ -268,7 +285,6 @@ const styles = StyleSheet.create({
   modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
   modalText: { color: "#888", fontFamily: theme.fonts.body, fontSize: moderateScale(14), textAlign: "center", lineHeight: moderateScale(22), marginBottom: verticalScale(30) },
   modalEmail: { color: "#FFF", fontWeight: "900" },
-  modalBtn: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 8 },
-  modalBtnGradient: { flex: 1, borderRadius: moderateScale(16), justifyContent: "center", alignItems: "center" },
-  modalBtnText: { color: "#000", fontSize: moderateScale(15), fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
+  modalBtnOutline: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), backgroundColor: "rgba(255, 107, 0, 0.14)", borderWidth: 1.5, borderColor: "#FF6B00", justifyContent: "center", alignItems: "center" },
+  modalBtnOutlineText: { color: "#FF6B00", fontSize: moderateScale(15), fontFamily: "DMSans_700Bold", textTransform: "uppercase", letterSpacing: 0.5 },
 });

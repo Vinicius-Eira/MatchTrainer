@@ -1,9 +1,11 @@
 import React from "react";
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
 
 export type FeedbackModalTipo = "error" | "warning" | "success" | "info";
 
@@ -81,6 +83,7 @@ export function SetupModals({
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={[modalStyles.card, { borderColor: visual.border }]}>
+            <ModalScroll centered>
             <View style={[modalStyles.iconRing, { backgroundColor: visual.bg, borderColor: visual.border }]}>
               <MaterialCommunityIcons name={visual.icone} size={32} color={visual.cor} />
             </View>
@@ -103,6 +106,7 @@ export function SetupModals({
                 {feedback.textoBotao || "Entendi"}
               </Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -117,6 +121,7 @@ export function SetupModals({
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={[modalStyles.card, { borderColor: "rgba(0, 230, 118, 0.45)" }]}>
+            <ModalScroll centered>
             <View
               style={[
                 modalStyles.iconRing,
@@ -161,6 +166,7 @@ export function SetupModals({
               <Ionicons name="grid-outline" size={16} color="#E4E4E7" />
               <Text style={modalStyles.btnSecondaryText}>Ir para o Painel</Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -178,6 +184,7 @@ const modalStyles = StyleSheet.create({
   },
   card: {
     width: "100%",
+    maxHeight: "90%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),
     padding: scale(24),

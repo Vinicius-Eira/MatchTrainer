@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -6,14 +6,18 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
+import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { CadeadoNeon } from "../../../../../components/ui/pro-badge";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
 import { theme } from "../../../../../theme/theme";
 import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
@@ -63,7 +67,19 @@ function formatarDataCurta(iso?: string | null) {
 }
 
 export function MeusAlunos({ navigation }: MeusAlunosProps) {
-  const { state, actions } = useMeusAlunos(navigation);
+  const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+  const { state, actions } = useMeusAlunos(navigation, () => setUpgradeLimiteVisivel(true));
+  const { alunosAtivos, maxAlunos, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
+  const vagasTexto =
+    maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
+
+  const handleAdicionarAluno = () => {
+    if (limiteAlunosAtingido) {
+      setUpgradeLimiteVisivel(true);
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const renderCardAlunoAtivo = (aluno: AlunoAtivoItem) => (
     <TouchableOpacity
@@ -217,12 +233,27 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
   return (
     <View style={styles.mainContainer}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={theme.colors.text} />
-        </TouchableOpacity>
+        <BotaoVoltar onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>CRM Alunos</Text>
-        <TouchableOpacity style={styles.btnAdd} onPress={() => navigation.navigate("AdicionarAluno")}>
-          <Ionicons name="add" size={24} color="#000" />
+        <TouchableOpacity
+          style={[
+            styles.btnAdd,
+            vagasTexto && { width: undefined, paddingHorizontal: 10, flexDirection: "row", gap: 6 },
+            limiteAlunosAtingido && { backgroundColor: "#14141D", borderWidth: 1.2, borderColor: "rgba(255, 158, 28, 0.72)" },
+          ]}
+          onPress={handleAdicionarAluno}
+          activeOpacity={0.82}
+        >
+          {limiteAlunosAtingido ? (
+            <CadeadoNeon tier="pro" size={12} />
+          ) : (
+            <Ionicons name="add" size={20} color="#000" />
+          )}
+          {vagasTexto ? (
+            <Text style={{ color: limiteAlunosAtingido ? "#FFB830" : "#000", fontSize: 11, fontWeight: "900" }}>
+              {vagasTexto}
+            </Text>
+          ) : null}
         </TouchableOpacity>
       </View>
 
@@ -409,6 +440,27 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           </View>
         </View>
       </Modal>
+
+      <FeedbackModal
+        visible={state.feedback.visible}
+        variant={state.feedback.variant}
+        kicker={state.feedback.kicker}
+        title={state.feedback.title}
+        message={state.feedback.message}
+        confirmText={state.feedback.confirmText}
+        cancelText={state.feedback.cancelText}
+        loading={Boolean(state.acaoLoadingId)}
+        onConfirm={actions.handleConfirmarFeedback}
+        onCancel={state.feedback.cancelText ? actions.fecharFeedback : undefined}
+      />
+      <UpgradeModal
+        visible={upgradeLimiteVisivel}
+        tier="pro"
+        title="Limite de Vagas Atingido"
+        description={mensagemLimiteAlunos}
+        origin="meus_alunos_header"
+        onClose={() => setUpgradeLimiteVisivel(false)}
+      />
     </View>
   );
 }

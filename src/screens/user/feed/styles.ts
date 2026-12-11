@@ -1,8 +1,8 @@
-import { Dimensions, Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
+import { iosShadow } from "../../../theme/shadows";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, SCREEN_HEIGHT, verticalScale } from "../../../utils/responsive";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const CARD_IMAGE_HEIGHT = Math.min(Math.max(SCREEN_HEIGHT * 0.4, 280), 375);
 
 export const styles = StyleSheet.create({
@@ -34,6 +34,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
     paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(40),
     paddingBottom: verticalScale(13),
     paddingHorizontal: scale(18),
@@ -42,7 +43,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: "rgba(255, 255, 255, 0.06)",
     zIndex: 20,
   },
-  logoWrap: { flexDirection: "row", alignItems: "center", gap: 9 },
+  logoWrap: { flexDirection: "row", alignItems: "center", gap: 9, flex: 1, minWidth: 0 },
   logoIconBadge: {
     width: scale(30),
     height: scale(30),
@@ -77,6 +78,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
     borderRadius: moderateScale(12),
+    flexShrink: 0,
   },
   btnHeaderPrefsText: {
     color: theme.colors.primary,
@@ -133,22 +135,25 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     marginBottom: verticalScale(8),
     paddingHorizontal: scale(2),
   },
-  topProgressLeft: { flexDirection: "row", alignItems: "center", gap: 6 },
+  topProgressLeft: { flexDirection: "row", alignItems: "center", gap: 6, flex: 1, minWidth: 0 },
   topProgressTitle: {
     color: "#E4E4E7",
     fontSize: moderateScale(11),
     fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.7,
+    flexShrink: 1,
   },
   topProgressCounter: {
     color: theme.colors.primary,
     fontSize: moderateScale(11),
     fontWeight: "900",
     letterSpacing: 0.4,
+    flexShrink: 0,
   },
   topSegmentsRow: { flexDirection: "row", gap: scale(6) },
   topSegmentTrack: {
@@ -159,10 +164,7 @@ export const styles = StyleSheet.create({
   },
   topSegmentActive: {
     backgroundColor: theme.colors.primary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.8, radius: 6 }),
   },
 
   cardWrapper: { width: "100%" },
@@ -173,11 +175,7 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1.2,
     borderColor: "rgba(255, 107, 0, 0.24)",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.65,
-    shadowRadius: 24,
-    elevation: 12,
+    ...iosShadow({ color: "#000", opacity: 0.65, radius: 24, offsetY: 14 }),
   },
   imageContainer: {
     width: "100%",
@@ -573,6 +571,25 @@ export const styles = StyleSheet.create({
   },
   btnEmptySecondaryText: { color: "#E4E4E7", fontSize: moderateScale(12.5), fontWeight: "800" },
 
+  btnTreinarSozinho: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    marginTop: verticalScale(20),
+    marginBottom: verticalScale(30),
+    paddingVertical: verticalScale(14),
+    backgroundColor: "rgba(0, 230, 118, 0.06)",
+    borderRadius: moderateScale(14),
+    borderWidth: 1,
+    borderColor: "rgba(0, 230, 118, 0.2)",
+  },
+  btnTreinarSozinhoText: {
+    fontFamily: "DMSans_700Bold",
+    fontSize: moderateScale(12.5),
+    color: "#00E676",
+    letterSpacing: 0.3,
+  },
 
   modalOverlay: {
     flex: 1,
@@ -831,6 +848,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(26),
     padding: scale(24),
     alignItems: "center",
+    maxHeight: "90%",
     borderWidth: 1.4,
     borderColor: theme.colors.primary,
   },
@@ -876,4 +894,78 @@ export const styles = StyleSheet.create({
   },
   btnPropostaGhost: { paddingVertical: verticalScale(10), alignItems: "center" },
   btnPropostaGhostText: { color: "#71717A", fontSize: moderateScale(12.5), fontWeight: "700" },
+
+  radarPresetsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: scale(6),
+    marginTop: verticalScale(6),
+  },
+  radarPresetChip: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: verticalScale(7),
+    paddingHorizontal: 2,
+    borderRadius: moderateScale(10),
+    backgroundColor: "#14141D",
+    borderWidth: 1,
+    borderColor: "#1E1E2B",
+  },
+  radarPresetChipActive: {
+    backgroundColor: "rgba(255, 107, 0, 0.14)",
+    borderColor: theme.colors.primary,
+  },
+  radarPresetText: {
+    color: "#71717A",
+    fontSize: moderateScale(10.5),
+    fontWeight: "900",
+  },
+  radarPresetTextActive: {
+    color: theme.colors.primary,
+  },
+
+  expandBanner: {
+    backgroundColor: "#0D0D14",
+    borderRadius: moderateScale(18),
+    padding: scale(16),
+    marginTop: verticalScale(14),
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.3)",
+    alignItems: "center",
+    gap: verticalScale(10),
+  },
+  expandBannerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  expandBannerText: {
+    flex: 1,
+    minWidth: 0,
+    color: "#A1A1AA",
+    fontSize: moderateScale(12.5),
+    textAlign: "center",
+    lineHeight: moderateScale(18),
+  },
+  expandBannerBtn: {
+    width: "100%",
+    height: verticalScale(46),
+    borderRadius: moderateScale(14),
+    backgroundColor: "rgba(255, 107, 0, 0.14)",
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+  },
+  expandBannerBtnText: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(12.5),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
 });

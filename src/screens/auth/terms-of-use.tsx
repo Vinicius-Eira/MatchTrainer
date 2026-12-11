@@ -8,17 +8,18 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 
-export function TermosDeUso({ navigation }: any) {
+export function TermosDeUso({ navigation, route }: any) {
+  const somenteLeitura = route?.params?.somenteLeitura === true;
   const [aceito, setAceito] = useState(false);
   const [progresso, setProgresso] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -74,6 +75,11 @@ export function TermosDeUso({ navigation }: any) {
       <View style={styles.glowTopLeft} />
       
       <View style={styles.header}>
+        {somenteLeitura && (
+          <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+            <Ionicons name="chevron-back" size={22} color="#FFF" />
+          </TouchableOpacity>
+        )}
         <View style={styles.iconCircle}>
           <Ionicons name="shield-checkmark" size={32} color={theme.colors.primary} />
         </View>
@@ -107,24 +113,32 @@ export function TermosDeUso({ navigation }: any) {
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.checkboxContainer} onPress={() => setAceito(!aceito)} activeOpacity={0.8}>
-          <View style={[styles.checkbox, aceito && styles.checkboxChecked]}>
-            {aceito && <Ionicons name="checkmark" size={16} color="#000" />}
-          </View>
-          <Text style={styles.checkboxLabel}>
-            Li, compreendi e aceito os <Text style={{color: '#FFF'}}>Termos de Uso</Text> e a <Text style={{color: '#FFF'}}>Política de Privacidade</Text>.
-          </Text>
-        </TouchableOpacity>
+        {somenteLeitura ? (
+          <TouchableOpacity style={styles.btnOutline} onPress={() => navigation.goBack()} activeOpacity={0.8}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />
+            <Text style={styles.btnOutlineText}>VOLTAR</Text>
+          </TouchableOpacity>
+        ) : (
+          <>
+            <TouchableOpacity style={styles.checkboxContainer} onPress={() => setAceito(!aceito)} activeOpacity={0.8}>
+              <View style={[styles.checkbox, aceito && styles.checkboxChecked]}>
+                {aceito && <Ionicons name="checkmark" size={16} color="#000" />}
+              </View>
+              <Text style={styles.checkboxLabel}>
+                Li, compreendi e aceito os <Text style={{color: '#FFF'}}>Termos de Uso</Text> e a <Text style={{color: '#FFF'}}>Política de Privacidade</Text>.
+              </Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.btnOutline, !aceito && styles.btnDesabilitado]} onPress={handleAceitar} disabled={!aceito || loading} activeOpacity={0.8}>
-          {aceito && <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />}
-          
-          {loading ? (
-            <ActivityIndicator size="small" color={theme.colors.primary} />
-          ) : (
-            <Text style={[styles.btnOutlineText, !aceito && {color: '#555'}]}>Aceitar e Continuar</Text>
-          )}
-        </TouchableOpacity>
+            <TouchableOpacity style={[styles.btnOutline, !aceito && styles.btnDesabilitado]} onPress={handleAceitar} disabled={!aceito || loading} activeOpacity={0.8}>
+              {aceito && <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />}
+              {loading ? (
+                <ActivityIndicator size="small" color={theme.colors.primary} />
+              ) : (
+                <Text style={[styles.btnOutlineText, !aceito && {color: '#555'}]}>Aceitar e Continuar</Text>
+              )}
+            </TouchableOpacity>
+          </>
+        )}
 
         <TouchableOpacity onPress={() => Linking.openURL("https://matchtrainer.com.br/privacidade")} style={styles.linkContainer}>
           <Text style={styles.linkText}>Ver Política de Privacidade Completa</Text>
@@ -142,9 +156,10 @@ const styles = StyleSheet.create({
   glowTopLeft: { position: "absolute", top: verticalScale(-80), left: scale(-80), width: scale(300), height: scale(300), borderRadius: scale(150), backgroundColor: theme.colors.primary, opacity: 0.1, zIndex: 0 },
 
   barraProgressoFundo: { width: "100%", height: verticalScale(3), backgroundColor: "#111", position: "absolute", top: Platform.OS === 'ios' ? verticalScale(45) : verticalScale(35), left: 0, zIndex: 10 },
-  barraProgressoPreenchida: { height: "100%", backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 5, elevation: 3 },
+  barraProgressoPreenchida: { height: "100%", backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 5 },
 
   header: { flexDirection: 'row', alignItems: "center", marginBottom: verticalScale(20), paddingHorizontal: scale(25), zIndex: 1, marginTop: verticalScale(15) },
+  btnVoltar: { width: scale(36), height: scale(36), borderRadius: scale(18), backgroundColor: "rgba(255,255,255,0.08)", justifyContent: "center", alignItems: "center", marginRight: scale(10) },
   iconCircle: { width: scale(48), height: scale(48), borderRadius: scale(24), backgroundColor: "rgba(255, 107, 0, 0.1)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.3)", marginRight: scale(15) },
   title: { fontFamily: theme.fonts.title, fontSize: moderateScale(28), color: "#FFF", letterSpacing: -0.5 },
 

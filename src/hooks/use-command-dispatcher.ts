@@ -58,7 +58,7 @@ export const CommandDispatcher = {
             }
           }
 
-        } catch (err: any) {
+        } catch {
           console.log(`[Dispatcher] Erro de Rede no comando ${command.command_id}. Ficará para a próxima.`);
           incrementRetry(command.command_id);
         }

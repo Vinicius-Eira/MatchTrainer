@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Image, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Platform, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { OPCOES_GENERO_USUARIO } from "@/src/shared/match-schema"; 
 import { theme } from "../../../../../../theme/theme"; 

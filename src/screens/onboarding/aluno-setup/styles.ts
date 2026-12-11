@@ -1,6 +1,14 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import {
+  CTA_FONT_SIZE,
+  CTA_HEIGHT,
+  fontScale,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#020202", position: "relative" },
@@ -38,26 +46,53 @@ export const styles = StyleSheet.create({
   stepperHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: scale(18),
-    paddingBottom: verticalScale(10),
-    gap: scale(8),
+    paddingHorizontal: scale(20),
+    paddingBottom: verticalScale(12),
+    minHeight: verticalScale(46),
   },
-  headerBackCol: { flex: 0.35, alignItems: "flex-start" },
-  headerStepCol: { flex: 0.9, alignItems: "center" },
-  headerTitleCol: { flex: 1.35, alignItems: "flex-end" },
+  headerBackBtn: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+    marginRight: scale(12),
+    flexShrink: 0,
+  },
+  headerTextCol: { flex: 1, minWidth: 0, justifyContent: "center" },
   stepCounterText: {
     color: theme.colors.primary,
-    fontSize: moderateScale(11.5),
+    fontSize: moderateScale(11),
     fontWeight: "900",
     textTransform: "uppercase",
-    letterSpacing: 0.8,
+    letterSpacing: 1.2,
+    marginBottom: verticalScale(3),
   },
   stepTitleText: {
     color: "#FFF",
-    fontSize: moderateScale(13.5),
+    fontSize: HEADER_TITLE_SIZE,
     fontFamily: theme.fonts.title,
-    textAlign: "right",
+    letterSpacing: -0.2,
+  },
+  btnSair: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(5),
+    flexShrink: 0,
+    marginLeft: scale(12),
+    paddingHorizontal: scale(13),
+    minHeight: 34,
+    borderRadius: 999,
+    backgroundColor: "rgba(255, 69, 58, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 69, 58, 0.45)",
+  },
+  btnSairText: {
+    color: "#FF453A",
+    fontSize: moderateScale(12.5),
+    fontWeight: "800",
+    letterSpacing: 0.3,
   },
   stepDotsRow: {
     flexDirection: "row",
@@ -76,17 +111,17 @@ export const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(124) : verticalScale(112),
+    paddingTop: Platform.OS === "ios" ? verticalScale(138) : verticalScale(126),
     paddingBottom: verticalScale(135),
   },
   stepContainer: { width: "100%" },
   headerTextContainer: { marginBottom: verticalScale(26), alignItems: "center" },
   mainTitle: {
     color: "#FFF",
-    fontSize: moderateScale(30),
+    fontSize: fontScale(24, 20, 26),
     fontFamily: theme.fonts.title,
     marginBottom: verticalScale(6),
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
     textAlign: "center",
   },
   titleHighlight: { color: theme.colors.primary },
@@ -362,9 +397,9 @@ export const styles = StyleSheet.create({
   btnVoltarStepText: { color: "#888", fontSize: moderateScale(14), fontWeight: "800", marginLeft: scale(6) },
   btnAvancarStep: {
     flexDirection: "row",
-    height: verticalScale(50),
-    paddingHorizontal: scale(22),
-    borderRadius: moderateScale(14),
+    height: CTA_HEIGHT,
+    paddingHorizontal: scale(18),
+    borderRadius: moderateScale(13),
     borderWidth: 1.4,
     borderColor: theme.colors.primary,
     justifyContent: "center",
@@ -373,7 +408,7 @@ export const styles = StyleSheet.create({
   },
   btnAvancarStepText: {
     color: theme.colors.primary,
-    fontSize: moderateScale(13),
+    fontSize: CTA_FONT_SIZE,
     fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.5,

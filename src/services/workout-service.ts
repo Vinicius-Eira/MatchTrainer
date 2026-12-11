@@ -1,17 +1,19 @@
 import { supabase } from './supabase'; 
 import { DraftWeek } from '../store/use-workout-creator-store';
+import { filtroProgramasDoAluno } from './treino/aluno-treinos-service';
 
 export class WorkoutService {
 
   static async publishWorkout(
-    studentId: string | null, programName: string, objective: string, 
-    weeks: DraftWeek[], existingProgramId: string | null = null, isTemplate: boolean = false
+    studentId: string | null, programName: string, objective: string,
+    weeks: DraftWeek[], existingProgramId: string | null = null, isTemplate: boolean = false,
+    isAutonomous: boolean = false
   ) {
     try {
       const { data: { session }, error: authError } = await supabase.auth.getSession();
       if (authError || !session?.user) throw new Error("Usuário não autenticado.");
-      
-      const personalId = session.user.id;
+
+      const userId = session.user.id;
       let programId = existingProgramId;
 
       const allExerciseIds = weeks
@@ -37,16 +39,23 @@ export class WorkoutService {
         if (updateError) throw updateError;
         await supabase.from('training_weeks').delete().eq('program_id', programId);
       } else {
+        const programPayload: Record<string, any> = {
+          name: programName || 'Novo Treino',
+          objective: objective || '',
+          is_active: true,
+          is_template: isTemplate,
+        };
+        if (isAutonomous) {
+          programPayload.user_id = userId;
+          programPayload.personal_id = null;
+          programPayload.student_id = null;
+        } else {
+          programPayload.personal_id = userId;
+          programPayload.student_id = studentId;
+        }
         const { data: programData, error: programError } = await supabase
           .from('training_programs')
-          .insert({
-            personal_id: personalId,
-            student_id: studentId,
-            name: programName || 'Novo Treino',
-            objective: objective || '',
-            is_active: true,
-            is_template: isTemplate
-          })
+          .insert(programPayload)
           .select('id')
           .single();
         if (programError) throw new Error(programError.message);
@@ -122,7 +131,7 @@ export class WorkoutService {
       const { data, error } = await supabase
         .from('training_programs')
         .select(`*, training_weeks (id, name, workout_days (id, planned_exercises ( id )))`)
-        .eq('student_id', studentId)
+        .or(filtroProgramasDoAluno(studentId))
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);

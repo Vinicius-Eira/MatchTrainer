@@ -8,7 +8,7 @@ export const useExercises = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchExercises = useCallback(async () => {
+  const fetchExercises = useCallback(async (isActive: () => boolean = () => true) => {
     setIsLoading(true);
     try {
       let q = supabase.from('exercises').select('*');
@@ -21,21 +21,33 @@ export const useExercises = () => {
       }
 
       const { data, error: sbError } = await q;
+      if (!isActive()) return;
       if (sbError) throw sbError;
       
       setExercises(data || []);
       setError(null);
     } catch (err: any) {
-      setError('Erro ao buscar exercícios.');
+      if (isActive()) {
+        setError('Erro ao buscar exercícios.');
+      }
       console.error(err);
     } finally {
-      setIsLoading(false);
+      if (isActive()) {
+        setIsLoading(false);
+      }
     }
   }, [query, activeFilter]);
 
   useEffect(() => {
-    fetchExercises();
+    let active = true;
+    const run = async () => {
+      await fetchExercises(() => active);
+    };
+    run();
+    return () => {
+      active = false;
+    };
   }, [fetchExercises]);
 
-return { exercises, query, setQuery, activeFilter, setActiveFilter, isLoading, error, refetch: fetchExercises };
+return { exercises, query, setQuery, activeFilter, setActiveFilter, isLoading, error, refetch: () => fetchExercises() };
 };

@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
   copilotLoading: { alignItems: 'center', justifyContent: 'center', paddingVertical: verticalScale(40) },
   copilotLoadingText: { color: theme.colors.primary, fontSize: moderateScale(14), marginTop: verticalScale(16), fontWeight: '600' },
 
-  suggestionCard: { backgroundColor: theme.colors.surfaceLight, borderRadius: moderateScale(16), padding: scale(20), borderWidth: 1, borderColor: theme.colors.primary, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 10, elevation: 5 },
+  suggestionCard: { backgroundColor: theme.colors.surfaceLight, borderRadius: moderateScale(16), padding: scale(20), borderWidth: 1, borderColor: theme.colors.primary, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 10 },
   suggestionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: verticalScale(20) },
   suggestionTitle: { color: theme.colors.text, fontSize: moderateScale(16), fontWeight: 'bold' },
   confidenceTag: { backgroundColor: 'rgba(0, 230, 118, 0.1)', paddingHorizontal: scale(8), paddingVertical: verticalScale(4), borderRadius: moderateScale(6), borderWidth: 1, borderColor: 'rgba(0, 230, 118, 0.3)' },

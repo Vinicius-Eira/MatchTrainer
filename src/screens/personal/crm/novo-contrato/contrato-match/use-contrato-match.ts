@@ -13,6 +13,7 @@ import {
 } from "../../../../../services/contrato/contrato-documentos";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
+import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -66,7 +67,7 @@ async function carregarModalidadesPersonal() {
 }
 
 export function useCriarContratoMatch(route: any, navigation: any) {
-  const { canAddAluno } = useEntitlements();
+  const { canAddAluno, refreshEntitlements } = useEntitlements();
   const { conexaoId, nomeAluno } = route?.params || {};
 
   const [modalidadesDisponiveis, setModalidadesDisponiveis] = useState<ModalidadeEfetiva[]>(["Consultoria"]);
@@ -79,6 +80,8 @@ export function useCriarContratoMatch(route: any, navigation: any) {
   const [observacoes, setObservacoes] = useState("");
 
   const [limiteLockVisible, setLimiteLockVisible] = useState(false);
+  const [creditFeedbackVisible, setCreditFeedbackVisible] = useState(false);
+  const [creditFeedbackData, setCreditFeedbackData] = useState({ title: "", message: "", confirmText: "" });
   const [documentoAnexo, setDocumentoAnexo] = useState<DocumentoContratoAnexo | null>(null);
   const [resultadoIA, setResultadoIA] = useState<ResultadoAnaliseIA | null>(null);
   const [modalRevisaoIAVisivel, setModalRevisaoIAVisivel] = useState(false);
@@ -131,10 +134,16 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {
-      Alert.alert(
-        "Falha na Leitura por IA",
-        `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`
-      );
+      if (err.aiCreditError) {
+        refreshEntitlements();
+        setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
+        setCreditFeedbackVisible(true);
+      } else {
+        Alert.alert(
+          "Falha na Leitura por IA",
+          `${err.message}\n\nSeu arquivo original permanece anexado com segurança e você pode editar os termos manualmente.`
+        );
+      }
     } finally {
       setIsProcessandoTexto(false);
       setStatusProcessamento("");
@@ -304,7 +313,13 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       setResultadoIA(resultado);
       setModalRevisaoIAVisivel(true);
     } catch (err: any) {
-      Alert.alert("Erro na IA", err.message || "Não foi possível organizar o texto agora.");
+      if (err.aiCreditError) {
+        refreshEntitlements();
+        setCreditFeedbackData(getAiCreditFeedback(err.aiCreditError));
+        setCreditFeedbackVisible(true);
+      } else {
+        Alert.alert("Erro na IA", err.message || "Não foi possível organizar o texto agora.");
+      }
     } finally {
       setIsProcessandoTexto(false);
       setStatusProcessamento("");
@@ -361,7 +376,12 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       });
       setModalSucessoVisivel(true);
     } catch (error: any) {
-      Alert.alert("Erro ao Enviar", error.message || "Não foi possível enviar a proposta.");
+      if (error?.hint === "LIMITE_ALUNOS") {
+        refreshEntitlements().catch(() => {});
+        setLimiteLockVisible(true);
+      } else {
+        Alert.alert("Erro ao Enviar", error?.message || "Não foi possível enviar a proposta.");
+      }
     } finally {
       setLoading(false);
     }
@@ -393,6 +413,8 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       modalSucessoVisivel,
       resumoPropostaEnviada,
       limiteLockVisible,
+      creditFeedbackVisible,
+      creditFeedbackData,
     },
     actions: {
       setModalidade,
@@ -405,6 +427,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       setModalUploadVisivel,
       setModalRevisaoIAVisivel,
       setLimiteLockVisible,
+      setCreditFeedbackVisible,
       handleMoneyChange,
       handleVencimentoSelect,
       handlePickDocument,

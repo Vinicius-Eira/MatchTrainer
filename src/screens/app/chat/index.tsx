@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -7,11 +7,10 @@ import {
   Modal,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../components/ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { useChat } from "./use-chat";
@@ -24,9 +23,8 @@ const formatarHora = (dataString: string) => {
   return data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 };
 
-const formatarData = (dataString: string) => {
+const formatarData = (dataString: string, hoje: Date) => {
   const data = new Date(dataString);
-  const hoje = new Date();
   const ontem = new Date(hoje);
   ontem.setDate(ontem.getDate() - 1);
   if (data.toDateString() === hoje.toDateString()) return "Hoje";
@@ -35,6 +33,7 @@ const formatarData = (dataString: string) => {
 };
 
 export function Chat({ route, navigation }: any) {
+  const hoje = useMemo(() => new Date(), []);
   const { state, actions } = useChat(route, navigation);
   const {
     mensagens,
@@ -188,9 +187,9 @@ export function Chat({ route, navigation }: any) {
 
   const renderItem = ({ item, index }: any) => {
     const isMinha = item.remetente_id === myUserId;
-    const dataAtual = formatarData(item.criado_em);
+    const dataAtual = formatarData(item.criado_em, hoje);
     const msgAnterior = mensagens[index + 1];
-    const mudouDeDia = dataAtual !== (msgAnterior ? formatarData(msgAnterior.criado_em) : null);
+    const mudouDeDia = dataAtual !== (msgAnterior ? formatarData(msgAnterior.criado_em, hoje) : null);
 
     return (
       <View>

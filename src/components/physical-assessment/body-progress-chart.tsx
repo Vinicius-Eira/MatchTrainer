@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { LineChart } from "react-native-gifted-charts";
 import {
@@ -32,7 +33,7 @@ interface EvolucaoCorporalChartProps {
   larguraDesconto?: number;
 }
 
-const METRICAS: Array<{ id: MetricaGrafico; label: string; unidade: string; cor: string }> = [
+const METRICAS: { id: MetricaGrafico; label: string; unidade: string; cor: string }[] = [
   { id: "peso", label: "Peso", unidade: "kg", cor: theme.colors.primary },
   { id: "gordura", label: "Gordura %", unidade: "%", cor: "#FF6B00" },
   { id: "mme", label: "M. Muscular", unidade: "kg", cor: "#00E676" },

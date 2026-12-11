@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
+import { useEntitlements } from "../../../contexts/entitlements-context";
 import type { FeedbackModalVariant } from "../../ui/feedback-modal";
 
 export interface AITrainingParams {
@@ -44,10 +45,12 @@ interface LocalFeedbackState {
 }
 
 interface UseAIGeneratorModalParams {
+  visible: boolean;
   isLoading: boolean;
   onClose: () => void;
   onGenerate: (params: AITrainingParams) => void;
   onClearError?: () => void;
+  initialMode?: "import" | "manual";
 }
 
 function cleanBase64(raw?: string | null): string | null {
@@ -67,12 +70,35 @@ function resolveImageMimeType(asset: ImagePicker.ImagePickerAsset): string {
 }
 
 export function useAIGeneratorModal({
+  visible,
   isLoading,
   onClose,
   onGenerate,
   onClearError,
+  initialMode,
 }: UseAIGeneratorModalParams) {
-  const [mode, setMode] = useState<"import" | "manual">("manual");
+  const { refreshEntitlements } = useEntitlements();
+  const [mode, setMode] = useState<"import" | "manual">(initialMode || "manual");
+  const [aberturaAnterior, setAberturaAnterior] = useState({ visible, initialMode });
+  const isMountedRef = useRef(true);
+
+  if (aberturaAnterior.visible !== visible || aberturaAnterior.initialMode !== initialMode) {
+    setAberturaAnterior({ visible, initialMode });
+    if (visible && initialMode) setMode(initialMode);
+  }
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (visible) {
+      refreshEntitlements().catch(() => {});
+    }
+  }, [visible, refreshEntitlements]);
 
   const [nivel, setNivel] = useState("Iniciante");
   const [objetivo, setObjetivo] = useState("Hipertrofia");
@@ -168,6 +194,7 @@ export function useAIGeneratorModal({
         result = await ImagePicker.launchImageLibraryAsync(options);
       }
 
+      if (!isMountedRef.current) return;
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const asset = result.assets[0];
         const pureBase64 = cleanBase64(asset.base64);
@@ -204,6 +231,7 @@ export function useAIGeneratorModal({
         copyToCacheDirectory: true,
       });
 
+      if (!isMountedRef.current) return;
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const file = result.assets[0];
         if (file.size && file.size > 5 * 1024 * 1024) {
@@ -211,6 +239,7 @@ export function useAIGeneratorModal({
           return;
         }
         const base64Raw = await FileSystem.readAsStringAsync(file.uri, { encoding: "base64" });
+        if (!isMountedRef.current) return;
         const purePdf = cleanBase64(base64Raw);
         if (!purePdf) {
           openLocalFeedback("danger", "PDF Vazio", "Não foi possível ler o conteúdo deste PDF.");
@@ -242,6 +271,7 @@ export function useAIGeneratorModal({
         copyToCacheDirectory: true,
       });
 
+      if (!isMountedRef.current) return;
       if (!result.canceled && result.assets && result.assets.length > 0) {
         const file = result.assets[0];
         const lowerName = String(file.name || "").toLowerCase();
@@ -261,6 +291,7 @@ export function useAIGeneratorModal({
         }
 
         const contentRaw = await FileSystem.readAsStringAsync(file.uri, { encoding: "utf8" });
+        if (!isMountedRef.current) return;
         const cleaned = String(contentRaw || "")
           .replace(/^\uFEFF/, "")
           .trim();

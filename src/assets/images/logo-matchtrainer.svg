@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <g id="matchtrainer-mark" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="-280" y1="-96" x2="-280" y2="96" stroke-width="50" />
+      <line x1="-200" y1="-160" x2="-200" y2="160" stroke-width="50" />
+      <path d="M -120 80 L -120 -42 A 38 38 0 0 1 -82 -80 L 2 -80 A 38 38 0 0 1 40 -42 L 40 0" stroke-width="50" />
+    </g>
+  </defs>
+  <rect width="1024" height="1024" fill="#0B0B0D" />
+  <g transform="translate(512 512) rotate(-45)">
+    <use href="#matchtrainer-mark" stroke="#FFFFFF" />
+    <use href="#matchtrainer-mark" stroke="#FF6B00" transform="rotate(180)" />
+  </g>
+</svg>

@@ -5,15 +5,15 @@ import {
   Modal,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { InfoModalDados } from "../use-painel-crescimento";
 import { styles } from "./styles";
+import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
 
 interface ModaisPainelProps {
   modalInfoVisivel: boolean;
@@ -44,6 +44,7 @@ export function Painel({
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
+            <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{infoDados.titulo}</Text>
               <TouchableOpacity onPress={() => setModalInfoVisivel(false)} style={styles.modalCloseBtn}>
@@ -57,9 +58,24 @@ export function Painel({
             </View>
             <Text style={styles.infoModalText}>{infoDados.texto}</Text>
             <View style={styles.infoModalDicaBox}>
-              <Ionicons name="bulb" size={22} color="#FF6B00" />
+              <Ionicons name="bulb" size={20} color="#FF6B00" />
               <Text style={styles.infoModalDicaText}>{infoDados.dica}</Text>
             </View>
+            <TouchableOpacity
+              style={styles.btnEntendiInfo}
+              onPress={() => setModalInfoVisivel(false)}
+              activeOpacity={0.82}
+            >
+              <Text
+                style={styles.btnEntendiInfoText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
+                Entendi
+              </Text>
+            </TouchableOpacity>
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -68,6 +84,7 @@ export function Painel({
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
+            <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Definir Meta de MRR</Text>
               <TouchableOpacity onPress={() => setModalMetaVisivel(false)} style={styles.modalCloseBtn}>
@@ -100,9 +117,17 @@ export function Painel({
               {salvandoMeta ? (
                 <ActivityIndicator color="#FF6B00" />
               ) : (
-                <Text style={styles.btnConfirmarText}>Salvar Meta Mensal</Text>
+                <Text
+                  style={styles.btnConfirmarText}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  Salvar Meta Mensal
+                </Text>
               )}
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>

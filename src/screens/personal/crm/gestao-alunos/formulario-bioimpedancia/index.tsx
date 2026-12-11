@@ -1,391 +1,190 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Text } from "../../../../../components/ui/text";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { NivelConfiancaCampo } from "../../../../../domain/avaliacao-fisica/types";
+import { Botao } from "../../../../../components/ui/botao";
+import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { theme } from "../../../../../theme/theme";
+import { BACK_BUTTON_SIZE } from "../../../../../utils/responsive";
+import { formatarValorBR, isoParaBR } from "./bio-helpers";
+import { BioDetalheModal } from "./components/bio-detalhe-modal";
+import { BioFormView } from "./components/bio-form-view";
 import { BioModals } from "./components/modal";
 import { styles } from "./styles";
 import { useBioimpedancia } from "./use-bioimpedancia";
 
-const getBadgeConfianca = (nivel?: NivelConfiancaCampo) => {
-  if (!nivel || nivel === "ausente") return null;
-  if (nivel === "alta") {
-    return { label: "IA", cor: "#00E676", bg: "rgba(0,230,118,0.12)", border: "rgba(0,230,118,0.4)" };
-  }
-  return { label: "Revisar", cor: "#FFD700", bg: "rgba(255,215,0,0.12)", border: "rgba(255,215,0,0.42)" };
-};
-
-const InputBio = ({
-  label,
-  valor,
-  onChangeText,
-  placeholder,
-  unidade,
-  flex = 1,
-  keyboardType = "decimal-pad",
-  confianca,
-  maxLength,
-}: any) => {
-  const [focado, setFocado] = useState(false);
-  const badge = getBadgeConfianca(confianca);
-
-  return (
-    <View style={[styles.inputGroup, { flex }]}>
-      <View style={styles.inputLabelRow}>
-        <Text style={[styles.inputLabel, focado && styles.inputLabelFocused]} numberOfLines={1}>
-          {label}
-        </Text>
-        {badge ? (
-          <View style={[styles.confPill, { backgroundColor: badge.bg, borderColor: badge.border }]}>
-            <Text style={[styles.confPillText, { color: badge.cor }]}>{badge.label}</Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={[styles.inputBox, focado && styles.inputBoxFocused]}>
-        <TextInput
-          style={styles.inputText}
-          placeholder={placeholder}
-          placeholderTextColor="#4B4B58"
-          keyboardType={keyboardType}
-          keyboardAppearance="dark"
-          cursorColor={theme.colors.primary}
-          value={valor}
-          onChangeText={onChangeText}
-          maxLength={maxLength}
-          onFocus={() => setFocado(true)}
-          onBlur={() => setFocado(false)}
-        />
-        {unidade ? <Text style={[styles.inputUnit, focado && styles.inputUnitFocused]}>{unidade}</Text> : null}
-      </View>
-    </View>
-  );
-};
-
-const SessaoCard = ({ titulo, icone, children }: any) => (
-  <View style={styles.sectionCard}>
-    <View style={styles.sectionHeader}>
-      <View style={styles.sectionIconBox}>
-        <Ionicons name={icone} size={18} color={theme.colors.primary} />
-      </View>
-      <Text style={styles.sectionTitle}>{titulo}</Text>
-    </View>
-    {children}
-  </View>
-);
-
 export function Bioimpedancia({ route, navigation }: any) {
   const v = useBioimpedancia(route, navigation);
-  const conf = v.revisaoIA.ativa ? v.revisaoIA.confiancaCampos : {};
+  const ultima = v.ultimaMedicao;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.header}>
-        <TouchableOpacity style={styles.btnClose} onPress={v.cancelar} activeOpacity={0.75}>
-          <Ionicons name="close" size={20} color="#FFF" />
-        </TouchableOpacity>
+        <BotaoVoltar
+          onPress={v.voltar}
+          accessibilityLabel={v.modoTela === "formulario" ? "Voltar ao resumo" : "Voltar"}
+        />
         <View style={styles.headerCenter}>
-          <Text style={styles.headerKicker}>BIOIMPEDÂNCIA</Text>
-          <Text style={styles.headerTitle}>Avaliação Física</Text>
+          <Text style={styles.headerKicker} numberOfLines={1}>
+            BIOIMPEDÂNCIA
+          </Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+            {v.modoTela === "formulario"
+              ? v.revisaoIA.ativa
+                ? "Revisão da Leitura IA"
+                : "Preencher Bioimpedância"
+              : "Avaliação Corporal"}
+          </Text>
         </View>
-        <View style={{ width: 38 }} />
+        <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { flexGrow: 1 }]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-=          <View style={styles.iaHeroCard}>
-            <View style={styles.iaHeroTop}>
-              <View style={styles.iaHeroIconBox}>
-                <MaterialCommunityIcons name="file-document-outline" size={22} color={theme.colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.iaHeroKicker}>PREENCHIMENTO AUTOMÁTICO</Text>
-                <Text style={styles.iaHeroTitle}>Importar Laudo com IA</Text>
-              </View>
-            </View>
-            <Text style={styles.iaHeroDesc}>
-              Envie o PDF ou uma foto do exame (InBody, Tanita, Omron e outros). A IA extrai os indicadores e você
-              confere tudo antes de salvar.
-            </Text>
-            <TouchableOpacity
-              style={styles.btnImportarIA}
-              onPress={() => v.setModalOrigemVisivel(true)}
-              disabled={v.analisandoIA || v.loading}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.btnImportarIAText}>
-                {v.revisaoIA.ativa ? "Trocar Documento / Reanalisar" : "Importar PDF ou Foto"}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-=          {v.revisaoIA.ativa ? (
-            <View style={styles.reviewCard}>
-              <View style={styles.reviewTopRow}>
-                <View style={styles.reviewBadge}>
-                  <Ionicons name="checkmark-circle" size={14} color="#00E676" />
-                  <Text style={styles.reviewBadgeText}>
-                    IA • {v.revisaoIA.confiancaGeral}% CONFIANÇA
-                  </Text>
-                </View>
-                {v.revisaoIA.fabricante ? (
-                  <Text style={styles.reviewMetaText}>{v.revisaoIA.fabricante}</Text>
-                ) : null}
-              </View>
-
-              <Text style={styles.reviewHelper}>
-                Revise os valores preenchidos abaixo antes de confirmar. Campos em branco não foram identificados no
-                laudo e nunca são estimados automaticamente.
-              </Text>
-
-              {v.revisaoIA.avisos.length > 0 ? (
-                <View style={styles.reviewWarningBox}>
-                  {v.revisaoIA.avisos.map((aviso, i) => (
-                    <Text key={i} style={styles.reviewWarningText}>
-                      • {aviso}
+          {v.modoTela === "formulario" ? (
+            <BioFormView v={v} />
+          ) : (
+            <>
+              <View style={styles.summaryCard}>
+                <View style={styles.summaryHeaderRow}>
+                  <View style={styles.sectionIconBox}>
+                    <Ionicons name="body-outline" size={18} color={theme.colors.primary} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.summaryKicker}>ÚLTIMA MEDIÇÃO</Text>
+                    <Text style={styles.summaryDate}>
+                      {ultima ? isoParaBR(ultima.data_registro) : "Nenhuma medição ainda"}
                     </Text>
-                  ))}
+                  </View>
+                  {ultima ? (
+                    <TouchableOpacity
+                      style={styles.detailLinkBtn}
+                      onPress={() => v.setMedicaoSelecionada(ultima)}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={styles.detailLinkText}>Detalhes</Text>
+                      <Ionicons name="chevron-forward" size={14} color={theme.colors.primary} />
+                    </TouchableOpacity>
+                  ) : null}
                 </View>
-              ) : null}
 
-              <View style={styles.reviewActionsRow}>
-                <TouchableOpacity style={styles.btnReviewSecondary} onPress={v.abrirDocumentoOriginal} activeOpacity={0.8}>
-                  <Ionicons name="eye-outline" size={15} color="#E4E4E7" />
-                  <Text style={styles.btnReviewSecondaryText}>Ver Original</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.btnReviewSecondary} onPress={v.limparRevisaoIA} activeOpacity={0.8}>
-                  <Ionicons name="trash-outline" size={15} color="#FF6B00" />
-                  <Text style={[styles.btnReviewSecondaryText, { color: "#FF6B00" }]}>Desvincular Arquivo</Text>
-                </TouchableOpacity>
+                {v.carregandoHistorico ? (
+                  <View style={{ paddingVertical: 20, alignItems: "center" }}>
+                    <ActivityIndicator size="small" color={theme.colors.primary} />
+                  </View>
+                ) : ultima ? (
+                  <View style={styles.metricsRow}>
+                    <View style={styles.metricTile}>
+                      <Text style={styles.metricTileLbl} numberOfLines={1}>
+                        PESO
+                      </Text>
+                      <Text style={styles.metricTileVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+                        {formatarValorBR(ultima.peso)} kg
+                      </Text>
+                    </View>
+                    <View style={styles.metricTile}>
+                      <Text style={styles.metricTileLbl} numberOfLines={1}>
+                        GORDURA
+                      </Text>
+                      <Text
+                        style={[styles.metricTileVal, { color: theme.colors.primary }]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.78}
+                      >
+                        {formatarValorBR(ultima.percentual_gordura)}%
+                      </Text>
+                    </View>
+                    <View style={styles.metricTile}>
+                      <Text style={styles.metricTileLbl}>MME</Text>
+                      <Text style={[styles.metricTileVal, { color: "#00E676" }]}>
+                        {formatarValorBR(ultima.massa_muscular_esqueletica)} kg
+                      </Text>
+                    </View>
+                  </View>
+                ) : (
+                  <Text style={styles.emptySummaryText}>
+                    Registre a primeira bioimpedância lendo o laudo com IA ou preenchendo os dados manualmente.
+                  </Text>
+                )}
               </View>
-            </View>
-          ) : null}
 
-          <SessaoCard titulo="Data & Composição Corporal" icone="pie-chart">
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="DATA DO EXAME *"
-                placeholder="DD/MM/AAAA"
-                keyboardType="number-pad"
-                maxLength={10}
-                valor={v.dataAvaliacao}
-                onChangeText={v.setDataAvaliacao}
-              />
-              <InputBio
-                label="PESO TOTAL *"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.peso}
-                onChangeText={v.setPeso}
-                confianca={conf.peso}
-              />
-            </View>
+              <View style={styles.ctaWrap}>
+                <Botao
+                  title="Nova Bioimpedância"
+                  variant="primary"
+                  size="lg"
+                  disabled={v.analisandoIA || v.loading}
+                  onPress={() => v.setModalEscolhaVisivel(true)}
+                  iconLeft={<Ionicons name="add-circle-outline" size={20} color={theme.colors.primary} />}
+                />
+              </View>
 
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="GORDURA *"
-                placeholder="0,0"
-                unidade="%"
-                valor={v.gorduraPercentual}
-                onChangeText={v.setGorduraPercentual}
-                confianca={conf.percentual_gordura}
-              />
-              <InputBio
-                label="MASSA GORDURA"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaGordura}
-                onChangeText={v.setMassaGordura}
-                confianca={conf.massa_de_gordura}
-              />
-            </View>
+              <View style={styles.historyBlock}>
+                <View style={styles.historyHeaderRow}>
+                  <Text style={styles.historySectionTitle}>HISTÓRICO</Text>
+                  <Text style={styles.historyCount}>{v.historicoBio.length} registros</Text>
+                </View>
 
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="MASSA MUSCULAR (MME)"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaMuscular}
-                onChangeText={v.setMassaMuscular}
-                confianca={conf.massa_muscular_esqueletica}
-              />
-              <InputBio
-                label="MASSA MAGRA (MLG)"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaMagra}
-                onChangeText={v.setMassaMagra}
-                confianca={conf.massa_magra}
-              />
-            </View>
-
-            <View style={[styles.rowInputs, { marginBottom: -14 }]}>
-              <InputBio
-                label="ÁGUA CORPORAL"
-                placeholder="0,0"
-                unidade="L"
-                valor={v.aguaCorporal}
-                onChangeText={v.setAguaCorporal}
-                confianca={conf.agua_corporal}
-              />
-              <InputBio
-                label="GORDURA VISCERAL"
-                placeholder="0"
-                unidade="lvl"
-                valor={v.visceral}
-                onChangeText={v.setVisceral}
-                confianca={conf.gordura_visceral}
-              />
-            </View>
-          </SessaoCard>
-
-          <SessaoCard titulo="Metabolismo" icone="flame">
-            <View style={[styles.rowInputs, { marginBottom: -14 }]}>
-              <InputBio
-                label="TAXA METABÓLICA BASAL (TMB)"
-                placeholder="Ex: 1634"
-                unidade="kcal"
-                valor={v.tmb}
-                onChangeText={v.setTmb}
-                confianca={conf.taxa_metabolica_basal}
-              />
-            </View>
-          </SessaoCard>
-
-          <SessaoCard titulo="Análise Segmentar: Gordura" icone="body">
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="BRAÇO ESQ."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.gordBracoEsq}
-                onChangeText={v.setGordBracoEsq}
-                confianca={conf.segmentar_gordura}
-              />
-              <InputBio
-                label="BRAÇO DIR."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.gordBracoDir}
-                onChangeText={v.setGordBracoDir}
-                confianca={conf.segmentar_gordura}
-              />
-            </View>
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="TRONCO"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.gordTronco}
-                onChangeText={v.setGordTronco}
-                confianca={conf.segmentar_gordura}
-              />
-            </View>
-            <View style={[styles.rowInputs, { marginBottom: -14 }]}>
-              <InputBio
-                label="PERNA ESQ."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.gordPernaEsq}
-                onChangeText={v.setGordPernaEsq}
-                confianca={conf.segmentar_gordura}
-              />
-              <InputBio
-                label="PERNA DIR."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.gordPernaDir}
-                onChangeText={v.setGordPernaDir}
-                confianca={conf.segmentar_gordura}
-              />
-            </View>
-          </SessaoCard>
-
-          <SessaoCard titulo="Análise Segmentar: Massa Magra" icone="fitness">
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="BRAÇO ESQ."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaBracoEsq}
-                onChangeText={v.setMassaBracoEsq}
-                confianca={conf.segmentar_massa}
-              />
-              <InputBio
-                label="BRAÇO DIR."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaBracoDir}
-                onChangeText={v.setMassaBracoDir}
-                confianca={conf.segmentar_massa}
-              />
-            </View>
-            <View style={styles.rowInputs}>
-              <InputBio
-                label="TRONCO"
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaTronco}
-                onChangeText={v.setMassaTronco}
-                confianca={conf.segmentar_massa}
-              />
-            </View>
-            <View style={[styles.rowInputs, { marginBottom: -14 }]}>
-              <InputBio
-                label="PERNA ESQ."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaPernaEsq}
-                onChangeText={v.setMassaPernaEsq}
-                confianca={conf.segmentar_massa}
-              />
-              <InputBio
-                label="PERNA DIR."
-                placeholder="0,0"
-                unidade="kg"
-                valor={v.massaPernaDir}
-                onChangeText={v.setMassaPernaDir}
-                confianca={conf.segmentar_massa}
-              />
-            </View>
-          </SessaoCard>
-
-          <TouchableOpacity
-            style={[styles.btnSalvar, v.loading && { opacity: 0.7 }]}
-            onPress={v.salvarAvaliacao}
-            disabled={v.loading || v.analisandoIA}
-            activeOpacity={0.85}
-          >
-            {v.loading ? (
-              <ActivityIndicator size="small" color={theme.colors.primary} />
-            ) : (
-              <>
-                <Ionicons name="checkmark-circle-outline" size={20} color={theme.colors.primary} />
-                <Text style={styles.btnSalvarText}>
-                  {v.revisaoIA.ativa ? "Confirmar e Salvar Avaliação" : "Salvar Bioimpedância"}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
+                {v.carregandoHistorico ? null : v.historicoBio.length === 0 ? (
+                  <View style={styles.emptyHistoryBox}>
+                    <Ionicons name="time-outline" size={24} color="#52525B" />
+                    <Text style={styles.emptyHistoryText}>
+                      As medições salvas aparecerão aqui em ordem cronológica.
+                    </Text>
+                  </View>
+                ) : (
+                  v.historicoBio.map((item) => {
+                    const viaIA = String(item.origem_leitura || "").toLowerCase().startsWith("ia");
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={styles.historyRow}
+                        activeOpacity={0.8}
+                        onPress={() => v.setMedicaoSelecionada(item)}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.historyRowTop}>
+                            <Text style={styles.historyDate}>{isoParaBR(item.data_registro)}</Text>
+                            <View style={[styles.originTag, viaIA && styles.originTagIA]}>
+                              <Text style={[styles.originTagText, viaIA && { color: "#00E676" }]}>
+                                {viaIA ? "IA" : "Manual"}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={styles.historyMetricsLine}>
+                            Peso {formatarValorBR(item.peso)} kg • Gordura {formatarValorBR(item.percentual_gordura)}%
+                            {item.massa_muscular_esqueletica !== null && item.massa_muscular_esqueletica !== undefined
+                              ? ` • MME ${formatarValorBR(item.massa_muscular_esqueletica)} kg`
+                              : ""}
+                          </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={17} color="#71717A" />
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
+              </View>
+            </>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -400,7 +199,18 @@ export function Bioimpedancia({ route, navigation }: any) {
         </View>
       ) : null}
 
+      <BioDetalheModal
+        item={v.medicaoSelecionada}
+        onClose={() => v.setMedicaoSelecionada(null)}
+        onAbrirLaudo={v.abrirLaudoPorPath}
+      />
+
       <BioModals
+        modalEscolhaVisivel={v.modalEscolhaVisivel}
+        iaBloqueada={v.iaBloqueada}
+        onFecharEscolha={() => v.setModalEscolhaVisivel(false)}
+        onEscolherIA={v.iniciarFluxoIA}
+        onEscolherManual={v.iniciarFluxoManual}
         modalOrigemVisivel={v.modalOrigemVisivel}
         onFecharOrigem={() => v.setModalOrigemVisivel(false)}
         onEscolherPdf={v.escolherPdf}
@@ -413,6 +223,15 @@ export function Bioimpedancia({ route, navigation }: any) {
         modalSucessoVisivel={v.modalSucessoVisivel}
         resumoSalvo={v.resumoSalvo}
         onConcluirSucesso={v.concluirESair}
+      />
+
+      <UpgradeModal
+        visible={v.upgradeIAVisivel}
+        tier="pro"
+        title="Leitura de Bioimpedância com IA"
+        description="Envie o PDF ou foto do exame e deixe a IA extrair todos os indicadores automaticamente no plano Pro."
+        origin="bioimpedancia_ia"
+        onClose={() => v.setUpgradeIAVisivel(false)}
       />
     </SafeAreaView>
   );

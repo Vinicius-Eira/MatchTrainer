@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { MatchDetalhesPontuacao, PersonalMatchItem } from "../../services/match/match-service";
@@ -37,7 +38,7 @@ function montarDimensoes(detalhes?: MatchDetalhesPontuacao): DimensaoCardItem[] 
     },
     {
       label: "DNA Comportamental",
-      icon: "sparkles-outline",
+      icon: "compass-outline",
       pts:
         (detalhes.comunicacao?.pts || 0) +
         (detalhes.cobranca?.pts || 0) +

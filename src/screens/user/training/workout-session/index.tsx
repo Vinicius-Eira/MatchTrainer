@@ -1,26 +1,56 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Image,
+  ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { PainModal } from "../../../../components/training/pain-modal";
+import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
+import { Text } from "../../../../components/ui/text";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_BUTTON_SIZE,
+  BACK_ICON_SIZE,
+  getSafeBottomPadding,
+  getSafeTopPadding,
+} from "../../../../utils/responsive";
+import { ExerciseSessionCard } from "./components/exercise-session-card";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 
+const SessionTimerDisplay = React.memo(function SessionTimerDisplay({
+  formatarTempo,
+}: {
+  formatarTempo: (segundos: number) => string;
+}) {
+  const [segundos, setSegundos] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSegundos((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <Text style={styles.globalTimerText}> {formatarTempo(segundos)}</Text>;
+});
+
 export function WorkoutSession({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const {
+    loading,
+    erroCarregamento,
     treinoInfo,
     exercicios,
     progressoBarra,
@@ -28,7 +58,6 @@ export function WorkoutSession({ route, navigation }: any) {
     sugestaoAplicadaMapa,
     emDescanso,
     tempoDescansoRestante,
-    tempoTotalTreino,
     modalCancelarVisivel,
     modalDorVisivel,
     exercicioDorId,
@@ -49,36 +78,126 @@ export function WorkoutSession({ route, navigation }: any) {
   } = useWorkoutSession(navigation, route);
 
   const [expandedIndex, setExpandedIndex] = useState<number>(0);
+  const [isScreenFocused, setIsScreenFocused] = useState<boolean>(true);
+  const [isInputFocused, setIsInputFocused] = useState<boolean>(false);
   const [fullScreenMedia, setFullScreenMedia] = useState<string | null>(null);
+  const inputBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const toggleExpand = (index: number) => {
-    setExpandedIndex((prev) => (prev === index ? -1 : index));
-  };
+  const limparTimerBlur = useCallback(() => {
+    if (inputBlurTimerRef.current) {
+      clearTimeout(inputBlurTimerRef.current);
+      inputBlurTimerRef.current = null;
+    }
+  }, []);
+
+  const pararTodosVideos = useCallback(() => {
+    limparTimerBlur();
+    setIsInputFocused(false);
+    setIsScreenFocused(false);
+    setFullScreenMedia(null);
+  }, [limparTimerBlur]);
+
+  useEffect(() => {
+    const unsubFocus = navigation.addListener?.("focus", () => setIsScreenFocused(true));
+    const unsubBlur = navigation.addListener?.("blur", pararTodosVideos);
+    const kbSub = Keyboard.addListener("keyboardDidHide", () => {
+      limparTimerBlur();
+      setIsInputFocused(false);
+    });
+    return () => {
+      pararTodosVideos();
+      kbSub.remove();
+      if (typeof unsubFocus === "function") unsubFocus();
+      if (typeof unsubBlur === "function") unsubBlur();
+    };
+  }, [navigation, pararTodosVideos, limparTimerBlur]);
+
+  const toggleExpand = useCallback(
+    (index: number) => {
+      limparTimerBlur();
+      setIsInputFocused(false);
+      setExpandedIndex((prev) => (prev === index ? -1 : index));
+    },
+    [limparTimerBlur]
+  );
+
+  const handleOpenFullscreen = useCallback(
+    (url: string) => {
+      if (typeof url !== "string" || !url.trim()) return;
+      limparTimerBlur();
+      setIsInputFocused(false);
+      setFullScreenMedia(url.trim());
+    },
+    [limparTimerBlur]
+  );
+
+  const handleInputFocus = useCallback(() => {
+    limparTimerBlur();
+    setIsInputFocused(true);
+  }, [limparTimerBlur]);
+
+  const handleInputBlur = useCallback(() => {
+    limparTimerBlur();
+    inputBlurTimerRef.current = setTimeout(() => {
+      inputBlurTimerRef.current = null;
+      setIsInputFocused(false);
+    }, 180);
+  }, [limparTimerBlur]);
+
+  const handleAbrirCancelar = useCallback(() => {
+    setFullScreenMedia(null);
+    abrirModalCancelar();
+  }, [abrirModalCancelar]);
+
+  const handleAbrirDor = useCallback(
+    (exId: string, exNome: string) => {
+      setFullScreenMedia(null);
+      abrirModalDor(exId, exNome);
+    },
+    [abrirModalDor]
+  );
+
+  const handleFinalizar = useCallback(() => {
+    pararTodosVideos();
+    finalizarParaRevisao();
+  }, [pararTodosVideos, finalizarParaRevisao]);
+
+  const progressoSeguro = Number.isFinite(progressoBarra)
+    ? Math.max(0, Math.min(100, progressoBarra))
+    : 0;
+  const listaExercicios = Array.isArray(exercicios) ? exercicios : [];
+  const modalBloqueiaVideo =
+    loading ||
+    !isScreenFocused ||
+    emDescanso ||
+    modalCancelarVisivel ||
+    modalDorVisivel ||
+    Boolean(fullScreenMedia);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 8) }]}>
         <View style={styles.headerTopRow}>
           <TouchableOpacity
             style={styles.btnCloseRed}
-            onPress={abrirModalCancelar}
+            onPress={handleAbrirCancelar}
             activeOpacity={0.78}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
           >
-            <Ionicons name="close" size={22} color="#FF453A" />
+            <Ionicons name="close" size={BACK_ICON_SIZE} color="#FF453A" />
           </TouchableOpacity>
 
           <View style={styles.dynamicIsland}>
             <Ionicons name="time-outline" size={15} color="#FF6B00" />
-            <Text style={styles.globalTimerText}> {formatarTempo(tempoTotalTreino)}</Text>
+            <SessionTimerDisplay formatarTempo={formatarTempo} />
             <View style={styles.islandDivider} />
             <Text style={styles.treinoTitleText} numberOfLines={1}>
               {treinoInfo.nome}
             </Text>
           </View>
-          <View style={{ width: 38 }} />
+          <View style={{ width: BACK_BUTTON_SIZE }} />
         </View>
 
         <View style={styles.progressContainer}>
@@ -93,7 +212,7 @@ export function WorkoutSession({ route, navigation }: any) {
                   </Text>
                 </View>
               ) : null}
-              <Text style={styles.progressValue}>{Math.floor(progressoBarra)}%</Text>
+              <Text style={styles.progressValue}>{Math.floor(progressoSeguro)}%</Text>
             </View>
           </View>
           <View style={styles.progressBarTrack}>
@@ -101,8 +220,8 @@ export function WorkoutSession({ route, navigation }: any) {
               style={[
                 styles.progressBarFill,
                 {
-                  width: `${progressoBarra}%`,
-                  backgroundColor: progressoBarra === 100 ? "#00E676" : "#FF6B00",
+                  width: `${progressoSeguro}%`,
+                  backgroundColor: progressoSeguro === 100 ? "#00E676" : "#FF6B00",
                 },
               ]}
             />
@@ -110,271 +229,80 @@ export function WorkoutSession({ route, navigation }: any) {
         </View>
       </View>
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.container}
+      >
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
-          {exercicios.map((ex, index) => {
-            const isExpanded = expandedIndex === index;
-            const isCompleted = ex.series.length > 0 && ex.series.every((s: any) => s.concluida);
-            const temTecnicaEspecial = ex.tecnica && ex.tecnica !== "Normal";
-            const analise = ex.historicoAnalise;
-            const sugestao = analise?.sugestaoProximaSessao;
-            const volEx = volumesAoVivo.porExercicio[ex.id] || 0;
-            const jaAplicou = Boolean(sugestaoAplicadaMapa[ex.id]);
-
-            return (
-              <View
-                key={ex.id}
-                style={[
-                  styles.cardContainer,
-                  isExpanded && styles.cardContainerExpanded,
-                  isCompleted && !isExpanded && styles.cardContainerCompleted,
-                ]}
+          {loading ? (
+            <View style={{ paddingVertical: 64, alignItems: "center", justifyContent: "center" }}>
+              <ActivityIndicator size="large" color="#FF6B00" />
+            </View>
+          ) : erroCarregamento ? (
+            <View style={{ paddingVertical: 56, paddingHorizontal: 16, alignItems: "center" }}>
+              <MaterialCommunityIcons name="clipboard-alert-outline" size={44} color="#71717A" />
+              <Text style={{ color: "#E4E4E7", fontSize: 15, fontWeight: "700", marginTop: 12, textAlign: "center" }}>
+                {erroCarregamento}
+              </Text>
+              <TouchableOpacity
+                style={[styles.btnFinalizarOutline, { marginTop: 20, width: "100%" }]}
+                onPress={confirmarCancelamentoTreino}
+                activeOpacity={0.82}
               >
-                <TouchableOpacity style={styles.cardHeader} activeOpacity={0.75} onPress={() => toggleExpand(index)}>
-                  <View style={styles.thumbnailContainer}>
-                    {ex.imagem_url ? (
-                      <>
-                        <Image source={{ uri: ex.imagem_url }} style={styles.thumbnail} />
-                        <View style={styles.thumbnailPlayOverlay}>
-                          <Ionicons name="play" size={14} color="#FFF" style={{ marginLeft: 2 }} />
-                        </View>
-                      </>
-                    ) : (
-                      <MaterialCommunityIcons name="weight-lifter" size={26} color="#52525B" />
-                    )}
-                  </View>
+                <Text
+                  style={[styles.btnFinalizarOutlineText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  VOLTAR AOS TREINOS
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              {listaExercicios.map((ex, index) => (
+                <ExerciseSessionCard
+                  key={ex.id}
+                  ex={ex}
+                  index={index}
+                  isExpanded={expandedIndex === index}
+                  isVideoActive={!modalBloqueiaVideo && expandedIndex === index}
+                  isVideoPaused={isInputFocused}
+                  volumeKg={volumesAoVivo.porExercicio[ex.id] || 0}
+                  jaAplicouSugestao={Boolean(sugestaoAplicadaMapa[ex.id])}
+                  onToggleExpand={toggleExpand}
+                  onOpenFullscreen={handleOpenFullscreen}
+                  onInputFocus={handleInputFocus}
+                  onInputBlur={handleInputBlur}
+                  onUpdateSerie={atualizarExecucaoSerie}
+                  onApplySuggestion={aplicarSugestaoExercicio}
+                  onUpdateObs={atualizarObservacaoAluno}
+                  onToggleSerieDone={concluirSerie}
+                  onOpenPain={handleAbrirDor}
+                />
+              ))}
 
-                  <View style={styles.cardInfo}>
-                    <Text
-                      style={[
-                        styles.cardTitle,
-                        isCompleted && !isExpanded && { textDecorationLine: "line-through", color: "#888" },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {ex.nome}
-                    </Text>
-                    <Text style={styles.cardSubtitle} numberOfLines={1}>
-                      {ex.series.length} séries • {ex.grupo_muscular}
-                      {volEx > 0 ? ` • ${volEx.toLocaleString("pt-BR")} kg` : ""}
-                      {temTecnicaEspecial ? (
-                        <Text style={{ color: "#FF6B00", fontWeight: "bold" }}> • {ex.tecnica}</Text>
-                      ) : null}
-                    </Text>
-                  </View>
-
-                  <View style={styles.cardIconBox}>
-                    {isCompleted && !isExpanded ? (
-                      <Ionicons name="checkmark-circle" size={26} color="#00E676" />
-                    ) : (
-                      <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={22} color="#8E8E93" />
-                    )}
-                  </View>
-                </TouchableOpacity>
-
-                {isExpanded && (
-                  <View style={styles.cardBody}>
-                    <View style={styles.divider} />
-
-                    {ex.imagem_url ? (
-                      <TouchableOpacity
-                        style={styles.expandedMediaContainer}
-                        activeOpacity={0.85}
-                        onPress={() => setFullScreenMedia(ex.imagem_url)}
-                      >
-                        <Image source={{ uri: ex.imagem_url }} style={styles.expandedMedia} />
-                        <View style={styles.expandedPlayOverlay}>
-                          <Ionicons name="play" size={28} color="#FFF" style={{ marginLeft: 3 }} />
-                        </View>
-                      </TouchableOpacity>
-                    ) : null}
-
-                    {ex.observacao_personal ? (
-                      <View style={styles.obsPersonalBox}>
-                        <Ionicons name="chatbubble-ellipses" size={15} color="#FF6B00" style={{ marginTop: 2 }} />
-                        <View style={{ flex: 1, marginLeft: 8 }}>
-                          <Text style={styles.obsPersonalLabel}>Orientação do Personal</Text>
-                          <Text style={styles.obsPersonalText}>{ex.observacao_personal}</Text>
-                        </View>
-                      </View>
-                    ) : null}
-
-                    <View style={styles.smartLoadCard}>
-                      <View style={styles.smartLoadTopRow}>
-                        <View style={styles.smartLoadKickerRow}>
-                            <Text style={styles.smartLoadKicker}>INTELIGÊNCIA DE CARGA</Text>
-                        </View>
-                        <View style={styles.smartBadgesRow}>
-                          {analise?.prCargaKg > 0 ? (
-                            <View style={styles.smartPrPill}>
-                              <Text style={styles.smartPrText}>PR {analise.prCargaKg} kg</Text>
-                            </View>
-                          ) : null}
-                          <View style={styles.smartVolPill}>
-                            <Text style={styles.smartVolText}>Vol {volEx.toLocaleString("pt-BR")} kg</Text>
-                          </View>
-                        </View>
-                      </View>
-
-                      {sugestao?.disponivel ? (
-                        <View style={styles.smartLoadBody}>
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.smartLoadTitle}>{sugestao.tituloCurto}</Text>
-                            <Text style={styles.smartLoadSub} numberOfLines={2}>
-                              {sugestao.explicacao}
-                            </Text>
-                          </View>
-
-                          <TouchableOpacity
-                            style={[styles.btnAplicarSugestao, jaAplicou && styles.btnAplicarSugestaoAplicado]}
-                            onPress={() => aplicarSugestaoExercicio(index)}
-                            activeOpacity={0.8}
-                          >
-                            <Ionicons
-                              name={jaAplicou ? "checkmark" : "flash"}
-                              size={13}
-                              color={jaAplicou ? "#00E676" : "#FF6B00"}
-                            />
-                            <Text style={[styles.btnAplicarText, jaAplicou && { color: "#00E676" }]}>
-                              {jaAplicou ? "Aplicado" : "Aplicar"}
-                            </Text>
-                          </TouchableOpacity>
-                        </View>
-                      ) : (
-                        <Text style={styles.smartLoadSub}>
-                          Registre carga e repetições exatas hoje para liberar sugestões automáticas na próxima sessão.
-                        </Text>
-                      )}
-                    </View>
-
-                    <View style={styles.seriesHeaderTitles}>
-                      <Text style={styles.seriesHeaderNum}>#</Text>
-                      <Text style={styles.seriesHeaderTempo}>DESC.</Text>
-                      <Text style={styles.seriesHeaderInput}>REPS</Text>
-                      <Text style={styles.seriesHeaderInput}>CARGA (KG)</Text>
-                      <Text style={styles.seriesHeaderCheck}>OK</Text>
-                    </View>
-
-                    {ex.series.map((serie: any, sIndex: number) => {
-                      const isAtiva = !serie.concluida && (sIndex === 0 || ex.series[sIndex - 1].concluida);
-                      return (
-                        <View
-                          key={serie.id}
-                          style={[
-                            styles.serieRow,
-                            serie.concluida && styles.serieRowConcluido,
-                            isAtiva && styles.serieRowAtiva,
-                          ]}
-                        >
-                          <View style={styles.serieColNumber}>
-                            <Text style={[styles.serieNumberText, serie.concluida && { color: "#00E676" }]}>
-                              {serie.numero}
-                            </Text>
-                          </View>
-
-                          <View style={styles.serieColTempo}>
-                            <Text style={[styles.serieTempoText, serie.concluida && styles.textDimmed]}>
-                              {serie.tempo_alvo}
-                            </Text>
-                            <Text style={styles.serieAlvoMini} numberOfLines={1}>
-                              {serie.reps_alvo}
-                            </Text>
-                          </View>
-
-                          <View style={styles.serieColInput}>
-                            <TextInput
-                              style={[styles.inputSerie, serie.concluida && styles.inputSerieConcluida]}
-                              keyboardType="number-pad"
-                              keyboardAppearance="dark"
-                              value={String(serie.reps_feitas ?? "")}
-                              onChangeText={(val) => atualizarExecucaoSerie(index, sIndex, "reps_feitas", val)}
-                              editable={!serie.concluida}
-                              placeholder="reps"
-                              placeholderTextColor="#4B4B58"
-                              maxLength={4}
-                            />
-                          </View>
-
-                          <View style={styles.serieColInput}>
-                            <TextInput
-                              style={[styles.inputSerie, serie.concluida && styles.inputSerieConcluida]}
-                              keyboardType="decimal-pad"
-                              keyboardAppearance="dark"
-                              value={String(serie.carga_feita ?? "")}
-                              onChangeText={(val) => atualizarExecucaoSerie(index, sIndex, "carga_feita", val)}
-                              editable={!serie.concluida}
-                              placeholder="kg"
-                              placeholderTextColor="#4B4B58"
-                              maxLength={6}
-                            />
-                          </View>
-
-                          <View style={styles.serieColCheck}>
-                            <TouchableOpacity
-                              style={[
-                                styles.btnCheckSerie,
-                                serie.concluida
-                                  ? styles.btnCheckSerieConcluido
-                                  : isAtiva
-                                    ? styles.btnCheckSerieAtivo
-                                    : styles.btnCheckSerieInativo,
-                              ]}
-                              onPress={() => concluirSerie(index, sIndex)}
-                              activeOpacity={0.78}
-                            >
-                              <Ionicons
-                                name="checkmark"
-                                size={18}
-                                color={serie.concluida ? "#000" : isAtiva ? "#FFF" : "#71717A"}
-                              />
-                            </TouchableOpacity>
-                          </View>
-                        </View>
-                      );
-                    })}
-
-                    <View style={styles.divider} />
-
-                    <View style={styles.alunoAcoesContainer}>
-                      <Text style={styles.alunoAcoesTitle}>Detalhes da Execução (Opcional)</Text>
-                      <TextInput
-                        style={styles.alunoObsInput}
-                        placeholder="Deixe um comentário sobre esse exercício..."
-                        placeholderTextColor="#555"
-                        keyboardAppearance="dark"
-                        value={ex.observacao_aluno}
-                        onChangeText={(val) => atualizarObservacaoAluno(index, val)}
-                        multiline
-                      />
-
-                      <TouchableOpacity
-                        style={styles.btnRelatarDor}
-                        onPress={() => abrirModalDor(ex.id, ex.nome)}
-                        activeOpacity={0.75}
-                      >
-                        <View style={styles.btnRelatarDorIconBox}>
-                          <Ionicons name="warning" size={15} color="#EF4444" />
-                        </View>
-                        <Text style={styles.btnRelatarDorText}>
-                          {ex.relato_dor ? "Desconforto Registrado neste Exercício" : "Relatar Dor ou Desconforto"}
-                        </Text>
-                        <Ionicons name="chevron-forward" size={17} color="rgba(239, 68, 68, 0.6)" />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
-              </View>
-            );
-          })}
-
-          <TouchableOpacity style={styles.btnFinalizarOutline} onPress={finalizarParaRevisao} activeOpacity={0.82}>
-            <Text style={styles.btnFinalizarOutlineText}>FINALIZAR TREINO</Text>
-            <Ionicons name="flag" size={18} color="#FF6B00" />
-          </TouchableOpacity>
+              <TouchableOpacity style={styles.btnFinalizarOutline} onPress={handleFinalizar} activeOpacity={0.82}>
+                <Text
+                  style={[styles.btnFinalizarOutlineText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  FINALIZAR TREINO
+                </Text>
+                <Ionicons name="flag" size={18} color="#FF6B00" />
+              </TouchableOpacity>
+            </>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -382,14 +310,23 @@ export function WorkoutSession({ route, navigation }: any) {
         <View style={styles.restModalContainer}>
           <BlurView intensity={35} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.restModalBox}>
-            <MaterialCommunityIcons name="timer-sand" size={44} color="#00E676" style={{ marginBottom: 10 }} />
-            <Text style={styles.restModalTitle}>Tempo de Descanso</Text>
-            <Text style={styles.restModalTime}>{formatarTempo(tempoDescansoRestante)}</Text>
+            <ModalScroll centered>
+              <MaterialCommunityIcons name="timer-sand" size={44} color="#00E676" style={{ marginBottom: 10 }} />
+              <Text style={styles.restModalTitle}>Tempo de Descanso</Text>
+              <Text style={styles.restModalTime}>{formatarTempo(tempoDescansoRestante)}</Text>
 
-            <TouchableOpacity style={styles.restModalBtn} onPress={pularDescanso} activeOpacity={0.82}>
-              <Text style={styles.restModalBtnText}>PULAR DESCANSO</Text>
-              <Ionicons name="play-skip-forward" size={18} color="#FFF" style={{ marginLeft: 8 }} />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.restModalBtn} onPress={pularDescanso} activeOpacity={0.82}>
+                <Text
+                  style={[styles.restModalBtnText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  PULAR DESCANSO
+                </Text>
+                <Ionicons name="play-skip-forward" size={18} color="#FFF" style={{ marginLeft: 8 }} />
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -398,31 +335,47 @@ export function WorkoutSession({ route, navigation }: any) {
         <View style={styles.cancelModalOverlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.cancelModalCard}>
-            <View style={styles.cancelIconRing}>
-              <Ionicons name="close-circle-outline" size={34} color="#FF453A" />
-            </View>
-            <Text style={styles.cancelKicker}>ENCERRAR SESSÃO</Text>
-            <Text style={styles.cancelTitle}>Cancelar treino?</Text>
-            <Text style={styles.cancelSubtitle}>
-              As séries registradas nesta sessão serão descartadas e não entrarão no seu histórico de evolução.
-            </Text>
+            <ModalScroll centered>
+              <View style={styles.cancelIconRing}>
+                <Ionicons name="close-circle-outline" size={34} color="#FF453A" />
+              </View>
+              <Text style={styles.cancelKicker}>ENCERRAR SESSÃO</Text>
+              <Text style={styles.cancelTitle}>Cancelar treino?</Text>
+              <Text style={styles.cancelSubtitle}>
+                As séries registradas nesta sessão serão descartadas e não entrarão no seu histórico de evolução.
+              </Text>
 
-            <View style={styles.cancelBtnsRow}>
-              <TouchableOpacity
-                style={styles.btnContinuarTreino}
-                onPress={fecharModalCancelar}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.btnContinuarText}>Continuar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.btnConfirmarCancelar}
-                onPress={confirmarCancelamentoTreino}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.btnConfirmarCancelarText}>Sair</Text>
-              </TouchableOpacity>
-            </View>
+              <View style={styles.cancelBtnsRow}>
+                <TouchableOpacity
+                  style={styles.btnContinuarTreino}
+                  onPress={fecharModalCancelar}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[styles.btnContinuarText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    Continuar
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnConfirmarCancelar}
+                  onPress={confirmarCancelamentoTreino}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[styles.btnConfirmarCancelarText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    Sair
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -434,10 +387,20 @@ export function WorkoutSession({ route, navigation }: any) {
         onRequestClose={() => setFullScreenMedia(null)}
       >
         <View style={styles.fullScreenModalContainer}>
-          <TouchableOpacity style={styles.btnCloseFullScreen} onPress={() => setFullScreenMedia(null)}>
+          <TouchableOpacity
+            style={[styles.btnCloseFullScreen, { top: getSafeTopPadding(insets.top, 8) }]}
+            onPress={() => setFullScreenMedia(null)}
+          >
             <Ionicons name="close" size={24} color="#FFF" />
           </TouchableOpacity>
-          {fullScreenMedia ? <Image source={{ uri: fullScreenMedia }} style={styles.fullScreenMedia} /> : null}
+          {fullScreenMedia ? (
+            <ExerciseMediaPlayer
+              url={fullScreenMedia}
+              mode="fullscreen"
+              isVideoActive
+              style={styles.fullScreenMedia}
+            />
+          ) : null}
         </View>
       </Modal>
 

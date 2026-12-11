@@ -6,6 +6,7 @@ export const styles = StyleSheet.create({
     storyCard: {
         backgroundColor: "#111115",
         borderRadius: moderateScale(26),
+        maxHeight: "90%",
         overflow: "hidden",
         borderWidth: 1.2,
         borderColor: "rgba(255, 107, 0, 0.45)",
@@ -49,6 +50,7 @@ export const styles = StyleSheet.create({
     modalMatchOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: scale(20) },
     matchReportCard: {
         width: "100%",
+        maxHeight: "90%",
         backgroundColor: "#111115",
         borderRadius: moderateScale(26),
         padding: scale(22),
@@ -123,6 +125,7 @@ export const styles = StyleSheet.create({
         backgroundColor: "#111115",
         borderTopLeftRadius: moderateScale(28),
         borderTopRightRadius: moderateScale(28),
+        maxHeight: "90%",
         padding: scale(22),
         paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(22),
         borderTopWidth: 1.2,

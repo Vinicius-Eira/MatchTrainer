@@ -6,12 +6,12 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../components/ui/text";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -86,7 +86,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
         >
           <Ionicons
             name={i <= nota ? "star" : "star-outline"}
-            size={45}
+            size={scale(40)}
             color={i <= nota ? theme.colors.primary : "#444"}
           />
         </TouchableOpacity>
@@ -111,7 +111,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
         <View style={{ width: 40 }} />
       </View>
 
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.profileSection}>
           <Image
             source={{ uri: fotoPersonal || "https://via.placeholder.com/150" }}
@@ -161,7 +161,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
             <Text style={styles.btnSubmitText}>Enviar Avaliação</Text>
           )}
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: scale(25),
     paddingTop: verticalScale(20),
   },

@@ -1,11 +1,15 @@
 import React from "react";
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../../../components/ui/text";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsive";
 import { styles } from "./styles";
 import { useFinance, FinanceStatus } from "./use-finance";
 
 export function Finance({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { loading, statusAtual, detalhes, historico, copiarPix, voltar } = useFinance(navigation);
 
   const getStatusConfig = (status: FinanceStatus) => {
@@ -23,14 +27,16 @@ export function Finance({ navigation }: any) {
   const config = getStatusConfig(statusAtual);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
-      
-      <View style={styles.header}>
+
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Ionicons name="chevron-back" size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>MEU CONTRATO</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+          MEU CONTRATO
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -40,7 +46,13 @@ export function Finance({ navigation }: any) {
             <Text style={{ color: "#888", marginTop: 16, fontSize: 14, fontWeight: "bold" }}>Sincronizando contrato...</Text>
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
+        >
           
           <View style={[styles.invoiceCard, { borderColor: config.cor }]}>
             
@@ -58,7 +70,9 @@ export function Finance({ navigation }: any) {
               <Text style={styles.valueLabel}>PRÓXIMA FATURA</Text>
               
               <View style={styles.valueRow}>
-                <Text style={styles.valueText}>{detalhes.valor}</Text>
+                <Text style={styles.valueText} numberOfLines={1} adjustsFontSizeToFit>
+                  {detalhes.valor}
+                </Text>
               </View>
 
               <View style={styles.dateBadge}>

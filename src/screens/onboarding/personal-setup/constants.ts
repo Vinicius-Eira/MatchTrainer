@@ -17,7 +17,7 @@ export const PALETAS_VITRINE: PaletaVitrine[] = [
   { id: "blue", nome: "Elite Blue", hex: "#3B82F6" },
   { id: "cyan", nome: "Cyber Cyan", hex: "#06B6D4" },
   { id: "gold", nome: "Luxury Gold", hex: "#F59E0B" },
-  { id: "red", nome: "Power Red", hex: "#EF4444" },
+  { id: "red", nome: "Power Red", hex: "#FF3B30" },
   { id: "purple", nome: "Royal Purple", hex: "#A855F7" },
   { id: "rose", nome: "Studio Rose", hex: "#EC4899" },
 ];
@@ -156,7 +156,7 @@ export const ICONES_DESTAQUE = [
   "heart",
   "location",
   "wallet",
-  "sparkles",
+  "diamond",
 ];
 
 export const CATEGORIAS_PUBLICACAO: {

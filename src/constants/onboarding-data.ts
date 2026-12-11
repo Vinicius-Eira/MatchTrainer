@@ -1,4 +1,3 @@
-// Tipagens (Interfaces)
 export interface IOpcao {
   id: string;
   titulo: string;
@@ -18,7 +17,6 @@ export interface IOpcaoSimples {
   icon: string;
 }
 
-// Cliente
 export const OPCOES_MODALIDADE: IOpcao[] = [
   {
     id: "Consultoria",
@@ -311,7 +309,6 @@ export const SUB_CLINICA: ISubOpcao[] = [
   { titulo: "Outra", icon: "add-circle-outline" },
 ];
 
-// Personal
 export const OPCOES_GENERO_PERSONAL: IOpcaoSimples[] = [
   { id: "Homem", titulo: "Homem", icon: "man-outline" },
   { id: "Mulher", titulo: "Mulher", icon: "woman-outline" },

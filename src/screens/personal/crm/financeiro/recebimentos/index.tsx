@@ -6,25 +6,44 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
+import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
 import { RecebimentosModals } from "./components/recebimentos-modals";
 import { STATUS_FILTROS, StatusFiltro } from "./constants";
 import { styles } from "./styles";
 import { useRecebimentos } from "./use-recebimentos";
 
 export function Recebimentos({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useRecebimentos(navigation);
-  const { hasFeature } = useEntitlements();
-  const [congelarLockVisible, setCongelarLockVisible] = React.useState(false);
+  const { hasFeature, planState, canAddAluno, alunosAtivos, maxAlunos, pdfExportsRemaining } = useEntitlements();
+  const [upgradeModal, setUpgradeModal] = React.useState<{
+    visible: boolean;
+    tier: UpgradeTier;
+    title: string;
+    description: string;
+    origin: string;
+  }>({ visible: false, tier: "pro", title: "", description: "", origin: "recebimentos" });
+
+  const podeCongelar = hasFeature("congelar_plano");
+  const podeAdicionarAluno = canAddAluno();
+  const limiteAlunosTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
+  const pdfSemCota =
+    planState !== "admin_livre" &&
+    !hasFeature("recebimento_pdf") &&
+    typeof pdfExportsRemaining === "number" &&
+    pdfExportsRemaining <= 0;
 
   const exibirFiltroModalidade = v.modalidadesPersonal.length > 1;
   const listaModalidadesUi = ["Todos", "Consultoria", "Presencial"];
@@ -48,14 +67,19 @@ export function Recebimentos({ navigation }: any) {
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-            <Ionicons name="chevron-back" size={18} color="#FFF" style={{ marginLeft: -1 }} />
+          <TouchableOpacity
+            style={styles.btnVoltar}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
+          >
+            <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" style={{ marginLeft: -1 }} />
           </TouchableOpacity>
           <View style={styles.headerTitleBox}>
             <Text style={styles.headerSubtitle} numberOfLines={1}>
               FINANCEIRO
             </Text>
-            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               Recebimentos
             </Text>
           </View>
@@ -134,7 +158,7 @@ export function Recebimentos({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 96 }]}
         refreshControl={<RefreshControl refreshing={v.refreshing} onRefresh={v.onRefresh} tintColor="#FF6B00" />}
       >
         <View style={styles.sectionPadding}>
@@ -166,7 +190,12 @@ export function Recebimentos({ navigation }: any) {
 
             <View style={styles.heroValueRow}>
               <Text style={styles.heroCurrency}>R$</Text>
-              <Text style={styles.heroValue}>
+              <Text
+                style={[styles.heroValue, { flexShrink: 1 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.65}
+              >
                 {v.totalGeral.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </Text>
             </View>
@@ -350,7 +379,14 @@ export function Recebimentos({ navigation }: any) {
                     </View>
 
                     <View style={styles.cardFinancial}>
-                      <Text style={styles.studentValue}>R$ {item.valor.toFixed(2).replace(".", ",")}</Text>
+                      <Text
+                        style={styles.studentValue}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.75}
+                      >
+                        R$ {item.valor.toFixed(2).replace(".", ",")}
+                      </Text>
                       <View style={styles.vencimentoPill}>
                         <Ionicons name="calendar-clear-outline" size={10} color="#A1A1AA" style={{ marginRight: 4 }} />
                         <Text style={styles.studentDate}>
@@ -440,11 +476,20 @@ export function Recebimentos({ navigation }: any) {
               <Ionicons name="document-text-outline" size={21} color="#FF6B00" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.pdfExportTitle}>Exportar Relatório (PDF)</Text>
-              <Text style={styles.pdfExportSubtitle}>Escolha uma data ou período para baixar o extrato</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={styles.pdfExportTitle}>Exportar Relatório (PDF)</Text>
+                {pdfSemCota ? <ProBadge tier="pro" /> : null}
+              </View>
+              <Text style={styles.pdfExportSubtitle}>
+                {pdfSemCota
+                  ? "Exclusivo Personal Pro • Extratos financeiros ilimitados em PDF"
+                  : typeof pdfExportsRemaining === "number"
+                    ? `${pdfExportsRemaining} ${pdfExportsRemaining === 1 ? "exportação restante" : "exportações restantes"} • Ilimitado no Pro`
+                    : "Escolha uma data ou período para baixar o extrato"}
+              </Text>
             </View>
             <View style={styles.pdfExportArrowPill}>
-              <Ionicons name="download-outline" size={16} color="#FF6B00" />
+              <Ionicons name={pdfSemCota ? "lock-closed" : "download-outline"} size={16} color="#FF6B00" />
             </View>
           </TouchableOpacity>
         </View>
@@ -456,15 +501,30 @@ export function Recebimentos({ navigation }: any) {
         </TouchableOpacity>
       )}
       {v.fabAberto && (
-        <View style={styles.fabMenu}>
+        <View style={[styles.fabMenu, { bottom: Math.max(insets.bottom, 14) + 74 }]}>
           <TouchableOpacity
             style={styles.fabMenuItem}
             onPress={() => {
               v.setFabAberto(false);
+              if (!podeAdicionarAluno) {
+                setUpgradeModal({
+                  visible: true,
+                  tier: "pro",
+                  title: "Limite de Vagas Atingido",
+                  description: `Você já está com ${alunosAtivos}/${limiteAlunosTexto} vagas ocupadas (ativos + convites) no seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`,
+                  origin: "recebimentos_novo_contrato",
+                });
+                return;
+              }
               navigation.navigate("AdicionarAluno");
             }}
           >
-            <Text style={styles.fabMenuText}>Novo Contrato</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.fabMenuText}>
+                Novo Contrato ({alunosAtivos}/{limiteAlunosTexto} vagas)
+              </Text>
+              {!podeAdicionarAluno ? <ProBadge tier="pro" /> : null}
+            </View>
             <View style={[styles.fabMenuIcon, { backgroundColor: "#0A84FF" }]}>
               <Ionicons name="person-add" size={18} color="#FFF" />
             </View>
@@ -474,8 +534,15 @@ export function Recebimentos({ navigation }: any) {
             style={styles.fabMenuItem}
             onPress={() => {
               v.setFabAberto(false);
-              if (!hasFeature("congelar_plano")) {
-                setCongelarLockVisible(true);
+              if (!podeCongelar) {
+                setUpgradeModal({
+                  visible: true,
+                  tier: "elite",
+                  title: "Congelar Plano",
+                  description:
+                    "Congele planos de alunos sem perder o vínculo nem o histórico financeiro com o plano Personal Elite (R$ 79,90/mês).",
+                  origin: "recebimentos_congelar",
+                });
                 return;
               }
               v.setAlunoSelecionadoId(null);
@@ -484,7 +551,10 @@ export function Recebimentos({ navigation }: any) {
               v.setModalCongelarVisivel(true);
             }}
           >
-            <Text style={styles.fabMenuText}>Congelar Plano{!hasFeature("congelar_plano") ? " (Elite)" : ""}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={styles.fabMenuText}>Congelar Plano</Text>
+              {!podeCongelar ? <ProBadge tier="elite" /> : null}
+            </View>
             <View style={[styles.fabMenuIcon, { backgroundColor: "#00B4D8" }]}>
               <Ionicons name="snow" size={18} color="#FFF" />
             </View>
@@ -492,7 +562,11 @@ export function Recebimentos({ navigation }: any) {
         </View>
       )}
 
-      <TouchableOpacity style={styles.fabPill} activeOpacity={0.88} onPress={() => v.setFabAberto(!v.fabAberto)}>
+      <TouchableOpacity
+        style={[styles.fabPill, { bottom: Math.max(insets.bottom, 14) + 14 }]}
+        activeOpacity={0.88}
+        onPress={() => v.setFabAberto(!v.fabAberto)}
+      >
         <View style={[styles.fabPillIconCircle, v.fabAberto && { backgroundColor: "rgba(255, 59, 48, 0.2)" }]}>
           <MaterialCommunityIcons
             name={v.fabAberto ? "close" : "plus"}
@@ -520,14 +594,22 @@ export function Recebimentos({ navigation }: any) {
 
       <RecebimentosModals v={v} />
 
-      <FeedbackModal
-        visible={congelarLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
-        title="Congelar Plano"
-        message="Congele planos de alunos sem perder o vínculo com o plano Personal Pro (R$ 49,90/mês). Flexibilidade total na gestão dos seus contratos."
-        confirmText="ENTENDI"
-        onConfirm={() => setCongelarLockVisible(false)}
+      <UpgradeModal
+        visible={upgradeModal.visible}
+        tier={upgradeModal.tier}
+        title={upgradeModal.title}
+        description={upgradeModal.description}
+        origin={upgradeModal.origin}
+        onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
+      />
+
+      <UpgradeModal
+        visible={v.pdfUpgradeModal.visible}
+        tier="pro"
+        title="Limite de Exportações PDF"
+        description={v.pdfUpgradeModal.message}
+        origin="recebimentos_pdf"
+        onClose={v.fecharPdfUpgradeModal}
       />
     </View>
   );

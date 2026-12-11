@@ -1,5 +1,8 @@
+import React, { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { FloatingTabBar } from "../components/ui/floating-tab-bar";
+import { StackActions } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { Chat } from "../screens/app/chat";
@@ -45,6 +48,7 @@ import { FeedPersonal } from "../screens/user/feed";
 import { PersonalPublicProfile } from "../screens/user/feed/personal-public-profile";
 import { Finance } from "../screens/user/finance";
 import { PerfilAluno } from "../screens/user/perfil";
+import { EditarPerfilAluno } from "../screens/user/perfil/editar";
 import { RaioXTreino } from "../screens/user/perfil/raio-x-treino";
 import { Avaliar } from "../screens/user/rating/avaliar";
 import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
@@ -55,10 +59,12 @@ import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
 import { PlanosScreen } from "../screens/billing/planos";
+import { PersonalPerfil } from "../screens/personal/perfil";
 
 const Stack = createNativeStackNavigator();
 const FeedStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const AutonomoTab = createBottomTabNavigator();
 const RootStack = createNativeStackNavigator();
 
 function PersonalStackNavigator() {
@@ -77,7 +83,6 @@ function FeedStackNavigator() {
   return (
     <FeedStack.Navigator screenOptions={{ headerShown: false }}>
       <FeedStack.Screen name="FeedPersonalHome" component={FeedPersonal} />
-      {/* <FeedStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} /> */}
     </FeedStack.Navigator>
   );
 }
@@ -105,6 +110,84 @@ function UsuarioTabNavigator() {
       />
     </Tab.Navigator>
   );
+}
+
+function comNavegacaoRaiz(Tela: React.ComponentType<any>) {
+  function TelaEmAba({ navigation, route }: any) {
+    const nav = useMemo(() => {
+      const raiz = navigation.getParent();
+      if (!raiz) return navigation;
+      return {
+        ...navigation,
+        reset: (estado: any) => raiz.reset(estado),
+        replace: (name: string, params?: object) => raiz.dispatch(StackActions.replace(name, params)),
+        goBack: () => {
+          if (navigation.canGoBack()) navigation.goBack();
+        },
+      };
+    }, [navigation]);
+    return <Tela navigation={nav} route={route} />;
+  }
+  TelaEmAba.displayName = `EmAba(${Tela.displayName || Tela.name || "Tela"})`;
+  return TelaEmAba;
+}
+
+const AutonomoInicioTela = comNavegacaoRaiz(AlunoDashboard);
+const AutonomoTreinosTela = comNavegacaoRaiz(WorkoutList);
+const AutonomoEvolucaoTela = comNavegacaoRaiz(Progress);
+const AutonomoPerfilTela = comNavegacaoRaiz(PerfilAluno);
+
+function AlunoAutonomoTabs() {
+  return (
+    <AutonomoTab.Navigator
+      initialRouteName="AutonomoInicio"
+      backBehavior="firstRoute"
+      tabBar={(props) => <FloatingTabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        tabBarShowLabel: false,
+        tabBarActiveTintColor: "#FF6B00",
+        tabBarInactiveTintColor: "#71717A",
+        tabBarStyle: {
+          position: "absolute",
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+      }}
+    >
+      <AutonomoTab.Screen
+        name="AutonomoInicio"
+        component={AutonomoInicioTela}
+        initialParams={{ modoAutonomo: true, emAba: true }}
+        options={{ tabBarLabel: "Início", tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} /> }}
+      />
+      <AutonomoTab.Screen
+        name="AutonomoTreinos"
+        component={AutonomoTreinosTela}
+        initialParams={{ modoAutonomo: true, emAba: true }}
+        options={{ tabBarLabel: "Treinos", tabBarIcon: ({ color, size }) => <Ionicons name="barbell" size={size} color={color} /> }}
+      />
+      <AutonomoTab.Screen
+        name="AutonomoEvolucao"
+        component={AutonomoEvolucaoTela}
+        initialParams={{ modoAutonomo: true, emAba: true }}
+        options={{ tabBarLabel: "Evolução", tabBarIcon: ({ color, size }) => <Ionicons name="trending-up" size={size} color={color} /> }}
+      />
+      <AutonomoTab.Screen
+        name="AutonomoPerfil"
+        component={AutonomoPerfilTela}
+        initialParams={{ emAba: true }}
+        options={{ tabBarLabel: "Perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} /> }}
+      />
+    </AutonomoTab.Navigator>
+  );
+}
+
+function AlunoDashboardRoute(props: any) {
+  if (props.route?.params?.modoAutonomo === true) return <AlunoAutonomoTabs />;
+  return <AlunoDashboard {...props} />;
 }
 
 export function AppRoutes() {
@@ -146,10 +229,11 @@ export function AppRoutes() {
       <RootStack.Screen name="AlunoCadastro" component={AlunoCadastro} />
       <RootStack.Screen name="AlunoModoEscolha" component={AlunoModoEscolha} options={{ gestureEnabled: false }} />
       <RootStack.Screen name="AlunoSetup" component={AlunoSetup} />
-      <RootStack.Screen name="AlunoDashboard" component={AlunoDashboard} />
+      <RootStack.Screen name="AlunoDashboard" component={AlunoDashboardRoute} />
       <RootStack.Screen name="PersonalPublicProfile" component={PersonalPublicProfile} />
       <RootStack.Screen name="RaioXTreino" component={RaioXTreino} />
       <RootStack.Screen name="PerfilAluno" component={PerfilAluno} />
+      <RootStack.Screen name="EditarPerfilAluno" component={EditarPerfilAluno} />
       <RootStack.Screen name="AvaliarPersonal" component={AvaliarPersonal} />
       <RootStack.Screen name="Avaliar" component={Avaliar} options={{ presentation: "modal" }} />
       <RootStack.Screen name="UsuarioTabs" component={UsuarioTabNavigator} />
@@ -166,6 +250,7 @@ export function AppRoutes() {
       <RootStack.Screen name="Finance" component={Finance} />
       <RootStack.Screen name="Anamnese" component={Anamnese} />
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
+      <RootStack.Screen name="PersonalPerfil" component={PersonalPerfil} />
       <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
     </RootStack.Navigator>
   );

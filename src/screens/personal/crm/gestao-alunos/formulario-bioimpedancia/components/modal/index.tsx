@@ -1,9 +1,14 @@
 import React from "react";
-import { Image, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Image, Modal, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../../components/ui/text";
+import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { Botao } from "../../../../../../../components/ui/botao";
+import { FeedbackModal, type FeedbackModalVariant } from "../../../../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../../../../components/ui/pro-badge";
 import { theme } from "../../../../../../../theme/theme";
 import { mStyles } from "./styles";
+import { ModalScroll } from "../../../../../../../components/ui/modal-scroll";
 
 export type BioFeedbackTipo = "error" | "warning" | "success" | "info";
 
@@ -16,6 +21,11 @@ export interface BioFeedbackState {
 }
 
 interface BioModalsProps {
+  modalEscolhaVisivel: boolean;
+  iaBloqueada: boolean;
+  onFecharEscolha: () => void;
+  onEscolherIA: () => void;
+  onEscolherManual: () => void;
   modalOrigemVisivel: boolean;
   onFecharOrigem: () => void;
   onEscolherPdf: () => void;
@@ -36,41 +46,17 @@ interface BioModalsProps {
   onConcluirSucesso: () => void;
 }
 
-const CORES_FEEDBACK: Record<
-  BioFeedbackTipo,
-  { cor: string; bg: string; border: string; icone: any; kicker: string }
-> = {
-  error: {
-    cor: "#FF3B30",
-    bg: "rgba(255, 59, 48, 0.12)",
-    border: "rgba(255, 59, 48, 0.45)",
-    icone: "alert-circle-outline",
-    kicker: "ATENÇÃO",
-  },
-  warning: {
-    cor: "#FFD700",
-    bg: "rgba(255, 215, 0, 0.12)",
-    border: "rgba(255, 215, 0, 0.42)",
-    icone: "shield-alert-outline",
-    kicker: "REVISÃO NECESSÁRIA",
-  },
-  success: {
-    cor: "#00E676",
-    bg: "rgba(0, 230, 118, 0.12)",
-    border: "rgba(0, 230, 118, 0.45)",
-    icone: "check-decagram",
-    kicker: "SUCESSO",
-  },
-  info: {
-    cor: theme.colors.primary,
-    bg: "rgba(255, 107, 0, 0.12)",
-    border: "rgba(255, 107, 0, 0.45)",
-    icone: "information-outline",
-    kicker: "INFORMAÇÃO",
-  },
+const mapVariant = (tipo: BioFeedbackTipo): FeedbackModalVariant => {
+  if (tipo === "error") return "danger";
+  return tipo;
 };
 
 export function BioModals({
+  modalEscolhaVisivel,
+  iaBloqueada,
+  onFecharEscolha,
+  onEscolherIA,
+  onEscolherManual,
   modalOrigemVisivel,
   onFecharOrigem,
   onEscolherPdf,
@@ -84,20 +70,58 @@ export function BioModals({
   resumoSalvo,
   onConcluirSucesso,
 }: BioModalsProps) {
-  const visual = CORES_FEEDBACK[feedback.tipo] || CORES_FEEDBACK.warning;
-
   return (
     <>
+      <Modal visible={modalEscolhaVisivel} transparent animationType="slide" onRequestClose={onFecharEscolha}>
+        <View style={mStyles.sheetOverlay}>
+          <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onFecharEscolha} />
+          <View style={mStyles.sheetBox}>
+            <ModalScroll>
+            <View style={mStyles.sheetHandle} />
+            <Text style={mStyles.sheetKicker}>NOVA BIOIMPEDÂNCIA</Text>
+            <Text style={mStyles.sheetTitle}>Como deseja registrar?</Text>
+            <Text style={mStyles.sheetSub}>
+              Escolha leitura automática por IA ou preenchimento manual dos indicadores.
+            </Text>
+
+            <TouchableOpacity style={mStyles.optionBtn} onPress={onEscolherIA} activeOpacity={0.82}>
+              <View style={mStyles.optionIconBox}>
+                <Ionicons name="flash" size={20} color={theme.colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={mStyles.optionTitle}>Ler Laudo com IA</Text>
+                <Text style={mStyles.optionDesc}>Envie PDF ou foto (InBody, Tanita, Omron e outros)</Text>
+              </View>
+              {iaBloqueada ? <ProBadge tier="pro" /> : <Ionicons name="chevron-forward" size={18} color="#FF6B00" />}
+            </TouchableOpacity>
+
+            <TouchableOpacity style={mStyles.optionBtn} onPress={onEscolherManual} activeOpacity={0.82}>
+              <View style={mStyles.optionIconBox}>
+                <Ionicons name="create-outline" size={20} color={theme.colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={mStyles.optionTitle}>Preencher Manual</Text>
+                <Text style={mStyles.optionDesc}>Informe peso, gordura, massa muscular e opcionais</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#52525B" />
+            </TouchableOpacity>
+
+            <Botao title="Cancelar" variant="ghost" size="sm" onPress={onFecharEscolha} style={{ marginTop: 6 }} />
+            </ModalScroll>
+          </View>
+        </View>
+      </Modal>
+
       <Modal visible={modalOrigemVisivel} transparent animationType="slide" onRequestClose={onFecharOrigem}>
         <View style={mStyles.sheetOverlay}>
           <TouchableOpacity style={{ flex: 1 }} activeOpacity={1} onPress={onFecharOrigem} />
           <View style={mStyles.sheetBox}>
+            <ModalScroll>
             <View style={mStyles.sheetHandle} />
             <Text style={mStyles.sheetKicker}>LEITURA INTELIGENTE POR IA</Text>
-            <Text style={mStyles.sheetTitle}>Importar Bioimpedância</Text>
+            <Text style={mStyles.sheetTitle}>Enviar Laudo</Text>
             <Text style={mStyles.sheetSub}>
-              Compatível com InBody, Tanita, Omron, Avanutri e laudos similares. Você poderá revisar todos os números
-              antes de salvar.
+              Você poderá revisar todos os números antes de salvar no histórico.
             </Text>
 
             <TouchableOpacity style={mStyles.optionBtn} onPress={onEscolherPdf} activeOpacity={0.82}>
@@ -133,19 +157,13 @@ export function BioModals({
               <Ionicons name="chevron-forward" size={18} color="#52525B" />
             </TouchableOpacity>
 
-            <TouchableOpacity style={mStyles.sheetCancel} onPress={onFecharOrigem} activeOpacity={0.75}>
-              <Text style={mStyles.sheetCancelText}>Cancelar</Text>
-            </TouchableOpacity>
+            <Botao title="Cancelar" variant="ghost" size="sm" onPress={onFecharOrigem} style={{ marginTop: 6 }} />
+            </ModalScroll>
           </View>
         </View>
       </Modal>
 
-      <Modal
-        visible={Boolean(previewImagemUri)}
-        transparent
-        animationType="fade"
-        onRequestClose={onFecharPreviewImagem}
-      >
+      <Modal visible={Boolean(previewImagemUri)} transparent animationType="fade" onRequestClose={onFecharPreviewImagem}>
         <View style={mStyles.previewOverlay}>
           <BlurView intensity={55} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={mStyles.previewHeader}>
@@ -160,38 +178,21 @@ export function BioModals({
         </View>
       </Modal>
 
-      <Modal visible={Boolean(feedback.visivel)} transparent animationType="fade" onRequestClose={onFecharFeedback}>
-        <View style={mStyles.overlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={[mStyles.card, { borderColor: visual.border }]}>
-            <View style={[mStyles.iconRing, { backgroundColor: visual.bg, borderColor: visual.border }]}>
-              <MaterialCommunityIcons name={visual.icone} size={32} color={visual.cor} />
-            </View>
-            <Text style={[mStyles.kicker, { color: visual.cor }]}>{feedback.kicker || visual.kicker}</Text>
-            <Text style={mStyles.title}>{feedback.titulo}</Text>
-            <Text style={mStyles.subtitle}>{feedback.mensagem}</Text>
-
-            <TouchableOpacity
-              style={[mStyles.btnPrimary, { backgroundColor: visual.bg, borderColor: visual.cor }]}
-              onPress={onFecharFeedback}
-              activeOpacity={0.85}
-            >
-              <Text style={[mStyles.btnPrimaryText, { color: visual.cor }]}>Entendi</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      <FeedbackModal
+        visible={Boolean(feedback.visivel)}
+        variant={mapVariant(feedback.tipo)}
+        kicker={feedback.kicker}
+        title={feedback.titulo}
+        message={feedback.mensagem}
+        confirmText="Entendi"
+        onConfirm={onFecharFeedback}
+      />
 
       <Modal visible={modalSucessoVisivel} transparent animationType="fade" onRequestClose={onConcluirSucesso}>
         <View style={mStyles.overlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[mStyles.card, { borderColor: "rgba(0, 230, 118, 0.45)" }]}>
-            <View
-              style={[
-                mStyles.iconRing,
-                { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" },
-              ]}
-            >
+            <View style={[mStyles.iconRing, { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" }]}>
               <Ionicons name="body" size={32} color="#00E676" />
             </View>
             <Text style={[mStyles.kicker, { color: "#00E676" }]}>
@@ -199,8 +200,7 @@ export function BioModals({
             </Text>
             <Text style={mStyles.title}>Bioimpedância salva!</Text>
             <Text style={mStyles.subtitle}>
-              Avaliação de <Text style={{ color: "#FFF", fontWeight: "800" }}>{resumoSalvo?.data}</Text> adicionada ao
-              histórico e sincronizada com o painel.
+              Avaliação de <Text style={{ color: "#FFF", fontWeight: "800" }}>{resumoSalvo?.data}</Text> adicionada ao histórico.
             </Text>
 
             {resumoSalvo ? (
@@ -222,17 +222,12 @@ export function BioModals({
               </View>
             ) : null}
 
-            <TouchableOpacity
-              style={[
-                mStyles.btnPrimary,
-                { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "#00E676" },
-              ]}
+            <Botao
+              title="Concluir"
+              variant="primary"
               onPress={onConcluirSucesso}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="checkmark-done" size={18} color="#00E676" />
-              <Text style={[mStyles.btnPrimaryText, { color: "#00E676" }]}>Ver no Painel</Text>
-            </TouchableOpacity>
+              iconLeft={<Ionicons name="checkmark-done" size={18} color={theme.colors.primary} />}
+            />
           </View>
         </View>
       </Modal>

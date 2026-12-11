@@ -5,11 +5,11 @@ import {
   Image,
   PanResponder,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useAnimatedValue,
   View,
 } from "react-native";
+import { Text } from "../ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { PersonalMatchItem } from "../../services/match/match-service";
@@ -43,8 +43,23 @@ const getEspecialidadeVisual = (obj: string): { label: string; icon: any } => {
   if (key.includes("hipertrof")) return { label: "Hipertrofia", icon: "barbell" };
   if (key.includes("perform")) return { label: "Performance", icon: "speedometer" };
   if (key.includes("saude") || key.includes("saúde")) return { label: "Saúde", icon: "heart" };
-  return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "sparkles" };
+  return { label: obj.charAt(0).toUpperCase() + obj.slice(1), icon: "flash" };
 };
+
+const crefBadgeStyles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 4,
+  },
+  text: {
+    color: "#A1A1AA",
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+});
 
 const destaqueBadgeStyles = StyleSheet.create({
   pill: {
@@ -272,6 +287,19 @@ export function MatchCard({
                 <MaterialCommunityIcons name="check-decagram" size={22} color="#00E676" />
               ) : null}
             </View>
+
+            {item.cref ? (
+              <View style={crefBadgeStyles.row}>
+                <Ionicons
+                  name={item.cref_verificado ? "shield-checkmark" : "card-outline"}
+                  size={12}
+                  color={item.cref_verificado ? "#00E676" : "#71717A"}
+                />
+                <Text style={[crefBadgeStyles.text, item.cref_verificado ? { color: "#00E676" } : { color: "#71717A" }]}>
+                  CREF {item.cref}
+                </Text>
+              </View>
+            ) : null}
 
             <View style={styles.locationMetaRow}>
               <View style={styles.locationPill}>

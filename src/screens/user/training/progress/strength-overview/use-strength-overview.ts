@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Dimensions } from "react-native";
+import { useWindowDimensions } from "react-native";
 import { sugerirProgressaoCarga } from "../../../../../domain/training-engine/progression-engine";
 import {
   EvolucaoGrupoMuscular,
@@ -7,6 +7,7 @@ import {
   ResumoSessaoCalculado,
 } from "../../../../../domain/training-engine/types";
 import { theme } from "../../../../../theme/theme";
+import { scale } from "../../../../../utils/responsive";
 import { BodySide, MuscleZoneId, ZoneSummary } from "./components/muscle-heatmap-svg";
 
 export type ChartMode = "weight" | "volume";
@@ -18,7 +19,7 @@ export interface StrengthChartPoint {
   detail: string;
 }
 
-export const GOAL_PRESETS: Array<{ id: string; title: string; sub: string; reps: number | null }> = [
+export const GOAL_PRESETS: { id: string; title: string; sub: string; reps: number | null }[] = [
   { id: "auto", title: "Ideal", sub: "Automático", reps: null },
   { id: "strength", title: "Força", sub: "6 reps", reps: 6 },
   { id: "hypertrophy", title: "Massa", sub: "10 reps", reps: 10 },
@@ -112,7 +113,9 @@ export function useStrengthOverview(params: {
   const [targetReps, setTargetReps] = useState<number | null>(null);
   const [focusedPoint, setFocusedPoint] = useState<StrengthChartPoint | null>(null);
 
-  const chartWidth = Math.max(210, Dimensions.get("window").width - 108);
+  const { width: windowWidth } = useWindowDimensions();
+  const horizontalInset = scale(16) * 2 + scale(16) * 2 + 44;
+  const chartWidth = Math.max(190, Math.floor(windowWidth - horizontalInset));
 
   const heroStats = useMemo(() => {
     const totalVolumeKg = Math.round(sessions.reduce((acc, s) => acc + s.volumeTotalKg, 0));
@@ -140,7 +143,7 @@ export function useStrengthOverview(params: {
   }, [sessions, exercises]);
 
   const zonesMap = useMemo<Record<MuscleZoneId, ZoneSummary>>(() => {
-    const baseDefs: Array<{ id: MuscleZoneId; label: string; side: BodySide }> = [
+    const baseDefs: { id: MuscleZoneId; label: string; side: BodySide }[] = [
       { id: "shoulders", label: "Ombros", side: "front" },
       { id: "chest", label: "Peito", side: "front" },
       { id: "arms", label: "Braços", side: "front" },
@@ -235,11 +238,11 @@ export function useStrengthOverview(params: {
   }, [chartPoints]);
 
   const chartSpacing = useMemo(() => {
-    if (chartPoints.length <= 1) return 60;
+    if (chartPoints.length <= 1) return 56;
     if (chartPoints.length <= 5) {
-      return Math.max(58, Math.floor((chartWidth - 52) / (chartPoints.length - 1)));
+      return Math.max(40, Math.floor((chartWidth - 52) / (chartPoints.length - 1)));
     }
-    return 64;
+    return 60;
   }, [chartPoints.length, chartWidth]);
 
   const nextSessionCoach = useMemo(() => {

@@ -1,12 +1,16 @@
 import React from "react";
-import { View, Text, TouchableOpacity, SafeAreaView, ScrollView, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, TextInput } from "../../../../components/ui/text";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { styles } from "./styles";
 import { useQuestionnaireForm } from "./use-questionnaire-form";
 
 export function QuestionnaireForm({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { titulo, perguntas, respostas, atualizarResposta, validarEEnviar, voltar, enviando, leituraModoPersonal } = useQuestionnaireForm(navigation, route);
 
   const corDestaque = leituraModoPersonal ? "#00E676" : "#FF6B00";
@@ -102,19 +106,27 @@ export function QuestionnaireForm({ route, navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
-      
-      <View style={styles.header}>
+
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Ionicons name={leituraModoPersonal ? "chevron-back" : "close"} size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{leituraModoPersonal ? "FICHA DE AVALIAÇÃO" : "AVALIAÇÃO VIP"}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+          {leituraModoPersonal ? "FICHA DE AVALIAÇÃO" : "AVALIAÇÃO VIP"}
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
+        >
           
           <View style={styles.titleWrapper}>
              <Text style={styles.mainTitle}>{titulo}</Text>
@@ -130,7 +142,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
                </View>
             ) : (
                <View style={styles.introRow}>
-                 <Ionicons name="sparkles" size={20} color="#FF6B00" />
+                 <Ionicons name="compass" size={20} color="#FF6B00" />
                  <Text style={[styles.introText, { marginLeft: 8 }]}>
                    Sinceridade é a chave! Suas respostas moldam a qualidade do seu planejamento.
                  </Text>
@@ -146,11 +158,25 @@ export function QuestionnaireForm({ route, navigation }: any) {
             <TouchableOpacity style={[styles.btnSubmit, enviando && { opacity: 0.7 }]} onPress={validarEEnviar} activeOpacity={0.9} disabled={enviando}>
               <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.btnGradient} />
               {enviando ? (
-                <Text style={styles.btnSubmitText}>SALVANDO...</Text>
+                <Text
+                  style={[styles.btnSubmitText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  SALVANDO...
+                </Text>
               ) : (
                 <>
-                  <Ionicons name="paper-plane" size={20} color="#FFF" />
-                  <Text style={styles.btnSubmitText}>FINALIZAR E ENVIAR</Text>
+                  <Ionicons name="paper-plane" size={18} color="#FFF" />
+                  <Text
+                    style={[styles.btnSubmitText, { flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
+                    FINALIZAR E ENVIAR
+                  </Text>
                 </>
               )}
             </TouchableOpacity>

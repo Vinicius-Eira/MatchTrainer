@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -6,10 +6,10 @@ import {
   RefreshControl,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../components/ui/text";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal, FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
@@ -56,7 +56,7 @@ interface ModalState {
 }
 
 export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps) {
-  const { alunoId, alunoNome } = route.params;
+  const { alunoId, alunoNome } = route?.params || {};
   const [treinos, setTreinos] = useState<Treino[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -68,10 +68,44 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
     message: "",
   });
 
-  const closeModal = () => setModal((prev) => ({ ...prev, visible: false }));
-  const openModal = (cfg: Omit<ModalState, "visible">) => setModal({ ...cfg, visible: true });
+  const isMountedRef = useRef(true);
+  const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const carregarTreinos = async () => {
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (modalTimerRef.current) {
+        clearTimeout(modalTimerRef.current);
+        modalTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const closeModal = useCallback(() => setModal((prev) => ({ ...prev, visible: false })), []);
+  const openModal = useCallback((cfg: Omit<ModalState, "visible">) => {
+    if (!isMountedRef.current) return;
+    setModal({ ...cfg, visible: true });
+  }, []);
+
+  const openModalDelayed = useCallback((cfg: Omit<ModalState, "visible">) => {
+    if (modalTimerRef.current) clearTimeout(modalTimerRef.current);
+    modalTimerRef.current = setTimeout(() => {
+      modalTimerRef.current = null;
+      if (isMountedRef.current) {
+        setModal({ ...cfg, visible: true });
+      }
+    }, 220);
+  }, []);
+
+  const carregarTreinos = useCallback(async () => {
+    if (!alunoId) {
+      if (isMountedRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+      return;
+    }
     try {
       const { data, error } = await supabase
         .from("training_programs")
@@ -81,8 +115,9 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
         .neq("status", "arquivado")
         .order("created_at", { ascending: false });
 
+      if (!isMountedRef.current) return;
       if (error) throw error;
-      setTreinos(data || []);
+      setTreinos(Array.isArray(data) ? data : []);
     } catch (error) {
       console.log("Erro ao buscar treinos:", error);
       openModal({
@@ -92,17 +127,19 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
         onConfirm: closeModal,
       });
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  };
+  }, [alunoId, openModal, closeModal]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       carregarTreinos();
     });
     return unsubscribe;
-  }, [navigation, alunoId]);
+  }, [navigation, carregarTreinos]);
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -120,18 +157,30 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
       onConfirm: async () => {
         closeModal();
         setLoading(true);
-        const { error } = await supabase.from("training_programs").update({ status: "arquivado" }).eq("id", id);
+        try {
+          const { error } = await supabase.from("training_programs").update({ status: "arquivado" }).eq("id", id);
+          if (!isMountedRef.current) return;
 
-        if (error) {
+          if (error) {
+            setLoading(false);
+            openModalDelayed({
+              variant: "danger",
+              title: "Erro ao Arquivar",
+              message: "Não foi possível arquivar esta ficha agora.",
+              onConfirm: closeModal,
+            });
+          } else {
+            carregarTreinos();
+          }
+        } catch {
+          if (!isMountedRef.current) return;
           setLoading(false);
-          openModal({
+          openModalDelayed({
             variant: "danger",
             title: "Erro ao Arquivar",
             message: "Não foi possível arquivar esta ficha agora.",
             onConfirm: closeModal,
           });
-        } else {
-          carregarTreinos();
         }
       },
     });
@@ -148,26 +197,39 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
       onConfirm: async () => {
         closeModal();
         setLoading(true);
-        const { error } = await supabase.from("training_programs").delete().eq("id", id);
+        try {
+          const { error } = await supabase.from("training_programs").delete().eq("id", id);
+          if (!isMountedRef.current) return;
 
-        if (error) {
+          if (error) {
+            setLoading(false);
+            openModalDelayed({
+              variant: "danger",
+              title: "Erro ao Excluir",
+              message: "Não foi possível excluir esta ficha agora.",
+              onConfirm: closeModal,
+            });
+          } else {
+            carregarTreinos();
+          }
+        } catch {
+          if (!isMountedRef.current) return;
           setLoading(false);
-          openModal({
+          openModalDelayed({
             variant: "danger",
             title: "Erro ao Excluir",
             message: "Não foi possível excluir esta ficha agora.",
             onConfirm: closeModal,
           });
-        } else {
-          carregarTreinos();
         }
       },
     });
   };
 
   const renderItem = ({ item }: { item: Treino }) => {
-    const dataCriacao = item.created_at ? new Date(item.created_at).toLocaleDateString("pt-BR") : "--";
-    const nomeFicha = item.name || "Ficha de Treino";
+    const parsedDate = item?.created_at ? new Date(item.created_at) : null;
+    const dataCriacao = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString("pt-BR") : "--";
+    const nomeFicha = item?.name || "Ficha de Treino";
 
     return (
       <TouchableOpacity
@@ -227,20 +289,37 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
 
-      <BlurView intensity={Platform.OS === "ios" ? 45 : 100} tint="dark" style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} activeOpacity={0.8}>
-          <Feather name="arrow-left" size={21} color={MATCH_COLORS.text} />
-        </TouchableOpacity>
+      {Platform.OS === "ios" ? (
+        <BlurView intensity={45} tint="dark" style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} activeOpacity={0.8}>
+            <Feather name="arrow-left" size={21} color={MATCH_COLORS.text} />
+          </TouchableOpacity>
 
-        <View style={styles.headerTextCenter}>
-          <Text style={styles.headerSubtitle}>GERENCIAR ALUNO</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {alunoNome}
-          </Text>
+          <View style={styles.headerTextCenter}>
+            <Text style={styles.headerSubtitle}>GERENCIAR ALUNO</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {alunoNome || "Aluno"}
+            </Text>
+          </View>
+
+          <View style={{ width: scale(40) }} />
+        </BlurView>
+      ) : (
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} activeOpacity={0.8}>
+            <Feather name="arrow-left" size={21} color={MATCH_COLORS.text} />
+          </TouchableOpacity>
+
+          <View style={styles.headerTextCenter}>
+            <Text style={styles.headerSubtitle}>GERENCIAR ALUNO</Text>
+            <Text style={styles.headerTitle} numberOfLines={1}>
+              {alunoNome || "Aluno"}
+            </Text>
+          </View>
+
+          <View style={{ width: scale(40) }} />
         </View>
-
-        <View style={{ width: scale(40) }} />
-      </BlurView>
+      )}
 
       {loading && !refreshing ? (
         <View style={styles.center}>
@@ -249,8 +328,12 @@ export function ListaTreinosAluno({ route, navigation }: ListaTreinosAlunoProps)
       ) : (
         <FlatList
           data={treinos}
-          keyExtractor={(item) => item.id.toString()}
+          keyExtractor={(item, idx) => String(item?.id || `treino-${idx}`)}
           renderItem={renderItem}
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === "android"}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -436,7 +519,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.55,
     shadowRadius: 14,
-    elevation: 10,
   },
   btnNeonGhostText: {
     color: MATCH_COLORS.primary,

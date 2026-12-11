@@ -6,18 +6,21 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 
+import { Botao } from "../../../../../components/ui/botao";
+import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { useAdicionarAluno } from "./use-adicionar-aluno";
 import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { conviteModalStyles, frequenciaList, styles } from "./styles";
@@ -28,7 +31,9 @@ const OPCOES_MODALIDADE_ALUNO = [
 ];
 
 export function AdicionarAluno({ route, navigation }: any) {
-  const { state, actions } = useAdicionarAluno(route, navigation);
+  const { state, actions, feedbackModal } = useAdicionarAluno(route, navigation);
+  const { alunosAtivos, maxAlunos } = useEntitlements();
+  const limiteTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
 
   return (
     <View style={styles.mainContainer}>
@@ -38,9 +43,7 @@ export function AdicionarAluno({ route, navigation }: any) {
       <View style={styles.glowBottom} />
 
       <BlurView intensity={Platform.OS === "ios" ? 60 : 100} tint="dark" style={styles.headerGlass}>
-        <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Ionicons name="close" size={moderateScale(20)} color="#FFF" />
-        </TouchableOpacity>
+        <BotaoVoltar icon="close" onPress={() => navigation.goBack()} accessibilityLabel="Fechar" />
         <Text style={styles.headerTitle}>{state.planoAtivo ? "Ajuste de Plano" : "Gerar Convite"}</Text>
         <View style={{ width: 40 }} />
       </BlurView>
@@ -373,21 +376,22 @@ export function AdicionarAluno({ route, navigation }: any) {
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
-              style={[styles.btnFinalizar, (state.loading || state.isProcessandoTexto) && { opacity: 0.7 }]}
+            <Botao
+              title={
+                state.planoAtivo
+                  ? "Salvar Ajustes"
+                  : maxAlunos !== null && maxAlunos < 999
+                    ? `Gerar Código Convite (${alunosAtivos}/${maxAlunos} vagas)`
+                    : "Gerar Código Convite"
+              }
+              variant="primary"
+              size="lg"
+              loading={state.loading}
+              disabled={state.isProcessandoTexto}
               onPress={actions.handleAdicionarAluno}
-              disabled={state.loading || state.isProcessandoTexto}
-              activeOpacity={0.9}
-            >
-              {state.loading ? (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="paper-plane" size={moderateScale(20)} color={theme.colors.primary} />
-                  <Text style={styles.btnFinalizarText}>{state.planoAtivo ? "Salvar Ajustes" : "Gerar Código Convite"}</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              iconLeft={<Ionicons name="paper-plane" size={moderateScale(18)} color={theme.colors.primary} />}
+              style={{ marginTop: 10, marginBottom: 14 }}
+            />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -471,7 +475,7 @@ export function AdicionarAluno({ route, navigation }: any) {
             <Text style={conviteModalStyles.tag}>CONVITE SEGURO GERADO</Text>
             <Text style={conviteModalStyles.title}>Tudo pronto para o aluno!</Text>
             <Text style={conviteModalStyles.subtitle}>
-              Envie o código abaixo para o aluno informar na tela "Já tenho um Personal" usando o e-mail autorizado.
+              Envie o código abaixo para o aluno informar na tela “Já tenho um Personal” usando o e-mail autorizado.
             </Text>
 
             <View style={conviteModalStyles.infoBox}>
@@ -543,20 +547,30 @@ export function AdicionarAluno({ route, navigation }: any) {
         </View>
       </Modal>
 
-      <FeedbackModal
+      <UpgradeModal
         visible={state.limiteLockVisible}
-        variant="warning"
-        kicker="LIMITE ATINGIDO"
-        title="Limite de Alunos"
-        message="Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => {
-          actions.setLimiteLockVisible(false);
-          navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar" });
-        }}
-        onCancel={() => actions.setLimiteLockVisible(false)}
+        tier="pro"
+        title="Limite de Vagas Atingido"
+        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`}
+        origin="adicionar_aluno"
+        onClose={() => actions.setLimiteLockVisible(false)}
       />
+
+      <FeedbackModal
+        visible={state.creditFeedbackVisible}
+        variant="warning"
+        kicker="CREDITOS DE IA"
+        title={state.creditFeedbackData.title}
+        message={state.creditFeedbackData.message}
+        confirmText={state.creditFeedbackData.confirmText}
+        cancelText="Fechar"
+        onConfirm={() => {
+          actions.setCreditFeedbackVisible(false);
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "adicionar_ia" });
+        }}
+        onCancel={() => actions.setCreditFeedbackVisible(false)}
+      />
+      <FeedbackModal {...feedbackModal} />
     </View>
   );
 }

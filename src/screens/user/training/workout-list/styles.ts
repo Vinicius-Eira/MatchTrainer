@@ -119,6 +119,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.3)",
     gap: scale(5),
+    flexShrink: 0,
   },
   heroBadgeText: {
     color: MATCH_COLORS.primary,
@@ -186,6 +187,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
+    minWidth: 0,
     marginRight: scale(10),
   },
   quickLogIconBox: {
@@ -228,6 +230,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(7),
     borderRadius: moderateScale(10),
     gap: scale(3),
+    flexShrink: 0,
   },
   quickLogActionText: {
     color: MATCH_COLORS.primary,
@@ -289,6 +292,7 @@ export const styles = StyleSheet.create({
     paddingVertical: verticalScale(8),
     borderRadius: moderateScale(10),
     marginLeft: scale(10),
+    flexShrink: 0,
   },
   btnVoltarAtualText: {
     color: "#000000",
@@ -312,6 +316,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
+    minWidth: 0,
     marginRight: scale(10),
   },
   previousTriggerIconBox: {
@@ -345,6 +350,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.35)",
+    flexShrink: 0,
   },
   previousTriggerBadgeText: {
     color: "#FF6B00",
@@ -464,6 +470,7 @@ export const styles = StyleSheet.create({
   },
   progMetaRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     marginTop: verticalScale(5),
   },
@@ -521,6 +528,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: scale(8),
     paddingBottom: verticalScale(10),
     marginBottom: verticalScale(10),
     borderBottomWidth: 1,
@@ -579,11 +587,12 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "rgba(255, 107, 0, 0.12)",
-    paddingHorizontal: scale(12),
+    paddingHorizontal: scale(10),
     paddingVertical: verticalScale(8),
     borderRadius: moderateScale(10),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.35)",
+    flexShrink: 0,
   },
   btnOpenDayText: {
     color: "#FF6B00",

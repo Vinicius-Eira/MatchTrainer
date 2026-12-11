@@ -1,10 +1,10 @@
-import { Platform, StatusBar, StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
+import { iosShadow } from "../../../../theme/shadows";
 
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: "#050505",
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0,
   },
   container: { flex: 1 },
   scrollContent: {
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  volumeHeroLeft: { flex: 1 },
+  volumeHeroLeft: { flex: 1, minWidth: 0, marginRight: 10 },
   volumeHeroKicker: { color: "#FF6B00", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
   volumeHeroValue: { color: "#FFFFFF", fontSize: 28, fontWeight: "900", marginTop: 2 },
   volumeHeroSub: { color: "#8E8E93", fontSize: 11.5, marginTop: 2 },
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
     overflow: "hidden",
   },
   statsGradient: { ...StyleSheet.absoluteFill},
-  statBox: { flex: 1, alignItems: "center" },
+  statBox: { flex: 1, minWidth: 0, paddingHorizontal: 4, alignItems: "center" },
   statValue: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
   statLabel: { color: "#8E8E93", fontSize: 10.5, fontWeight: "700", marginTop: 2 },
   statDivider: { width: 1, height: 36, backgroundColor: "rgba(255,255,255,0.08)" },
@@ -96,8 +96,8 @@ export const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 5,
   },
-  summaryExName: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", flex: 1 },
-  summaryBadgesRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  summaryExName: { color: "#FFFFFF", fontSize: 14, fontWeight: "800", flex: 1, minWidth: 0 },
+  summaryBadgesRow: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
   summaryLoadBadge: {
     backgroundColor: "rgba(255, 107, 0, 0.14)",
     borderWidth: 1,
@@ -139,7 +139,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(239, 68, 68, 0.35)",
   },
-  painSavedText: { color: "#FCA5A5", fontSize: 11.5, fontWeight: "700" },
+  painSavedText: { color: "#FCA5A5", fontSize: 11.5, fontWeight: "700", flex: 1, minWidth: 0 },
 
   feedbackSection: { marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 15.5, fontWeight: "900", marginBottom: 4 },
@@ -148,9 +148,11 @@ export const styles = StyleSheet.create({
   intensityRow: { flexDirection: "row", gap: 8, marginBottom: 22 },
   intensityBtn: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#0D0D14",
     borderRadius: 14,
     paddingVertical: 12,
+    paddingHorizontal: 4,
     alignItems: "center",
     borderWidth: 1.2,
     borderColor: "#222230",
@@ -186,11 +188,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#00E676",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.32,
-    shadowRadius: 12,
-    elevation: 6,
+    ...iosShadow({ color: "#00E676", opacity: 0.32, radius: 12, offsetY: 4 }),
   },
   btnSalvarText: { color: "#000000", fontSize: 14.5, fontWeight: "900", letterSpacing: 0.6 },
 
@@ -204,6 +202,7 @@ export const styles = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 330,
+    maxHeight: "90%",
     backgroundColor: "#0C0C12",
     borderRadius: 24,
     padding: 24,

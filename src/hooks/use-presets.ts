@@ -15,7 +15,7 @@ export function usePresets() {
         setIsLoading(true);
         const data = await presetRepository.getPresets();
         if (isMounted) setPresets(data);
-      } catch (err) {
+      } catch {
         if (isMounted) setError('Erro ao carregar seus presets.');
       } finally {
         if (isMounted) setIsLoading(false);

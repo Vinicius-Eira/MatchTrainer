@@ -183,7 +183,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#1B1B26",
   },
-  kpiItem: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
+  kpiItem: { flex: 1, minWidth: 0, alignItems: "center", paddingHorizontal: 4 },
   kpiValueRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   kpiValue: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "900" },
   kpiLabel: {
@@ -207,6 +207,7 @@ export const styles = StyleSheet.create({
   },
   investHeader: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: verticalScale(12),
@@ -243,10 +244,11 @@ export const styles = StyleSheet.create({
   pricesGrid: { flexDirection: "row", gap: scale(10) },
   priceTile: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#12121B",
     borderRadius: moderateScale(14),
     paddingVertical: verticalScale(12),
-    paddingHorizontal: scale(12),
+    paddingHorizontal: scale(10),
     borderWidth: 1,
     borderColor: "#20202E",
   },
@@ -257,9 +259,9 @@ export const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.4,
   },
-  priceTileValRow: { flexDirection: "row", alignItems: "baseline", gap: 4, marginTop: 4 },
-  priceTileVal: { color: "#FFF", fontSize: moderateScale(18), fontWeight: "900" },
-  priceTileUnit: { color: "#71717A", fontSize: moderateScale(11), fontWeight: "700" },
+  priceTileValRow: { flexDirection: "row", alignItems: "baseline", gap: 4, marginTop: 4, maxWidth: "100%" },
+  priceTileVal: { color: "#FFF", fontSize: moderateScale(18), fontWeight: "900", flexShrink: 1 },
+  priceTileUnit: { color: "#71717A", fontSize: moderateScale(11), fontWeight: "700", flexShrink: 0 },
 
   turnosRow: {
     flexDirection: "row",
@@ -300,16 +302,18 @@ export const styles = StyleSheet.create({
   },
   tabBtn: {
     flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
+    gap: 4,
     paddingVertical: verticalScale(11),
+    paddingHorizontal: 4,
     borderRadius: moderateScale(12),
     borderWidth: 1,
     borderColor: "transparent",
   },
-  tabText: { color: "#71717A", fontSize: moderateScale(11.5), fontWeight: "800" },
+  tabText: { color: "#71717A", fontSize: moderateScale(11.5), fontWeight: "800", flexShrink: 1 },
 
   footerBlur: {
     position: "absolute",

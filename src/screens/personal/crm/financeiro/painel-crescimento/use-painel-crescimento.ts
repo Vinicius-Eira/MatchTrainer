@@ -1,7 +1,8 @@
 import { useCallback, useState } from "react";
-import { Alert, Share } from "react-native";
+import { Share } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
+import type { FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
 import { useOnboarding } from "../../../../../hooks/use-onboarding";
 import { supabase } from "../../../../../services/supabase";
 
@@ -155,17 +156,27 @@ export function parseMoedaBrasileira(texto: string): number {
   return Number.isNaN(num) ? 0 : num;
 }
 
-export function usePainelCrescimento(navigation: any) {
+export function usePainelCrescimento(
+  navigation: any,
+  options?: { onNovoConvite?: () => void }
+) {
   const { completarMissao } = useOnboarding();
 
   const [abaAtiva, setAbaAtiva] = useState<AbaBusiness>("negocio");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [kpis, setKpis] = useState<BusinessKPIs | null>(null);
+  const [personalUserId, setPersonalUserId] = useState<string | null>(null);
 
   const [modalMetaVisivel, setModalMetaVisivel] = useState(false);
   const [novaMetaValor, setNovaMetaValor] = useState("");
   const [salvandoMeta, setSalvandoMeta] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "warning", title: "", message: "" });
 
   const [modalInfoVisivel, setModalInfoVisivel] = useState(false);
   const [infoDados, setInfoDados] = useState<InfoModalDados>({
@@ -182,6 +193,7 @@ export function usePainelCrescimento(navigation: any) {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session?.user) return;
+      setPersonalUserId(session.user.id);
 
       const { data, error } = await supabase.rpc("get_business_kpis");
       if (error) throw error;
@@ -252,7 +264,12 @@ export function usePainelCrescimento(navigation: any) {
   const salvarNovaMeta = async () => {
     const valorFloat = parseMoedaBrasileira(novaMetaValor);
     if (!valorFloat || valorFloat <= 0) {
-      Alert.alert("Valor inválido", "Informe uma meta mensal maior que zero.");
+      setFeedback({
+        visible: true,
+        variant: "warning",
+        title: "Valor inválido",
+        message: "Informe uma meta mensal maior que zero.",
+      });
       return;
     }
 
@@ -269,7 +286,12 @@ export function usePainelCrescimento(navigation: any) {
       setModalMetaVisivel(false);
       await carregarDados();
     } catch (error: any) {
-      Alert.alert("Erro", error?.message || "Não foi possível salvar a meta.");
+      setFeedback({
+        visible: true,
+        variant: "danger",
+        title: "Erro",
+        message: error?.message || "Não foi possível salvar a meta.",
+      });
     } finally {
       setSalvandoMeta(false);
     }
@@ -377,7 +399,7 @@ export function usePainelCrescimento(navigation: any) {
     return {
       icone: "rocket",
       cor: "#00E676",
-      titulo: "Operação Saudável — Hora de Escalar",
+      titulo: "Operação Saudável: Hora de Escalar",
       texto:
         faltamReais > 0
           ? `Sua base está estável. Com mais ${alunosParaMeta} aluno(s) no seu ticket de ${formatarMoeda(ticketReferencia)}, você bate sua meta mensal.`
@@ -393,10 +415,15 @@ export function usePainelCrescimento(navigation: any) {
       setAbaAtiva("marca");
       return;
     }
+    if (rota === "AdicionarAluno" && options?.onNovoConvite) {
+      options.onNovoConvite();
+      return;
+    }
     navigation.navigate(rota);
   };
 
   return {
+    personalUserId,
     abaAtiva,
     setAbaAtiva,
     loading,
@@ -414,6 +441,8 @@ export function usePainelCrescimento(navigation: any) {
     setModalInfoVisivel,
     infoDados,
     abrirInfo,
+    feedback,
+    fecharFeedback: () => setFeedback((prev) => ({ ...prev, visible: false })),
     indicacaoCopiada,
     handleCompartilharIndicacao,
     handleCopiarIndicacao,

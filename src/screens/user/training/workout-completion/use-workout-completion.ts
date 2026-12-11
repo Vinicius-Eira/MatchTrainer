@@ -5,6 +5,7 @@ import {
   parseRepsRealizadas,
 } from "../../../../domain/training-engine/volume-engine";
 import { supabase } from "../../../../services/supabase";
+import { resolverEscopoAluno, salvarExecucaoTreino } from "../../../../services/treino/aluno-treinos-service";
 
 const formatarTempo = (segundos: number) => {
   const mins = Math.floor(segundos / 60);
@@ -183,11 +184,12 @@ const metricasCalculadas = useMemo(() => {
       return;
     }
 
-    const cidFinal = realConexaoId || conexaoId;
-    if (!cidFinal || cidFinal === "1") {
-      mostrarAlerta("error", "Vínculo ausente", "Não foi possível localizar sua conexão ativa para salvar o treino.");
-      return;
-    }
+    const cidFinal =
+      realConexaoId && realConexaoId !== "1"
+        ? realConexaoId
+        : conexaoId && conexaoId !== "1"
+          ? conexaoId
+          : null;
 
     const mapaIntensidade: Record<string, number> = {
       Leve: 4,
@@ -199,23 +201,25 @@ const metricasCalculadas = useMemo(() => {
 
     setSalvando(true);
     try {
-      const { error } = await supabase.from("treinos_execucoes").insert([
-        {
-          conexao_id: cidFinal,
-          treino_id: treinoId,
-          origem: "app",
-          tempo_total_segundos: tempoTotal,
-          volume_total_kg: metricasCalculadas.volumeCalculado,
-          dados_execucao: exerciciosNormalizados,
-          esforco_rpe: rpeValorBanco,
-          sentiu_dor: metricasCalculadas.teveAlgumRelatoDor,
-          observacao_geral: feedback.trim() || null,
-          data_inicio: dataInicio || new Date().toISOString(),
-          data_fim: new Date().toISOString(),
-        },
-      ]);
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Sessão expirada. Faça login novamente para salvar seu treino.");
 
-      if (error) throw error;
+      const res = await salvarExecucaoTreino(resolverEscopoAluno(user.id, cidFinal), {
+        treino_id: treinoId,
+        origem: "app",
+        tempo_total_segundos: tempoTotal,
+        volume_total_kg: metricasCalculadas.volumeCalculado,
+        dados_execucao: exerciciosNormalizados,
+        esforco_rpe: rpeValorBanco,
+        sentiu_dor: metricasCalculadas.teveAlgumRelatoDor,
+        observacao_geral: feedback.trim() || null,
+        data_inicio: dataInicio || new Date().toISOString(),
+        data_fim: new Date().toISOString(),
+      });
+
+      if (!res.ok) throw new Error(res.error);
       navigation.popToTop();
     } catch (err: any) {
       console.error("Erro ao finalizar treino:", err);

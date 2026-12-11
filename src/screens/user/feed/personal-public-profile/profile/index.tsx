@@ -1,8 +1,10 @@
 import React from "react";
-import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
+import { Text } from "../../../../../components/ui/text";
 import { DestaqueStory, hexToRgba } from "../use-personal-public-profile";
 import { styles } from "./styles";
 
@@ -46,45 +48,47 @@ export function Profile({
         <View style={styles.storyOverlay}>
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onFecharDestaque} />
           <View style={[styles.storyCard, { borderColor: accentBorder }]}>
-            {destaqueAberto?.imagem_url ? (
-              <View style={styles.storyHeroBox}>
-                <Image source={{ uri: destaqueAberto.imagem_url }} style={styles.storyHeroImg} resizeMode="cover" />
-                <LinearGradient colors={["transparent", "#111115"]} style={styles.storyHeroFade} />
-              </View>
-            ) : null}
-
-            <View style={styles.storyBodyWrap}>
-              {!destaqueAberto?.imagem_url && (
-                <View style={styles.storyBarBg}>
-                  <View style={[styles.storyBarFill, { backgroundColor: corDestaque }]} />
+            <ModalScroll>
+              {destaqueAberto?.imagem_url ? (
+                <View style={styles.storyHeroBox}>
+                  <Image source={{ uri: destaqueAberto.imagem_url }} style={styles.storyHeroImg} resizeMode="cover" />
+                  <LinearGradient colors={["transparent", "#111115"]} style={styles.storyHeroFade} />
                 </View>
-              )}
+              ) : null}
 
-              <View style={styles.storyTop}>
-                <View style={styles.storyTitleWrap}>
-                  <View style={[styles.storyIconCircle, { backgroundColor: accentSoft, borderColor: corDestaque }]}>
-                    <Ionicons name={(destaqueAberto?.icone as any) || "flame"} size={18} color={corDestaque} />
+              <View style={styles.storyBodyWrap}>
+                {!destaqueAberto?.imagem_url && (
+                  <View style={styles.storyBarBg}>
+                    <View style={[styles.storyBarFill, { backgroundColor: corDestaque }]} />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.storyTitle}>{destaqueAberto?.titulo}</Text>
-                    <Text style={[styles.storySub, { color: corDestaque }]}>{destaqueAberto?.subtitulo}</Text>
+                )}
+
+                <View style={styles.storyTop}>
+                  <View style={styles.storyTitleWrap}>
+                    <View style={[styles.storyIconCircle, { backgroundColor: accentSoft, borderColor: corDestaque }]}>
+                      <Ionicons name={(destaqueAberto?.icone as any) || "flame"} size={18} color={corDestaque} />
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.storyTitle}>{destaqueAberto?.titulo}</Text>
+                      <Text style={[styles.storySub, { color: corDestaque }]}>{destaqueAberto?.subtitulo}</Text>
+                    </View>
                   </View>
+                  <TouchableOpacity onPress={onFecharDestaque}>
+                    <Ionicons name="close" size={22} color="#888" />
+                  </TouchableOpacity>
                 </View>
-                <TouchableOpacity onPress={onFecharDestaque}>
-                  <Ionicons name="close" size={22} color="#888" />
+
+                <Text style={styles.storyBody}>{destaqueAberto?.conteudo}</Text>
+
+                <TouchableOpacity
+                  style={[styles.btnStoryFechar, { backgroundColor: accentSoft, borderColor: corDestaque }]}
+                  onPress={onFecharDestaque}
+                  activeOpacity={0.85}
+                >
+                  <Text style={[styles.btnStoryFecharText, { color: corDestaque }]}>Entendi</Text>
                 </TouchableOpacity>
               </View>
-
-              <Text style={styles.storyBody}>{destaqueAberto?.conteudo}</Text>
-
-              <TouchableOpacity
-                style={[styles.btnStoryFechar, { backgroundColor: accentSoft, borderColor: corDestaque }]}
-                onPress={onFecharDestaque}
-                activeOpacity={0.85}
-              >
-                <Text style={[styles.btnStoryFecharText, { color: corDestaque }]}>Entendi</Text>
-              </TouchableOpacity>
-            </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -137,29 +141,31 @@ export function Profile({
       <Modal visible={modalPropostaVisivel} transparent animationType="slide" onRequestClose={onFecharProposta}>
         <View style={styles.propostaOverlay}>
           <View style={styles.propostaCard}>
-            <View style={{ alignItems: "center" }}>
-              <Ionicons name="shield-checkmark" size={44} color="#00E676" />
-              <Text style={styles.propostaTitle}>Proposta Oficial Recebida</Text>
-              <Text style={styles.propostaSub}>Revise os termos e assine digitalmente para iniciar.</Text>
-            </View>
+            <ModalScroll>
+              <View style={{ alignItems: "center" }}>
+                <Ionicons name="shield-checkmark" size={44} color="#00E676" />
+                <Text style={styles.propostaTitle}>Proposta Oficial Recebida</Text>
+                <Text style={styles.propostaSub}>Revise os termos e assine digitalmente para iniciar.</Text>
+              </View>
 
-            <View style={styles.propostaBox}>
-              <Text style={styles.propostaLabel}>Valor do Investimento</Text>
-              <Text style={styles.propostaValor}>R$ {propostaPendente?.valor_mensal}</Text>
-              <Text style={styles.propostaLabel}>Termos do Acompanhamento</Text>
-              <Text style={styles.propostaObs}>
-                {propostaPendente?.observacoes || "Acompanhamento personalizado pelo MatchTrainer."}
-              </Text>
-            </View>
+              <View style={styles.propostaBox}>
+                <Text style={styles.propostaLabel}>Valor do Investimento</Text>
+                <Text style={styles.propostaValor}>R$ {propostaPendente?.valor_mensal}</Text>
+                <Text style={styles.propostaLabel}>Termos do Acompanhamento</Text>
+                <Text style={styles.propostaObs}>
+                  {propostaPendente?.observacoes || "Acompanhamento personalizado pelo MatchTrainer."}
+                </Text>
+              </View>
 
-            <TouchableOpacity style={styles.btnAssinar} onPress={onAssinarContrato} activeOpacity={0.85}>
-              <Ionicons name="checkmark-done" size={18} color="#00E676" />
-              <Text style={styles.btnAssinarText}>Assinar e Começar</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.btnAssinar} onPress={onAssinarContrato} activeOpacity={0.85}>
+                <Ionicons name="checkmark-done" size={18} color="#00E676" />
+                <Text style={styles.btnAssinarText}>Assinar e Começar</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.btnDuvidas} onPress={onFecharProposta}>
-              <Text style={styles.btnDuvidasText}>Ainda tenho dúvidas</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.btnDuvidas} onPress={onFecharProposta}>
+                <Text style={styles.btnDuvidasText}>Ainda tenho dúvidas</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

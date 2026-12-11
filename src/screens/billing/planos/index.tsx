@@ -1,600 +1,362 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../components/ui/text";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { DownsellOfferModal } from "../../../components/planos/downsell-offer-modal";
+import { WelcomeEliteModal } from "../../../components/planos/welcome-elite-modal";
+import { Botao } from "../../../components/ui/botao";
+import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
-import { useEntitlements } from "../../../contexts/entitlements-context";
-import { comprarBoost7Dias, comprarPlano, PlanCode } from "../../../services/billing/billing-service";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
-
-interface PlanoCard {
-  code: PlanCode;
-  nome: string;
-  preco: string;
-  periodo: string;
-  destaque?: boolean;
-  badge?: string;
-  features: string[];
-}
-
-const PLANOS_PERSONAL: PlanoCard[] = [
-  {
-    code: "personal_free",
-    nome: "Grátis",
-    preco: "R$ 0",
-    periodo: "",
-    features: [
-      "Até 5 alunos ativos",
-      "3 leads/mês no Match",
-      "Vitrine básica",
-      "Treino livre manual",
-    ],
-  },
-  {
-    code: "personal_pro",
-    nome: "Pro",
-    preco: "R$ 49,90",
-    periodo: "/mês",
-    destaque: true,
-    badge: "MAIS ESCOLHIDO",
-    features: [
-      "Até 30 alunos ativos",
-      "15 leads/mês no Match",
-      "Vitrine completa com cor e capa",
-      "50 créditos IA/mês",
-      "Treino IA + Importar PDF",
-      "Extrato financeiro PDF",
-      "Lembretes automáticos",
-      "Elegível ao Boost",
-    ],
-  },
-  {
-    code: "personal_elite",
-    nome: "Elite",
-    preco: "R$ 99,90",
-    periodo: "/mês",
-    features: [
-      "Alunos ilimitados",
-      "Leads ilimitados no Match",
-      "Tudo do Pro +",
-      "200 créditos IA/mês",
-      "Vídeo pitch na vitrine",
-      "Bioimpedância com IA",
-      "Marca própria nos PDFs",
-      "Congelar plano do aluno",
-      "Alunos ganham Aluno Pro grátis",
-      "Smartwatch sync",
-    ],
-  },
-];
-
-const PLANOS_ALUNO: PlanoCard[] = [
-  {
-    code: "aluno_free",
-    nome: "Aluno Grátis",
-    preco: "R$ 0",
-    periodo: "",
-    features: [
-      "Acesso ao Match",
-      "Treinos com Personal",
-      "Chat e mensagens",
-      "Acompanhamento básico",
-    ],
-  },
-  {
-    code: "aluno_pro",
-    nome: "Aluno Pro",
-    preco: "R$ 14,90",
-    periodo: "/mês",
-    destaque: true,
-    badge: "RECOMENDADO",
-    features: [
-      "Tudo do Grátis +",
-      "30 créditos IA/mês",
-      "Treino IA personalizado",
-      "Bioimpedância com IA",
-      "Smartwatch sync",
-      "Grátis para alunos de Personal Elite",
-    ],
-  },
-];
+import { usePlanAccent } from "../../../theme/plan-accent";
+import { moderateScale, verticalScale } from "../../../utils/responsive";
+import { PlanoCardItem } from "./components/plano-card";
+import { styles } from "./styles";
+import { usePlanos } from "./use-planos";
 
 export function PlanosScreen({ route, navigation }: any) {
   const params = route?.params || {};
   const focoInicial = params.foco || "planos";
+  const isOnboardingAutonomo = focoInicial === "onboarding_autonomo";
 
   const {
-    role, planCode, planName, isTrial, trialEndsAt, alunosAtivos, maxAlunos,
-    aiCreditsRemaining, aiCreditsMonthly, boostAtivo, boostExpiresAt,
-    unlockedByPersonalElite,
-  } = useEntitlements();
+    ent, isPersonal, planos, assinouNestaSessao,
+    feedbackVisible, feedbackMsg, feedbackTitle, feedbackVariant,
+    diasTrialRestantes, boostExpiresFormatted, boostConfirmVisible, boostLoading,
+    handleComprarPlano, handleComprarBoost, handleConfirmarBoost, handleCancelarBoost,
+    handleRestaurar, closeFeedback,
+  } = usePlanos(navigation, focoInicial);
 
-  const isPersonal = role === "personal";
-  const planos = isPersonal ? PLANOS_PERSONAL : PLANOS_ALUNO;
+  const [downsellVisivel, setDownsellVisivel] = useState(false);
+  const [eliteWelcomeVisivel, setEliteWelcomeVisivel] = useState(false);
+  const [cicloPersonal, setCicloPersonal] = useState<"mensal" | "anual">("mensal");
+  const mostrarSeletorCiclo = isPersonal && planos.some((p) => p.anual);
+  const [downsellExibido, setDownsellExibido] = useState(false);
+  const planAccent = usePlanAccent(isPersonal ? undefined : "free");
 
-  const [feedbackVisible, setFeedbackVisible] = useState(false);
-  const [feedbackMsg, setFeedbackMsg] = useState("");
-  const [feedbackTitle, setFeedbackTitle] = useState("");
+  const podeMostrarDownsell =
+    ent.isWithin48hWelcome && !ent.isPaidPlan && !ent.isRealAdmin && !assinouNestaSessao;
 
-  const diasTrialRestantes = (() => {
-    if (!isTrial || !trialEndsAt) return 0;
-    const diff = new Date(trialEndsAt).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  })();
-
-  const handleComprarPlano = async (code: PlanCode) => {
-    const result = await comprarPlano(code);
-    if (!result.ok) {
-      setFeedbackTitle("Pagamentos em Breve");
-      setFeedbackMsg(result.mensagem || "Integração com pagamentos será ativada em breve.");
-      setFeedbackVisible(true);
+  const sairDaTela = () => {
+    if (isOnboardingAutonomo) {
+      navigation.replace("AlunoDashboard", { modoAutonomo: true });
+    } else if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.replace(isPersonal ? "PersonalDashboard" : "AlunoDashboard");
     }
   };
 
-  const handleComprarBoost = async () => {
-    const result = await comprarBoost7Dias();
-    if (!result.ok) {
-      setFeedbackTitle("Boost em Breve");
-      setFeedbackMsg(result.mensagem || "O Boost será ativado em breve.");
-      setFeedbackVisible(true);
+  const handleVoltar = () => {
+    if (podeMostrarDownsell && !downsellExibido) {
+      setDownsellExibido(true);
+      setDownsellVisivel(true);
+      return;
     }
+    sairDaTela();
   };
 
-  const boostExpiresFormatted = (() => {
-    if (!boostExpiresAt) return "";
-    const d = new Date(boostExpiresAt);
-    return `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth() + 1).toString().padStart(2, "0")}`;
-  })();
+  const maxAlunosLabel = ent.maxAlunos === null || ent.maxAlunos >= 999 ? "∞" : String(ent.maxAlunos);
+  const pdfLabel = ent.pdfExportsRemaining === null ? "∞" : String(ent.pdfExportsRemaining);
 
   return (
-    <View style={s.container}>
+    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <StatusBar style="light" />
-
-      <View style={s.header}>
-        <TouchableOpacity style={s.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-          <Ionicons name="chevron-back" size={moderateScale(20)} color="#FFF" />
-        </TouchableOpacity>
-        <View>
-          <Text style={s.headerKicker}>MATCHTRAINER</Text>
-          <Text style={s.headerTitle}>Planos & Boost</Text>
-        </View>
+      <View style={styles.header}>
+        {!isOnboardingAutonomo ? <BotaoVoltar onPress={handleVoltar} /> : <View style={styles.headerPlaceholder} />}
+        <Text
+          style={styles.headerTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+        >
+          {isOnboardingAutonomo ? "Escolha seu Plano" : "Planos"}
+        </Text>
+        <View style={styles.headerPlaceholder} />
       </View>
 
-      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-
-        <View style={s.statusCard}>
-          <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
-          <View style={s.statusRow}>
-            <View style={s.statusIconBox}>
-              <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color="#FF6B00" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.statusLabel}>SEU PLANO ATUAL</Text>
-              <Text style={s.statusValue}>{planName || "Grátis"}</Text>
-            </View>
-            {isTrial && (
-              <View style={s.trialBadge}>
-                <Ionicons name="time-outline" size={12} color="#FFD700" />
-                <Text style={s.trialBadgeText}>{diasTrialRestantes}d TRIAL</Text>
-              </View>
-            )}
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {isPersonal && podeMostrarDownsell && !ent.freeGrantBlocked ? (
+          <View style={styles.onboardingBanner}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.16)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <Ionicons name="time-outline" size={moderateScale(20)} color="#FF6B00" />
+            <Text style={styles.onboardingText}>
+              {diasTrialRestantes > 0
+                ? `Janela de boas-vindas ativa: condições especiais no plano anual • ${diasTrialRestantes}d restantes de teste.`
+                : "Janela de boas-vindas ativa: confira as condições especiais do plano anual."}
+            </Text>
           </View>
+        ) : null}
 
-          <View style={s.statusMetrics}>
-            {isPersonal && (
-              <View style={s.metricItem}>
-                <Text style={s.metricValue}>{alunosAtivos}/{maxAlunos === 999 ? "∞" : maxAlunos}</Text>
-                <Text style={s.metricLabel}>Alunos</Text>
+        {isPersonal && ent.freeGrantBlocked && !ent.isPaidPlan ? (
+          <View style={styles.onboardingBanner}>
+            <LinearGradient colors={["rgba(255, 107, 0, 0.12)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <Ionicons name="information-circle-outline" size={moderateScale(20)} color="#FF6B00" />
+            <Text style={styles.onboardingText}>
+              Conta ativa no Plano Grátis. O período de teste gratuito já foi utilizado anteriormente neste aparelho ou dados cadastrais.
+            </Text>
+          </View>
+        ) : null}
+
+        {isOnboardingAutonomo ? (
+          <View style={styles.onboardingBannerGreen}>
+            <LinearGradient colors={["rgba(0, 230, 118, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
+            <Ionicons name="flash" size={moderateScale(20)} color="#00E676" />
+            <Text style={styles.onboardingText}>
+              Comece grátis e desbloqueie recursos de IA quando quiser.
+            </Text>
+          </View>
+        ) : null}
+
+        {!isOnboardingAutonomo ? (
+          <View style={[styles.statusCard, { borderColor: planAccent.border }]}>
+            <LinearGradient colors={[planAccent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
+            <View style={styles.statusRow}>
+              <View style={[styles.statusIconBox, { backgroundColor: planAccent.soft }]}>
+                <MaterialCommunityIcons
+                  name="shield-crown-outline"
+                  size={moderateScale(22)}
+                  color={planAccent.primary}
+                />
               </View>
-            )}
-            <View style={s.metricItem}>
-              <Text style={s.metricValue}>{aiCreditsRemaining}/{aiCreditsMonthly === 0 ? "0" : aiCreditsMonthly}</Text>
-              <Text style={s.metricLabel}>Créditos IA</Text>
-            </View>
-            {isPersonal && (
-              <View style={s.metricItem}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  {boostAtivo ? (
-                    <Ionicons name="rocket" size={14} color="#00E676" />
-                  ) : (
-                    <Ionicons name="rocket-outline" size={14} color="#71717A" />
-                  )}
-                  <Text style={[s.metricValue, { marginLeft: 4 }]}>
-                    {boostAtivo ? "Ativo" : "Inativo"}
-                  </Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={styles.statusLabel}>SEU PLANO ATUAL</Text>
+                <Text style={styles.statusValue}>{ent.planName || "Grátis"}</Text>
+              </View>
+              {ent.isTrial && diasTrialRestantes > 0 ? (
+                <View style={styles.trialBadge}>
+                  <Ionicons name="time-outline" size={12} color="#FFD700" />
+                  <Text style={styles.trialBadgeText}>{diasTrialRestantes}d TRIAL</Text>
                 </View>
-                <Text style={s.metricLabel}>Boost</Text>
-              </View>
-            )}
-            {!isPersonal && unlockedByPersonalElite && (
-              <View style={s.metricItem}>
-                <Ionicons name="gift-outline" size={14} color="#00E676" />
-                <Text style={[s.metricLabel, { color: "#00E676", marginTop: 2 }]}>Elite Gift</Text>
-              </View>
-            )}
-          </View>
-        </View>
+              ) : planAccent.isElite ? (
+                <View
+                  style={[
+                    styles.eliteStatusBadge,
+                    { backgroundColor: planAccent.soft, borderColor: planAccent.border },
+                  ]}
+                >
+                  <Ionicons name="diamond" size={12} color={planAccent.primaryStrong} />
+                  <Text style={[styles.eliteStatusBadgeText, { color: planAccent.primaryStrong }]}>ELITE</Text>
+                </View>
+              ) : null}
+            </View>
 
-        <Text style={s.sectionTitle}>
+            <View style={styles.statusMetrics}>
+              {isPersonal ? (
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricValue}>
+                    {ent.alunosAtivos}/{maxAlunosLabel}
+                  </Text>
+                  <Text style={styles.metricLabel}>Vagas</Text>
+                </View>
+              ) : null}
+              <View style={styles.metricItem}>
+                <Text style={styles.metricValue}>
+                  {ent.aiCreditsRemaining}/{ent.aiCreditsMonthly}
+                </Text>
+                <Text style={styles.metricLabel}>Créditos IA</Text>
+              </View>
+              {isPersonal ? (
+                <View style={styles.metricItem}>
+                  <Text style={styles.metricValue}>{pdfLabel}</Text>
+                  <Text style={styles.metricLabel}>PDFs</Text>
+                </View>
+              ) : null}
+              {!isPersonal && ent.unlockedByPersonalElite ? (
+                <View style={styles.metricItem}>
+                  <Ionicons name="gift-outline" size={14} color="#00E676" />
+                  <Text style={[styles.metricLabel, { color: "#00E676", marginTop: 2 }]}>Elite Gift</Text>
+                </View>
+              ) : null}
+            </View>
+
+            {isPersonal && planAccent.isElite ? (
+              <TouchableOpacity
+                style={{
+                  marginTop: verticalScale(12),
+                  minHeight: verticalScale(40),
+                  borderRadius: moderateScale(10),
+                  borderWidth: 1.4,
+                  borderColor: planAccent.border,
+                  backgroundColor: "transparent",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  shadowOpacity: 0,
+                  elevation: 0,
+                }}
+                activeOpacity={0.82}
+                onPress={() => setEliteWelcomeVisivel(true)}
+              >
+                <Ionicons name="diamond-outline" size={14} color={planAccent.primaryStrong} />
+                <Text
+                  style={{
+                    color: planAccent.primaryStrong,
+                    fontSize: moderateScale(12.5),
+                    fontWeight: "900",
+                    flexShrink: 1,
+                  }}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  Ver benefícios Elite
+                </Text>
+                <Ionicons name="chevron-forward" size={14} color={planAccent.primaryStrong} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : null}
+
+        <Text style={styles.sectionTitle}>
           {isPersonal ? "PLANOS PARA PERSONAL" : "PLANOS PARA ALUNO"}
         </Text>
 
-        {planos.map((plano) => {
-          const isAtual = planCode === plano.code;
-          const accent = plano.destaque ? "#FF6B00" : "#71717A";
-          const bgCard = plano.destaque ? "rgba(255, 107, 0, 0.06)" : "#0B0B11";
-          const borderCard = plano.destaque ? "rgba(255, 107, 0, 0.35)" : "#1E1E2B";
-
-          return (
-            <View key={plano.code} style={[s.planoCard, { backgroundColor: bgCard, borderColor: borderCard }]}>
-              {plano.badge && (
-                <View style={[s.planoBadge, { backgroundColor: "rgba(255, 107, 0, 0.14)", borderColor: "rgba(255, 107, 0, 0.5)" }]}>
-                  <Ionicons name="star" size={10} color="#FF6B00" />
-                  <Text style={s.planoBadgeText}>{plano.badge}</Text>
-                </View>
-              )}
-
-              <View style={s.planoHeader}>
-                <Text style={[s.planoNome, plano.destaque && { color: "#FF6B00" }]}>{plano.nome}</Text>
-                <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-                  <Text style={s.planoPreco}>{plano.preco}</Text>
-                  {plano.periodo ? <Text style={s.planoPeriodo}>{plano.periodo}</Text> : null}
-                </View>
-              </View>
-
-              <View style={s.planoFeatures}>
-                {plano.features.map((feat, i) => (
-                  <View key={i} style={s.featureRow}>
-                    <Ionicons name="checkmark-circle" size={16} color={accent} />
-                    <Text style={s.featureText}>{feat}</Text>
-                  </View>
-                ))}
-              </View>
-
-              {isAtual ? (
-                <View style={s.planoAtualBadge}>
-                  <Ionicons name="checkmark-done" size={16} color="#00E676" />
-                  <Text style={s.planoAtualText}>SEU PLANO ATUAL</Text>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  style={[
-                    s.planoBtn,
-                    plano.destaque
-                      ? { backgroundColor: "rgba(255, 107, 0, 0.14)", borderColor: "#FF6B00" }
-                      : { backgroundColor: "rgba(113, 113, 122, 0.08)", borderColor: "#3F3F46" },
-                  ]}
-                  activeOpacity={0.85}
-                  onPress={() => handleComprarPlano(plano.code)}
+        {mostrarSeletorCiclo ? (
+          <View style={styles.cicloToggle} accessibilityRole="radiogroup">
+            {(["mensal", "anual"] as const).map((ciclo) => {
+              const ativo = cicloPersonal === ciclo;
+              return (
+                <Pressable
+                  key={ciclo}
+                  style={[styles.cicloOpcao, ativo && styles.cicloOpcaoAtiva]}
+                  onPress={() => setCicloPersonal(ciclo)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: ativo }}
                 >
-                  <Text style={[s.planoBtnText, plano.destaque && { color: "#FF6B00" }]}>
-                    {plano.preco === "R$ 0" ? "SELECIONAR" : "ASSINAR"}
+                  <Text style={[styles.cicloOpcaoText, ativo && styles.cicloOpcaoTextAtiva]}>
+                    {ciclo === "mensal" ? "Mensal" : "Anual"}
                   </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          );
-        })}
+                  {ciclo === "anual" ? (
+                    <View style={styles.cicloEconomiaPill}>
+                      <Text style={styles.cicloEconomiaText}>ATÉ 58% OFF</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
 
-        {isPersonal && (
+        {planos.map((plano) => (
+          <PlanoCardItem
+            key={plano.code}
+            plano={plano}
+            isAtual={ent.planCode === plano.code || (Boolean(plano.anual) && ent.planCode === plano.anual?.code)}
+            isPersonal={isPersonal}
+            isOnboardingAutonomo={isOnboardingAutonomo}
+            cicloPersonal={cicloPersonal}
+            planAccent={planAccent}
+            onComprar={handleComprarPlano}
+            onContinuarGratis={handleVoltar}
+          />
+        ))}
+
+        {isPersonal ? (
           <>
-            <Text style={s.sectionTitle}>BOOST 7 DIAS</Text>
-            <View style={[s.boostCard, boostAtivo && { borderColor: "rgba(0, 230, 118, 0.4)" }]}>
+            <Text style={styles.sectionTitle}>BOOST 7 DIAS</Text>
+            <View style={[styles.boostCard, ent.boostAtivo && styles.boostCardAtivo]}>
               <LinearGradient
-                colors={boostAtivo ? ["rgba(0, 230, 118, 0.08)", "transparent"] : ["rgba(255, 107, 0, 0.08)", "transparent"]}
+                colors={
+                  ent.boostAtivo
+                    ? ["rgba(0, 230, 118, 0.08)", "transparent"]
+                    : ["rgba(255, 107, 0, 0.08)", "transparent"]
+                }
                 style={StyleSheet.absoluteFill}
               />
-              <View style={s.boostHeader}>
-                <View style={[s.boostIconBox, boostAtivo && { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "rgba(0, 230, 118, 0.4)" }]}>
-                  <Ionicons name="rocket" size={moderateScale(22)} color={boostAtivo ? "#00E676" : "#FF6B00"} />
+              <View style={styles.boostHeader}>
+                <View style={[styles.boostIconBox, ent.boostAtivo && styles.boostIconBoxAtivo]}>
+                  <Ionicons name="rocket" size={moderateScale(22)} color={ent.boostAtivo ? "#00E676" : "#FF6B00"} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.boostTitle}>Boost Destaque</Text>
-                  <Text style={s.boostPreco}>R$ 24,90 por 7 dias</Text>
+                  <Text style={styles.boostTitle}>Boost Destaque</Text>
+                  <Text style={styles.boostPreco}>R$ 24,90 por 7 dias</Text>
                 </View>
-                {boostAtivo && (
-                  <View style={[s.trialBadge, { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "rgba(0, 230, 118, 0.4)" }]}>
+                {ent.boostAtivo ? (
+                  <View style={styles.boostActivePill}>
                     <Ionicons name="checkmark-circle" size={12} color="#00E676" />
-                    <Text style={[s.trialBadgeText, { color: "#00E676" }]}>ATÉ {boostExpiresFormatted}</Text>
+                    <Text style={styles.boostActivePillText}>ATÉ {boostExpiresFormatted}</Text>
                   </View>
-                )}
+                ) : null}
               </View>
-              <Text style={s.boostDesc}>
-                Seu perfil aparece no topo do Match com selo "Destaque" por 7 dias. Mais visibilidade, mais alunos.
+              <Text style={styles.boostDesc}>
+                Seu perfil aparece no topo do Match com selo Destaque por 7 dias. Mais visibilidade, mais alunos.
               </Text>
-              {!boostAtivo && (
-                <TouchableOpacity style={s.boostBtn} activeOpacity={0.85} onPress={handleComprarBoost}>
-                  <Ionicons name="flash" size={16} color="#FF6B00" />
-                  <Text style={s.boostBtnText}>ATIVAR BOOST</Text>
-                </TouchableOpacity>
-              )}
+              {!ent.boostAtivo ? (
+                <Botao
+                  title="Ativar Boost"
+                  variant="primary"
+                  onPress={handleComprarBoost}
+                  iconLeft={<Ionicons name="flash" size={16} color="#FF6B00" />}
+                />
+              ) : null}
             </View>
           </>
-        )}
+        ) : null}
 
-        <View style={{ height: verticalScale(40) }} />
+        <Botao
+          title="Restaurar compras anteriores"
+          variant="ghost"
+          size="sm"
+          onPress={handleRestaurar}
+          style={styles.restaurarBtn}
+          textStyle={styles.restaurarText}
+        />
+
+        <View style={styles.legalLinksRow}>
+          <TouchableOpacity onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}>
+            <Text style={styles.legalLinkText}>Termos de Uso</Text>
+          </TouchableOpacity>
+          <Text style={styles.legalDot}>•</Text>
+          <TouchableOpacity onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}>
+            <Text style={styles.legalLinkText}>Política de Privacidade</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.legalDisclaimer}>
+          Assinaturas renovam automaticamente pela App Store ou Google Play. Cancele quando quiser nas configurações da sua conta até 24h antes do término do período atual.
+        </Text>
+
+        <View style={{ height: verticalScale(32) }} />
       </ScrollView>
 
+      <DownsellOfferModal
+        visible={downsellVisivel}
+        audience={isPersonal ? "personal" : "aluno"}
+        onDismiss={() => { setDownsellVisivel(false); sairDaTela(); }}
+        onSuccess={() => { setDownsellVisivel(false); sairDaTela(); }}
+      />
       <FeedbackModal
         visible={feedbackVisible}
-        variant="info"
+        variant={feedbackVariant}
         title={feedbackTitle}
         message={feedbackMsg}
         confirmText="ENTENDI"
-        onConfirm={() => setFeedbackVisible(false)}
+        onConfirm={closeFeedback}
       />
-    </View>
+      <FeedbackModal
+        visible={boostConfirmVisible}
+        variant="warning"
+        kicker="BOOST DESTAQUE"
+        title="Ativar Boost por 7 dias?"
+        message="Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Deseja confirmar?"
+        confirmText="ATIVAR BOOST"
+        cancelText="CANCELAR"
+        loading={boostLoading}
+        onConfirm={handleConfirmarBoost}
+        onCancel={handleCancelarBoost}
+      />
+      <WelcomeEliteModal
+        visible={eliteWelcomeVisivel}
+        onClose={() => setEliteWelcomeVisivel(false)}
+        onOpenEliteIcon={() => {
+          setEliteWelcomeVisivel(false);
+          navigation.navigate("PersonalPerfil");
+        }}
+      />
+    </SafeAreaView>
   );
 }
-
-const s = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#040406",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: verticalScale(54),
-    paddingHorizontal: scale(16),
-    paddingBottom: verticalScale(14),
-    backgroundColor: "#0B0B11",
-    borderBottomWidth: 1,
-    borderBottomColor: "#1E1E2B",
-  },
-  btnVoltar: {
-    width: moderateScale(36),
-    height: moderateScale(36),
-    borderRadius: moderateScale(18),
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  headerKicker: {
-    fontFamily: "DMSans_600SemiBold",
-    fontSize: moderateScale(10),
-    color: "#FF6B00",
-    letterSpacing: 1.2,
-  },
-  headerTitle: {
-    fontFamily: "BebasNeue_400Regular",
-    fontSize: moderateScale(24),
-    color: "#FFFFFF",
-    marginTop: 2,
-  },
-  scroll: {
-    paddingHorizontal: scale(16),
-    paddingTop: verticalScale(16),
-  },
-  statusCard: {
-    backgroundColor: "#0B0B11",
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.3)",
-    padding: moderateScale(16),
-    marginBottom: verticalScale(20),
-    overflow: "hidden",
-  },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  statusIconBox: {
-    width: moderateScale(42),
-    height: moderateScale(42),
-    borderRadius: moderateScale(12),
-    backgroundColor: "rgba(255, 107, 0, 0.14)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  statusLabel: {
-    fontFamily: "DMSans_600SemiBold",
-    fontSize: moderateScale(10),
-    color: "#A1A1AA",
-    letterSpacing: 1,
-  },
-  statusValue: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(17),
-    color: "#FFFFFF",
-    marginTop: 2,
-  },
-  trialBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(255, 215, 0, 0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 215, 0, 0.45)",
-    borderRadius: moderateScale(8),
-    paddingHorizontal: moderateScale(8),
-    paddingVertical: moderateScale(4),
-  },
-  trialBadgeText: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(10),
-    color: "#FFD700",
-    letterSpacing: 0.5,
-  },
-  statusMetrics: {
-    flexDirection: "row",
-    marginTop: verticalScale(14),
-    paddingTop: verticalScale(12),
-    borderTopWidth: 1,
-    borderTopColor: "#1E1E2B",
-    gap: scale(16),
-  },
-  metricItem: {
-    flex: 1,
-    alignItems: "center",
-  },
-  metricValue: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(15),
-    color: "#FFFFFF",
-  },
-  metricLabel: {
-    fontFamily: "DMSans_400Regular",
-    fontSize: moderateScale(10.5),
-    color: "#71717A",
-    marginTop: 2,
-  },
-  sectionTitle: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(11),
-    color: "#A1A1AA",
-    letterSpacing: 1.2,
-    marginBottom: verticalScale(12),
-    marginTop: verticalScale(4),
-  },
-  planoCard: {
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    padding: moderateScale(18),
-    marginBottom: verticalScale(14),
-  },
-  planoBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: moderateScale(6),
-    paddingHorizontal: moderateScale(8),
-    paddingVertical: moderateScale(3),
-    marginBottom: verticalScale(10),
-  },
-  planoBadgeText: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(9.5),
-    color: "#FF6B00",
-    letterSpacing: 0.5,
-  },
-  planoHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: verticalScale(14),
-  },
-  planoNome: {
-    fontFamily: "BebasNeue_400Regular",
-    fontSize: moderateScale(26),
-    color: "#FFFFFF",
-  },
-  planoPreco: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(20),
-    color: "#FFFFFF",
-  },
-  planoPeriodo: {
-    fontFamily: "DMSans_400Regular",
-    fontSize: moderateScale(12),
-    color: "#71717A",
-  },
-  planoFeatures: {
-    marginBottom: verticalScale(14),
-    gap: verticalScale(8),
-  },
-  featureRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: scale(8),
-  },
-  featureText: {
-    fontFamily: "DMSans_400Regular",
-    fontSize: moderateScale(13),
-    color: "#E4E4E7",
-    flex: 1,
-  },
-  planoBtn: {
-    borderWidth: 1.5,
-    borderRadius: moderateScale(10),
-    paddingVertical: moderateScale(12),
-    alignItems: "center",
-  },
-  planoBtnText: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(13),
-    color: "#A1A1AA",
-    letterSpacing: 0.8,
-  },
-  planoAtualBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: moderateScale(10),
-    backgroundColor: "rgba(0, 230, 118, 0.08)",
-    borderRadius: moderateScale(10),
-    borderWidth: 1,
-    borderColor: "rgba(0, 230, 118, 0.3)",
-  },
-  planoAtualText: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(12),
-    color: "#00E676",
-    letterSpacing: 0.5,
-  },
-  boostCard: {
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.3)",
-    backgroundColor: "#0B0B11",
-    padding: moderateScale(18),
-    overflow: "hidden",
-  },
-  boostHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: verticalScale(10),
-  },
-  boostIconBox: {
-    width: moderateScale(42),
-    height: moderateScale(42),
-    borderRadius: moderateScale(12),
-    backgroundColor: "rgba(255, 107, 0, 0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.3)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: scale(12),
-  },
-  boostTitle: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(16),
-    color: "#FFFFFF",
-  },
-  boostPreco: {
-    fontFamily: "DMSans_500Medium",
-    fontSize: moderateScale(13),
-    color: "#A1A1AA",
-    marginTop: 2,
-  },
-  boostDesc: {
-    fontFamily: "DMSans_400Regular",
-    fontSize: moderateScale(13),
-    color: "#A1A1AA",
-    lineHeight: moderateScale(19),
-    marginBottom: verticalScale(14),
-  },
-  boostBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    backgroundColor: "rgba(255, 107, 0, 0.14)",
-    borderWidth: 1.5,
-    borderColor: "#FF6B00",
-    borderRadius: moderateScale(10),
-    paddingVertical: moderateScale(12),
-  },
-  boostBtnText: {
-    fontFamily: "DMSans_700Bold",
-    fontSize: moderateScale(13),
-    color: "#FF6B00",
-    letterSpacing: 0.8,
-  },
-});

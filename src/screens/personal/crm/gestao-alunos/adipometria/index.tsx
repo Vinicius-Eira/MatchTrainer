@@ -4,19 +4,19 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { formatarNumeroBR } from "../../../../../domain/avaliacao-fisica/calculations";
 import { theme } from "../../../../../theme/theme";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../utils/responsive";
 import { styles } from "./styles";
 import { OBJETIVOS_AVALIACAO, useAdipometria } from "./use-adipometria";
 
@@ -58,27 +58,33 @@ const CampoMedida = ({
 };
 
 export function Adipometria({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useAdipometria(route, navigation);
   const isObrig = (campo: any) => v.dobrasObrigatorias.includes(campo);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnClose} onPress={v.cancelar} activeOpacity={0.75}>
           <Ionicons name="close" size={20} color="#FFF" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.headerKicker}>AVALIAÇÃO FÍSICA 2.0</Text>
-          <Text style={styles.headerTitle}>Adipometria & Perimetria</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+            Adipometria & Perimetria
+          </Text>
         </View>
         <View style={{ width: 38 }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

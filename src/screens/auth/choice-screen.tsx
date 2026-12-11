@@ -4,10 +4,11 @@ import {
   Animated,
   Platform,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { BrandLogo } from "../../components/ui/brand-logo";
+import { Text } from "../../components/ui/text";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,12 +34,12 @@ const ChoiceCard = ({ title, description, icon, primary, onPress }: ChoiceCardPr
 
   const handlePressOut = () => {
     Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
-    onPress();
   };
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
+      onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
     >
@@ -83,6 +84,9 @@ export function ChoiceScreen({ navigation }: any) {
 
       <View style={styles.centralView}>
         <View style={styles.header}>
+          <View style={styles.brandBadge}>
+            <BrandLogo size={scale(54)} />
+          </View>
           <Text style={styles.mainTitle}>
             Sua evolução{"\n"}
             <Text style={styles.highlightTitle}>começa aqui</Text>
@@ -176,7 +180,18 @@ const styles = StyleSheet.create({
 
   header: {
     alignItems: "center",
-    marginBottom: verticalScale(35),
+    marginBottom: verticalScale(28),
+  },
+  brandBadge: {
+    width: scale(68),
+    height: scale(68),
+    borderRadius: moderateScale(20),
+    backgroundColor: "#0B0B0D",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.32)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: verticalScale(16),
   },
   mainTitle: {
     fontFamily: theme.fonts.title,
@@ -204,7 +219,7 @@ const styles = StyleSheet.create({
   ruleOfThreeRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: verticalScale(50),
+    marginBottom: verticalScale(34),
     paddingHorizontal: scale(10),
   },
   ruleItem: {
@@ -251,7 +266,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
-    elevation: 10,
   },
   cardSecondary: {
     backgroundColor: "#0A0A0A",
