@@ -297,6 +297,24 @@ serve(async (req) => {
       role = "aluno";
     }
 
+    step = "VALIDANDO_PLANO";
+    const { data: temRecurso, error: recursoErr } = await supabaseAdmin.rpc("tem_recurso_plano", {
+      p_user_id: user.id,
+      p_role: role,
+      p_feature: "bioimpedancia_ia",
+    });
+    if (recursoErr) {
+      throw new Error(`Falha ao validar o plano: ${recursoErr.message}`);
+    }
+    if (temRecurso !== true) {
+      return jsonResponse({
+        success: false,
+        passo: step,
+        code: "PLANO_SEM_RECURSO",
+        error: "A leitura de bioimpedância por IA não está disponível no seu plano atual. Faça upgrade para usar.",
+      }, 403);
+    }
+
     const requestId = crypto.randomUUID();
     step = "VALIDANDO_CREDITOS";
     const creditCheck = await consumirCreditoIA(supabaseAdmin, {

@@ -166,7 +166,7 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
 
   if (error) {
     await removerArquivoBioStorage(storagePath);
-    throw new Error(error.message || "Erro ao comunicar com o servidor de leitura IA.");
+    throw new Error(parsedBody?.error || error.message || "Erro ao comunicar com o servidor de leitura IA.");
   }
 
   if (!data?.success || !data?.data) {

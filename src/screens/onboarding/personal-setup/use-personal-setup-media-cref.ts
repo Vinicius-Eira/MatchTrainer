@@ -325,18 +325,19 @@ export function usePersonalVitrine(
 
   const sincronizarPublicacoesNoBanco = async (userId: string) => {
     if (publicacoesRemoverIds.length > 0) {
-      await supabase
+      const { error: erroRemocao } = await supabase
         .from("personal_publicacoes")
         .delete()
         .in("id", publicacoesRemoverIds)
         .eq("personal_id", userId);
+      if (erroRemocao) throw erroRemocao;
       setPublicacoesRemoverIds([]);
     }
 
     for (const pub of publicacoes) {
       if (pub.pendenteUpload && pub.imagem_url) {
         const urlPublica = await uploadImagemStorage(userId, "feed", pub.imagem_url);
-        await supabase.from("personal_publicacoes").insert([
+        const { error: erroInsercao } = await supabase.from("personal_publicacoes").insert([
           {
             personal_id: userId,
             imagem_url: urlPublica,
@@ -347,8 +348,9 @@ export function usePersonalVitrine(
             fixado: pub.fixado,
           },
         ]);
+        if (erroInsercao) throw erroInsercao;
       } else if (!pub.pendenteUpload) {
-        await supabase
+        const { error: erroAtualizacao } = await supabase
           .from("personal_publicacoes")
           .update({
             categoria: pub.categoria,
@@ -359,6 +361,7 @@ export function usePersonalVitrine(
           })
           .eq("id", pub.id)
           .eq("personal_id", userId);
+        if (erroAtualizacao) throw erroAtualizacao;
       }
     }
 
