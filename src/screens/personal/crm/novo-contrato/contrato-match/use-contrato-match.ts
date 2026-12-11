@@ -376,7 +376,12 @@ export function useCriarContratoMatch(route: any, navigation: any) {
       });
       setModalSucessoVisivel(true);
     } catch (error: any) {
-      Alert.alert("Erro ao Enviar", error.message || "Não foi possível enviar a proposta.");
+      if (error?.hint === "LIMITE_ALUNOS") {
+        refreshEntitlements().catch(() => {});
+        setLimiteLockVisible(true);
+      } else {
+        Alert.alert("Erro ao Enviar", error?.message || "Não foi possível enviar a proposta.");
+      }
     } finally {
       setLoading(false);
     }

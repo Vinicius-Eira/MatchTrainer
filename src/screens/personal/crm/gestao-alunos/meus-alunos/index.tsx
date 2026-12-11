@@ -67,9 +67,9 @@ function formatarDataCurta(iso?: string | null) {
 }
 
 export function MeusAlunos({ navigation }: MeusAlunosProps) {
-  const { state, actions } = useMeusAlunos(navigation);
-  const { alunosAtivos, maxAlunos, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+  const { state, actions } = useMeusAlunos(navigation, () => setUpgradeLimiteVisivel(true));
+  const { alunosAtivos, maxAlunos, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const vagasTexto =
     maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
 

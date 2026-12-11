@@ -94,13 +94,15 @@ export function useAtivarConta(navigation: any) {
     try {
       if (!emailLogado) {
         if (modo === "novo") {
-          const { error: errPreCheck } = await supabase.rpc("verificar_convite_para_cadastro", {
+          const { data: preCheck, error: errPreCheck } = await supabase.rpc("verificar_convite_para_cadastro", {
             p_email: emailLimpo,
             p_codigo: codigoLimpo,
           });
 
-          if (errPreCheck) {
-            throw new Error(errPreCheck.message || "Convite inválido, expirado ou não autorizado para este e-mail.");
+          if (errPreCheck || preCheck?.valido !== true) {
+            throw new Error(
+              errPreCheck?.message || preCheck?.message || "Convite inválido, expirado ou não autorizado para este e-mail."
+            );
           }
 
           const nomeProvisorio = emailLimpo.split("@")[0];
@@ -158,8 +160,8 @@ export function useAtivarConta(navigation: any) {
         p_codigo: codigoLimpo,
       });
 
-      if (errConsumo) {
-        throw new Error(errConsumo.message || "Não foi possível validar seu convite.");
+      if (errConsumo || !resultado?.conexao_id) {
+        throw new Error(errConsumo?.message || resultado?.message || "Não foi possível validar seu convite.");
       }
 
       setConexaoIdNavegacao(resultado.conexao_id);

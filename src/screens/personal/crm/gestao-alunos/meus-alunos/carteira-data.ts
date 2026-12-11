@@ -82,7 +82,7 @@ export async function buscarDadosCarteira() {
     const alunoIds = conexoes.map((c) => c.usuario_id).filter(Boolean);
     const conexaoIds = conexoes.map((c) => c.id);
 
-    const [{ data: usuariosData }, { data: planosData }] = await Promise.all([
+    const [{ data: usuariosData, error: errUsuarios }, { data: planosData, error: errPlanos }] = await Promise.all([
       supabase.from("usuarios").select("*").in("id", alunoIds),
       supabase
         .from("planos")
@@ -90,6 +90,9 @@ export async function buscarDadosCarteira() {
         .in("conexao_id", conexaoIds)
         .in("status", ["ativo", "congelado"]),
     ]);
+
+    if (errUsuarios) throw errUsuarios;
+    if (errPlanos) throw errPlanos;
 
     const usuariosMap = new Map((usuariosData || []).map((u) => [u.id, u]));
     const planosMap = new Map((planosData || []).map((p) => [p.conexao_id, p]));

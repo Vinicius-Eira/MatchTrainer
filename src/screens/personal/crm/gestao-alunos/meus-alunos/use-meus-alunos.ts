@@ -3,6 +3,7 @@ import { Share } from "react-native";
 import { NavigationProp, useFocusEffect } from "@react-navigation/native";
 import * as Clipboard from "expo-clipboard";
 import { supabase } from "../../../../../services/supabase";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import {
   AlunoAtivoItem,
   buscarDadosCarteira,
@@ -13,7 +14,8 @@ import {
 
 export type { AlunoAtivoItem, ConviteItem, ConviteReemitidoInfo, MeusAlunosFeedbackState };
 
-export function useMeusAlunos(navigation: NavigationProp<any>) {
+export function useMeusAlunos(navigation: NavigationProp<any>, onLimiteAlunos?: () => void) {
+  const { refreshEntitlements } = useEntitlements();
   const [alunosAtivos, setAlunosAtivos] = useState<AlunoAtivoItem[]>([]);
   const [convites, setConvites] = useState<ConviteItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -177,6 +179,12 @@ export function useMeusAlunos(navigation: NavigationProp<any>) {
           setModalConviteVisivel(true);
           await carregarCarteira();
         } catch (err: any) {
+          if (err?.hint === "LIMITE_ALUNOS") {
+            fecharFeedback();
+            refreshEntitlements().catch(() => {});
+            onLimiteAlunos?.();
+            return;
+          }
           setFeedback({
             visible: true,
             variant: "danger",

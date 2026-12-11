@@ -63,10 +63,10 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                   <MaterialCommunityIcons name="auto-fix" size={22} color={MATCH_COLORS.primary} />
                 </View>
                 <View style={styles.headerTextWrap}>
-                  <Text style={styles.title} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                  <Text style={styles.title} numberOfLines={1}>
                     Copiloto IA
                   </Text>
-                  <Text style={styles.subtitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                  <Text style={styles.subtitle} numberOfLines={1}>
                     Geração inteligente de periodização
                   </Text>
                 </View>
@@ -95,7 +95,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                 <Text
                   style={[styles.segmentText, v.mode === "manual" && styles.segmentTextActive]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
                 >
                   Criar do Zero
                 </Text>
@@ -114,7 +113,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                 <Text
                   style={[styles.segmentText, v.mode === "import" && styles.segmentTextActive]}
                   numberOfLines={1}
-                  maxFontSizeMultiplier={1.2}
                 >
                   Ler Ficha
                 </Text>
@@ -131,7 +129,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                   <View style={styles.importHeroBanner}>
                     <View style={styles.importHeroBadge}>
                       <Ionicons name="scan-outline" size={13} color={MATCH_COLORS.primary} />
-                      <Text style={styles.importHeroBadgeText} maxFontSizeMultiplier={1.2}>
+                      <Text style={styles.importHeroBadgeText}>
                         EXTRATOR INTELIGENTE
                       </Text>
                     </View>
@@ -209,10 +207,10 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                             </View>
                             <Feather name="arrow-up-right" size={16} color={MATCH_COLORS.textDim} />
                           </View>
-                          <Text style={styles.importCardTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardTitle} numberOfLines={1}>
                             Câmera
                           </Text>
-                          <Text style={styles.importCardSub} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardSub} numberOfLines={1}>
                             Fotografar ficha
                           </Text>
                         </TouchableOpacity>
@@ -228,10 +226,10 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                             </View>
                             <Feather name="arrow-up-right" size={16} color={MATCH_COLORS.textDim} />
                           </View>
-                          <Text style={styles.importCardTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardTitle} numberOfLines={1}>
                             Galeria
                           </Text>
-                          <Text style={styles.importCardSub} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardSub} numberOfLines={1}>
                             Print ou imagem
                           </Text>
                         </TouchableOpacity>
@@ -249,10 +247,10 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                             </View>
                             <Feather name="arrow-up-right" size={16} color={MATCH_COLORS.textDim} />
                           </View>
-                          <Text style={styles.importCardTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardTitle} numberOfLines={1}>
                             PDF
                           </Text>
-                          <Text style={styles.importCardSub} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardSub} numberOfLines={1}>
                             Ficha em arquivo
                           </Text>
                         </TouchableOpacity>
@@ -272,10 +270,10 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                             </View>
                             <Feather name="arrow-up-right" size={16} color={MATCH_COLORS.textDim} />
                           </View>
-                          <Text style={styles.importCardTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardTitle} numberOfLines={1}>
                             Planilha CSV
                           </Text>
-                          <Text style={styles.importCardSub} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.importCardSub} numberOfLines={1}>
                             Excel ou Sheets
                           </Text>
                         </TouchableOpacity>
@@ -287,7 +285,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                     <View style={styles.textCardHeader}>
                       <View style={styles.textCardHeaderLeft}>
                         <Feather name="edit-3" size={14} color={MATCH_COLORS.primary} />
-                        <Text style={styles.textCardTitle} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                        <Text style={styles.textCardTitle} numberOfLines={1}>
                           {hasAttachment ? "INSTRUÇÕES EXTRAS (OPCIONAL)" : "OU COLE O TEXTO DA FICHA"}
                         </Text>
                       </View>
@@ -333,7 +331,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                         >
                           <Text
                             style={[styles.pillText, v.nivel === n && styles.pillTextActive]}
-                            maxFontSizeMultiplier={1.2}
                           >
                             {n}
                           </Text>
@@ -354,7 +351,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                         >
                           <Text
                             style={[styles.pillText, v.objetivo === obj && styles.pillTextActive]}
-                            maxFontSizeMultiplier={1.2}
                           >
                             {obj}
                           </Text>
@@ -375,7 +371,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                         >
                           <Text
                             style={[styles.pillText, v.frequencia === freq && styles.pillTextActive]}
-                            maxFontSizeMultiplier={1.2}
                           >
                             {freq}x
                           </Text>
@@ -396,7 +391,6 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                         >
                           <Text
                             style={[styles.pillText, v.semanas === sem && styles.pillTextActive]}
-                            maxFontSizeMultiplier={1.2}
                           >
                             {sem} {sem === 1 ? "sem" : "sems"}
                           </Text>
@@ -439,7 +433,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                           activeOpacity={0.8}
                         >
                           <Ionicons name="add" size={13} color={MATCH_COLORS.primary} />
-                          <Text style={styles.suggestionChipText} maxFontSizeMultiplier={1.2}>
+                          <Text style={styles.suggestionChipText}>
                             {sugestao}
                           </Text>
                         </TouchableOpacity>
@@ -482,7 +476,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                 ) : (
                   <Ionicons name="flash" size={18} color={MATCH_COLORS.primary} />
                 )}
-                <Text style={styles.generateBtnTextNeon} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                <Text style={styles.generateBtnTextNeon} numberOfLines={1}>
                   {isLoading
                     ? "A IA ESTÁ TRABALHANDO..."
                     : v.mode === "import"
