@@ -611,6 +611,15 @@ export function Recebimentos({ navigation }: any) {
         origin="recebimentos_pdf"
         onClose={v.fecharPdfUpgradeModal}
       />
+
+      <UpgradeModal
+        visible={v.whatsappUpgradeVisivel}
+        tier="pro"
+        title="Lembrete de Cobrança no WhatsApp"
+        description="Envie lembretes de mensalidade prontos no WhatsApp com 1 toque no plano Personal Pro (R$ 39,90/mês) ou Elite."
+        origin="recebimentos_whatsapp"
+        onClose={v.fecharWhatsappUpgradeModal}
+      />
     </View>
   );
 }

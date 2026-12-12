@@ -144,7 +144,7 @@ export function AlunoAutonomoPaywallModal({
                     </View>
                     <Text style={s.optionTitle}>Anual</Text>
                     <Text style={s.optionPrice}>R$ 99,90</Text>
-                    <Text style={s.optionSub}>R$ 8,32/mês</Text>
+                    <Text style={s.optionSub}>Cobrança única • R$ 8,33/mês</Text>
                   </TouchableOpacity>
                 </View>
 

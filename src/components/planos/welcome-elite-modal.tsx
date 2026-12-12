@@ -75,11 +75,11 @@ const SLIDES: EliteSlide[] = [
   {
     id: "vitrine",
     kicker: "BENEFÍCIO 3 DE 4",
-    title: "Vitrine Premium & Vídeo Pitch",
+    title: "2 Boosts + Vitrine Premium",
     description:
-      "Destaque máximo na busca do Match, vídeo curto de apresentação na sua vitrine e Estúdio de Cards para autoridade.",
+      "2 Boosts de 7 dias inclusos por mês para aparecer no topo do Match, vitrine completa e Estúdio de Cards para autoridade.",
     badge: "Destaque no Match",
-    icon: "videocam-outline",
+    icon: "rocket-outline",
   },
   {
     id: "icone",

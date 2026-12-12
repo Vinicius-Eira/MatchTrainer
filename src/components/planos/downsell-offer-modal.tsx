@@ -39,14 +39,14 @@ interface OfferConfig {
 
 const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
   personal: {
-    kicker: "OFERTA DE BOAS-VINDAS (48H) • ATÉ 68% OFF",
+    kicker: "OFERTA DE BOAS-VINDAS (48H) • ATÉ 71% OFF",
     title: "Escolha seu plano anual com desconto",
     options: [
       {
         planCode: "personal_pro_anual_oferta",
         label: "Personal Pro",
         annualPrice: "R$ 199,90/ano",
-        monthlyEquivalent: "R$ 16,66/mês (58% OFF sobre 12 × R$ 39,90)",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 16,66/mês (58% OFF vs. mensal)",
         discountPill: "58% OFF",
         bullets: [
           "Até 20 vagas de alunos + 10 leads/mês no Match",
@@ -58,15 +58,15 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
       {
         planCode: "personal_elite_anual_oferta",
         label: "Personal Elite",
-        annualPrice: "R$ 299,90/ano",
-        monthlyEquivalent: "R$ 24,99/mês (68% OFF sobre 12 × R$ 79,90)",
-        discountPill: "68% OFF",
+        annualPrice: "R$ 279,90/ano",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 23,32/mês (71% OFF vs. mensal)",
+        discountPill: "71% OFF",
         bullets: [
           "Vagas de alunos e leads ilimitados no Match",
           "250 créditos de IA/mês + Estrategista IA",
-          "Estúdio de Autoridade, congelar plano e Boost incluso",
+          "Estúdio de Autoridade, congelar plano e 2 Boosts de 7 dias/mês",
         ],
-        cta: "Assinar Elite Anual (R$ 299,90)",
+        cta: "Assinar Elite Anual (R$ 279,90)",
       },
     ],
     dismiss: "Continuar sem assinar",
@@ -79,7 +79,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         planCode: "aluno_pro_anual_oferta",
         label: "Aluno Pro",
         annualPrice: "R$ 59,90/ano",
-        monthlyEquivalent: "R$ 4,99/mês (66% OFF sobre 12 × R$ 14,90)",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 4,99/mês (66% OFF vs. mensal)",
         discountPill: "66% OFF",
         bullets: [
           "Treinos sob medida com Inteligência Artificial",

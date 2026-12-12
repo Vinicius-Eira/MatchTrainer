@@ -54,6 +54,8 @@ export function useRecebimentos(navigation: any) {
     message: "",
   });
   const fecharPdfUpgradeModal = () => setPdfUpgradeModal({ visible: false, message: "" });
+  const [whatsappUpgradeVisivel, setWhatsappUpgradeVisivel] = useState(false);
+  const fecharWhatsappUpgradeModal = () => setWhatsappUpgradeVisivel(false);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -632,6 +634,10 @@ export function useRecebimentos(navigation: any) {
   };
 
   const abrirWhatsApp = async (telefone: string, nome: string, valor: number, status: string) => {
+    if (planState === "free") {
+      setWhatsappUpgradeVisivel(true);
+      return;
+    }
     if (!telefone) {
       mostrarFeedback("warning", "Sem Telefone", "Este aluno ainda não possui WhatsApp cadastrado.");
       return;
@@ -736,6 +742,8 @@ export function useRecebimentos(navigation: any) {
     confirmarCongelamento,
     compartilharReciboImage,
     abrirWhatsApp,
+    whatsappUpgradeVisivel,
+    fecharWhatsappUpgradeModal,
     abrirModalBaixa,
     setTempAno,
     setModalDataVisivel,

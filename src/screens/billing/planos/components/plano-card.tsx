@@ -85,7 +85,7 @@ export function PlanoCardItem({
 
       {usarAnual && plano.anual ? (
         <Text style={styles.planoAnualSub}>
-          {plano.anual.mensalEquivalente} • {plano.anual.desconto}
+          Cobrança única anual • equivale a {plano.anual.mensalEquivalente} • {plano.anual.desconto}
         </Text>
       ) : null}
 
