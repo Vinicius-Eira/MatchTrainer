@@ -1,6 +1,6 @@
+import { abrirDocumentoLegal } from "../../services/legal/links-legais";
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Linking from "expo-linking";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
 import {
@@ -140,7 +140,7 @@ export function TermosDeUso({ navigation, route }: any) {
           </>
         )}
 
-        <TouchableOpacity onPress={() => Linking.openURL("https://matchtrainer.com.br/privacidade")} style={styles.linkContainer}>
+        <TouchableOpacity onPress={() => abrirDocumentoLegal("privacidade", navigation, "TermosDeUso")} style={styles.linkContainer}>
           <Text style={styles.linkText}>Ver Política de Privacidade Completa</Text>
         </TouchableOpacity>
       </View>

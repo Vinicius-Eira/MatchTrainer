@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { useEntitlements } from "../../contexts/entitlements-context";
 import { comprarPlano, restaurarCompras } from "../../services/billing/billing-service";
+import { abrirDocumentoLegal } from "../../services/legal/links-legais";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { Botao } from "../ui/botao";
 import { BotaoVoltar } from "../ui/botao-voltar";
@@ -82,7 +83,7 @@ export function AlunoAutonomoPaywallModal({
   };
 
   const abrirLegal = () => {
-    navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "AlunoAutonomoPaywall" });
+    abrirDocumentoLegal("termos", navigation, "AlunoAutonomoPaywall");
   };
 
   return (

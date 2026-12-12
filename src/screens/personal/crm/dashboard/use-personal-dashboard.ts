@@ -1,3 +1,4 @@
+import { abrirDocumentoLegal } from "../../../../services/legal/links-legais";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../services/supabase";
 import { useDeleteAccount } from "../../../../hooks/use-delete-account";
@@ -393,7 +394,7 @@ export function useDashboard(navigation: any) {
     confirmarLogout,
     getListaAtiva,
     deleteAccount,
-    abrirTermos: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalDashboard" }),
+    abrirTermos: () => abrirDocumentoLegal("termos", navigation, "PersonalDashboard"),
     confirmDeleteAccount: () => deleteAccount.confirmDeleteAccount(navigation),
   };
 }

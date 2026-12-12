@@ -11,6 +11,7 @@ import { WelcomeEliteModal } from "../../../components/planos/welcome-elite-moda
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
+import { abrirDocumentoLegal } from "../../../services/legal/links-legais";
 import { usePlanAccent } from "../../../theme/plan-accent";
 import { moderateScale, verticalScale } from "../../../utils/responsive";
 import { PlanoCardItem } from "./components/plano-card";
@@ -332,11 +333,11 @@ export function PlanosScreen({ route, navigation }: any) {
         />
 
         <View style={styles.legalLinksRow}>
-          <TouchableOpacity onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}>
+          <TouchableOpacity onPress={() => abrirDocumentoLegal("termos", navigation, "PlanosScreen")}>
             <Text style={styles.legalLinkText}>Termos de Uso</Text>
           </TouchableOpacity>
           <Text style={styles.legalDot}>•</Text>
-          <TouchableOpacity onPress={() => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PlanosScreen" })}>
+          <TouchableOpacity onPress={() => abrirDocumentoLegal("privacidade", navigation, "PlanosScreen")}>
             <Text style={styles.legalLinkText}>Política de Privacidade</Text>
           </TouchableOpacity>
         </View>

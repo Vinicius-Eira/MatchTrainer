@@ -1,3 +1,4 @@
+import { abrirDocumentoLegal } from "../../../services/legal/links-legais";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -160,7 +161,7 @@ export function PersonalPerfil({ navigation }: any) {
       icon: "document-text-outline" as const,
       label: "Termos de Uso e Privacidade",
       sub: "Consulte seus direitos como titular (LGPD)",
-      onPress: () => navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "PersonalPerfil" }),
+      onPress: () => abrirDocumentoLegal("termos", navigation, "PersonalPerfil"),
       color: "#00E676",
       bg: "rgba(0, 230, 118, 0.14)",
       border: "rgba(0, 230, 118, 0.35)",

@@ -1,3 +1,4 @@
+import { abrirDocumentoLegal } from "../../../../../services/legal/links-legais";
 import React, { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -100,7 +101,7 @@ export function PrivacidadeContaSection({ navigation }: PrivacidadeContaSectionP
   };
 
   const abrirTermos = () => {
-    navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "EditarPerfilAluno" });
+    abrirDocumentoLegal("termos", navigation, "EditarPerfilAluno");
   };
 
   return (

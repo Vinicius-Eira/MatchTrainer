@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import { comprarPlano, restaurarCompras } from "../../services/billing/billing-service";
+import { abrirDocumentoLegal } from "../../services/legal/links-legais";
 import { useEntitlements } from "../../contexts/entitlements-context";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { Botao } from "../ui/botao";
@@ -155,7 +156,7 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
 
   const abrirLegal = () => {
     onDismiss();
-    navigation.navigate("TermosDeUso", { somenteLeitura: true, origem: "DownsellOfferModal" });
+    abrirDocumentoLegal("termos", navigation, "DownsellOfferModal");
   };
 
   return (
