@@ -25,7 +25,7 @@ export function PlanosScreen({ route, navigation }: any) {
   const {
     ent, isPersonal, planos, assinouNestaSessao,
     feedbackVisible, feedbackMsg, feedbackTitle, feedbackVariant,
-    diasTrialRestantes, boostExpiresFormatted, boostConfirmVisible, boostLoading,
+    diasTrialRestantes, boostExpiresFormatted, boostIncluso, boostConfirmVisible, boostLoading,
     handleComprarPlano, handleComprarBoost, handleConfirmarBoost, handleCancelarBoost,
     handleRestaurar, closeFeedback,
   } = usePlanos(navigation, focoInicial);
@@ -288,7 +288,9 @@ export function PlanosScreen({ route, navigation }: any) {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.boostTitle}>Boost Destaque</Text>
-                  <Text style={styles.boostPreco}>R$ 24,90 por 7 dias</Text>
+                  <Text style={styles.boostPreco}>
+                    {boostIncluso ? "2 Boosts de 7 dias inclusos por mês" : "R$ 24,90 por 7 dias"}
+                  </Text>
                 </View>
                 {ent.boostAtivo ? (
                   <View style={styles.boostActivePill}>
@@ -356,7 +358,11 @@ export function PlanosScreen({ route, navigation }: any) {
         variant="warning"
         kicker="BOOST DESTAQUE"
         title="Ativar Boost por 7 dias?"
-        message="Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Deseja confirmar?"
+        message={
+          boostIncluso
+            ? "Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Este Boost faz parte dos 2 inclusos no seu plano Elite neste mês."
+            : "Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Deseja confirmar?"
+        }
         confirmText="ATIVAR BOOST"
         cancelText="CANCELAR"
         loading={boostLoading}

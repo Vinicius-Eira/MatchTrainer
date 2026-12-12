@@ -115,7 +115,9 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
   }
 }
 
-export async function comprarBoost7Dias(): Promise<BillingResult> {
+export async function comprarBoost7Dias(boostIncluso: boolean): Promise<BillingResult> {
+  if (boostIncluso) return activateBoostViaRpc();
+
   if (billingReady && Purchases) {
     const mapping = PRODUCT_MAP.boost_7d;
     try {
@@ -141,7 +143,7 @@ export async function comprarBoost7Dias(): Promise<BillingResult> {
     }
   }
 
-  return activateBoostViaRpc();
+  return FALLBACK_RESULT;
 }
 
 export async function activateBoostViaRpc(): Promise<BillingResult> {

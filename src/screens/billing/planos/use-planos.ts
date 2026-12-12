@@ -22,6 +22,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
   const [feedbackVariant, setFeedbackVariant] = useState<FeedbackVariant>("info");
 
   const diasTrialRestantes = ent.trialDaysSafe;
+  const boostIncluso = ent.planState === "elite" || ent.planState === "admin_livre";
 
   const boostExpiresFormatted = useMemo(() => {
     if (!ent.boostExpiresAt) return "";
@@ -69,7 +70,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
 
   const handleConfirmarBoost = async () => {
     setBoostLoading(true);
-    const result = await comprarBoost7Dias();
+    const result = await comprarBoost7Dias(boostIncluso);
     setBoostLoading(false);
     setBoostConfirmVisible(false);
     if (result.ok) {
@@ -114,6 +115,7 @@ export function usePlanos(navigation: any, focoInicial: string) {
     feedbackVariant,
     diasTrialRestantes,
     boostExpiresFormatted,
+    boostIncluso,
     boostConfirmVisible,
     boostLoading,
     handleComprarPlano,
