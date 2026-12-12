@@ -309,7 +309,7 @@ export function PersonalPerfil({ navigation }: any) {
         visible={deleteAccount.showDeleteModal}
         variant="danger"
         title="Excluir sua conta?"
-        message="Essa ação é permanente. Todos os seus dados serão apagados e não poderão ser recuperados."
+        message="Essa ação é permanente. Sua conta de login, perfil, fotos e arquivos, treinos, avaliações físicas, anamneses e mensagens serão apagados definitivamente. Só registros financeiros, comprovantes de consentimento e avaliações públicas ficam guardados sem qualquer identificação, por obrigação legal."
         confirmText="EXCLUIR CONTA"
         cancelText="Cancelar"
         loading={deleteAccount.deletingAccount}
