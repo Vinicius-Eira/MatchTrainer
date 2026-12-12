@@ -59,6 +59,8 @@ interface EntitlementsData {
   maxLeadsMes: number;
   boostAtivo: boolean;
   boostExpiresAt: string | null;
+  boostsInclusosMes: number;
+  boostsInclusosUsadosMes: number;
   aiCreditsRemaining: number;
   aiCreditsMonthly: number;
   pdfExportsMax: number | null;
@@ -211,6 +213,8 @@ const DEFAULT_DATA: EntitlementsData = {
   maxLeadsMes: 0,
   boostAtivo: false,
   boostExpiresAt: null,
+  boostsInclusosMes: 0,
+  boostsInclusosUsadosMes: 0,
   aiCreditsRemaining: 0,
   aiCreditsMonthly: 0,
   pdfExportsMax: 0,
@@ -349,6 +353,8 @@ export function EntitlementsProvider({ children }: { children: React.ReactNode }
         maxLeadsMes: Number(row.max_leads_mes ?? 0),
         boostAtivo: Boolean(row.boost_ativo),
         boostExpiresAt: row.boost_expires_at ?? null,
+        boostsInclusosMes: Number(row.boosts_inclusos_mes ?? 0),
+        boostsInclusosUsadosMes: Number(row.boosts_inclusos_usados_mes ?? 0),
         aiCreditsRemaining: Number(row.ai_credits_remaining ?? 0),
         aiCreditsMonthly: Number(row.ai_credits_monthly ?? 0),
         pdfExportsMax: numeroOuNulo(row.pdf_exports_max),

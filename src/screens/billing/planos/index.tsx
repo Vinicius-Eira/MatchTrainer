@@ -25,7 +25,8 @@ export function PlanosScreen({ route, navigation }: any) {
   const {
     ent, isPersonal, planos, assinouNestaSessao,
     feedbackVisible, feedbackMsg, feedbackTitle, feedbackVariant,
-    diasTrialRestantes, boostExpiresFormatted, boostIncluso, boostConfirmVisible, boostLoading,
+    diasTrialRestantes, boostExpiresFormatted, boostIncluso, boostsInclusosMes, boostsInclusosUsados,
+    inclusosEsgotados, boostConfirmVisible, boostLoading,
     handleComprarPlano, handleComprarBoost, handleConfirmarBoost, handleCancelarBoost,
     handleRestaurar, closeFeedback,
   } = usePlanos(navigation, focoInicial);
@@ -289,7 +290,9 @@ export function PlanosScreen({ route, navigation }: any) {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.boostTitle}>Boost Destaque</Text>
                   <Text style={styles.boostPreco}>
-                    {boostIncluso ? "2 Boosts de 7 dias inclusos por mês" : "R$ 24,90 por 7 dias"}
+                    {boostIncluso
+                      ? `Boost incluso (${boostsInclusosUsados} de ${boostsInclusosMes} usados no mês)`
+                      : "R$ 24,90 por 7 dias"}
                   </Text>
                 </View>
                 {ent.boostAtivo ? (
@@ -302,9 +305,14 @@ export function PlanosScreen({ route, navigation }: any) {
               <Text style={styles.boostDesc}>
                 Seu perfil aparece no topo do Match com selo Destaque por 7 dias. Mais visibilidade, mais alunos.
               </Text>
+              {inclusosEsgotados ? (
+                <Text style={styles.boostDesc}>
+                  Você já usou os {boostsInclusosMes} Boosts inclusos deste mês. Ative um Boost avulso para destacar de novo.
+                </Text>
+              ) : null}
               {!ent.boostAtivo ? (
                 <Botao
-                  title="Ativar Boost"
+                  title={boostIncluso ? "Ativar Boost incluso" : "Comprar Boost avulso"}
                   variant="primary"
                   onPress={handleComprarBoost}
                   iconLeft={<Ionicons name="flash" size={16} color="#FF6B00" />}
@@ -360,8 +368,10 @@ export function PlanosScreen({ route, navigation }: any) {
         title="Ativar Boost por 7 dias?"
         message={
           boostIncluso
-            ? "Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Este Boost faz parte dos 2 inclusos no seu plano Elite neste mês."
-            : "Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Deseja confirmar?"
+            ? `Seu perfil aparecerá no topo do Match com selo Destaque por 7 dias. Este é o Boost ${boostsInclusosUsados + 1} de ${boostsInclusosMes} inclusos no seu plano neste mês, sem custo extra.`
+            : inclusosEsgotados
+              ? `Você já usou os ${boostsInclusosMes} Boosts inclusos deste mês. Este é um Boost avulso de R$ 24,90 por 7 dias, cobrado pela loja. Deseja confirmar?`
+              : "Boost avulso de R$ 24,90 por 7 dias, cobrado pela loja. Seu perfil aparecerá no topo do Match com selo Destaque. Deseja confirmar?"
         }
         confirmText="ATIVAR BOOST"
         cancelText="CANCELAR"

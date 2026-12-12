@@ -22,7 +22,11 @@ export function usePlanos(navigation: any, focoInicial: string) {
   const [feedbackVariant, setFeedbackVariant] = useState<FeedbackVariant>("info");
 
   const diasTrialRestantes = ent.trialDaysSafe;
-  const boostIncluso = ent.planState === "elite" || ent.planState === "admin_livre";
+  const planoComBoostIncluso = ent.planState === "elite" || ent.planState === "admin_livre";
+  const boostsInclusosMes = planoComBoostIncluso ? ent.boostsInclusosMes : 0;
+  const boostsInclusosUsados = Math.min(ent.boostsInclusosUsadosMes, boostsInclusosMes);
+  const boostIncluso = boostsInclusosMes > 0 && boostsInclusosUsados < boostsInclusosMes;
+  const inclusosEsgotados = boostsInclusosMes > 0 && !boostIncluso;
 
   const boostExpiresFormatted = useMemo(() => {
     if (!ent.boostExpiresAt) return "";
@@ -57,10 +61,6 @@ export function usePlanos(navigation: any, focoInicial: string) {
   const [boostLoading, setBoostLoading] = useState(false);
 
   const handleComprarBoost = () => {
-    if (!ent.hasFeature("elegivel_boost")) {
-      showFeedback("warning", "Plano Necessário", "O Boost está disponível para planos Pro e Elite.");
-      return;
-    }
     if (ent.boostAtivo) {
       showFeedback("info", "Boost Ativo", `Seu Boost já está ativo até ${boostExpiresFormatted}.`);
       return;
@@ -116,6 +116,9 @@ export function usePlanos(navigation: any, focoInicial: string) {
     diasTrialRestantes,
     boostExpiresFormatted,
     boostIncluso,
+    boostsInclusosMes,
+    boostsInclusosUsados,
+    inclusosEsgotados,
     boostConfirmVisible,
     boostLoading,
     handleComprarPlano,
