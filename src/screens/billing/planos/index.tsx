@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { Text } from "../../../components/ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -38,6 +39,19 @@ export function PlanosScreen({ route, navigation }: any) {
 
   const podeMostrarDownsell =
     ent.isWithin48hWelcome && !ent.isPaidPlan && !ent.isRealAdmin && !assinouNestaSessao;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== "android") return undefined;
+      const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+        if (isOnboardingAutonomo || !podeMostrarDownsell || downsellExibido) return false;
+        setDownsellExibido(true);
+        setDownsellVisivel(true);
+        return true;
+      });
+      return () => sub.remove();
+    }, [isOnboardingAutonomo, podeMostrarDownsell, downsellExibido])
+  );
 
   const sairDaTela = () => {
     if (isOnboardingAutonomo) {
@@ -233,7 +247,7 @@ export function PlanosScreen({ route, navigation }: any) {
                   </Text>
                   {ciclo === "anual" ? (
                     <View style={styles.cicloEconomiaPill}>
-                      <Text style={styles.cicloEconomiaText}>ATÉ 58% OFF</Text>
+                      <Text style={styles.cicloEconomiaText}>ATÉ 62% OFF</Text>
                     </View>
                   ) : null}
                 </Pressable>

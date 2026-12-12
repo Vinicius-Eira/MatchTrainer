@@ -1,6 +1,11 @@
 import { PRODUCT_MAP, RC_API_KEY, planCodeToInternal } from "./billing-config";
 import { supabase } from "../supabase";
 
+function produtoCorresponde(identifier: unknown, rcProductId: string): boolean {
+  if (typeof identifier !== "string") return false;
+  return identifier === rcProductId || identifier.startsWith(`${rcProductId}:`);
+}
+
 export type PlanCode =
   | "personal_free"
   | "personal_pro"
@@ -91,7 +96,7 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
     const ofertas = [offerings.all?.[mapping.offeringId], offerings.current, ...Object.values(offerings.all ?? {})].filter(Boolean);
     let pkg: any = null;
     for (const oferta of ofertas as any[]) {
-      pkg = oferta.availablePackages?.find((p: any) => p.product.identifier === mapping.rcProductId) ?? null;
+      pkg = oferta.availablePackages?.find((p: any) => produtoCorresponde(p.product?.identifier, mapping.rcProductId)) ?? null;
       if (pkg) break;
     }
 
@@ -120,7 +125,7 @@ export async function comprarBoost7Dias(): Promise<BillingResult> {
         return { ok: false, mensagem: "Oferta do Boost não encontrada." };
       }
       const pkg = offering.availablePackages.find(
-        (p: any) => p.product.identifier === mapping.rcProductId
+        (p: any) => produtoCorresponde(p.product?.identifier, mapping.rcProductId)
       );
       if (!pkg) {
         return { ok: false, mensagem: "Pacote Boost não disponível." };

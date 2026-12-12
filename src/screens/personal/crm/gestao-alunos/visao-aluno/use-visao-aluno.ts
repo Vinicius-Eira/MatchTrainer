@@ -413,7 +413,7 @@ export function useVisaoAluno(route: any, navigation: any) {
           });
 
           const comentarioFinalSessao =
-            exec.observacao_geral || exec.comentario_aluno || exec.observacoes || exec.comentario || null;
+            typeof exec.observacao_geral === "string" && exec.observacao_geral.trim() ? exec.observacao_geral.trim() : null;
 
           const concluidasDisplay = totalSeriesConcluidas > 0 ? totalSeriesConcluidas : totalSeriesPlanejadas;
 

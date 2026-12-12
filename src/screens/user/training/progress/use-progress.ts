@@ -238,7 +238,7 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
             duracaoReal: mins > 0 ? `${mins} min` : null,
             volumeReal: volumeDoTreino > 0 ? `${formatarKGs(volumeDoTreino)} kg` : null,
             rpe: exec.esforco_rpe || null,
-            comentarioAluno: exec.observacao_geral || exec.comentario_aluno || exec.observacoes || null,
+            comentarioAluno: typeof exec.observacao_geral === "string" && exec.observacao_geral.trim() ? exec.observacao_geral.trim() : null,
           };
         });
 
