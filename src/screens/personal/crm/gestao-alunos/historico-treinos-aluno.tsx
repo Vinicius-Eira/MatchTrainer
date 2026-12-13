@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
   headerTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(16), fontWeight: "800", letterSpacing: 0.5 },
   listContent: { padding: scale(20), paddingTop: verticalScale(24), paddingBottom: verticalScale(40) },
   
-  cardTreino: { backgroundColor: MATCH_COLORS.surface, borderRadius: moderateScale(20), padding: scale(20), marginBottom: verticalScale(16), borderWidth: 1, borderColor: MATCH_COLORS.border, borderStyle: 'dashed' },
+  cardTreino: { backgroundColor: MATCH_COLORS.surface, borderRadius: moderateScale(20), padding: scale(20), marginBottom: verticalScale(16), borderWidth: 1, borderColor: MATCH_COLORS.border, borderStyle: 'solid' },
   cardHeader: { flexDirection: "row", alignItems: "center" },
   iconGlowBox: { width: scale(48), height: scale(48), borderRadius: moderateScale(14), backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: MATCH_COLORS.borderLight },
   cardInfo: { flex: 1, marginLeft: scale(16), paddingRight: scale(10) },

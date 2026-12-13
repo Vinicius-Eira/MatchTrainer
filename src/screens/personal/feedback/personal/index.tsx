@@ -137,13 +137,13 @@ export function FeedbackPersonal({ navigation }: FeedbackPersonalProps) {
               disabled={loading}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#000" />
+                <ActivityIndicator size="small" color={theme.colors.primary} />
               ) : (
                 <>
                   <Ionicons
                     name="paper-plane-outline"
                     size={20}
-                    color="#000"
+                    color={theme.colors.primary}
                     style={{ marginRight: 8 }}
                   />
                   <Text style={styles.btnEnviarText}>Enviar Feedback</Text>

@@ -52,8 +52,12 @@ function RespostaFormatada({ pergunta, valor, pendente }: { pergunta: any; valor
   if (!temResposta(valor)) {
     return (
       <View style={styles.semResposta}>
-        <Ionicons name={pendente ? "time-outline" : "remove-circle-outline"} size={15} color={theme.colors.textSecondary} />
-        <Text style={styles.semRespostaText}>{pendente ? "Aguardando resposta" : "Sem resposta"}</Text>
+        <Ionicons
+          name={pendente ? "time-outline" : "remove-circle-outline"}
+          size={15}
+          color={theme.colors.primary}
+        />
+        <Text style={styles.semRespostaText}>{pendente ? "Aguardando resposta do aluno" : "Sem resposta registrada"}</Text>
       </View>
     );
   }
@@ -216,9 +220,18 @@ export function LeituraRespostas({
         </View>
       ) : null}
 
+      <View style={styles.sectionHeaderRow}>
+        <Text style={styles.sectionHeaderTitle}>Respostas do Formulário</Text>
+        <View style={styles.sectionHeaderBadge}>
+          <Text style={styles.sectionHeaderBadgeText}>
+            {respondidas}/{total}
+          </Text>
+        </View>
+      </View>
+
       {total === 0 ? (
-        <View style={styles.semResposta}>
-          <Ionicons name="help-circle-outline" size={15} color={theme.colors.textSecondary} />
+        <View style={styles.emptyListBox}>
+          <Ionicons name="help-circle-outline" size={16} color={theme.colors.primary} />
           <Text style={styles.semRespostaText}>Este formulário não possui perguntas.</Text>
         </View>
       ) : null}
@@ -231,7 +244,9 @@ export function LeituraRespostas({
           return (
             <View key={pergunta.id ?? index} style={[styles.qCard, !respondida && styles.qCardVazio]}>
               <View style={styles.qTopRow}>
-                <Text style={styles.qIndex}>{doisDigitos(index + 1)}</Text>
+                <View style={styles.qIndexBadge}>
+                  <Text style={styles.qIndex}>{doisDigitos(index + 1)}</Text>
+                </View>
                 <View style={styles.qTypeTag}>
                   <MaterialCommunityIcons name={tipo.icone} size={12} color={theme.colors.textSecondary} />
                   <Text style={styles.qTypeText}>{tipo.label}</Text>

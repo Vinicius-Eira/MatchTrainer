@@ -402,12 +402,14 @@ export const styles = StyleSheet.create({
     width: "100%",
     height: 48,
     borderRadius: 13,
-    backgroundColor: "#FF6B00",
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#FF6B00",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
   },
-  restModalBtnText: { color: "#FFF", fontSize: 13, fontWeight: "900", letterSpacing: 0.6 },
+  restModalBtnText: { color: "#FF6B00", fontSize: 13, fontWeight: "900", letterSpacing: 0.6 },
 
   fullScreenModalContainer: {
     flex: 1,

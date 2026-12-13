@@ -7,7 +7,7 @@ export const COR_NAO = theme.colors.danger;
 export const COR_PENDENTE = "#FFB020";
 
 export const leituraStyles = StyleSheet.create({
-  scrollContent: { paddingHorizontal: scale(20), paddingTop: verticalScale(6) },
+  scrollContent: { paddingHorizontal: scale(20), paddingTop: verticalScale(16) },
 
   centerState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: scale(32), gap: verticalScale(10) },
   centerStateText: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "600" },
@@ -118,6 +118,48 @@ export const leituraStyles = StyleSheet.create({
   pendingTitle: { color: COR_PENDENTE, fontSize: moderateScale(13), fontWeight: "900" },
   pendingText: { color: theme.colors.textSecondary, fontSize: moderateScale(12.5), lineHeight: moderateScale(18), marginTop: 3 },
 
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: verticalScale(4),
+    marginBottom: verticalScale(12),
+    gap: scale(8),
+  },
+  sectionHeaderTitle: {
+    color: theme.colors.text,
+    fontSize: moderateScale(14),
+    fontWeight: "900",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
+  sectionHeaderBadge: {
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(4),
+    borderRadius: 999,
+    backgroundColor: theme.colors.surfaceLight,
+    borderWidth: 1,
+    borderColor: theme.colors.borderLight,
+  },
+  sectionHeaderBadgeText: {
+    color: theme.colors.textSecondary,
+    fontSize: moderateScale(11),
+    fontWeight: "800",
+  },
+  emptyListBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(8),
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: scale(14),
+    borderRadius: moderateScale(14),
+    backgroundColor: "#0C0C0E",
+    borderStyle: "solid",
+    borderWidth: 1.2,
+    borderColor: theme.colors.primary,
+    marginBottom: verticalScale(12),
+  },
+
   lista: { gap: verticalScale(12) },
 
   qCard: {
@@ -127,9 +169,24 @@ export const leituraStyles = StyleSheet.create({
     borderColor: "#1C1C22",
     padding: scale(16),
   },
-  qCardVazio: { borderStyle: "dashed", borderColor: "#2A2A30" },
+  qCardVazio: {
+    borderStyle: "solid",
+    borderWidth: 1.2,
+    borderColor: theme.colors.primary,
+  },
   qTopRow: { flexDirection: "row", alignItems: "center", gap: scale(8), marginBottom: verticalScale(10) },
-  qIndex: { color: theme.colors.textMuted, fontSize: moderateScale(12), fontWeight: "900", letterSpacing: 0.5 },
+  qIndexBadge: {
+    minWidth: scale(26),
+    height: scale(24),
+    paddingHorizontal: scale(6),
+    borderRadius: moderateScale(8),
+    backgroundColor: theme.colors.primaryLight,
+    borderWidth: 1,
+    borderColor: theme.colors.primaryBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  qIndex: { color: theme.colors.primary, fontSize: moderateScale(11), fontWeight: "900", letterSpacing: 0.4 },
   qTypeTag: {
     flexDirection: "row",
     alignItems: "center",
@@ -142,20 +199,23 @@ export const leituraStyles = StyleSheet.create({
     borderColor: theme.colors.border,
   },
   qTypeText: { color: theme.colors.textSecondary, fontSize: moderateScale(10.5), fontWeight: "700" },
-  qObrigatorio: { marginLeft: "auto", color: theme.colors.textMuted, fontSize: moderateScale(10), fontWeight: "800", textTransform: "uppercase" },
+  qObrigatorio: { marginLeft: "auto", color: theme.colors.textSecondary, fontSize: moderateScale(10), fontWeight: "800", textTransform: "uppercase" },
   qEnunciado: { color: theme.colors.text, fontSize: moderateScale(15.5), fontWeight: "800", lineHeight: moderateScale(22) },
   qResposta: { marginTop: verticalScale(12) },
 
   semResposta: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingVertical: verticalScale(10),
+    gap: 8,
+    paddingVertical: verticalScale(11),
     paddingHorizontal: scale(12),
     borderRadius: moderateScale(10),
     backgroundColor: "#111114",
+    borderStyle: "solid",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.35)",
   },
-  semRespostaText: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontStyle: "italic" },
+  semRespostaText: { color: theme.colors.textBody, fontSize: moderateScale(13), fontWeight: "600" },
 
   boolBadge: {
     alignSelf: "flex-start",

@@ -145,11 +145,11 @@ export function PainModal({ isVisible, onClose, session_id, session_exercise_id,
                   </TouchableOpacity>
                   
                   <TouchableOpacity 
-                    style={[styles.btnSave, intensidade === null && { opacity: 0.5, backgroundColor: '#333', shadowOpacity: 0 }]} 
+                    style={[styles.btnSave, intensidade === null && { opacity: 0.45 }]} 
                     onPress={handleSave} 
                     disabled={intensidade === null || loading}
                   >
-                    {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.btnSaveText}>ENVIAR RELATO</Text>}
+                    {loading ? <ActivityIndicator color="#FF6B00" /> : <Text style={styles.btnSaveText}>ENVIAR RELATO</Text>}
                   </TouchableOpacity>
               </View>
             </>
@@ -201,9 +201,9 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#1A1A1A', color: '#FFF', borderRadius: moderateScale(14), padding: scale(16), height: verticalScale(110), marginBottom: verticalScale(10), fontSize: moderateScale(14) },
   
   footerActions: { flexDirection: "row", gap: scale(12), borderTopWidth: 1, borderTopColor: "#222", paddingTop: verticalScale(20) },
-  btnCancel: { flex: 1, paddingVertical: verticalScale(16), borderRadius: moderateScale(16), alignItems: 'center', backgroundColor: '#1A1A1A' },
-  btnCancelText: { color: '#888', fontWeight: '900', fontSize: moderateScale(12), letterSpacing: 1 },
+  btnCancel: { flex: 1, paddingVertical: verticalScale(16), borderRadius: moderateScale(14), alignItems: 'center', backgroundColor: 'rgba(255, 59, 48, 0.12)', borderWidth: 1.4, borderColor: '#FF3B30' },
+  btnCancelText: { color: '#FF453A', fontWeight: '900', fontSize: moderateScale(12), letterSpacing: 1 },
   
-  btnSave: { flex: 1.5, backgroundColor: '#FF6B00', paddingVertical: verticalScale(16), borderRadius: moderateScale(16), alignItems: 'center', shadowColor: "#FF6B00", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10 },
-  btnSaveText: { color: '#000', fontWeight: '900', fontSize: moderateScale(13), letterSpacing: 1 }
+  btnSave: { flex: 1.5, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#FF6B00', paddingVertical: verticalScale(16), borderRadius: moderateScale(14), alignItems: 'center' },
+  btnSaveText: { color: '#FF6B00', fontWeight: '900', fontSize: moderateScale(13), letterSpacing: 1 }
 });

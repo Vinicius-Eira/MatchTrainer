@@ -156,7 +156,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#000" />
+            <ActivityIndicator size="small" color={theme.colors.primary} />
           ) : (
             <Text style={styles.btnSubmitText}>Enviar Avaliação</Text>
           )}
@@ -251,17 +251,21 @@ const styles = StyleSheet.create({
   },
 
   btnSubmit: {
-    backgroundColor: theme.colors.primary,
-    height: verticalScale(56),
-    borderRadius: moderateScale(16),
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
+    height: verticalScale(52),
+    borderRadius: moderateScale(14),
     justifyContent: "center",
     alignItems: "center",
     marginTop: "auto",
     marginBottom: verticalScale(40),
   },
   btnSubmitText: {
-    color: "#000",
-    fontSize: moderateScale(16),
-    fontWeight: "bold",
+    color: theme.colors.primary,
+    fontSize: moderateScale(15),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
   },
 });

@@ -160,10 +160,10 @@ export function TabTreinosEvolucao({
                 activeOpacity={0.8}
               >
                 {state.salvandoRecado ? (
-                  <ActivityIndicator size="small" color="#000" />
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
                 ) : (
                   <>
-                    <Ionicons name="send" size={14} color="#000" style={{ marginRight: 6 }} />
+                    <Ionicons name="send" size={14} color={theme.colors.primary} style={{ marginRight: 6 }} />
                     <Text style={localStyles.btnEnviarFeedbackText}>ENVIAR AGORA</Text>
                   </>
                 )}

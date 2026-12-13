@@ -78,7 +78,7 @@ export function Anamnese({ navigation }: any) {
                           >
                             RESPONDER AGORA
                           </Text>
-                          <Ionicons name="arrow-forward" size={16} color="#000" style={{ marginLeft: 6 }} />
+                          <Ionicons name="arrow-forward" size={16} color="#FF6B00" style={{ marginLeft: 6 }} />
                       </TouchableOpacity>
                   </View>
               ) : (

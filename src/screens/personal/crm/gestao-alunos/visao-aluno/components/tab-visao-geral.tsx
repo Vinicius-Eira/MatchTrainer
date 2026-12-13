@@ -21,9 +21,10 @@ const MAP_PERFIL: Record<string, string> = {
 };
 
 export function TabVisaoGeral({
-  status, planoAtivo, isFetchingData, irParaNovoContrato, objetivoFinal, prefs, displayHistorico, displayFrequencia,
-  aluno, calcularIdade, metaDePeso, dadosIMC, isRestrito, descRestricao, handlePersonalEncerraParceria, navigation 
+  status, conexaoId, planoAtivo, isFetchingData, irParaNovoContrato, objetivoFinal, prefs, displayHistorico, displayFrequencia,
+  aluno, calcularIdade, metaDePeso, dadosIMC, isRestrito, descRestricao, handlePersonalEncerraParceria, navigation
 }: any) {
+  const conexaoIdEfetivo = conexaoId || planoAtivo?.conexao_id;
   return (
     <>
       {status === "aluno_ativo" && planoAtivo ? (
@@ -90,26 +91,49 @@ export function TabVisaoGeral({
               </View>
             </View>
 
-            <TouchableOpacity 
-              style={[styles.btnCriarTreino, { marginBottom: 10, backgroundColor: theme.colors.surfaceLight, borderWidth: 1, borderColor: theme.colors.primary }]} 
-              onPress={() => navigation.navigate("AnamneseBuilder", { conexaoIdTarget: planoAtivo?.conexao_id })}
+            <TouchableOpacity
+              style={[
+                styles.btnCriarTreino,
+                {
+                  marginBottom: 10,
+                  backgroundColor: "transparent",
+                  borderWidth: 1.5,
+                  borderColor: theme.colors.primary,
+                },
+              ]}
+              onPress={() =>
+                navigation.navigate("AnamneseBuilder", {
+                  conexaoIdTarget: conexaoIdEfetivo,
+                  alunoNome: aluno?.nome,
+                })
+              }
               activeOpacity={0.8}
             >
               <Ionicons name="settings-outline" size={20} color={theme.colors.primary} />
               <Text style={[styles.btnCriarTreinoText, { color: theme.colors.primary }]}>Configurar Anamnese</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={[styles.btnCriarTreino, { marginBottom: 0, backgroundColor: theme.colors.primary }]} 
-              onPress={() => navigation.navigate("QuestionnaireForm", { 
-                 conexaoId: planoAtivo?.conexao_id,
-                 leituraModoPersonal: true,
-                 alunoNome: aluno?.nome,
-              })}
+            <TouchableOpacity
+              style={[
+                styles.btnCriarTreino,
+                {
+                  marginBottom: 0,
+                  backgroundColor: "transparent",
+                  borderWidth: 1.5,
+                  borderColor: theme.colors.primary,
+                },
+              ]}
+              onPress={() =>
+                navigation.navigate("QuestionnaireForm", {
+                  conexaoId: conexaoIdEfetivo,
+                  leituraModoPersonal: true,
+                  alunoNome: aluno?.nome,
+                })
+              }
               activeOpacity={0.8}
             >
-              <Ionicons name="eye" size={20} color="#000" />
-              <Text style={[styles.btnCriarTreinoText, { color: "#000" }]}>Ver Respostas do Aluno</Text>
+              <Ionicons name="eye-outline" size={20} color={theme.colors.primary} />
+              <Text style={[styles.btnCriarTreinoText, { color: theme.colors.primary }]}>Ver Respostas do Aluno</Text>
             </TouchableOpacity>
 
           </View>

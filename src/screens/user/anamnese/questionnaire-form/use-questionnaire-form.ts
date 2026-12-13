@@ -20,57 +20,72 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     let isMounted = true;
     
     const carregarDados = async () => {
-      let queryId = questionarioId;
+      try {
+        let queryId = questionarioIdUrl || null;
 
-      if (leituraModoPersonal && conexaoId) {
-        const { data: questPersonal } = await supabase
-          .from('questionarios')
-          .select('id')
-          .eq('conexao_id', conexaoId)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+        if (leituraModoPersonal) {
+          if (!conexaoId) {
+            if (isMounted) {
+              setSemQuestionario(true);
+              setCarregando(false);
+            }
+            return;
+          }
 
-        if (questPersonal) {
+          const { data: questPersonal, error: errQuestPersonal } = await supabase
+            .from("questionarios")
+            .select("id")
+            .eq("conexao_id", conexaoId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (errQuestPersonal || !questPersonal) {
+            if (isMounted) {
+              setSemQuestionario(true);
+              setCarregando(false);
+            }
+            return;
+          }
+
           queryId = questPersonal.id;
           if (isMounted) setQuestionarioId(questPersonal.id);
-        } else {
-          if (isMounted) {
-            setSemQuestionario(true);
-            setCarregando(false);
-          }
+        }
+
+        if (!queryId) {
+          if (isMounted) setCarregando(false);
           return;
         }
-      }
 
-      if (!queryId) {
-        if (isMounted) setCarregando(false);
-        return;
-      }
+        const { data, error } = await supabase
+          .from("questionarios")
+          .select("titulo, perguntas, respostas, status, created_at, respondido_em")
+          .eq("id", queryId)
+          .maybeSingle();
 
-      const { data } = await supabase
-        .from('questionarios')
-        .select('titulo, perguntas, respostas, status, created_at, respondido_em')
-        .eq('id', queryId)
-        .single();
+        if (!error && data && isMounted) {
+          setTitulo(data.titulo || "Anamnese");
+          setPerguntas(Array.isArray(data.perguntas) ? data.perguntas : []);
+          setStatusQuestionario(data.status || null);
+          setEnviadoEm(data.created_at || null);
+          setRespondidoEm(data.respondido_em || null);
 
-      if (data && isMounted) {
-        setTitulo(data.titulo || "Anamnese");
-        setPerguntas(data.perguntas || []);
-        setStatusQuestionario(data.status || null);
-        setEnviadoEm(data.created_at || null);
-        setRespondidoEm(data.respondido_em || null);
-
-        if (data.respostas) {
-           setRespostas(data.respostas);
+          if (data.respostas && typeof data.respostas === "object") {
+            setRespostas(data.respostas);
+          }
+        } else if (leituraModoPersonal && isMounted) {
+          setSemQuestionario(true);
         }
+      } finally {
+        if (isMounted) setCarregando(false);
       }
-      if (isMounted) setCarregando(false);
     };
 
     carregarDados();
-    return () => { isMounted = false; };
-  }, [questionarioIdUrl, conexaoId]);
+    return () => {
+      isMounted = false;
+    };
+  }, [questionarioIdUrl, conexaoId, leituraModoPersonal]);
 
   const atualizarResposta = (idPergunta: string, valor: any) => {
     if (leituraModoPersonal) return; 
@@ -80,7 +95,13 @@ export function useQuestionnaireForm(navigation: any, route: any) {
   const validarEEnviar = async () => {
     if (leituraModoPersonal) return navigation.goBack();
 
-    const faltam = perguntas.filter(p => p.obrigatorio && (respostas[p.id] === undefined || respostas[p.id] === ""));
+    const faltam = perguntas.filter((p) => {
+      if (!p.obrigatorio) return false;
+      const val = respostas[p.id];
+      if (val === undefined || val === null) return true;
+      if (Array.isArray(val)) return val.length === 0;
+      return String(val).trim() === "";
+    });
     if (faltam.length > 0) return Alert.alert("Atenção", "Responda todas as perguntas obrigatórias antes de enviar.");
 
     setEnviando(true);

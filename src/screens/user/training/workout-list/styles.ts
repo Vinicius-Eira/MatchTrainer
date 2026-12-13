@@ -287,7 +287,9 @@ export const styles = StyleSheet.create({
     marginTop: verticalScale(2),
   },
   btnVoltarAtual: {
-    backgroundColor: "#FF6B00",
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#FF6B00",
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
     borderRadius: moderateScale(10),
@@ -295,7 +297,7 @@ export const styles = StyleSheet.create({
     flexShrink: 0,
   },
   btnVoltarAtualText: {
-    color: "#000000",
+    color: "#FF6B00",
     fontSize: moderateScale(11),
     fontWeight: "900",
     textTransform: "uppercase",

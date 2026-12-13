@@ -433,7 +433,7 @@ export function AlunoDashboard({ route, navigation }: any) {
                 <Text style={styles.checkinDesc}>Responda o questionário para atualizar seu planejamento.</Text>
                 <View style={styles.checkinBtn}>
                   <Text style={styles.checkinBtnText}>Responder Agora</Text>
-                  <Ionicons name="arrow-forward" size={14} color="#000" style={{ marginLeft: 4 }} />
+                  <Ionicons name="arrow-forward" size={14} color="#FF6B00" style={{ marginLeft: 4 }} />
                 </View>
               </View>
             </TouchableOpacity>
