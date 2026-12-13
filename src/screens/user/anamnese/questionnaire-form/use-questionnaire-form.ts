@@ -3,13 +3,18 @@ import { Alert } from "react-native";
 import { supabase } from "../../../../services/supabase";
 
 export function useQuestionnaireForm(navigation: any, route: any) {
-  const { id: questionarioIdUrl, titulo: tituloRoute, conexaoId, leituraModoPersonal } = route.params || {};
+  const { id: questionarioIdUrl, titulo: tituloRoute, conexaoId, leituraModoPersonal, alunoNome } = route.params || {};
   
   const [titulo, setTitulo] = useState(tituloRoute || "Carregando...");
   const [perguntas, setPerguntas] = useState<any[]>([]);
   const [respostas, setRespostas] = useState<Record<string, any>>({});
   const [enviando, setEnviando] = useState(false);
   const [questionarioId, setQuestionarioId] = useState<string | null>(questionarioIdUrl || null);
+  const [statusQuestionario, setStatusQuestionario] = useState<string | null>(null);
+  const [enviadoEm, setEnviadoEm] = useState<string | null>(null);
+  const [respondidoEm, setRespondidoEm] = useState<string | null>(null);
+  const [carregando, setCarregando] = useState(true);
+  const [semQuestionario, setSemQuestionario] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -18,7 +23,7 @@ export function useQuestionnaireForm(navigation: any, route: any) {
       let queryId = questionarioId;
 
       if (leituraModoPersonal && conexaoId) {
-        const { data: questPersonal, error: errPersonal } = await supabase
+        const { data: questPersonal } = await supabase
           .from('questionarios')
           .select('id')
           .eq('conexao_id', conexaoId)
@@ -31,29 +36,36 @@ export function useQuestionnaireForm(navigation: any, route: any) {
           if (isMounted) setQuestionarioId(questPersonal.id);
         } else {
           if (isMounted) {
-             Alert.alert("Aviso", "Este aluno ainda não enviou respostas para a anamnese.");
-             navigation.goBack();
+            setSemQuestionario(true);
+            setCarregando(false);
           }
           return;
         }
       }
 
-      if (!queryId) return;
-      
-      const { data, error } = await supabase
+      if (!queryId) {
+        if (isMounted) setCarregando(false);
+        return;
+      }
+
+      const { data } = await supabase
         .from('questionarios')
-        .select('titulo, perguntas, respostas')
+        .select('titulo, perguntas, respostas, status, created_at, respondido_em')
         .eq('id', queryId)
         .single();
 
       if (data && isMounted) {
-        setTitulo(leituraModoPersonal ? `Respostas: ${data.titulo}` : (data.titulo || "Anamnese"));
+        setTitulo(data.titulo || "Anamnese");
         setPerguntas(data.perguntas || []);
-        
+        setStatusQuestionario(data.status || null);
+        setEnviadoEm(data.created_at || null);
+        setRespondidoEm(data.respondido_em || null);
+
         if (data.respostas) {
            setRespostas(data.respostas);
         }
       }
+      if (isMounted) setCarregando(false);
     };
 
     carregarDados();
@@ -99,5 +111,20 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     ]);
   };
 
-  return { titulo, perguntas, respostas, atualizarResposta, validarEEnviar, voltar, enviando, leituraModoPersonal };
+  return {
+    titulo,
+    perguntas,
+    respostas,
+    atualizarResposta,
+    validarEEnviar,
+    voltar,
+    enviando,
+    leituraModoPersonal,
+    alunoNome: alunoNome as string | undefined,
+    statusQuestionario,
+    enviadoEm,
+    respondidoEm,
+    carregando,
+    semQuestionario,
+  };
 }
