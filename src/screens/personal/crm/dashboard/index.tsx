@@ -35,6 +35,7 @@ import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switche
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
@@ -662,57 +663,59 @@ export function PersonalDashboard({ navigation }: any) {
         <View style={styles.modalOverlay}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => setIsFilterModalVisible(false)} activeOpacity={1} />
           <View style={styles.bottomSheet}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Filtrar e Ordenar</Text>
+            <ModalScroll>
+              <View style={styles.sheetHandle} />
+              <Text style={styles.sheetTitle}>Filtrar e Ordenar</Text>
 
-            <Text style={styles.sheetSectionTitle}>Origem da Conexão</Text>
-            <View style={styles.sheetFilterRow}>
-              {["Todos", "match", "convite"].map((o) => (
-                <TouchableOpacity
-                  key={o}
-                  style={[styles.sheetFilterChip, origemFilter === o && styles.sheetFilterChipActive]}
-                  onPress={() => setOrigemFilter(o)}
-                >
-                  <Text style={[styles.sheetFilterChipText, origemFilter === o && styles.sheetFilterChipTextActive]}>
-                    {o === "Todos" ? "Qualquer" : o === "match" ? "Via Match" : "Via Convite"}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+              <Text style={styles.sheetSectionTitle}>Origem da Conexão</Text>
+              <View style={styles.sheetFilterRow}>
+                {["Todos", "match", "convite"].map((o) => (
+                  <TouchableOpacity
+                    key={o}
+                    style={[styles.sheetFilterChip, origemFilter === o && styles.sheetFilterChipActive]}
+                    onPress={() => setOrigemFilter(o)}
+                  >
+                    <Text style={[styles.sheetFilterChipText, origemFilter === o && styles.sheetFilterChipTextActive]}>
+                      {o === "Todos" ? "Qualquer" : o === "match" ? "Via Match" : "Via Convite"}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
-            <Text style={styles.sheetSectionTitle}>Ordenar Lista por</Text>
-            <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("recentes")}>
-              <Text style={[styles.sortOptionText, sortOrder === "recentes" && styles.sortOptionTextActive]}>
-                Mais Recentes
-              </Text>
-              {sortOrder === "recentes" ? (
-                <Ionicons name="checkmark-circle" size={moderateScale(20)} color={theme.colors.primary} />
-              ) : null}
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("alfabetica")}>
-              <Text style={[styles.sortOptionText, sortOrder === "alfabetica" && styles.sortOptionTextActive]}>
-                Ordem Alfabética (A-Z)
-              </Text>
-              {sortOrder === "alfabetica" ? (
-                <Ionicons name="checkmark-circle" size={moderateScale(20)} color={theme.colors.primary} />
-              ) : null}
-            </TouchableOpacity>
-
-            {activeTab === "aluno_ativo" ? (
-              <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("vencimento")}>
-                <Text style={[styles.sortOptionText, sortOrder === "vencimento" && styles.sortOptionTextActive]}>
-                  Dia de Vencimento
+              <Text style={styles.sheetSectionTitle}>Ordenar Lista por</Text>
+              <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("recentes")}>
+                <Text style={[styles.sortOptionText, sortOrder === "recentes" && styles.sortOptionTextActive]}>
+                  Mais Recentes
                 </Text>
-                {sortOrder === "vencimento" ? (
+                {sortOrder === "recentes" ? (
                   <Ionicons name="checkmark-circle" size={moderateScale(20)} color={theme.colors.primary} />
                 ) : null}
               </TouchableOpacity>
-            ) : null}
 
-            <TouchableOpacity style={styles.sheetBtnClose} onPress={() => setIsFilterModalVisible(false)}>
-              <Text style={styles.sheetBtnCloseText}>Aplicar Filtros</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("alfabetica")}>
+                <Text style={[styles.sortOptionText, sortOrder === "alfabetica" && styles.sortOptionTextActive]}>
+                  Ordem Alfabética (A-Z)
+                </Text>
+                {sortOrder === "alfabetica" ? (
+                  <Ionicons name="checkmark-circle" size={moderateScale(20)} color={theme.colors.primary} />
+                ) : null}
+              </TouchableOpacity>
+
+              {activeTab === "aluno_ativo" ? (
+                <TouchableOpacity style={styles.sortOption} onPress={() => setSortOrder("vencimento")}>
+                  <Text style={[styles.sortOptionText, sortOrder === "vencimento" && styles.sortOptionTextActive]}>
+                    Dia de Vencimento
+                  </Text>
+                  {sortOrder === "vencimento" ? (
+                    <Ionicons name="checkmark-circle" size={moderateScale(20)} color={theme.colors.primary} />
+                  ) : null}
+                </TouchableOpacity>
+              ) : null}
+
+              <TouchableOpacity style={styles.sheetBtnClose} onPress={() => setIsFilterModalVisible(false)}>
+                <Text style={styles.sheetBtnCloseText}>Aplicar Filtros</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

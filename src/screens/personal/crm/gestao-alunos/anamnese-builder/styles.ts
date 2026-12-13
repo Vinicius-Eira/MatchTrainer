@@ -255,6 +255,7 @@ export const styles = StyleSheet.create({
   },
   successOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", alignItems: "center", padding: scale(20) },
   successCard: {
+    maxHeight: "90%",
     width: "100%",
     maxWidth: 360,
     backgroundColor: "#09110D",

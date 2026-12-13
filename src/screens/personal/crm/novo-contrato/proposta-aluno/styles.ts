@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
   btnSecondaryText: { color: "#888", fontSize: moderateScale(14), fontWeight: "bold", textDecorationLine: 'underline' },
 
   modalOverlay: { flex: 1, justifyContent: "center", alignItems: "center", padding: scale(24) },
-  modalSuccessCard: { width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30 },
+  modalSuccessCard: { maxHeight: "90%", width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30 },
   modalGlow: { position: "absolute", top: -50, width: scale(150), height: scale(150), borderRadius: moderateScale(75), backgroundColor: "#00E676", opacity: 0.15 },
   modalIconBox: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), justifyContent: "center", alignItems: "center", marginBottom: verticalScale(24), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 15 },
   modalSuccessTitle: { color: "#FFF", fontSize: moderateScale(26), fontFamily: theme.fonts.title, textAlign: "center", marginBottom: verticalScale(12), letterSpacing: -0.5 },

@@ -20,6 +20,7 @@ import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../utils/re
 import { styles } from "./styles";
 import { OBJETIVOS_AVALIACAO, useAdipometria } from "./use-adipometria";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 const CampoMedida = ({
   label,
   valor,
@@ -516,39 +517,41 @@ export function Adipometria({ route, navigation }: any) {
               },
             ]}
           >
-            <View
-              style={[
-                styles.modalIconRing,
-                v.feedback.tipo === "error"
-                  ? { backgroundColor: "rgba(255,59,48,0.12)", borderColor: "rgba(255,59,48,0.45)" }
-                  : { backgroundColor: "rgba(255,215,0,0.12)", borderColor: "rgba(255,215,0,0.42)" },
-              ]}
-            >
-              <Ionicons
-                name={v.feedback.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
-                size={32}
-                color={v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700"}
-              />
-            </View>
-            <Text style={[styles.modalKicker, { color: v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700" }]}>
-              {v.feedback.tipo === "error" ? "ERRO" : "ATENÇÃO"}
-            </Text>
-            <Text style={styles.modalTitle}>{v.feedback.titulo}</Text>
-            <Text style={styles.modalSubtitle}>{v.feedback.mensagem}</Text>
-            <TouchableOpacity
-              style={[
-                styles.modalBtn,
-                v.feedback.tipo === "error"
-                  ? { backgroundColor: "rgba(255,59,48,0.12)", borderColor: "#FF3B30" }
-                  : { backgroundColor: "rgba(255,215,0,0.12)", borderColor: "#FFD700" },
-              ]}
-              onPress={v.fecharFeedback}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.modalBtnText, { color: v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700" }]}>
-                Entendi
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  v.feedback.tipo === "error"
+                    ? { backgroundColor: "rgba(255,59,48,0.12)", borderColor: "rgba(255,59,48,0.45)" }
+                    : { backgroundColor: "rgba(255,215,0,0.12)", borderColor: "rgba(255,215,0,0.42)" },
+                ]}
+              >
+                <Ionicons
+                  name={v.feedback.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
+                  size={32}
+                  color={v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700"}
+                />
+              </View>
+              <Text style={[styles.modalKicker, { color: v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700" }]}>
+                {v.feedback.tipo === "error" ? "ERRO" : "ATENÇÃO"}
               </Text>
-            </TouchableOpacity>
+              <Text style={styles.modalTitle}>{v.feedback.titulo}</Text>
+              <Text style={styles.modalSubtitle}>{v.feedback.mensagem}</Text>
+              <TouchableOpacity
+                style={[
+                  styles.modalBtn,
+                  v.feedback.tipo === "error"
+                    ? { backgroundColor: "rgba(255,59,48,0.12)", borderColor: "#FF3B30" }
+                    : { backgroundColor: "rgba(255,215,0,0.12)", borderColor: "#FFD700" },
+                ]}
+                onPress={v.fecharFeedback}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.modalBtnText, { color: v.feedback.tipo === "error" ? "#FF3B30" : "#FFD700" }]}>
+                  Entendi
+                </Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -557,43 +560,45 @@ export function Adipometria({ route, navigation }: any) {
         <View style={styles.modalOverlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[styles.modalCard, { borderColor: "rgba(0, 230, 118, 0.45)" }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" },
-              ]}
-            >
-              <Ionicons name="checkmark-done" size={32} color="#00E676" />
-            </View>
-            <Text style={[styles.modalKicker, { color: "#00E676" }]}>{v.modalSucesso.tipoLabel}</Text>
-            <Text style={styles.modalTitle}>Avaliação salva!</Text>
-            <Text style={styles.modalSubtitle}>
-              As medidas e cálculos já foram gravados no histórico de evolução do aluno.
-            </Text>
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" },
+                ]}
+              >
+                <Ionicons name="checkmark-done" size={32} color="#00E676" />
+              </View>
+              <Text style={[styles.modalKicker, { color: "#00E676" }]}>{v.modalSucesso.tipoLabel}</Text>
+              <Text style={styles.modalTitle}>Avaliação salva!</Text>
+              <Text style={styles.modalSubtitle}>
+                As medidas e cálculos já foram gravados no histórico de evolução do aluno.
+              </Text>
 
-            <View style={[styles.liveGrid, { width: "100%", marginBottom: 20 }]}>
-              <View style={styles.liveMetricBox}>
-                <Text style={styles.liveMetricVal}>{v.modalSucesso.peso}</Text>
-                <Text style={styles.liveMetricLbl}>PESO</Text>
+              <View style={[styles.liveGrid, { width: "100%", marginBottom: 20 }]}>
+                <View style={styles.liveMetricBox}>
+                  <Text style={styles.liveMetricVal}>{v.modalSucesso.peso}</Text>
+                  <Text style={styles.liveMetricLbl}>PESO</Text>
+                </View>
+                <View style={styles.liveMetricBox}>
+                  <Text style={[styles.liveMetricVal, { color: theme.colors.primary }]}>{v.modalSucesso.gordura}</Text>
+                  <Text style={styles.liveMetricLbl}>GORDURA</Text>
+                </View>
+                <View style={styles.liveMetricBox}>
+                  <Text style={[styles.liveMetricVal, { color: "#00E676" }]}>{v.modalSucesso.massaMagra}</Text>
+                  <Text style={styles.liveMetricLbl}>MASSA MAGRA</Text>
+                </View>
               </View>
-              <View style={styles.liveMetricBox}>
-                <Text style={[styles.liveMetricVal, { color: theme.colors.primary }]}>{v.modalSucesso.gordura}</Text>
-                <Text style={styles.liveMetricLbl}>GORDURA</Text>
-              </View>
-              <View style={styles.liveMetricBox}>
-                <Text style={[styles.liveMetricVal, { color: "#00E676" }]}>{v.modalSucesso.massaMagra}</Text>
-                <Text style={styles.liveMetricLbl}>MASSA MAGRA</Text>
-              </View>
-            </View>
 
-            <TouchableOpacity
-              style={[styles.modalBtn, { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "#00E676" }]}
-              onPress={v.concluirESair}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="checkmark-done" size={18} color="#00E676" />
-              <Text style={[styles.modalBtnText, { color: "#00E676" }]}>Voltar ao Painel</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "#00E676" }]}
+                onPress={v.concluirESair}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="checkmark-done" size={18} color="#00E676" />
+                <Text style={[styles.modalBtnText, { color: "#00E676" }]}>Voltar ao Painel</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

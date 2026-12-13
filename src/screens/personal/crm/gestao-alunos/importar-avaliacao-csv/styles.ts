@@ -166,6 +166,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   modalCard: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),

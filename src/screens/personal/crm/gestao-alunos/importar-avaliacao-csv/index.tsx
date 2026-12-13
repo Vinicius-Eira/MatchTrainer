@@ -18,6 +18,7 @@ import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../utils/re
 import { styles } from "./styles";
 import { useImportarCsv } from "./use-importar-csv";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 export function ImportarAvaliacaoCsv({ route, navigation }: any) {
   const insets = useSafeAreaInsets();
   const v = useImportarCsv(route, navigation);
@@ -227,36 +228,38 @@ export function ImportarAvaliacaoCsv({ route, navigation }: any) {
         <View style={styles.modalOverlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[styles.modalCard, { borderColor: `${corFeedback}70` }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: `${corFeedback}1F`, borderColor: `${corFeedback}75` },
-              ]}
-            >
-              <Ionicons
-                name={
-                  v.feedback.tipo === "success"
-                    ? "checkmark-done"
-                    : v.feedback.tipo === "error"
-                      ? "alert-circle-outline"
-                      : "warning-outline"
-                }
-                size={32}
-                color={corFeedback}
-              />
-            </View>
-            <Text style={[styles.modalKicker, { color: corFeedback }]}>
-              {v.feedback.tipo === "success" ? "SUCESSO" : v.feedback.tipo === "error" ? "ERRO" : "ATENÇÃO"}
-            </Text>
-            <Text style={styles.modalTitle}>{v.feedback.titulo}</Text>
-            <Text style={styles.modalSubtitle}>{v.feedback.mensagem}</Text>
-            <TouchableOpacity
-              style={[styles.modalBtn, { backgroundColor: `${corFeedback}20`, borderColor: corFeedback }]}
-              onPress={v.fecharFeedback}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.modalBtnText, { color: corFeedback }]}>Entendi</Text>
-            </TouchableOpacity>
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: `${corFeedback}1F`, borderColor: `${corFeedback}75` },
+                ]}
+              >
+                <Ionicons
+                  name={
+                    v.feedback.tipo === "success"
+                      ? "checkmark-done"
+                      : v.feedback.tipo === "error"
+                        ? "alert-circle-outline"
+                        : "warning-outline"
+                  }
+                  size={32}
+                  color={corFeedback}
+                />
+              </View>
+              <Text style={[styles.modalKicker, { color: corFeedback }]}>
+                {v.feedback.tipo === "success" ? "SUCESSO" : v.feedback.tipo === "error" ? "ERRO" : "ATENÇÃO"}
+              </Text>
+              <Text style={styles.modalTitle}>{v.feedback.titulo}</Text>
+              <Text style={styles.modalSubtitle}>{v.feedback.mensagem}</Text>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: `${corFeedback}20`, borderColor: corFeedback }]}
+                onPress={v.fecharFeedback}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.modalBtnText, { color: corFeedback }]}>Entendi</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

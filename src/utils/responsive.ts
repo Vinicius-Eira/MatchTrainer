@@ -54,8 +54,6 @@ const androidStatusBarHeight = Platform.OS === "android" ? StatusBar.currentHeig
 export const SAFE_INSET_TOP = Math.max(initialWindowMetrics?.insets.top ?? 0, androidStatusBarHeight);
 export const SAFE_INSET_BOTTOM = initialWindowMetrics?.insets.bottom ?? 0;
 
-export const MODAL_MAX_HEIGHT = "90%" as const;
-
 export const safeTopSpace = (value: number, extra: number = 8) => Math.max(value, SAFE_INSET_TOP + extra);
 
 export const safeBottomSpace = (value: number, extra: number = 12) => Math.max(value, SAFE_INSET_BOTTOM + extra);

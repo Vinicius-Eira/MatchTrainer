@@ -20,6 +20,7 @@ import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { usePropostaAluno } from "./use-proposta-aluno";
 import { styles } from "./styles";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 export function PropostaAluno({ route, navigation }: any) {
   const { state, actions, feedbackModal } = usePropostaAluno(route, navigation);
 
@@ -313,32 +314,33 @@ export function PropostaAluno({ route, navigation }: any) {
 
           <View style={styles.modalSuccessCard}>
             <View style={styles.modalGlow} />
-
-            <LinearGradient colors={["#00E676", "#00B259"]} style={styles.modalIconBox}>
-              <Ionicons name="rocket" size={40} color="#000" />
-            </LinearGradient>
-
-            <Text style={styles.modalSuccessTitle}>Bem-vindo ao Time!</Text>
-            <Text style={styles.modalSuccessText}>
-              Sua parceria foi firmada com sucesso. A partir de agora, a sua rotina de resultados começa e o seu treinador já foi notificado.
-            </Text>
-
-            <TouchableOpacity
-              style={styles.modalBtnAction}
-              onPress={() => {
-                actions.setModalSucessoVisivel(false);
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: "AlunoDashboard", params: { conexaoId: state.conexaoId } }],
-                });
-              }}
-              activeOpacity={0.8}
-            >
-              <LinearGradient colors={["#00E676", "#00B259"]} style={styles.modalBtnGradient}>
-                <MaterialCommunityIcons name="crown" size={20} color="#000" style={{ marginRight: 8 }} />
-                <Text style={styles.modalBtnText}>Acessar Minha Área VIP</Text>
+            <ModalScroll centered>
+              <LinearGradient colors={["#00E676", "#00B259"]} style={styles.modalIconBox}>
+                <Ionicons name="rocket" size={40} color="#000" />
               </LinearGradient>
-            </TouchableOpacity>
+
+              <Text style={styles.modalSuccessTitle}>Bem-vindo ao Time!</Text>
+              <Text style={styles.modalSuccessText}>
+                Sua parceria foi firmada com sucesso. A partir de agora, a sua rotina de resultados começa e o seu treinador já foi notificado.
+              </Text>
+
+              <TouchableOpacity
+                style={styles.modalBtnAction}
+                onPress={() => {
+                  actions.setModalSucessoVisivel(false);
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: "AlunoDashboard", params: { conexaoId: state.conexaoId } }],
+                  });
+                }}
+                activeOpacity={0.8}
+              >
+                <LinearGradient colors={["#00E676", "#00B259"]} style={styles.modalBtnGradient}>
+                  <MaterialCommunityIcons name="crown" size={20} color="#000" style={{ marginRight: 8 }} />
+                  <Text style={styles.modalBtnText}>Acessar Minha Área VIP</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

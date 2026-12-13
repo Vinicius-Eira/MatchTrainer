@@ -119,6 +119,7 @@ export const mStyles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),

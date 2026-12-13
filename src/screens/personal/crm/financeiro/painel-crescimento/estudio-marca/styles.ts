@@ -284,6 +284,7 @@ export const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   editorCard: {
+    maxHeight: "90%",
     backgroundColor: "#111115",
     borderTopLeftRadius: moderateScale(26),
     borderTopRightRadius: moderateScale(26),

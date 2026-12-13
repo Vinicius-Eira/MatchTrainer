@@ -19,6 +19,7 @@ import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 import { validateStrongPassword } from "../../../utils/password-validation";
 
+import { ModalScroll } from "../../../components/ui/modal-scroll";
 export function PersonalCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -198,14 +199,16 @@ export function PersonalCadastro({ navigation }: any) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalGlow} />
-            <View style={styles.modalIconWrapper}>
-              <MaterialCommunityIcons name="email-fast-outline" size={38} color={theme.colors.primary} />
-            </View>
-            <Text style={styles.modalTitle}>Quase lá!</Text>
-            <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
-            <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("PersonalLogin"); }} activeOpacity={0.8}>
-              <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
-            </TouchableOpacity>
+            <ModalScroll centered>
+              <View style={styles.modalIconWrapper}>
+                <MaterialCommunityIcons name="email-fast-outline" size={38} color={theme.colors.primary} />
+              </View>
+              <Text style={styles.modalTitle}>Quase lá!</Text>
+              <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
+              <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("PersonalLogin"); }} activeOpacity={0.8}>
+                <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -263,7 +266,7 @@ const styles = StyleSheet.create({
   footerLink: { color: theme.colors.primary, fontFamily: theme.fonts.title, fontSize: moderateScale(14), fontWeight: "bold", letterSpacing: 0.5 },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", alignItems: "center", paddingHorizontal: scale(24) },
-  modalBox: { backgroundColor: "#0A0A0A", width: "100%", borderRadius: moderateScale(28), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", position: "relative", overflow: "hidden" },
+  modalBox: { maxHeight: "90%", backgroundColor: "#0A0A0A", width: "100%", borderRadius: moderateScale(28), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", position: "relative", overflow: "hidden" },
   modalGlow: { position: "absolute", top: -50, width: 200, height: 200, backgroundColor: theme.colors.primary, opacity: 0.1, borderRadius: 100},
   modalIconWrapper: { width: scale(70), height: scale(70), borderRadius: scale(35), backgroundColor: "rgba(255, 107, 0, 0.1)", justifyContent: "center", alignItems: "center", marginBottom: verticalScale(20), borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.3)" },
   modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },

@@ -491,6 +491,7 @@ export const styles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   bottomSheet: {
+    maxHeight: "90%",
     backgroundColor: "#0B0B11",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),

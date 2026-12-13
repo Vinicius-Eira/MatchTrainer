@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   infoTextBold: { color: "#DDD", fontWeight: "bold" },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", alignItems: "center", padding: scale(20) },
-  modalContent: { width: "100%", backgroundColor: "#0A0A0A", borderRadius: moderateScale(28), padding: scale(28), borderWidth: 1, borderColor: "#1A1A1A", alignItems: "center", position: "relative", overflow: 'hidden' },
+  modalContent: { maxHeight: "90%", width: "100%", backgroundColor: "#0A0A0A", borderRadius: moderateScale(28), padding: scale(28), borderWidth: 1, borderColor: "#1A1A1A", alignItems: "center", position: "relative", overflow: 'hidden' },
   modalGlow: { position: "absolute", top: -50, width: 200, height: 200, backgroundColor: theme.colors.primary, opacity: 0.1, borderRadius: 100},
   modalIconContainer: { marginBottom: verticalScale(20), marginTop: verticalScale(10) },
   modalIconRing: { width: scale(80), height: scale(80), borderRadius: scale(40), backgroundColor: "rgba(255,107,0,0.1)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,107,0,0.3)" },

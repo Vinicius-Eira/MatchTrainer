@@ -632,6 +632,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   celebrationCard: {
+    maxHeight: "90%",
     width: "100%",
     maxWidth: 348,
     backgroundColor: "#0C0C12",

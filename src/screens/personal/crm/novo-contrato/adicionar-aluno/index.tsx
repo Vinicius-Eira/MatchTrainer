@@ -25,6 +25,7 @@ import { useAdicionarAluno } from "./use-adicionar-aluno";
 import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { conviteModalStyles, frequenciaList, styles } from "./styles";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 const OPCOES_MODALIDADE_ALUNO = [
   { id: "Consultoria" as const, label: "Consultoria", icon: "phone-portrait-outline" as any },
   { id: "Presencial" as const, label: "Presencial", icon: "barbell-outline" as any },
@@ -405,48 +406,50 @@ export function AdicionarAluno({ route, navigation }: any) {
         <View style={styles.modalUploadOverlay}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => actions.setModalUploadVisivel(false)} activeOpacity={1} />
           <View style={styles.modalUploadSheet}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Importar Documento</Text>
-            <Text style={styles.sheetSubtitle}>
-              O arquivo original será preservado com segurança (PDF até 10 MB, imagem até 5 MB).
-            </Text>
+            <ModalScroll>
+              <View style={styles.sheetHandle} />
+              <Text style={styles.sheetTitle}>Importar Documento</Text>
+              <Text style={styles.sheetSubtitle}>
+                O arquivo original será preservado com segurança (PDF até 10 MB, imagem até 5 MB).
+              </Text>
 
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickDocument} activeOpacity={0.7}>
-              <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
-                <Ionicons name="document-text" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Arquivo Digital (PDF)</Text>
-                <Text style={styles.uploadOptionDesc}>Suporta várias páginas e PDF digitalizado.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickDocument} activeOpacity={0.7}>
+                <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
+                  <Ionicons name="document-text" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Arquivo Digital (PDF)</Text>
+                  <Text style={styles.uploadOptionDesc}>Suporta várias páginas e PDF digitalizado.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickImage} activeOpacity={0.7}>
-              <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
-                <Ionicons name="images" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Imagem da Galeria (Leitura IA)</Text>
-                <Text style={styles.uploadOptionDesc}>A IA lê e organiza o conteúdo para sua revisão.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickImage} activeOpacity={0.7}>
+                <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
+                  <Ionicons name="images" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Imagem da Galeria (Leitura IA)</Text>
+                  <Text style={styles.uploadOptionDesc}>A IA lê e organiza o conteúdo para sua revisão.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handleTakePicture} activeOpacity={0.7}>
-              <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
-                <Ionicons name="camera" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Câmera (Leitura IA)</Text>
-                <Text style={styles.uploadOptionDesc}>Fotografe o documento para leitura assistida.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handleTakePicture} activeOpacity={0.7}>
+                <View style={[styles.uploadOptionIcon, { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" }]}>
+                  <Ionicons name="camera" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Câmera (Leitura IA)</Text>
+                  <Text style={styles.uploadOptionDesc}>Fotografe o documento para leitura assistida.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.sheetBtnClose} onPress={() => actions.setModalUploadVisivel(false)} activeOpacity={0.7}>
-              <Text style={styles.sheetBtnCloseText}>Cancelar</Text>
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.sheetBtnClose} onPress={() => actions.setModalUploadVisivel(false)} activeOpacity={0.7}>
+                <Text style={styles.sheetBtnCloseText}>Cancelar</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -468,81 +471,83 @@ export function AdicionarAluno({ route, navigation }: any) {
           <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={conviteModalStyles.card}>
-            <View style={conviteModalStyles.iconRing}>
-              <Ionicons name="checkmark-done" size={32} color={theme.colors.primary} />
-            </View>
-
-            <Text style={conviteModalStyles.tag}>CONVITE SEGURO GERADO</Text>
-            <Text style={conviteModalStyles.title}>Tudo pronto para o aluno!</Text>
-            <Text style={conviteModalStyles.subtitle}>
-              Envie o código abaixo para o aluno informar na tela “Já tenho um Personal” usando o e-mail autorizado.
-            </Text>
-
-            <View style={conviteModalStyles.infoBox}>
-              <View style={conviteModalStyles.infoRow}>
-                <Text style={conviteModalStyles.infoLabel}>ALUNO</Text>
-                <Text style={conviteModalStyles.infoValue} numberOfLines={1}>
-                  {state.conviteGerado?.nome}
-                </Text>
+            <ModalScroll centered>
+              <View style={conviteModalStyles.iconRing}>
+                <Ionicons name="checkmark-done" size={32} color={theme.colors.primary} />
               </View>
 
-              <View style={conviteModalStyles.divider} />
-
-              <View style={conviteModalStyles.infoRow}>
-                <Text style={conviteModalStyles.infoLabel}>E-MAIL AUTORIZADO</Text>
-                <Text style={conviteModalStyles.infoValue} numberOfLines={1}>
-                  {state.conviteGerado?.email}
-                </Text>
-              </View>
-
-              <View style={conviteModalStyles.divider} />
-
-              <View style={conviteModalStyles.infoRow}>
-                <Text style={conviteModalStyles.infoLabel}>VALIDADE</Text>
-                <Text style={[conviteModalStyles.infoValue, { color: "#00E676" }]}>
-                  Até {state.conviteGerado?.expiraEm}
-                </Text>
-              </View>
-            </View>
-
-            <View style={conviteModalStyles.codeBox}>
-              <Text style={conviteModalStyles.codeLabel}>CÓDIGO DE CONVITE (USO ÚNICO)</Text>
-              <Text style={conviteModalStyles.codeText} selectable>
-                {state.conviteGerado?.codigo}
+              <Text style={conviteModalStyles.tag}>CONVITE SEGURO GERADO</Text>
+              <Text style={conviteModalStyles.title}>Tudo pronto para o aluno!</Text>
+              <Text style={conviteModalStyles.subtitle}>
+                Envie o código abaixo para o aluno informar na tela “Já tenho um Personal” usando o e-mail autorizado.
               </Text>
-            </View>
 
-            <TouchableOpacity
-              style={[
-                conviteModalStyles.btnCopiar,
-                state.codigoCopiado && conviteModalStyles.btnCopiarSucesso,
-              ]}
-              onPress={actions.handleCopiarCodigo}
-              activeOpacity={0.85}
-            >
-              <Ionicons
-                name={state.codigoCopiado ? "checkmark-circle" : "copy-outline"}
-                size={18}
-                color={state.codigoCopiado ? "#00E676" : theme.colors.primary}
-                style={{ marginRight: 8 }}
-              />
-              <Text
+              <View style={conviteModalStyles.infoBox}>
+                <View style={conviteModalStyles.infoRow}>
+                  <Text style={conviteModalStyles.infoLabel}>ALUNO</Text>
+                  <Text style={conviteModalStyles.infoValue} numberOfLines={1}>
+                    {state.conviteGerado?.nome}
+                  </Text>
+                </View>
+
+                <View style={conviteModalStyles.divider} />
+
+                <View style={conviteModalStyles.infoRow}>
+                  <Text style={conviteModalStyles.infoLabel}>E-MAIL AUTORIZADO</Text>
+                  <Text style={conviteModalStyles.infoValue} numberOfLines={1}>
+                    {state.conviteGerado?.email}
+                  </Text>
+                </View>
+
+                <View style={conviteModalStyles.divider} />
+
+                <View style={conviteModalStyles.infoRow}>
+                  <Text style={conviteModalStyles.infoLabel}>VALIDADE</Text>
+                  <Text style={[conviteModalStyles.infoValue, { color: "#00E676" }]}>
+                    Até {state.conviteGerado?.expiraEm}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={conviteModalStyles.codeBox}>
+                <Text style={conviteModalStyles.codeLabel}>CÓDIGO DE CONVITE (USO ÚNICO)</Text>
+                <Text style={conviteModalStyles.codeText} selectable>
+                  {state.conviteGerado?.codigo}
+                </Text>
+              </View>
+
+              <TouchableOpacity
                 style={[
-                  conviteModalStyles.btnCopiarText,
-                  state.codigoCopiado && { color: "#00E676" },
+                  conviteModalStyles.btnCopiar,
+                  state.codigoCopiado && conviteModalStyles.btnCopiarSucesso,
                 ]}
+                onPress={actions.handleCopiarCodigo}
+                activeOpacity={0.85}
               >
-                {state.codigoCopiado ? "Código Copiado!" : "Copiar Convite"}
-              </Text>
-            </TouchableOpacity>
+                <Ionicons
+                  name={state.codigoCopiado ? "checkmark-circle" : "copy-outline"}
+                  size={18}
+                  color={state.codigoCopiado ? "#00E676" : theme.colors.primary}
+                  style={{ marginRight: 8 }}
+                />
+                <Text
+                  style={[
+                    conviteModalStyles.btnCopiarText,
+                    state.codigoCopiado && { color: "#00E676" },
+                  ]}
+                >
+                  {state.codigoCopiado ? "Código Copiado!" : "Copiar Convite"}
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={conviteModalStyles.btnConcluir}
-              onPress={actions.handleFecharModalConvite}
-              activeOpacity={0.75}
-            >
-              <Text style={conviteModalStyles.btnConcluirText}>Concluir</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={conviteModalStyles.btnConcluir}
+                onPress={actions.handleFecharModalConvite}
+                activeOpacity={0.75}
+              >
+                <Text style={conviteModalStyles.btnConcluirText}>Concluir</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

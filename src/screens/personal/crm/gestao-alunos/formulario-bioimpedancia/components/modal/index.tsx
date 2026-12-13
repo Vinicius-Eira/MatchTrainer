@@ -192,42 +192,44 @@ export function BioModals({
         <View style={mStyles.overlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[mStyles.card, { borderColor: "rgba(0, 230, 118, 0.45)" }]}>
-            <View style={[mStyles.iconRing, { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" }]}>
-              <Ionicons name="body" size={32} color="#00E676" />
-            </View>
-            <Text style={[mStyles.kicker, { color: "#00E676" }]}>
-              {resumoSalvo?.viaIA ? "LEITURA IA CONFIRMADA" : "AVALIAÇÃO REGISTRADA"}
-            </Text>
-            <Text style={mStyles.title}>Bioimpedância salva!</Text>
-            <Text style={mStyles.subtitle}>
-              Avaliação de <Text style={{ color: "#FFF", fontWeight: "800" }}>{resumoSalvo?.data}</Text> adicionada ao histórico.
-            </Text>
-
-            {resumoSalvo ? (
-              <View style={mStyles.summaryBox}>
-                <View style={mStyles.summaryCol}>
-                  <Text style={mStyles.summaryVal}>{resumoSalvo.peso}</Text>
-                  <Text style={mStyles.summaryLbl}>PESO</Text>
-                </View>
-                <View style={mStyles.summaryDiv} />
-                <View style={mStyles.summaryCol}>
-                  <Text style={[mStyles.summaryVal, { color: theme.colors.primary }]}>{resumoSalvo.gordura}</Text>
-                  <Text style={mStyles.summaryLbl}>GORDURA</Text>
-                </View>
-                <View style={mStyles.summaryDiv} />
-                <View style={mStyles.summaryCol}>
-                  <Text style={[mStyles.summaryVal, { color: "#00E676" }]}>{resumoSalvo.mme}</Text>
-                  <Text style={mStyles.summaryLbl}>MASSA MUSC.</Text>
-                </View>
+            <ModalScroll centered>
+              <View style={[mStyles.iconRing, { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.5)" }]}>
+                <Ionicons name="body" size={32} color="#00E676" />
               </View>
-            ) : null}
+              <Text style={[mStyles.kicker, { color: "#00E676" }]}>
+                {resumoSalvo?.viaIA ? "LEITURA IA CONFIRMADA" : "AVALIAÇÃO REGISTRADA"}
+              </Text>
+              <Text style={mStyles.title}>Bioimpedância salva!</Text>
+              <Text style={mStyles.subtitle}>
+                Avaliação de <Text style={{ color: "#FFF", fontWeight: "800" }}>{resumoSalvo?.data}</Text> adicionada ao histórico.
+              </Text>
 
-            <Botao
-              title="Concluir"
-              variant="primary"
-              onPress={onConcluirSucesso}
-              iconLeft={<Ionicons name="checkmark-done" size={18} color={theme.colors.primary} />}
-            />
+              {resumoSalvo ? (
+                <View style={mStyles.summaryBox}>
+                  <View style={mStyles.summaryCol}>
+                    <Text style={mStyles.summaryVal}>{resumoSalvo.peso}</Text>
+                    <Text style={mStyles.summaryLbl}>PESO</Text>
+                  </View>
+                  <View style={mStyles.summaryDiv} />
+                  <View style={mStyles.summaryCol}>
+                    <Text style={[mStyles.summaryVal, { color: theme.colors.primary }]}>{resumoSalvo.gordura}</Text>
+                    <Text style={mStyles.summaryLbl}>GORDURA</Text>
+                  </View>
+                  <View style={mStyles.summaryDiv} />
+                  <View style={mStyles.summaryCol}>
+                    <Text style={[mStyles.summaryVal, { color: "#00E676" }]}>{resumoSalvo.mme}</Text>
+                    <Text style={mStyles.summaryLbl}>MASSA MUSC.</Text>
+                  </View>
+                </View>
+              ) : null}
+
+              <Botao
+                title="Concluir"
+                variant="primary"
+                onPress={onConcluirSucesso}
+                iconLeft={<Ionicons name="checkmark-done" size={18} color={theme.colors.primary} />}
+              />
+            </ModalScroll>
           </View>
         </View>
       </Modal>

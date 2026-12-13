@@ -376,6 +376,7 @@ export const styles = StyleSheet.create({
 
   modalUploadOverlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", justifyContent: "flex-end" },
   modalUploadSheet: {
+    maxHeight: "90%",
     backgroundColor: "#111",
     borderTopLeftRadius: moderateScale(30),
     borderTopRightRadius: moderateScale(30),
@@ -450,6 +451,7 @@ export const conviteModalStyles = StyleSheet.create({
     paddingHorizontal: scale(20),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),

@@ -245,6 +245,7 @@ export const modalReemissaoStyles = StyleSheet.create({
     paddingHorizontal: scale(20),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),

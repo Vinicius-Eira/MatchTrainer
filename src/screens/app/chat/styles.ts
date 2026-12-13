@@ -217,6 +217,7 @@ export const parceriaModalStyles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),
