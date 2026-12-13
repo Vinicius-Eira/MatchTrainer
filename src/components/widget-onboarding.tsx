@@ -172,10 +172,8 @@ export function WidgetOnboarding({
             </Text>
 
             <TouchableOpacity style={styles.btnSuccess} onPress={finalizarComSucesso} activeOpacity={0.8}>
-              <LinearGradient colors={['#FF8C00', '#FF6B00']} style={styles.btnSuccessGradient}>
-                <Text style={styles.btnSuccessText}>Acessar Meu Dashboard</Text>
-                <Ionicons name="arrow-forward" size={20} color="#FFF" style={{marginLeft: 8}} />
-              </LinearGradient>
+              <Text style={styles.btnSuccessText}>Acessar Meu Dashboard</Text>
+              <Ionicons name="arrow-forward" size={20} color="#FF6B00" style={{ marginLeft: 8 }} />
             </TouchableOpacity>
             </ModalScroll>
           </View>
@@ -240,12 +238,17 @@ const styles = StyleSheet.create({
     color: '#AAA', fontSize: 15, textAlign: 'center', lineHeight: 22, marginBottom: 30,
   },
   btnSuccess: {
-    width: '100%', shadowColor: '#FF6B00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 15, 
-  },
-  btnSuccessGradient: {
-    flexDirection: 'row', height: 56, borderRadius: 16, justifyContent: 'center', alignItems: 'center',
+    width: '100%',
+    flexDirection: 'row',
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: '#FF6B00',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   btnSuccessText: {
-    color: '#FFF', fontSize: 16, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 0.5,
+    color: '#FF6B00', fontSize: 15, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.5,
   }
 });

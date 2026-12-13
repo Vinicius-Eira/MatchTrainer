@@ -85,16 +85,20 @@ export const styles = StyleSheet.create({
   },
 
   btnEnviar: {
-    backgroundColor: theme.colors.primary,
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
     flexDirection: "row",
     padding: scale(16),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(14),
     justifyContent: "center",
     alignItems: "center",
   },
   btnEnviarText: {
-    color: "#000",
-    fontSize: moderateScale(16),
-    fontWeight: "bold",
+    color: theme.colors.primary,
+    fontSize: moderateScale(15),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
 });

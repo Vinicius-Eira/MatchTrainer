@@ -61,12 +61,14 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(15),
   },
   botaoPrimario: {
-    backgroundColor: theme.colors.primary,
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
   },
   botaoSecundario: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.primary,
+    backgroundColor: "transparent",
+    borderWidth: 1.2,
+    borderColor: theme.colors.borderLight,
   },
   botaoDesabilitado: {
     opacity: 0.6,
@@ -79,10 +81,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   textoPrimario: {
-    color: theme.colors.background,
+    color: theme.colors.primary,
   },
   textoSecundario: {
-    color: theme.colors.primary,
+    color: theme.colors.textBody,
   },
   textoDesabilitado: {},
 });

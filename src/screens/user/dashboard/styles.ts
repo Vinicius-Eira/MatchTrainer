@@ -59,8 +59,8 @@ export const styles = StyleSheet.create({
   checkinContent: { flex: 1, marginLeft: scale(15) },
   checkinTitle: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "bold", marginBottom: verticalScale(4) },
   checkinDesc: { color: "#AAA", fontSize: moderateScale(12), lineHeight: moderateScale(16), marginBottom: verticalScale(8) },
-  checkinBtn: { flexDirection: "row", alignItems: "center", backgroundColor: "#FF6B00", paddingHorizontal: scale(12), paddingVertical: verticalScale(6), borderRadius: moderateScale(10), alignSelf: "flex-start" },
-  checkinBtnText: { color: "#000", fontSize: moderateScale(12), fontWeight: "900" },
+  checkinBtn: { flexDirection: "row", alignItems: "center", backgroundColor: "transparent", borderWidth: 1.5, borderColor: "#FF6B00", paddingHorizontal: scale(12), paddingVertical: verticalScale(6), borderRadius: moderateScale(10), alignSelf: "flex-start" },
+  checkinBtnText: { color: "#FF6B00", fontSize: moderateScale(12), fontWeight: "900" },
   
   checkinCardNeutro: { flexDirection: "row", alignItems: "center", backgroundColor: "rgba(255, 107, 0, 0.03)", borderRadius: moderateScale(16), padding: scale(16), borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.3)", marginBottom: verticalScale(15) },
 

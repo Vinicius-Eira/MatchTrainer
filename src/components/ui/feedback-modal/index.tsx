@@ -96,13 +96,21 @@ export function FeedbackModal({
           {cancelText ? (
             <View style={[styles.buttonsRow, empilharBotoes && styles.buttonsStack]}>
               <TouchableOpacity
-                style={[styles.btnSecondary, empilharBotoes && styles.btnStacked]}
+                style={[
+                  styles.btnSecondary,
+                  variant !== "danger" && styles.btnCancelDanger,
+                  empilharBotoes && styles.btnStacked,
+                ]}
                 onPress={handleClose}
                 disabled={loading}
                 activeOpacity={0.8}
               >
                 <Text
-                  style={[styles.btnSecondaryText, { flexShrink: 1 }]}
+                  style={[
+                    styles.btnSecondaryText,
+                    variant !== "danger" && styles.btnCancelDangerText,
+                    { flexShrink: 1 },
+                  ]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.8}
@@ -112,7 +120,14 @@ export function FeedbackModal({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, empilharBotoes && styles.btnStacked, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
+                style={[
+                  styles.btnPrimary,
+                  empilharBotoes && styles.btnStacked,
+                  {
+                    backgroundColor: variant === "danger" ? cfg.bgSoft : "transparent",
+                    borderColor: cfg.color,
+                  },
+                ]}
                 onPress={onConfirm}
                 disabled={loading}
                 activeOpacity={0.82}
@@ -133,7 +148,13 @@ export function FeedbackModal({
             </View>
           ) : (
             <TouchableOpacity
-              style={[styles.btnFull, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
+              style={[
+                styles.btnFull,
+                {
+                  backgroundColor: variant === "danger" ? cfg.bgSoft : "transparent",
+                  borderColor: cfg.color,
+                },
+              ]}
               onPress={onConfirm || handleClose}
               disabled={loading}
               activeOpacity={0.85}

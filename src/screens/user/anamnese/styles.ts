@@ -27,10 +27,20 @@ export const styles = StyleSheet.create({
   pendingMetaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: scale(12), marginBottom: verticalScale(20) },
   pendingMetaText: { color: "#888", fontSize: moderateScale(12), fontWeight: "bold" },
   
-  btnRespond: { flexDirection: "row", justifyContent: "center", alignItems: "center", backgroundColor: "#FF6B00", paddingVertical: verticalScale(14), borderRadius: moderateScale(12) },
-  btnRespondText: { color: "#000", fontSize: moderateScale(14), fontWeight: "900", letterSpacing: 1 },
+  btnRespond: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#FF6B00",
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: scale(14),
+    borderRadius: moderateScale(12),
+  },
+  btnRespondText: { color: "#FF6B00", fontSize: moderateScale(14), fontWeight: "900", letterSpacing: 1 },
   
-  emptyStateCard: { backgroundColor: "#0A0A0A", borderRadius: moderateScale(16), padding: scale(24), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", borderStyle: "dashed" },
+  emptyStateCard: { backgroundColor: "#0A0A0A", borderRadius: moderateScale(16), padding: scale(24), alignItems: "center", borderWidth: 1.2, borderColor: "#FF6B00", borderStyle: "solid" },
   emptyIconBox: { width: scale(64), height: scale(64), borderRadius: scale(32), backgroundColor: "rgba(0, 230, 118, 0.05)", justifyContent: "center", alignItems: "center", marginBottom: verticalScale(16) },
   emptyStateTitle: { color: "#FFF", fontSize: moderateScale(18), fontWeight: "900", marginBottom: verticalScale(8) },
   emptyStateDesc: { color: "#888", fontSize: moderateScale(13), textAlign: "center", lineHeight: moderateScale(20) },

@@ -43,7 +43,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               Encontramos um erro inesperado nesta tela. Seus dados salvos continuam seguros.
             </Text>
             <TouchableOpacity style={styles.btn} onPress={this.handleReset} activeOpacity={0.85}>
-              <Ionicons name="refresh" size={18} color="#FFFFFF" />
+              <Ionicons name="refresh" size={18} color="#FF6B00" />
               <Text style={styles.btnText}>Tentar novamente</Text>
             </TouchableOpacity>
           </View>
@@ -102,15 +102,18 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#FF6B00",
+    backgroundColor: "transparent",
+    borderWidth: 1.5,
+    borderColor: "#FF6B00",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
   btnText: {
-    color: "#FFFFFF",
+    color: "#FF6B00",
     fontSize: 14,
     fontWeight: "900",
+    textTransform: "uppercase",
   },
 });

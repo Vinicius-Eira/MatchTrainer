@@ -46,6 +46,6 @@ export const styles = StyleSheet.create({
   historyRight: { alignItems: "flex-end", flexShrink: 0 },
   historyValue: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "900" },
   
-  historyEmpty: { backgroundColor: "#0C0C0C", padding: scale(30), borderRadius: moderateScale(16), borderWidth: 1, borderColor: "#1A1A1A", alignItems: "center", borderStyle: "dashed" },
+  historyEmpty: { backgroundColor: "#0C0C0C", padding: scale(30), borderRadius: moderateScale(16), borderWidth: 1, borderColor: "#1A1A1A", alignItems: "center", borderStyle: "solid" },
   historyEmptyText: { color: "#666", fontSize: moderateScale(13), textAlign: "center", lineHeight: moderateScale(20) }
 });

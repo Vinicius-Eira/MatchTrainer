@@ -685,8 +685,14 @@ export function RecebimentosModals({ v }: { v: any }) {
             <Text style={mStyles.subtitle}>{v.confirmModal.mensagem}</Text>
 
             <View style={mStyles.confirmRow}>
-              <TouchableOpacity style={mStyles.btnCancel} onPress={v.fecharConfirm} activeOpacity={0.8}>
-                <Text style={mStyles.btnCancelText}>Cancelar</Text>
+              <TouchableOpacity
+                style={[mStyles.btnCancel, !v.confirmModal.perigoso && mStyles.btnCancelDanger]}
+                onPress={v.fecharConfirm}
+                activeOpacity={0.8}
+              >
+                <Text style={[mStyles.btnCancelText, !v.confirmModal.perigoso && mStyles.btnCancelDangerText]}>
+                  Cancelar
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[
@@ -721,17 +727,13 @@ const mStyles = StyleSheet.create({
     marginTop: 18,
     height: 52,
     borderRadius: 15,
-    backgroundColor: "rgba(255, 107, 0, 0.1)",
+    backgroundColor: "transparent",
     borderWidth: 1.5,
     borderColor: "#FF6B00",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 8,
-    shadowColor: "#FF6B00",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
   },
   btnNeonOutlineText: {
     color: "#FF6B00",
@@ -858,6 +860,16 @@ const mStyles = StyleSheet.create({
     alignItems: "center",
   },
   btnCancelText: { color: "#E4E4E7", fontSize: 13, fontWeight: "800" },
+  btnCancelDanger: {
+    backgroundColor: "rgba(255, 59, 48, 0.12)",
+    borderWidth: 1.4,
+    borderColor: "#FF3B30",
+  },
+  btnCancelDangerText: {
+    color: "#FF453A",
+    fontWeight: "900",
+    textTransform: "uppercase",
+  },
   btnConfirmAction: {
     flex: 1.15,
     height: 48,

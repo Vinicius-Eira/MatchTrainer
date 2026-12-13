@@ -32,9 +32,9 @@ export const styles = StyleSheet.create({
   copilotIdle: { backgroundColor: 'rgba(255, 107, 0, 0.05)', borderRadius: moderateScale(16), padding: scale(20), borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.2)', alignItems: 'center' },
   copilotIdleText: { color: theme.colors.textBody, fontSize: moderateScale(14), textAlign: 'center', marginBottom: verticalScale(20), lineHeight: moderateScale(20) },
   
-  btnPrimary: { backgroundColor: theme.colors.primary, paddingVertical: verticalScale(14), paddingHorizontal: scale(24), borderRadius: moderateScale(12), width: '100%', alignItems: 'center' },
-  btnPrimaryFlex: { flex: 2, backgroundColor: theme.colors.primary, paddingVertical: verticalScale(14), borderRadius: moderateScale(12), alignItems: 'center', marginLeft: scale(8) },
-  btnPrimaryText: { color: '#000', fontSize: moderateScale(14), fontWeight: 'bold', textTransform: 'uppercase' },
+  btnPrimary: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.colors.primary, paddingVertical: verticalScale(14), paddingHorizontal: scale(24), borderRadius: moderateScale(12), width: '100%', alignItems: 'center' },
+  btnPrimaryFlex: { flex: 2, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.colors.primary, paddingVertical: verticalScale(14), borderRadius: moderateScale(12), alignItems: 'center', marginLeft: scale(8) },
+  btnPrimaryText: { color: theme.colors.primary, fontSize: moderateScale(14), fontWeight: '900', textTransform: 'uppercase' },
   
   copilotLoading: { alignItems: 'center', justifyContent: 'center', paddingVertical: verticalScale(40) },
   copilotLoadingText: { color: theme.colors.primary, fontSize: moderateScale(14), marginTop: verticalScale(16), fontWeight: '600' },
@@ -53,6 +53,6 @@ export const styles = StyleSheet.create({
   reasonText: { color: theme.colors.textBody, fontSize: moderateScale(13), lineHeight: moderateScale(20), marginBottom: verticalScale(24) },
   
   actionButtonsRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  btnSecondary: { flex: 1, backgroundColor: theme.colors.background, paddingVertical: verticalScale(14), borderRadius: moderateScale(12), alignItems: 'center', borderWidth: 1, borderColor: theme.colors.borderLight, marginRight: scale(8) },
-  btnSecondaryText: { color: theme.colors.textBody, fontSize: moderateScale(13), fontWeight: 'bold' },
+  btnSecondary: { flex: 1, backgroundColor: theme.colors.dangerLight, paddingVertical: verticalScale(14), borderRadius: moderateScale(12), alignItems: 'center', borderWidth: 1.4, borderColor: theme.colors.danger, marginRight: scale(8) },
+  btnSecondaryText: { color: theme.colors.danger, fontSize: moderateScale(13), fontWeight: '900', textTransform: 'uppercase' },
 });

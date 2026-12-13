@@ -76,10 +76,15 @@ export function useAnamnese(navigation: any) {
 
     carregarQuestionarios();
 
+    const unsubscribe = navigation?.addListener?.("focus", () => {
+      carregarQuestionarios();
+    });
+
     return () => {
       isMounted = false;
+      if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, []);
+  }, [navigation]);
 
   const abrirQuestionario = (id: string, titulo: string) => {
     navigation.navigate("QuestionnaireForm", { id, titulo });

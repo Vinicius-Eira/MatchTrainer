@@ -108,9 +108,9 @@ export function QuestionnaireForm({ route, navigation }: any) {
           <Ionicons name={leituraModoPersonal ? "chevron-back" : "close"} size={24} color="#FFF" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-          {leituraModoPersonal ? "RESPOSTAS DA ANAMNESE" : "AVALIAÇÃO VIP"}
+          {leituraModoPersonal ? "Respostas da Anamnese" : "Avaliação VIP"}
         </Text>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       {leituraModoPersonal ? (
@@ -151,19 +151,18 @@ export function QuestionnaireForm({ route, navigation }: any) {
             </View>
 
             <TouchableOpacity
-              style={[styles.btnSubmit, enviando && { opacity: 0.7 }]}
+              style={[styles.btnSubmit, enviando && { opacity: 0.65 }]}
               onPress={validarEEnviar}
-              activeOpacity={0.9}
+              activeOpacity={0.82}
               disabled={enviando}
             >
-              <LinearGradient colors={["#FF8C00", "#FF6B00"]} style={styles.btnGradient} />
               {enviando ? (
                 <Text style={[styles.btnSubmitText, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   SALVANDO...
                 </Text>
               ) : (
                 <>
-                  <Ionicons name="paper-plane" size={18} color="#FFF" />
+                  <Ionicons name="paper-plane-outline" size={18} color={COR_DESTAQUE} />
                   <Text style={[styles.btnSubmitText, { flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                     FINALIZAR E ENVIAR
                   </Text>

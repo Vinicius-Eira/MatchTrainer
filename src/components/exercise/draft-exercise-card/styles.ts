@@ -120,7 +120,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     width: '100%',
-    borderStyle: 'dashed',
+    borderStyle: 'solid',
     borderWidth: 1,
     borderColor: '#333',
     borderRadius: scale(12),

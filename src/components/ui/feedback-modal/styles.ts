@@ -82,6 +82,16 @@ export const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: "800",
   },
+  btnCancelDanger: {
+    backgroundColor: "rgba(255, 59, 48, 0.12)",
+    borderWidth: 1.4,
+    borderColor: "#FF3B30",
+  },
+  btnCancelDangerText: {
+    color: "#FF453A",
+    fontWeight: "900",
+    textTransform: "uppercase",
+  },
   btnPrimary: {
     flex: 1,
     minWidth: 0,
