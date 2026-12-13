@@ -1,7 +1,7 @@
 import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 import { theme } from "../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#020202" },
@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)),
     paddingBottom: verticalScale(15),
     paddingHorizontal: scale(20),
     borderBottomWidth: 1,
@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
 
   content: {
     padding: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(100),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(116) : verticalScale(100)),
     paddingBottom: verticalScale(60),
   },
 

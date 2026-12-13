@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   mainContainer: { flex: 1, backgroundColor: theme.colors.background },
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(40)),
     paddingBottom: verticalScale(20),
     paddingHorizontal: scale(24),
     backgroundColor: theme.colors.surface,

@@ -2,6 +2,7 @@ import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 import { theme } from "../../../../theme/theme";
 
+import { safeBottomSpace } from "../../../../utils/responsive";
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -321,7 +322,7 @@ export const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: Platform.OS === "ios" ? 28 : 16,
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? 28 : 16),
     backgroundColor: "rgba(4, 4, 6, 0.94)",
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.06)",

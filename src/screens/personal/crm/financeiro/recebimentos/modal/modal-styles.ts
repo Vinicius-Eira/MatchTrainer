@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../../utils/responsive";
 
 export const modalStyles = StyleSheet.create({
   modalDataOverlay: { flex: 1, justifyContent: "flex-end" },
@@ -10,7 +10,7 @@ export const modalStyles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(20)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
@@ -20,7 +20,7 @@ export const modalStyles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(22),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(22)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
@@ -191,7 +191,7 @@ export const modalStyles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(20)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.35)",
   },

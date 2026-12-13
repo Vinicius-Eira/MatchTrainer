@@ -14,7 +14,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal, FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 import { supabase } from "../../../../services/supabase";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../utils/responsive";
 
 const MATCH_COLORS = {
   bg: "#040406",
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(58) : verticalScale(46),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(58) : verticalScale(46)),
     paddingBottom: verticalScale(16),
     borderBottomWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.16)",
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
 
   floatingContainer: {
     position: "absolute",
-    bottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(24),
+    bottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(24)),
     left: scale(20),
     right: scale(20),
   },

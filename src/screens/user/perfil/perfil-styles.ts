@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 export const perfilStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#020202" },
@@ -33,7 +33,7 @@ export const perfilStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(52) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(52) : verticalScale(38)),
     paddingBottom: verticalScale(14),
     paddingHorizontal: scale(18),
     borderBottomWidth: 1,
@@ -47,7 +47,7 @@ export const perfilStyles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: scale(18),
-    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(102),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(116) : verticalScale(102)),
     paddingBottom: verticalScale(50),
   },
   avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },

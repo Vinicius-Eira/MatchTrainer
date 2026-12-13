@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, StatusBar } from "react-native";
 import { iosShadow } from "../../../theme/shadows";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 const STATUSBAR_HEIGHT = Platform.OS === 'android' ? StatusBar.currentHeight : 0;
 
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: scale(8),
     paddingHorizontal: scale(16),
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : (STATUSBAR_HEIGHT || 0) + verticalScale(15),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : (STATUSBAR_HEIGHT || 0) + verticalScale(15)),
     paddingBottom: verticalScale(15),
     borderBottomWidth: 1,
     borderBottomColor: "#111",

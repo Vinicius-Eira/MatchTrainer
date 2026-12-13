@@ -1,6 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 const GRID_TILE_EDITOR = Math.floor((width - scale(40) - scale(32) - 12) / 3);
@@ -571,7 +571,7 @@ export const vStyles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: "#000000" },
   modalHeader: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -667,7 +667,7 @@ export const vStyles = StyleSheet.create({
 
   pubTopBarAbsolute: {
     position: "absolute",
-    top: Platform.OS === "ios" ? verticalScale(50) : verticalScale(36),
+    top: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(36)),
     left: scale(16),
     right: scale(16),
     zIndex: 100,
@@ -798,7 +798,7 @@ export const vStyles = StyleSheet.create({
     right: 0,
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(10),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(30) : verticalScale(16),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(30) : verticalScale(16)),
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.08)",
     backgroundColor: "rgba(8, 8, 12, 0.94)",

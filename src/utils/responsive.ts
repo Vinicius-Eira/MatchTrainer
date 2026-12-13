@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Dimensions, PixelRatio, Platform, StatusBar, useWindowDimensions } from "react-native";
+import { initialWindowMetrics } from "react-native-safe-area-context";
 
 const { width, height } = Dimensions.get("window");
 
@@ -47,6 +48,19 @@ export const BACK_ICON_SIZE = toPixel(clamp(moderateScale(19, 0.3), 18, 20));
 export const CTA_HEIGHT = toPixel(clamp(verticalScale(48), 46, 50));
 export const CTA_FONT_SIZE = toPixel(clamp(moderateScale(14.5, 0.3), 14, 15));
 export const BACK_BUTTON_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 } as const;
+
+const androidStatusBarHeight = Platform.OS === "android" ? StatusBar.currentHeight ?? 0 : 0;
+
+export const SAFE_INSET_TOP = Math.max(initialWindowMetrics?.insets.top ?? 0, androidStatusBarHeight);
+export const SAFE_INSET_BOTTOM = initialWindowMetrics?.insets.bottom ?? 0;
+
+export const MODAL_MAX_HEIGHT = "90%" as const;
+
+export const safeTopSpace = (value: number, extra: number = 8) => Math.max(value, SAFE_INSET_TOP + extra);
+
+export const safeBottomSpace = (value: number, extra: number = 12) => Math.max(value, SAFE_INSET_BOTTOM + extra);
+
+export const compactValue = <T>(regular: T, compact: T) => (isSmallDevice ? compact : regular);
 
 export function getSafeTopPadding(insetsTop: number, extra: number = 10): number {
   const androidStatusBar = Platform.OS === "android" ? StatusBar.currentHeight ?? 0 : 0;

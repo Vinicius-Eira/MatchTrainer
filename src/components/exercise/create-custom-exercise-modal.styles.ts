@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { moderateScale, scale, verticalScale } from '../../utils/responsive';
+import { moderateScale, scale, verticalScale, safeBottomSpace } from '../../utils/responsive';
 
 export const CUSTOM_EX_COLORS = {
   primary: '#FF6B00',
@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
   muscleChipActive: { backgroundColor: CUSTOM_EX_COLORS.primaryGlow, borderColor: CUSTOM_EX_COLORS.primary },
   muscleChipText: { color: CUSTOM_EX_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: '700' },
   muscleChipTextActive: { color: CUSTOM_EX_COLORS.primary, fontWeight: '900' },
-  footer: { paddingHorizontal: scale(24), paddingTop: verticalScale(16), paddingBottom: Platform.OS === 'ios' ? verticalScale(40) : verticalScale(24), borderTopWidth: 1, borderColor: '#1A1A20', backgroundColor: '#0A0A0C' },
+  footer: { paddingHorizontal: scale(24), paddingTop: verticalScale(16), paddingBottom: safeBottomSpace(Platform.OS === 'ios' ? verticalScale(40) : verticalScale(24)), borderTopWidth: 1, borderColor: '#1A1A20', backgroundColor: '#0A0A0C' },
   saveBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#FF6B00', borderRadius: scale(16), paddingVertical: verticalScale(16), gap: scale(10) },
   saveBtnText: { color: '#FF6B00', fontSize: moderateScale(14), fontWeight: '900', letterSpacing: 1 },
 });

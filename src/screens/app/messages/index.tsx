@@ -6,6 +6,7 @@ import { BlurView } from "expo-blur";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 
+import { safeTopSpace } from "../../../utils/responsive";
 async function buscarConversasAluno() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
@@ -124,7 +125,7 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? 60 : 40),
     paddingBottom: 20,
     borderBottomWidth: 1,
     borderColor: "rgba(255,255,255,0.05)",

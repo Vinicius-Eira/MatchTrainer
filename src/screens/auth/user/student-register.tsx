@@ -16,7 +16,7 @@ import * as Linking from "expo-linking";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 import { validateStrongPassword } from "../../../utils/password-validation";
 
 export function AlunoCadastro({ navigation }: any) {
@@ -232,10 +232,10 @@ const styles = StyleSheet.create({
   glowTopLeft: { position: "absolute", top: verticalScale(-50), left: scale(-50), width: scale(200), height: scale(200), borderRadius: scale(100), backgroundColor: theme.colors.primary, opacity: 0.15},
   glowBottomRight: { position: "absolute", bottom: verticalScale(-50), right: scale(-50), width: scale(250), height: scale(250), borderRadius: scale(125), backgroundColor: theme.colors.primary, opacity: 0.1},
 
-  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
+  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: scale(12), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
 
-  scrollContent: { flexGrow: 1, paddingHorizontal: scale(24), paddingTop: Platform.OS === "ios" ? verticalScale(120) : verticalScale(110), paddingBottom: verticalScale(40) },
+  scrollContent: { flexGrow: 1, paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(120) : verticalScale(110)), paddingBottom: verticalScale(40) },
 
   headerTextContainer: { marginBottom: verticalScale(25), alignItems: "center" },
   title: { fontFamily: theme.fonts.title, fontSize: moderateScale(34), color: "#FFF", letterSpacing: -0.5, lineHeight: moderateScale(40), textAlign: "center" },

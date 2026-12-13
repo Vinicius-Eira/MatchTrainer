@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   mainContainer: { flex: 1, backgroundColor: "#020202", position: "relative" },
@@ -8,12 +8,12 @@ export const styles = StyleSheet.create({
   glowTopLeft: { position: "absolute", top: verticalScale(-100), left: scale(-50), width: scale(250), height: scale(250), borderRadius: scale(125), backgroundColor: theme.colors.primary, opacity: 0.15},
   glowBottomRight: { position: "absolute", bottom: verticalScale(-50), right: scale(-100), width: scale(300), height: scale(300), borderRadius: scale(150), backgroundColor: theme.colors.primary, opacity: 0.1},
 
-  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
+  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: scale(12), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   headerTitle: { fontFamily: theme.fonts.title, fontSize: moderateScale(15), color: "#FFF", letterSpacing: 1, textTransform: "uppercase" },
 
   scrollContent: { flexGrow: 1 },
-  innerContent: { flex: 1, paddingHorizontal: scale(24), paddingTop: Platform.OS === "ios" ? verticalScale(120) : verticalScale(110), paddingBottom: verticalScale(40) },
+  innerContent: { flex: 1, paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(120) : verticalScale(110)), paddingBottom: verticalScale(40) },
 
   headerTextContainer: { alignItems: "center", marginBottom: verticalScale(35) },
   iconWrapper: { position: "relative", marginBottom: verticalScale(20), justifyContent: "center", alignItems: "center" },

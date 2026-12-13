@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
     storyOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.92)", justifyContent: "center", padding: scale(20) },
@@ -127,7 +127,7 @@ export const styles = StyleSheet.create({
         borderTopRightRadius: moderateScale(28),
         maxHeight: "90%",
         padding: scale(22),
-        paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(22),
+        paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(22)),
         borderTopWidth: 1.2,
         borderColor: "#00E676",
     },

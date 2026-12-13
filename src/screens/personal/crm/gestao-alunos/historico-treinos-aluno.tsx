@@ -14,7 +14,7 @@ import { Text } from "../../../../components/ui/text";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { supabase } from "../../../../services/supabase";
-import { scale, verticalScale, moderateScale } from "../../../../utils/responsive";
+import { scale, verticalScale, moderateScale, safeTopSpace } from "../../../../utils/responsive";
 
 const MATCH_COLORS = {
   primary: '#FF6B00',
@@ -284,7 +284,7 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: MATCH_COLORS.surfaceDark },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: scale(20), paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(50), paddingBottom: verticalScale(16), borderBottomWidth: 1, borderColor: MATCH_COLORS.border, backgroundColor: 'rgba(13, 13, 15, 0.85)' },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: scale(20), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(50)), paddingBottom: verticalScale(16), borderBottomWidth: 1, borderColor: MATCH_COLORS.border, backgroundColor: 'rgba(13, 13, 15, 0.85)' },
   iconButton: { width: scale(40), height: scale(40), borderRadius: moderateScale(12), backgroundColor: MATCH_COLORS.surface, justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: MATCH_COLORS.border },
   headerTextCenter: { alignItems: "center", justifyContent: "center", flex: 1, paddingHorizontal: scale(10) },
   headerSubtitle: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(10), fontWeight: "800", textTransform: "uppercase", letterSpacing: 1.5, marginBottom: verticalScale(2) },

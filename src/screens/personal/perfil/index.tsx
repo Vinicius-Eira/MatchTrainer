@@ -35,6 +35,7 @@ import {
   moderateScale,
   scale,
   verticalScale,
+  safeTopSpace,
 } from "../../../utils/responsive";
 
 export function PersonalPerfil({ navigation }: any) {
@@ -399,7 +400,7 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(52) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(52) : verticalScale(38)),
     paddingBottom: verticalScale(14),
     paddingHorizontal: scale(18),
     borderBottomWidth: 1,
@@ -426,7 +427,7 @@ const s = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: scale(18),
-    paddingTop: Platform.OS === "ios" ? verticalScale(116) : verticalScale(102),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(116) : verticalScale(102)),
     paddingBottom: verticalScale(50),
   },
   avatarSection: { alignItems: "center", marginBottom: verticalScale(28) },

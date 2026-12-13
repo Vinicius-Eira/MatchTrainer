@@ -1,6 +1,6 @@
 import { StyleSheet, Platform, Dimensions } from "react-native";
 import { theme } from "../../../theme/theme";
-import { BACK_BUTTON_SIZE, fontScale, moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { BACK_BUTTON_SIZE, fontScale, moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#050505" },
   glowTop: { position: "absolute", top: -100, alignSelf: "center", width: width, height: 250, backgroundColor: theme.colors.primary, opacity: 0.12, borderRadius: 200 },
 
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: Platform.OS === "ios" ? verticalScale(55) : verticalScale(40), paddingHorizontal: scale(20), paddingBottom: verticalScale(15), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)" },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(55) : verticalScale(40)), paddingHorizontal: scale(20), paddingBottom: verticalScale(15), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)" },
   btnBack: { width: BACK_BUTTON_SIZE, height: BACK_BUTTON_SIZE, borderRadius: BACK_BUTTON_SIZE / 2, backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
   
   progressWrapper: { flex: 1, alignItems: "center", paddingHorizontal: 15 },
@@ -91,7 +91,7 @@ export const styles = StyleSheet.create({
   tipTitle: { color: theme.colors.primary, fontSize: 14, fontWeight: "bold", marginBottom: 4 },
   tipDesc: { color: "#CCC", fontSize: 12, lineHeight: 18 },
 
-  footer: { paddingHorizontal: scale(20), paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20), paddingTop: verticalScale(15), borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", backgroundColor: "#050505" },
+  footer: { paddingHorizontal: scale(20), paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(20)), paddingTop: verticalScale(15), borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.05)", backgroundColor: "#050505" },
   btnPrimary: { borderRadius: moderateScale(20), shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 15 },
   btnGradient: { flexDirection: "row", height: verticalScale(60), borderRadius: moderateScale(20), justifyContent: "center", alignItems: "center" },
   btnPrimaryText: { color: "#000", fontSize: moderateScale(14), fontFamily: theme.fonts.title, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },

@@ -1,10 +1,10 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "#050507" },
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -236,7 +236,7 @@ export const styles = StyleSheet.create({
 
   footerActions: {
     paddingHorizontal: scale(16),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(20)),
     paddingTop: verticalScale(10),
     flexDirection: "row",
     gap: scale(10),
@@ -288,7 +288,7 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(26),
     borderTopRightRadius: moderateScale(26),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(22),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(22)),
     borderTopWidth: 1.2,
     borderColor: "rgba(255, 107, 0, 0.4)",
   },

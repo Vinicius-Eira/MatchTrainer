@@ -14,7 +14,7 @@ import {
 import { Text, TextInput } from "../../../components/ui/text";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 
 export function AvaliarPersonal({ route, navigation }: any) {
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(30),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(30)),
     paddingBottom: verticalScale(20),
   },
   btnVoltar: { width: scale(40), height: scale(40), justifyContent: "center" },

@@ -1,6 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(20),
     borderBottomWidth: 1,
@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
   scrollContent: { paddingBottom: verticalScale(40) },
   innerContent: {
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(130) : verticalScale(110),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(130) : verticalScale(110)),
   },
 
   heroSection: { alignItems: "center", marginBottom: verticalScale(35) },
@@ -380,7 +380,7 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(30),
     borderTopRightRadius: moderateScale(30),
     paddingHorizontal: scale(24),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(40) : verticalScale(24),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(40) : verticalScale(24)),
     paddingTop: verticalScale(12),
     borderWidth: 1,
     borderColor: "#222",

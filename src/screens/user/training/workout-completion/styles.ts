@@ -1,6 +1,7 @@
 import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 
+import { safeBottomSpace } from "../../../../utils/responsive";
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -178,7 +179,7 @@ export const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: 18,
     paddingTop: 14,
-    paddingBottom: Platform.OS === "ios" ? 28 : 18,
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? 28 : 18),
   },
   footerGradient: { ...StyleSheet.absoluteFill},
   btnSalvar: {

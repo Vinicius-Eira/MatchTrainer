@@ -5,6 +5,8 @@ import {
   moderateScale,
   scale,
   verticalScale,
+  safeBottomSpace,
+  safeTopSpace,
 } from "../../../../../utils/responsive";
 import { modalStyles } from "./modal/modal-styles";
 
@@ -32,7 +34,7 @@ const screenStyles = StyleSheet.create({
   },
 
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(38)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -589,7 +591,7 @@ const screenStyles = StyleSheet.create({
   fabOverlay: { ...StyleSheet.absoluteFill, zIndex: 90 },
   fabMenu: {
     position: "absolute",
-    bottom: Platform.OS === "ios" ? verticalScale(94) : verticalScale(84),
+    bottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(94) : verticalScale(84)),
     right: scale(20),
     zIndex: 100,
     alignItems: "flex-end",
@@ -621,7 +623,7 @@ const screenStyles = StyleSheet.create({
   },
   fabPill: {
     position: "absolute",
-    bottom: Platform.OS === "ios" ? verticalScale(30) : verticalScale(22),
+    bottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(30) : verticalScale(22)),
     right: scale(20),
     flexDirection: "row",
     alignItems: "center",

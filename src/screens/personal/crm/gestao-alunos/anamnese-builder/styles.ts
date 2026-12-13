@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.colors.background },
@@ -306,7 +306,7 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: moderateScale(24),
     padding: scale(24),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(40) : verticalScale(24),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(40) : verticalScale(24)),
     maxHeight: "92%",
   },
   modalHandle: { alignSelf: "center", width: scale(40), height: 4, borderRadius: 2, backgroundColor: theme.colors.borderLight, marginBottom: verticalScale(14) },

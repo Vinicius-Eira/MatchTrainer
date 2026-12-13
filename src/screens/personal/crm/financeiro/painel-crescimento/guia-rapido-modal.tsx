@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Text } from "../../../../../components/ui/text";
-import { clamp, MAX_FONT_SCALE, moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { clamp, MAX_FONT_SCALE, moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
 
 const STORAGE_PREFIX = "@matchtrainer:matchbusiness_guide_seen:";
 
@@ -218,7 +218,7 @@ const s = StyleSheet.create({
     borderColor: "#262630",
     paddingHorizontal: scale(18),
     paddingTop: verticalScale(10),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(32) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(32) : verticalScale(20)),
     maxHeight: "88%",
   },
   handle: {

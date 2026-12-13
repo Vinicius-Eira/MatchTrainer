@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   modalContainer: { flex: 1, justifyContent: "flex-end" },
@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     borderTopLeftRadius: moderateScale(26),
     borderTopRightRadius: moderateScale(26),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(24),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(24)),
     borderWidth: 1,
     borderColor: "#24242C",
   },

@@ -3,7 +3,7 @@ import { Image, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, useWi
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { Text } from "../../../../../components/ui/text";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../../utils/responsive";
 import type { PublicacaoVitrine } from "../use-personal-public-profile";
 
 const LABEL_CATEGORIA: Record<string, string> = {
@@ -68,7 +68,7 @@ export function ResultViewerModal({ publicacao, accent = "#FF6B00", onClose }: R
 const s = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "#050507" },
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(38)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",

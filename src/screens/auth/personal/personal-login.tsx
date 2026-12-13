@@ -15,7 +15,7 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui
 import { resolverRotaInicial } from "../../../services/auth/rota-inicial";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 export function PersonalLogin({ navigation }: any) {
   const [email, setEmail] = useState("");
@@ -165,11 +165,11 @@ const styles = StyleSheet.create({
   glowTopLeft: { position: "absolute", top: verticalScale(-80), left: scale(-80), width: scale(300), height: scale(300), borderRadius: scale(150), backgroundColor: theme.colors.primary, opacity: 0.15 },
   glowBottomRight: { position: "absolute", bottom: verticalScale(-80), right: scale(-80), width: scale(350), height: scale(350), borderRadius: scale(175), backgroundColor: theme.colors.primary, opacity: 0.1 },
 
-  headerAbsolute: { position: "absolute", top: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40), left: scale(20), zIndex: 10 },
+  headerAbsolute: { position: "absolute", top: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), left: scale(20), zIndex: 10 },
   btnVoltar: { backgroundColor: "rgba(255,255,255,0.05)", width: scale(40), height: scale(40), borderRadius: scale(12), justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
 
   scrollContent: { flexGrow: 1 },
-  innerContent: { paddingHorizontal: scale(24), paddingTop: Platform.OS === "ios" ? verticalScale(140) : verticalScale(110), paddingBottom: verticalScale(40) },
+  innerContent: { paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(140) : verticalScale(110)), paddingBottom: verticalScale(40) },
 
   header: { alignItems: "center", marginBottom: verticalScale(40), marginTop: verticalScale(10) },
   iconWrapper: { position: "relative", marginBottom: verticalScale(20), justifyContent: "center", alignItems: "center" },
