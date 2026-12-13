@@ -188,7 +188,7 @@ export function TabTreinosEvolucao({
           style={[localStyles.tabBtn, { backgroundColor: state.abaVisualizacao === "evolucao" ? "#222" : "transparent" }]}
           onPress={() => actions.setAbaVisualizacao("evolucao")}
         >
-          <Text style={[localStyles.tabText, { color: state.abaVisualizacao === "evolucao" ? "#FF6B00" : "#666" }]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[localStyles.tabText, { color: state.abaVisualizacao === "evolucao" ? "#FF6B00" : "#666" }]}>
             DESEMPENHO
           </Text>
         </TouchableOpacity>
@@ -196,7 +196,7 @@ export function TabTreinosEvolucao({
           style={[localStyles.tabBtn, { backgroundColor: state.abaVisualizacao === "corpo" ? "#222" : "transparent" }]}
           onPress={() => actions.setAbaVisualizacao("corpo")}
         >
-          <Text style={[localStyles.tabText, { color: state.abaVisualizacao === "corpo" ? "#FF6B00" : "#666" }]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[localStyles.tabText, { color: state.abaVisualizacao === "corpo" ? "#FF6B00" : "#666" }]}>
             CORPO DO ALUNO
           </Text>
         </TouchableOpacity>

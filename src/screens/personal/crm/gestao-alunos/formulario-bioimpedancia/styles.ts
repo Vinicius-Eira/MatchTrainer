@@ -153,7 +153,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  btnReviewSecondaryText: { color: "#E4E4E7", fontSize: moderateScale(11.5), fontWeight: "800" },
+  btnReviewSecondaryText: { flexShrink: 1, color: "#E4E4E7", fontSize: moderateScale(11.5), fontWeight: "800" },
 
   sectionCard: {
     backgroundColor: "#0B0B11",

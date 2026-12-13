@@ -1,10 +1,10 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "#050507" },
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",

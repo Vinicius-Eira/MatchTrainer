@@ -308,7 +308,7 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
                   onPress={() => setAba(t.id)}
                 >
                   <Ionicons name={t.icon as any} size={15} color={ativa ? accent : "#71717A"} />
-                  <Text style={[vStyles.subTabText, ativa && { color: accent, fontWeight: "900" }]}>{t.label}</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[vStyles.subTabText, ativa && { color: accent, fontWeight: "900" }]}>{t.label}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -549,7 +549,7 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
               activeOpacity={0.85}
             >
               <Ionicons name="chatbubbles-outline" size={19} color={accent} />
-              <Text style={[vStyles.pubBtnChatText, { color: accent }]}>Iniciar Conversa</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[vStyles.pubBtnChatText, { color: accent }]}>Iniciar Conversa</Text>
             </TouchableOpacity>
           </View>
         </View>

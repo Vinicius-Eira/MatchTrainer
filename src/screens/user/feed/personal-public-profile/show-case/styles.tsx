@@ -1,10 +1,10 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "#050507" },
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -270,7 +270,7 @@ export const styles = StyleSheet.create({
     borderTopColor: "#1E1E28",
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(32) : verticalScale(16),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(32) : verticalScale(16)),
   },
   btnSalvar: {
     backgroundColor: "rgba(255, 107, 0, 0.16)",

@@ -117,7 +117,7 @@ export function InsightDetailScreen({ navigation, route }: any) {
 
             <View style={styles.actionButtonsRow}>
               <TouchableOpacity style={styles.btnSecondary} activeOpacity={0.7} onPress={() => navigation.goBack()}>
-                <Text style={styles.btnSecondaryText}>Recusar</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnSecondaryText}>Recusar</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.btnPrimaryFlex} onPress={handleAccept} activeOpacity={0.8}>
                 <Text style={styles.btnPrimaryText}>Aceitar Mudança</Text>

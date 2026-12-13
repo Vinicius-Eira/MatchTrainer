@@ -1,6 +1,6 @@
 import { StyleSheet, Platform } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   mainContainer: { flex: 1, backgroundColor: "#000" },
@@ -9,9 +9,9 @@ export const styles = StyleSheet.create({
   glowCenter: { position: "absolute", top: verticalScale(200), alignSelf: 'center', width: scale(350), height: scale(350), borderRadius: moderateScale(175), backgroundColor: theme.colors.primary, opacity: 0.08 },
   glowBottomRight: { position: "absolute", bottom: verticalScale(-50), right: scale(-80), width: scale(250), height: scale(250), borderRadius: moderateScale(125), backgroundColor: "#00E676", opacity: 0.08 },
   
-  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(40), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)" },
+  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)" },
   btnVoltar: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  headerTitle: { fontFamily: theme.fonts.title, fontSize: moderateScale(14), color: "#FFF", letterSpacing: 1.5, textTransform: "uppercase" },
+  headerTitle: { flexShrink: 1, fontFamily: theme.fonts.title, fontSize: moderateScale(14), color: "#FFF", letterSpacing: 1.5, textTransform: "uppercase" },
   
   scrollContent: { paddingTop: verticalScale(130), paddingHorizontal: scale(20), paddingBottom: verticalScale(180) },
   
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
   regraText: { color: '#CCC', fontSize: moderateScale(14), lineHeight: moderateScale(22), fontFamily: theme.fonts.body, marginBottom: verticalScale(8) },
   regraTextBold: { color: '#FFF', fontWeight: 'bold' },
 
-  footerBar: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: scale(24), paddingTop: verticalScale(15), paddingBottom: Platform.OS === 'ios' ? verticalScale(35) : verticalScale(20), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  footerBar: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: scale(24), paddingTop: verticalScale(15), paddingBottom: safeBottomSpace(Platform.OS === 'ios' ? verticalScale(35) : verticalScale(20)), borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
   btnPrimary: { borderRadius: moderateScale(20), shadowColor: "#00E676", shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 12, marginBottom: verticalScale(12) },
   btnGradient: { flexDirection: "row", height: verticalScale(64), borderRadius: moderateScale(20), justifyContent: "center", alignItems: "center" },
   btnPrimaryText: { color: "#000", fontSize: moderateScale(15), fontWeight: "900", letterSpacing: 0.5, textTransform: "uppercase" },
@@ -77,7 +77,7 @@ export const styles = StyleSheet.create({
   btnSecondaryText: { color: "#888", fontSize: moderateScale(14), fontWeight: "bold", textDecorationLine: 'underline' },
 
   modalOverlay: { flex: 1, justifyContent: "center", alignItems: "center", padding: scale(24) },
-  modalSuccessCard: { width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30 },
+  modalSuccessCard: { maxHeight: "90%", width: "100%", backgroundColor: "#111", borderRadius: moderateScale(32), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#222", overflow: "hidden", shadowColor: "#000", shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30 },
   modalGlow: { position: "absolute", top: -50, width: scale(150), height: scale(150), borderRadius: moderateScale(75), backgroundColor: "#00E676", opacity: 0.15 },
   modalIconBox: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), justifyContent: "center", alignItems: "center", marginBottom: verticalScale(24), shadowColor: "#00E676", shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.4, shadowRadius: 15 },
   modalSuccessTitle: { color: "#FFF", fontSize: moderateScale(26), fontFamily: theme.fonts.title, textAlign: "center", marginBottom: verticalScale(12), letterSpacing: -0.5 },

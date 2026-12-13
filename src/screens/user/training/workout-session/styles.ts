@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
-import { BACK_BUTTON_SIZE, CTA_FONT_SIZE, CTA_HEIGHT } from "../../../../utils/responsive";
+import { BACK_BUTTON_SIZE, CTA_FONT_SIZE, CTA_HEIGHT, safeTopSpace } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -420,7 +420,7 @@ export const styles = StyleSheet.create({
   },
   btnCloseFullScreen: {
     position: "absolute",
-    top: Platform.OS === "ios" ? 56 : 28,
+    top: safeTopSpace(Platform.OS === "ios" ? 56 : 28),
     right: 20,
     zIndex: 10,
     width: 42,

@@ -141,7 +141,7 @@ export function PainModal({ isVisible, onClose, session_id, session_exercise_id,
 
               <View style={styles.footerActions}>
                   <TouchableOpacity style={styles.btnCancel} onPress={fecharELimpar} disabled={loading}>
-                      <Text style={styles.btnCancelText}>CANCELAR</Text>
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnCancelText}>CANCELAR</Text>
                   </TouchableOpacity>
                   
                   <TouchableOpacity 
@@ -149,7 +149,7 @@ export function PainModal({ isVisible, onClose, session_id, session_exercise_id,
                     onPress={handleSave} 
                     disabled={intensidade === null || loading}
                   >
-                    {loading ? <ActivityIndicator color="#FF6B00" /> : <Text style={styles.btnSaveText}>ENVIAR RELATO</Text>}
+                    {loading ? <ActivityIndicator color="#FF6B00" /> : <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnSaveText}>ENVIAR RELATO</Text>}
                   </TouchableOpacity>
               </View>
             </>

@@ -104,7 +104,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                         >
                             CONSULTOR MATCH BUSINESS
                         </Text>
-                        <Text style={styles.headerTitle}>Plano Estratégico da Semana</Text>
+                        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Plano Estratégico da Semana</Text>
                     </View>
                     <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
                         <Ionicons name="close" size={20} color="#FFF" />
@@ -203,7 +203,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                                 size={15}
                                                 color={copiado ? "#00E676" : "#FFF"}
                                             />
-                                            <Text style={[styles.btnCopiarText, copiado && { color: "#00E676" }]}>
+                                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnCopiarText, copiado && { color: "#00E676" }]}>
                                                 {copiado ? "Copiado!" : "Copiar"}
                                             </Text>
                                         </TouchableOpacity>
@@ -216,7 +216,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                             activeOpacity={0.8}
                                         >
                                             <Ionicons name="share-social-outline" size={15} color={accent.primary} />
-                                            <Text style={[styles.btnEnviarText, { color: accent.primary }]}>Enviar</Text>
+                                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnEnviarText, { color: accent.primary }]}>Enviar</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>

@@ -40,7 +40,7 @@ export function EditarPerfilAluno({ navigation }: any) {
 
       <View style={styles.header}>
         <BotaoVoltar onPress={actions.voltar} />
-        <Text style={styles.headerTitle}>Editar Perfil</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Editar Perfil</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -90,7 +90,7 @@ export function EditarPerfilAluno({ navigation }: any) {
                 const ativo = state.genero === op;
                 return (
                   <TouchableOpacity key={op} style={[styles.chip, ativo && styles.chipAtivo]} onPress={() => actions.setGenero(op)} activeOpacity={0.75}>
-                    <Text style={[styles.chipText, ativo && styles.chipTextAtivo]}>{op}</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.chipText, ativo && styles.chipTextAtivo]}>{op}</Text>
                   </TouchableOpacity>
                 );
               })}

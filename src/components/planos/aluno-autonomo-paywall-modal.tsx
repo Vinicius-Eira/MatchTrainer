@@ -130,7 +130,7 @@ export function AlunoAutonomoPaywallModal({
                     onPress={() => setCiclo("mensal")}
                     activeOpacity={0.85}
                   >
-                    <Text style={s.optionTitle}>Mensal</Text>
+                    <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={s.optionTitle}>Mensal</Text>
                     <Text style={s.optionPrice}>R$ 14,90</Text>
                     <Text style={s.optionSub}>por mês</Text>
                   </TouchableOpacity>
@@ -141,7 +141,7 @@ export function AlunoAutonomoPaywallModal({
                     activeOpacity={0.85}
                   >
                     <View style={s.bestPill}>
-                      <Text style={s.bestPillText}>ECONOMIZE 44%</Text>
+                      <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={s.bestPillText}>ECONOMIZE 44%</Text>
                     </View>
                     <Text style={s.optionTitle}>Anual</Text>
                     <Text style={s.optionPrice}>R$ 99,90</Text>

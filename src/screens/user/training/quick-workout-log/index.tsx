@@ -44,7 +44,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
 
         <View style={styles.headerCenter}>
           <Text style={styles.headerKicker}>REGISTRO RÁPIDO</Text>
-          <Text style={styles.headerTitle}>Treino Livre</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Treino Livre</Text>
         </View>
 
         <View style={styles.liveVolPill}>
@@ -338,14 +338,14 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                   onPress={() => v.setCancelModalVisible(false)}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.modalBtnSecondaryText}>Continuar</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.modalBtnSecondaryText}>Continuar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.modalBtnPrimary, { backgroundColor: "rgba(255, 59, 48, 0.16)", borderColor: "#FF453A" }]}
                   onPress={v.confirmCancel}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.modalBtnPrimaryText, { color: "#FF453A" }]}>Sair</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.modalBtnPrimaryText, { color: "#FF453A" }]}>Sair</Text>
                 </TouchableOpacity>
               </View>
             </ModalScroll>

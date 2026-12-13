@@ -2,6 +2,7 @@ import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
 import { theme } from "../../../../theme/theme";
 
+import { safeBottomSpace } from "../../../../utils/responsive";
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -36,7 +37,7 @@ export const styles = StyleSheet.create({
     fontWeight: "900",
     letterSpacing: 1.2,
   },
-  headerTitle: { color: "#FFFFFF", fontSize: 16.5, fontWeight: "900", marginTop: 1 },
+  headerTitle: { flexShrink: 1, color: "#FFFFFF", fontSize: 16.5, fontWeight: "900", marginTop: 1 },
   liveVolPill: {
     backgroundColor: "rgba(255, 107, 0, 0.14)",
     borderWidth: 1,
@@ -321,7 +322,7 @@ export const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: Platform.OS === "ios" ? 28 : 16,
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? 28 : 16),
     backgroundColor: "rgba(4, 4, 6, 0.94)",
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.06)",
@@ -365,7 +366,7 @@ export const styles = StyleSheet.create({
     marginBottom: 14,
   },
   modalKicker: { fontSize: 10, fontWeight: "900", letterSpacing: 1.2, marginBottom: 5 },
-  modalTitle: { color: "#FFFFFF", fontSize: 19.5, fontWeight: "900", textAlign: "center", marginBottom: 7 },
+  modalTitle: { flexShrink: 1, color: "#FFFFFF", fontSize: 19.5, fontWeight: "900", textAlign: "center", marginBottom: 7 },
   modalSub: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, textAlign: "center", marginBottom: 20 },
   modalBtnsRow: { flexDirection: "row", gap: 10, width: "100%" },
   modalBtnSecondary: {

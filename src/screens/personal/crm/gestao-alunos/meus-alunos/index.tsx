@@ -22,6 +22,7 @@ import { theme } from "../../../../../theme/theme";
 import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 interface MeusAlunosProps {
   navigation: NavigationProp<any>;
 }
@@ -201,7 +202,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
                 ) : (
                   <>
                     <Ionicons name="close-circle-outline" size={16} color="#FF3B30" />
-                    <Text style={[styles.btnConviteAcaoText, { color: "#FF3B30" }]}>Revogar</Text>
+                    <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnConviteAcaoText, { color: "#FF3B30" }]}>Revogar</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -218,7 +219,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
               ) : (
                 <>
                   <Ionicons name="refresh-outline" size={16} color={theme.colors.primary} />
-                  <Text style={[styles.btnConviteAcaoText, { color: theme.colors.primary }]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnConviteAcaoText, { color: theme.colors.primary }]}>
                     {isPendente ? "Gerar Novo Código" : "Reemitir Convite"}
                   </Text>
                 </>
@@ -234,7 +235,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
     <View style={styles.mainContainer}>
       <View style={styles.header}>
         <BotaoVoltar onPress={() => navigation.goBack()} />
-        <Text style={styles.headerTitle}>CRM Alunos</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>CRM Alunos</Text>
         <TouchableOpacity
           style={[
             styles.btnAdd,
@@ -313,7 +314,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           style={[styles.tab, state.abaAtiva === "ativos" && styles.tabActive]}
           onPress={() => actions.setAbaAtiva("ativos")}
         >
-          <Text style={[styles.tabText, state.abaAtiva === "ativos" && styles.tabTextActive]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, state.abaAtiva === "ativos" && styles.tabTextActive]}>
             Ativos ({state.alunosAtivos.length})
           </Text>
         </TouchableOpacity>
@@ -321,7 +322,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           style={[styles.tab, state.abaAtiva === "convites" && styles.tabActive]}
           onPress={() => actions.setAbaAtiva("convites")}
         >
-          <Text style={[styles.tabText, state.abaAtiva === "convites" && styles.tabTextActive]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, state.abaAtiva === "convites" && styles.tabTextActive]}>
             Convites ({state.totalPendentes})
           </Text>
         </TouchableOpacity>
@@ -377,66 +378,68 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={modalReemissaoStyles.card}>
-            <View style={modalReemissaoStyles.iconRing}>
-              <Ionicons name="key-outline" size={30} color={theme.colors.primary} />
-            </View>
+            <ModalScroll centered>
+              <View style={modalReemissaoStyles.iconRing}>
+                <Ionicons name="key-outline" size={30} color={theme.colors.primary} />
+              </View>
 
-            <Text style={modalReemissaoStyles.tag}>NOVO CONVITE GERADO</Text>
-            <Text style={modalReemissaoStyles.title}>{state.conviteReemitido?.nome}</Text>
-            <Text style={modalReemissaoStyles.subtitle}>
-              O código anterior foi invalidado. Envie este novo código para o e-mail autorizado ({state.conviteReemitido?.email}).
-            </Text>
-
-            <View style={modalReemissaoStyles.codeBox}>
-              <Text style={modalReemissaoStyles.codeLabel}>CÓDIGO DE USO ÚNICO</Text>
-              <Text style={modalReemissaoStyles.codeText} selectable>
-                {state.conviteReemitido?.codigo}
+              <Text style={modalReemissaoStyles.tag}>NOVO CONVITE GERADO</Text>
+              <Text style={modalReemissaoStyles.title}>{state.conviteReemitido?.nome}</Text>
+              <Text style={modalReemissaoStyles.subtitle}>
+                O código anterior foi invalidado. Envie este novo código para o e-mail autorizado ({state.conviteReemitido?.email}).
               </Text>
-              <Text style={modalReemissaoStyles.codeExp}>
-                Válido até {state.conviteReemitido?.expiraEm}
-              </Text>
-            </View>
 
-            <TouchableOpacity
-              style={[
-                modalReemissaoStyles.btnCopiar,
-                state.codigoCopiado && modalReemissaoStyles.btnCopiarSucesso,
-              ]}
-              onPress={actions.handleCopiarCodigo}
-              activeOpacity={0.85}
-            >
-              <Ionicons
-                name={state.codigoCopiado ? "checkmark-circle" : "copy-outline"}
-                size={18}
-                color={state.codigoCopiado ? "#00E676" : theme.colors.primary}
-                style={{ marginRight: 8 }}
-              />
-              <Text
+              <View style={modalReemissaoStyles.codeBox}>
+                <Text style={modalReemissaoStyles.codeLabel}>CÓDIGO DE USO ÚNICO</Text>
+                <Text style={modalReemissaoStyles.codeText} selectable>
+                  {state.conviteReemitido?.codigo}
+                </Text>
+                <Text style={modalReemissaoStyles.codeExp}>
+                  Válido até {state.conviteReemitido?.expiraEm}
+                </Text>
+              </View>
+
+              <TouchableOpacity
                 style={[
-                  modalReemissaoStyles.btnCopiarText,
-                  state.codigoCopiado && { color: "#00E676" },
+                  modalReemissaoStyles.btnCopiar,
+                  state.codigoCopiado && modalReemissaoStyles.btnCopiarSucesso,
                 ]}
+                onPress={actions.handleCopiarCodigo}
+                activeOpacity={0.85}
               >
-                {state.codigoCopiado ? "Código Copiado!" : "Copiar Código"}
-              </Text>
-            </TouchableOpacity>
+                <Ionicons
+                  name={state.codigoCopiado ? "checkmark-circle" : "copy-outline"}
+                  size={18}
+                  color={state.codigoCopiado ? "#00E676" : theme.colors.primary}
+                  style={{ marginRight: 8 }}
+                />
+                <Text
+                  style={[
+                    modalReemissaoStyles.btnCopiarText,
+                    state.codigoCopiado && { color: "#00E676" },
+                  ]}
+                >
+                  {state.codigoCopiado ? "Código Copiado!" : "Copiar Código"}
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={modalReemissaoStyles.btnCompartilhar}
-              onPress={actions.handleCompartilharConvite}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="share-social-outline" size={18} color="#00E676" style={{ marginRight: 8 }} />
-              <Text style={modalReemissaoStyles.btnCompartilharText}>Enviar por WhatsApp / E-mail</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={modalReemissaoStyles.btnCompartilhar}
+                onPress={actions.handleCompartilharConvite}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="share-social-outline" size={18} color="#00E676" style={{ marginRight: 8 }} />
+                <Text style={modalReemissaoStyles.btnCompartilharText}>Enviar por WhatsApp / E-mail</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={modalReemissaoStyles.btnConcluir}
-              onPress={() => actions.setModalConviteVisivel(false)}
-              activeOpacity={0.75}
-            >
-              <Text style={modalReemissaoStyles.btnConcluirText}>Fechar</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={modalReemissaoStyles.btnConcluir}
+                onPress={() => actions.setModalConviteVisivel(false)}
+                activeOpacity={0.75}
+              >
+                <Text style={modalReemissaoStyles.btnConcluirText}>Fechar</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

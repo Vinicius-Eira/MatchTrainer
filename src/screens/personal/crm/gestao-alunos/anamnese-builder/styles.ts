@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.colors.background },
@@ -255,6 +255,7 @@ export const styles = StyleSheet.create({
   },
   successOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", alignItems: "center", padding: scale(20) },
   successCard: {
+    maxHeight: "90%",
     width: "100%",
     maxWidth: 360,
     backgroundColor: "#09110D",
@@ -306,12 +307,12 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: moderateScale(24),
     padding: scale(24),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(40) : verticalScale(24),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(40) : verticalScale(24)),
     maxHeight: "92%",
   },
   modalHandle: { alignSelf: "center", width: scale(40), height: 4, borderRadius: 2, backgroundColor: theme.colors.borderLight, marginBottom: verticalScale(14) },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(18) },
-  modalTitle: { color: theme.colors.text, fontSize: moderateScale(18), fontWeight: "900" },
+  modalTitle: { flexShrink: 1, color: theme.colors.text, fontSize: moderateScale(18), fontWeight: "900" },
   inputLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "700", marginBottom: verticalScale(8) },
   inputLabelInline: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "700" },
   modalInput: {

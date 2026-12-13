@@ -25,6 +25,7 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { styles, WC_COLORS } from "./styles";
 import { useWorkoutCreator } from "./use-workout-creator";
 
+import { ModalScroll } from "../../../components/ui/modal-scroll";
 const QUICK_OBJECTIVES = ["Hipertrofia", "Emagrecimento", "Força", "Resistência", "Mobilidade"];
 
 export function WorkoutCreator({ navigation, route }: any) {
@@ -552,27 +553,29 @@ export function WorkoutCreator({ navigation, route }: any) {
             <View style={styles.celebrationOverlay}>
               {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
               <View style={styles.celebrationCard}>
-                <View style={styles.celebrationIconRing}>
-                  <Ionicons name="checkmark-done" size={36} color={WC_COLORS.success} />
-                </View>
-                <Text style={styles.celebrationTitle}>
-                  {v.isPresetMode ? "Modelo Salvo!" : "Treino Publicado!"}
-                </Text>
-                <Text style={styles.celebrationSub}>
-                  {v.isPresetMode
-                    ? "Seu modelo foi salvo na biblioteca e já pode ser importado em qualquer aluno."
-                    : "A ficha foi salva com sucesso e já está disponível para o aluno no aplicativo."}
-                </Text>
-                <TouchableOpacity
-                  style={styles.celebrationBtn}
-                  onPress={() => {
-                    v.setShowSuccessModal(false);
-                    navigation.goBack();
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.celebrationBtnText}>Voltar ao Painel</Text>
-                </TouchableOpacity>
+                <ModalScroll centered>
+                  <View style={styles.celebrationIconRing}>
+                    <Ionicons name="checkmark-done" size={36} color={WC_COLORS.success} />
+                  </View>
+                  <Text style={styles.celebrationTitle}>
+                    {v.isPresetMode ? "Modelo Salvo!" : "Treino Publicado!"}
+                  </Text>
+                  <Text style={styles.celebrationSub}>
+                    {v.isPresetMode
+                      ? "Seu modelo foi salvo na biblioteca e já pode ser importado em qualquer aluno."
+                      : "A ficha foi salva com sucesso e já está disponível para o aluno no aplicativo."}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.celebrationBtn}
+                    onPress={() => {
+                      v.setShowSuccessModal(false);
+                      navigation.goBack();
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.celebrationBtnText}>Voltar ao Painel</Text>
+                  </TouchableOpacity>
+                </ModalScroll>
               </View>
             </View>
           </Modal>
@@ -586,20 +589,22 @@ export function WorkoutCreator({ navigation, route }: any) {
             <View style={styles.celebrationOverlay}>
               {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
               <View style={styles.celebrationCard}>
-                <View style={styles.celebrationIconRing}>
-                  <MaterialCommunityIcons name="robot-excited-outline" size={38} color={WC_COLORS.success} />
-                </View>
-                <Text style={styles.celebrationTitle}>Ficha Gerada com IA!</Text>
-                <Text style={styles.celebrationSub}>
-                  A periodização foi montada com sucesso. Revise cargas, séries e observações antes de publicar.
-                </Text>
-                <TouchableOpacity
-                  style={styles.celebrationBtn}
-                  onPress={() => v.setShowAISuccessModal(false)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.celebrationBtnText}>Revisar Treino</Text>
-                </TouchableOpacity>
+                <ModalScroll centered>
+                  <View style={styles.celebrationIconRing}>
+                    <MaterialCommunityIcons name="robot-excited-outline" size={38} color={WC_COLORS.success} />
+                  </View>
+                  <Text style={styles.celebrationTitle}>Ficha Gerada com IA!</Text>
+                  <Text style={styles.celebrationSub}>
+                    A periodização foi montada com sucesso. Revise cargas, séries e observações antes de publicar.
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.celebrationBtn}
+                    onPress={() => v.setShowAISuccessModal(false)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.celebrationBtnText}>Revisar Treino</Text>
+                  </TouchableOpacity>
+                </ModalScroll>
               </View>
             </View>
           </Modal>

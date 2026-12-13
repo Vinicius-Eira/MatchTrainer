@@ -188,14 +188,14 @@ export function CorpoAnatomicoSvg({
           onPress={() => onChangeTipo("massa")}
           activeOpacity={0.8}
         >
-          <Text style={[s.switchText, tipoSegmentar === "massa" && { color: "#00E676" }]}>MASSA MAGRA</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.switchText, tipoSegmentar === "massa" && { color: "#00E676" }]}>MASSA MAGRA</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[s.switchBtn, tipoSegmentar === "gordura" && s.switchBtnGord]}
           onPress={() => onChangeTipo("gordura")}
           activeOpacity={0.8}
         >
-          <Text style={[s.switchText, tipoSegmentar === "gordura" && { color: theme.colors.primary }]}>GORDURA</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.switchText, tipoSegmentar === "gordura" && { color: theme.colors.primary }]}>GORDURA</Text>
         </TouchableOpacity>
       </View>
 

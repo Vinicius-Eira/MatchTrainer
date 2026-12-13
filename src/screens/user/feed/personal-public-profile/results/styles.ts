@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, SCREEN_WIDTH, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, SCREEN_WIDTH, verticalScale, safeTopSpace } from "../../../../../utils/responsive";
 
 const GRID_GAP = 3;
 const TILE_SIZE = (SCREEN_WIDTH - GRID_GAP * 2) / 3;
@@ -112,7 +112,7 @@ export const styles = StyleSheet.create({
 
     lightboxOverlay: { flex: 1, backgroundColor: "#050507" },
     lightboxHeader: {
-        paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+        paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
         paddingBottom: verticalScale(12),
         paddingHorizontal: scale(16),
         flexDirection: "row",

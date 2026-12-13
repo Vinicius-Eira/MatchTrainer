@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../theme/theme";
-import { HEADER_TITLE_SIZE, moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { HEADER_TITLE_SIZE, moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#040406" },
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
 
   headerBackground: {
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(64) : verticalScale(46),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(64) : verticalScale(46)),
     paddingBottom: verticalScale(64),
     borderBottomLeftRadius: moderateScale(32),
     borderBottomRightRadius: moderateScale(32),
@@ -491,12 +491,13 @@ export const styles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "flex-end" },
   bottomSheet: {
+    maxHeight: "90%",
     backgroundColor: "#0B0B11",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     paddingHorizontal: scale(22),
     paddingVertical: verticalScale(22),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(38) : verticalScale(22),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(38) : verticalScale(22)),
     borderWidth: 1,
     borderColor: "#1E1E2B",
   },
@@ -508,7 +509,7 @@ export const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: verticalScale(18),
   },
-  sheetTitle: { color: "#FFF", fontSize: moderateScale(18), fontFamily: theme.fonts.title, marginBottom: verticalScale(10), textAlign: "center" },
+  sheetTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(18), fontFamily: theme.fonts.title, marginBottom: verticalScale(10), textAlign: "center" },
   sheetSectionTitle: {
     color: "#8E8E93",
     fontSize: moderateScale(11),

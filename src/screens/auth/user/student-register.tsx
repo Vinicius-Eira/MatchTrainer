@@ -16,9 +16,10 @@ import * as Linking from "expo-linking";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 import { validateStrongPassword } from "../../../utils/password-validation";
 
+import { ModalScroll } from "../../../components/ui/modal-scroll";
 export function AlunoCadastro({ navigation }: any) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -208,14 +209,16 @@ export function AlunoCadastro({ navigation }: any) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalGlow} />
-            <View style={styles.modalIconWrapper}>
-              <MaterialCommunityIcons name="email-fast-outline" size={38} color={theme.colors.primary} />
-            </View>
-            <Text style={styles.modalTitle}>Quase lá!</Text>
-            <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
-            <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("AlunoLogin"); }} activeOpacity={0.8}>
-              <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
-            </TouchableOpacity>
+            <ModalScroll centered>
+              <View style={styles.modalIconWrapper}>
+                <MaterialCommunityIcons name="email-fast-outline" size={38} color={theme.colors.primary} />
+              </View>
+              <Text style={styles.modalTitle}>Quase lá!</Text>
+              <Text style={styles.modalText}>Enviamos um link de confirmação para{"\n"}<Text style={styles.modalEmail}>{email}</Text>{"\n\n"}Verifique sua caixa de entrada e ative sua conta antes de fazer o login.</Text>
+              <TouchableOpacity style={styles.modalBtnOutline} onPress={() => { setModalSucesso(false); navigation.navigate("AlunoLogin"); }} activeOpacity={0.8}>
+                <Text style={styles.modalBtnOutlineText}>IR PARA O LOGIN</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -232,10 +235,10 @@ const styles = StyleSheet.create({
   glowTopLeft: { position: "absolute", top: verticalScale(-50), left: scale(-50), width: scale(200), height: scale(200), borderRadius: scale(100), backgroundColor: theme.colors.primary, opacity: 0.15},
   glowBottomRight: { position: "absolute", bottom: verticalScale(-50), right: scale(-50), width: scale(250), height: scale(250), borderRadius: scale(125), backgroundColor: theme.colors.primary, opacity: 0.1},
 
-  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
+  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: scale(12), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
 
-  scrollContent: { flexGrow: 1, paddingHorizontal: scale(24), paddingTop: Platform.OS === "ios" ? verticalScale(120) : verticalScale(110), paddingBottom: verticalScale(40) },
+  scrollContent: { flexGrow: 1, paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(120) : verticalScale(110)), paddingBottom: verticalScale(40) },
 
   headerTextContainer: { marginBottom: verticalScale(25), alignItems: "center" },
   title: { fontFamily: theme.fonts.title, fontSize: moderateScale(34), color: "#FFF", letterSpacing: -0.5, lineHeight: moderateScale(40), textAlign: "center" },
@@ -279,10 +282,10 @@ const styles = StyleSheet.create({
   footerLink: { color: theme.colors.primary, fontFamily: theme.fonts.title, fontSize: moderateScale(14), fontWeight: "bold", letterSpacing: 0.5 },
 
   modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center", alignItems: "center", paddingHorizontal: scale(24) },
-  modalBox: { backgroundColor: "#0A0A0A", width: "100%", borderRadius: moderateScale(28), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", position: "relative", overflow: "hidden" },
+  modalBox: { maxHeight: "90%", backgroundColor: "#0A0A0A", width: "100%", borderRadius: moderateScale(28), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", position: "relative", overflow: "hidden" },
   modalGlow: { position: "absolute", top: -50, width: 200, height: 200, backgroundColor: theme.colors.primary, opacity: 0.1, borderRadius: 100},
   modalIconWrapper: { width: scale(70), height: scale(70), borderRadius: scale(35), backgroundColor: "rgba(255, 107, 0, 0.1)", justifyContent: "center", alignItems: "center", marginBottom: verticalScale(20), borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.3)" },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
   modalText: { color: "#888", fontFamily: theme.fonts.body, fontSize: moderateScale(14), textAlign: "center", lineHeight: moderateScale(22), marginBottom: verticalScale(30) },
   modalEmail: { color: "#FFF", fontWeight: "900" },
   modalBtnOutline: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), backgroundColor: "rgba(255, 107, 0, 0.14)", borderWidth: 1.5, borderColor: "#FF6B00", justifyContent: "center", alignItems: "center" },

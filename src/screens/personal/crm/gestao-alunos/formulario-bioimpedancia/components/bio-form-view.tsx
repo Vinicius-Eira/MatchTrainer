@@ -114,11 +114,11 @@ export function BioFormView({ v }: { v: any }) {
           <View style={styles.reviewActionsRow}>
             <TouchableOpacity style={styles.btnReviewSecondary} onPress={v.abrirDocumentoOriginal} activeOpacity={0.8}>
               <Ionicons name="eye-outline" size={15} color="#E4E4E7" />
-              <Text style={styles.btnReviewSecondaryText}>Ver Original</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnReviewSecondaryText}>Ver Original</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnReviewSecondary} onPress={v.limparRevisaoIA} activeOpacity={0.8}>
               <Ionicons name="trash-outline" size={15} color="#FF6B00" />
-              <Text style={[styles.btnReviewSecondaryText, { color: "#FF6B00" }]}>Desvincular</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnReviewSecondaryText, { color: "#FF6B00" }]}>Desvincular</Text>
             </TouchableOpacity>
           </View>
         </View>

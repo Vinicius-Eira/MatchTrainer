@@ -366,11 +366,11 @@ export function AlunoDashboard({ route, navigation }: any) {
             <View style={styles.trainerActionsRow}>
               <TouchableOpacity style={styles.btnTrainerAction} onPress={verPerfilPersonal}>
                 <Ionicons name="person-circle-outline" size={18} color="#FF6B00" style={{ marginRight: 6 }} />
-                <Text style={styles.btnTrainerActionText}>Ver Perfil</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnTrainerActionText}>Ver Perfil</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.btnTrainerAction, { backgroundColor: "rgba(37, 211, 102, 0.15)", borderColor: "rgba(37, 211, 102, 0.3)" }]} onPress={handleWhatsApp}>
                 <Ionicons name="logo-whatsapp" size={18} color="#25D366" style={{ marginRight: 6 }} />
-                <Text style={[styles.btnTrainerActionText, { color: "#25D366" }]}>Contato</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnTrainerActionText, { color: "#25D366" }]}>Contato</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -628,7 +628,7 @@ export function AlunoDashboard({ route, navigation }: any) {
                 <Ionicons name="trending-up" size={24} color="#00E676" />
               </View>
               <View style={{ marginTop: 12 }}>
-                <Text style={styles.actionCardTitle}>Sua Evolução</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.actionCardTitle}>Sua Evolução</Text>
                 <Text style={styles.actionCardDesc}>Recordes e Metas</Text>
               </View>
             </TouchableOpacity>
@@ -639,7 +639,7 @@ export function AlunoDashboard({ route, navigation }: any) {
                 <Ionicons name="chatbubbles" size={24} color="#FF6B00" />
               </View>
               <View style={{ marginTop: 12 }}>
-                <Text style={styles.actionCardTitle}>Mensagens</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.actionCardTitle}>Mensagens</Text>
                 <Text style={styles.actionCardDesc}>Fale com Personal</Text>
               </View>
             </TouchableOpacity>

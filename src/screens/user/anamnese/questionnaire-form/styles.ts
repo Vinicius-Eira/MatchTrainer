@@ -214,7 +214,7 @@ export const styles = StyleSheet.create({
     backgroundColor: theme.colors.primaryLight,
     borderColor: theme.colors.primary,
   },
-  yesNoText: { color: theme.colors.textSecondary, fontSize: moderateScale(13.5), fontWeight: "800" },
+  yesNoText: { flexShrink: 1, color: theme.colors.textSecondary, fontSize: moderateScale(13.5), fontWeight: "800" },
   yesNoTextSelected: { color: theme.colors.primary, fontWeight: "900" },
 
   optionsWrap: { flexDirection: "row", flexWrap: "wrap", gap: scale(8) },

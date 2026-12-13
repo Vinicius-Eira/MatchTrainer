@@ -6,6 +6,7 @@ import { BlurView } from "expo-blur";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 
+import { safeTopSpace } from "../../../utils/responsive";
 async function buscarConversasAluno() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
@@ -89,7 +90,7 @@ export function Messages({ navigation }: any) {
   return (
     <View style={styles.container}>
       <BlurView intensity={90} tint="dark" style={styles.header}>
-        <Text style={styles.headerTitle}>Mensagens</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Mensagens</Text>
       </BlurView>
 
       {loading ? (
@@ -124,12 +125,12 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     justifyContent: "center",
-    paddingTop: Platform.OS === "ios" ? 60 : 40,
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? 60 : 40),
     paddingBottom: 20,
     borderBottomWidth: 1,
     borderColor: "rgba(255,255,255,0.05)",
   },
-  headerTitle: { color: "#FFF", fontSize: 17, fontFamily: theme.fonts.title, letterSpacing: 0.5 },
+  headerTitle: { flexShrink: 1, color: "#FFF", fontSize: 17, fontFamily: theme.fonts.title, letterSpacing: 0.5 },
   list: { padding: 20 },
   card: {
     flexDirection: "row",

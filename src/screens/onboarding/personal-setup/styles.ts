@@ -7,6 +7,8 @@ import {
   moderateScale,
   scale,
   verticalScale,
+  safeBottomSpace,
+  safeTopSpace,
 } from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
@@ -39,7 +41,7 @@ export const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 100,
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(38)),
     backgroundColor: Platform.OS === "android" ? "rgba(5,5,7,0.92)" : "transparent",
   },
   stepperHeader: {
@@ -84,7 +86,7 @@ export const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(124) : verticalScale(112),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(124) : verticalScale(112)),
     paddingBottom: verticalScale(135),
   },
   stepContainer: { width: "100%" },
@@ -306,7 +308,7 @@ export const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(32) : verticalScale(16),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(32) : verticalScale(16)),
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.06)",
   },
@@ -431,7 +433,7 @@ export const styles = StyleSheet.create({
     borderTopRightRadius: moderateScale(28),
     paddingHorizontal: scale(20),
     paddingTop: verticalScale(16),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(36) : verticalScale(22),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(36) : verticalScale(22)),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.25)",
   },

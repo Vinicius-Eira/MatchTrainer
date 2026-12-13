@@ -1,26 +1,28 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../../utils/responsive";
 
 export const modalStyles = StyleSheet.create({
   modalDataOverlay: { flex: 1, justifyContent: "flex-end" },
   modalDataCard: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0E0E13",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(20)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
   modalPdfCard: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0C0C0F",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(34) : verticalScale(22),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(34) : verticalScale(22)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
@@ -187,11 +189,12 @@ export const modalStyles = StyleSheet.create({
 
   modalContainer: { flex: 1, justifyContent: "flex-end" },
   modalCard: {
+    maxHeight: "90%",
     backgroundColor: "#0E0E13",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),
     padding: scale(20),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(20),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(20)),
     borderTopWidth: 1.5,
     borderColor: "rgba(255, 107, 0, 0.35)",
   },
@@ -202,6 +205,7 @@ export const modalStyles = StyleSheet.create({
     marginBottom: verticalScale(16),
   },
   modalTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(18),
     fontWeight: "900",

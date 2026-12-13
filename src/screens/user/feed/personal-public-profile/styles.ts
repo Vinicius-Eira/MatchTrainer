@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#040406" },
@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
 
   topBarAbsolute: {
     position: "absolute",
-    top: Platform.OS === "ios" ? verticalScale(50) : verticalScale(36),
+    top: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(36)),
     left: scale(16),
     right: scale(16),
     zIndex: 100,
@@ -322,7 +322,7 @@ export const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: scale(18),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(32) : verticalScale(16),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(32) : verticalScale(16)),
     borderTopWidth: 1,
     borderTopColor: "rgba(255, 255, 255, 0.07)",
   },
@@ -348,6 +348,7 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   btnPrimaryFooterText: {
+    flexShrink: 1,
     fontSize: moderateScale(13.5),
     fontWeight: "900",
     textTransform: "uppercase",

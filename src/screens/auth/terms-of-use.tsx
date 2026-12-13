@@ -16,7 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../utils/responsive";
 
 export function TermosDeUso({ navigation, route }: any) {
   const somenteLeitura = route?.params?.somenteLeitura === true;
@@ -151,11 +151,11 @@ export function TermosDeUso({ navigation, route }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#020202", paddingTop: Platform.OS === 'ios' ? verticalScale(50) : verticalScale(40), position: 'relative' },
+  container: { flex: 1, backgroundColor: "#020202", paddingTop: safeTopSpace(Platform.OS === 'ios' ? verticalScale(50) : verticalScale(40)), position: 'relative' },
 
   glowTopLeft: { position: "absolute", top: verticalScale(-80), left: scale(-80), width: scale(300), height: scale(300), borderRadius: scale(150), backgroundColor: theme.colors.primary, opacity: 0.1, zIndex: 0 },
 
-  barraProgressoFundo: { width: "100%", height: verticalScale(3), backgroundColor: "#111", position: "absolute", top: Platform.OS === 'ios' ? verticalScale(45) : verticalScale(35), left: 0, zIndex: 10 },
+  barraProgressoFundo: { width: "100%", height: verticalScale(3), backgroundColor: "#111", position: "absolute", top: safeTopSpace(Platform.OS === 'ios' ? verticalScale(45) : verticalScale(35)), left: 0, zIndex: 10 },
   barraProgressoPreenchida: { height: "100%", backgroundColor: theme.colors.primary, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.8, shadowRadius: 5 },
 
   header: { flexDirection: 'row', alignItems: "center", marginBottom: verticalScale(20), paddingHorizontal: scale(25), zIndex: 1, marginTop: verticalScale(15) },

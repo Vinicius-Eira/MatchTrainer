@@ -286,6 +286,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   modalCard: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),
@@ -310,6 +311,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(6),
   },
   modalTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(20),
     fontFamily: theme.fonts.title,

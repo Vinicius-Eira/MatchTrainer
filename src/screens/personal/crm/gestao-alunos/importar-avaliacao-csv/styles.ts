@@ -60,6 +60,7 @@ export const styles = StyleSheet.create({
     gap: 7,
   },
   btnPrimaryOutlineText: {
+    flexShrink: 1,
     color: theme.colors.primary,
     fontSize: moderateScale(12),
     fontWeight: "900",
@@ -77,7 +78,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
   },
-  btnSecondaryText: { color: "#E4E4E7", fontSize: moderateScale(12), fontWeight: "800" },
+  btnSecondaryText: { flexShrink: 1, color: "#E4E4E7", fontSize: moderateScale(12), fontWeight: "800" },
 
   summaryRow: { flexDirection: "row", gap: scale(8), marginBottom: verticalScale(14) },
   summaryPill: {
@@ -166,6 +167,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   modalCard: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),
@@ -183,7 +185,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(14),
   },
   modalKicker: { fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 1.3, marginBottom: 6 },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(20), fontFamily: theme.fonts.title, textAlign: "center", marginBottom: 8 },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(20), fontFamily: theme.fonts.title, textAlign: "center", marginBottom: 8 },
   modalSubtitle: { color: "#A1A1AA", fontSize: moderateScale(13), lineHeight: 19, textAlign: "center", marginBottom: 18 },
   modalBtn: {
     width: "100%",

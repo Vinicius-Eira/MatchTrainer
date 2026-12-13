@@ -239,7 +239,7 @@ function ConteudoEditorVitrine({
               onPress={() => setAba(t.id)}
               activeOpacity={0.8}
             >
-              <Text style={[styles.tabText, ativa && styles.tabTextAtiva]}>{t.label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, ativa && styles.tabTextAtiva]}>{t.label}</Text>
             </TouchableOpacity>
           );
         })}

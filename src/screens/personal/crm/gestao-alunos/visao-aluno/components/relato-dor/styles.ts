@@ -67,7 +67,8 @@ export const localStyles = StyleSheet.create({
     alignItems: 'center', 
     marginBottom: 24 
   },
-  modalTitle: { 
+  modalTitle: {
+    flexShrink: 1, 
     color: '#FAFAFA', 
     fontSize: 21, 
     fontWeight: '900',

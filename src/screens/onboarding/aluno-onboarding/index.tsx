@@ -304,7 +304,7 @@ export function MiniOnboarding({ route, navigation }: any) {
                   color={state.temRestricao === false ? "#00E676" : "#444"}
                   style={{ marginBottom: 8 }}
                 />
-                <Text style={[styles.yesNoText, state.temRestricao === false && { color: "#00E676" }]}>
+                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.yesNoText, state.temRestricao === false && { color: "#00E676" }]}>
                   Não, nenhuma restrição
                 </Text>
               </TouchableOpacity>
@@ -320,7 +320,7 @@ export function MiniOnboarding({ route, navigation }: any) {
                   color={state.temRestricao === true ? "#FF3B30" : "#444"}
                   style={{ marginBottom: 8 }}
                 />
-                <Text style={[styles.yesNoText, state.temRestricao === true && { color: "#FF3B30" }]}>
+                <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.yesNoText, state.temRestricao === true && { color: "#FF3B30" }]}>
                   Sim, possuo restrição
                 </Text>
               </TouchableOpacity>

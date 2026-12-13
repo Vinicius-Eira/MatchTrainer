@@ -201,7 +201,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             >
               <View style={styles.kpiValueRow}>
                 <Ionicons name="star" size={14} color={accent} />
-                <Text style={styles.kpiValue}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.kpiValue}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
               </View>
               <Text style={styles.kpiLabel}>
                 {avaliacoes.length > 0 ? `${avaliacoes.length} aval.` : "Avaliação"}
@@ -424,7 +424,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 activeOpacity={0.85}
               >
                 <Ionicons name="document-text-outline" size={19} color="#00E676" />
-                <Text style={[styles.btnPrimaryFooterText, { color: "#00E676" }]}>Ver Contrato</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnPrimaryFooterText, { color: "#00E676" }]}>Ver Contrato</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -433,7 +433,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 activeOpacity={0.85}
               >
                 <Ionicons name="chatbubbles-outline" size={19} color={accent} />
-                <Text style={[styles.btnPrimaryFooterText, { color: accent }]}>Iniciar Conversa</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnPrimaryFooterText, { color: accent }]}>Iniciar Conversa</Text>
               </TouchableOpacity>
             )}
           </View>

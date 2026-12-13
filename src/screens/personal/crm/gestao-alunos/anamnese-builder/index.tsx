@@ -14,6 +14,7 @@ import { styles } from "./styles";
 import { PerguntaAnamnese } from "./types";
 import { useAnamneseBuilder } from "./use-anamnese-builder";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 export function AnamneseBuilder({ route, navigation }: any) {
   const insets = useSafeAreaInsets();
   const b = useAnamneseBuilder(route, navigation);
@@ -200,27 +201,29 @@ export function AnamneseBuilder({ route, navigation }: any) {
         <Modal visible={b.modalSucessoVisivel} transparent animationType="fade">
           <View style={styles.successOverlay}>
             <View style={styles.successCard}>
-              <View style={styles.successIconRing}>
-                <Ionicons name="checkmark-done" size={40} color={theme.colors.success} />
-              </View>
-              <Text style={styles.successKicker}>ENVIADO COM SUCESSO</Text>
-              <Text style={styles.successTitle}>Anamnese Enviada!</Text>
-              <Text style={styles.successDesc}>
-                O questionário foi disponibilizado com sucesso na tela inicial do seu aluno.
-              </Text>
-              <TouchableOpacity
-                style={styles.btnVoltarFicha}
-                onPress={() => {
-                  b.setModalSucessoVisivel(false);
-                  navigation.goBack();
-                }}
-                activeOpacity={0.82}
-              >
-                <Ionicons name="chevron-back" size={16} color={theme.colors.primary} />
-                <Text style={styles.btnVoltarFichaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                  Voltar à Ficha
+              <ModalScroll centered>
+                <View style={styles.successIconRing}>
+                  <Ionicons name="checkmark-done" size={40} color={theme.colors.success} />
+                </View>
+                <Text style={styles.successKicker}>ENVIADO COM SUCESSO</Text>
+                <Text style={styles.successTitle}>Anamnese Enviada!</Text>
+                <Text style={styles.successDesc}>
+                  O questionário foi disponibilizado com sucesso na tela inicial do seu aluno.
                 </Text>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.btnVoltarFicha}
+                  onPress={() => {
+                    b.setModalSucessoVisivel(false);
+                    navigation.goBack();
+                  }}
+                  activeOpacity={0.82}
+                >
+                  <Ionicons name="chevron-back" size={16} color={theme.colors.primary} />
+                  <Text style={styles.btnVoltarFichaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                    Voltar à Ficha
+                  </Text>
+                </TouchableOpacity>
+              </ModalScroll>
             </View>
           </View>
         </Modal>

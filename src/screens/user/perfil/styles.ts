@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   center: {
@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: "#040406",
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
   },
   modalHeader: {
     flexDirection: "row",

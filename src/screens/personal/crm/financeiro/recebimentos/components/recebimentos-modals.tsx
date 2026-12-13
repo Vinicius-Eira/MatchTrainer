@@ -19,6 +19,7 @@ import { DIAS_SEMANA, FORMAS_PAGAMENTO, MESES_NOME, MOTIVOS_CONGELAMENTO, PdfPre
 import { styles } from "../styles";
 import { FeedbackTipo } from "../use-recebimentos";
 
+import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
 const CORES_FEEDBACK: Record<
   FeedbackTipo,
   { cor: string; bg: string; border: string; icone: any; kicker: string }
@@ -305,138 +306,140 @@ export function RecebimentosModals({ v }: { v: any }) {
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
-            {v.etapaBaixa === 1 && (
-              <>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Registrar Pagamento</Text>
-                  <TouchableOpacity onPress={() => v.setModalBaixaVisivel(false)} style={styles.modalCloseBtn}>
-                    <Ionicons name="close" size={24} color="#888" />
+            <ModalScroll>
+              {v.etapaBaixa === 1 && (
+                <>
+                  <View style={styles.modalHeader}>
+                    <Text style={styles.modalTitle}>Registrar Pagamento</Text>
+                    <TouchableOpacity onPress={() => v.setModalBaixaVisivel(false)} style={styles.modalCloseBtn}>
+                      <Ionicons name="close" size={24} color="#888" />
+                    </TouchableOpacity>
+                  </View>
+                  {v.faturaSelecionada && (
+                    <View style={styles.modalAlunoInfo}>
+                      {v.faturaSelecionada.foto ? (
+                        <Image source={{ uri: v.faturaSelecionada.foto }} style={styles.modalAvatar} />
+                      ) : (
+                        <View style={[styles.modalAvatar, { backgroundColor: "#222", justifyContent: "center", alignItems: "center" }]}>
+                          <Ionicons name="person" size={18} color="#666" />
+                        </View>
+                      )}
+                      <View>
+                        <Text style={styles.modalAlunoNome}>{v.faturaSelecionada.nome}</Text>
+                        <Text style={styles.modalAlunoDetalhe}>Venc: {v.faturaSelecionada.dataExibicao}</Text>
+                      </View>
+                    </View>
+                  )}
+                  <Text style={styles.inputLabel}>Valor Recebido (R$)</Text>
+                  <View style={styles.inputBox}>
+                    <Text style={styles.inputPrefix}>R$</Text>
+                    <TextInput
+                      style={styles.input}
+                      keyboardType="numeric"
+                      value={v.valorInput}
+                      onChangeText={v.setValorInput}
+                      cursorColor="#FF6B00"
+                    />
+                  </View>
+                  <Text style={styles.inputLabel}>Forma de Pagamento</Text>
+                  <View style={styles.chipContainer}>
+                    {FORMAS_PAGAMENTO.map((f) => (
+                      <TouchableOpacity
+                        key={f}
+                        style={[styles.chipBtn, v.formaPgto === f && styles.chipBtnAtiva]}
+                        onPress={() => v.setFormaPgto(f)}
+                      >
+                        <Text style={[styles.chipText, v.formaPgto === f && styles.chipTextAtiva]}>{f}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  <Text style={styles.inputLabel}>Observações (Opcional)</Text>
+                  <View style={[styles.inputBox, { height: 80, paddingTop: 12 }]}>
+                    <TextInput
+                      style={[styles.input, { textAlignVertical: "top" }]}
+                      multiline
+                      value={v.observacao}
+                      onChangeText={v.setObservacao}
+                      cursorColor="#FF6B00"
+                    />
+                  </View>
+                  <TouchableOpacity
+                    style={[styles.btnConfirmar, v.processando && { opacity: 0.7 }]}
+                    onPress={v.confirmarBaixaManual}
+                    disabled={v.processando}
+                  >
+                    {v.processando ? (
+                      <ActivityIndicator color="#000" />
+                    ) : (
+                      <>
+                        <Ionicons name="checkmark-circle" size={20} color="#000" style={{ marginRight: 8 }} />
+                        <Text style={styles.btnConfirmarText}>Confirmar</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {v.etapaBaixa === 2 && (
+                <View style={{ alignItems: "center", width: "100%" }}>
+                  <Text style={{ color: "#FFF", fontSize: 22, fontFamily: theme.fonts.title, marginBottom: 18 }}>
+                    Pagamento Confirmado!
+                  </Text>
+                  <View ref={reciboRef} collapsable={false} style={styles.reciboPremiumContainer}>
+                    <LinearGradient colors={["#1A1A1A", "#0D0D0D"]} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
+                    <Ionicons name="shield-checkmark" size={150} color="rgba(255, 255, 255, 0.03)" style={styles.watermarkIcon} />
+                    <View style={styles.reciboPremiumHeader}>
+                      <View style={styles.iconSuccessBg}>
+                        <Ionicons name="checkmark-sharp" size={28} color="#00E676" />
+                      </View>
+                      <Text style={styles.reciboPremiumTitle}>RECIBO DIGITAL</Text>
+                      <Text style={styles.reciboPremiumSubtitle}>{dataReciboStr}</Text>
+                    </View>
+                    <View style={styles.dashedLine} />
+                    <View style={styles.reciboPremiumBody}>
+                      <View style={styles.reciboPremiumRow}>
+                        <Text style={styles.reciboPremiumLabel}>De (Aluno)</Text>
+                        <Text style={styles.reciboPremiumValue}>{v.faturaSelecionada?.nome}</Text>
+                      </View>
+                      <View style={styles.reciboPremiumRow}>
+                        <Text style={styles.reciboPremiumLabel}>Para</Text>
+                        <Text style={styles.reciboPremiumValue}>{v.nomePersonal}</Text>
+                      </View>
+                      <View style={styles.reciboPremiumRow}>
+                        <Text style={styles.reciboPremiumLabel}>Método</Text>
+                        <Text style={styles.reciboPremiumValue}>{v.formaPgto}</Text>
+                      </View>
+                      <View style={styles.reciboPremiumRow}>
+                        <Text style={styles.reciboPremiumLabel}>Vencimento</Text>
+                        <Text style={styles.reciboPremiumValue}>{v.faturaSelecionada?.dataExibicao}</Text>
+                      </View>
+                    </View>
+                    <View style={styles.dashedLine} />
+                    <View style={styles.reciboPremiumFooter}>
+                      <Text style={styles.reciboPremiumTotalLabel}>TOTAL PAGO</Text>
+                      <Text style={styles.reciboPremiumTotalValue}>R$ {v.valorInput}</Text>
+                    </View>
+                    <View style={styles.reciboPremiumBottomBrand}>
+                      <Ionicons name="flash" size={12} color={theme.colors.primary} style={{ marginRight: 4 }} />
+                      <Text style={styles.reciboPremiumBrandText}>Gerado por MatchTrainer</Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.btnSharePremium}
+                    onPress={() => v.compartilharReciboImage(reciboRef)}
+                    activeOpacity={0.8}
+                  >
+                    <LinearGradient colors={["#0A84FF", "#0066CC"]} style={styles.btnShareGradient}>
+                      <Ionicons name="share-social" size={20} color="#FFF" style={{ marginRight: 8 }} />
+                      <Text style={styles.btnShareText}>Compartilhar Recibo</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.btnVoltarRecibo} onPress={() => v.setModalBaixaVisivel(false)}>
+                    <Text style={styles.btnVoltarReciboText}>Voltar ao Painel</Text>
                   </TouchableOpacity>
                 </View>
-                {v.faturaSelecionada && (
-                  <View style={styles.modalAlunoInfo}>
-                    {v.faturaSelecionada.foto ? (
-                      <Image source={{ uri: v.faturaSelecionada.foto }} style={styles.modalAvatar} />
-                    ) : (
-                      <View style={[styles.modalAvatar, { backgroundColor: "#222", justifyContent: "center", alignItems: "center" }]}>
-                        <Ionicons name="person" size={18} color="#666" />
-                      </View>
-                    )}
-                    <View>
-                      <Text style={styles.modalAlunoNome}>{v.faturaSelecionada.nome}</Text>
-                      <Text style={styles.modalAlunoDetalhe}>Venc: {v.faturaSelecionada.dataExibicao}</Text>
-                    </View>
-                  </View>
-                )}
-                <Text style={styles.inputLabel}>Valor Recebido (R$)</Text>
-                <View style={styles.inputBox}>
-                  <Text style={styles.inputPrefix}>R$</Text>
-                  <TextInput
-                    style={styles.input}
-                    keyboardType="numeric"
-                    value={v.valorInput}
-                    onChangeText={v.setValorInput}
-                    cursorColor="#FF6B00"
-                  />
-                </View>
-                <Text style={styles.inputLabel}>Forma de Pagamento</Text>
-                <View style={styles.chipContainer}>
-                  {FORMAS_PAGAMENTO.map((f) => (
-                    <TouchableOpacity
-                      key={f}
-                      style={[styles.chipBtn, v.formaPgto === f && styles.chipBtnAtiva]}
-                      onPress={() => v.setFormaPgto(f)}
-                    >
-                      <Text style={[styles.chipText, v.formaPgto === f && styles.chipTextAtiva]}>{f}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                <Text style={styles.inputLabel}>Observações (Opcional)</Text>
-                <View style={[styles.inputBox, { height: 80, paddingTop: 12 }]}>
-                  <TextInput
-                    style={[styles.input, { textAlignVertical: "top" }]}
-                    multiline
-                    value={v.observacao}
-                    onChangeText={v.setObservacao}
-                    cursorColor="#FF6B00"
-                  />
-                </View>
-                <TouchableOpacity
-                  style={[styles.btnConfirmar, v.processando && { opacity: 0.7 }]}
-                  onPress={v.confirmarBaixaManual}
-                  disabled={v.processando}
-                >
-                  {v.processando ? (
-                    <ActivityIndicator color="#000" />
-                  ) : (
-                    <>
-                      <Ionicons name="checkmark-circle" size={20} color="#000" style={{ marginRight: 8 }} />
-                      <Text style={styles.btnConfirmarText}>Confirmar</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              </>
-            )}
-
-            {v.etapaBaixa === 2 && (
-              <View style={{ alignItems: "center", width: "100%" }}>
-                <Text style={{ color: "#FFF", fontSize: 22, fontFamily: theme.fonts.title, marginBottom: 18 }}>
-                  Pagamento Confirmado!
-                </Text>
-                <View ref={reciboRef} collapsable={false} style={styles.reciboPremiumContainer}>
-                  <LinearGradient colors={["#1A1A1A", "#0D0D0D"]} style={[StyleSheet.absoluteFill, { borderRadius: 24 }]} />
-                  <Ionicons name="shield-checkmark" size={150} color="rgba(255, 255, 255, 0.03)" style={styles.watermarkIcon} />
-                  <View style={styles.reciboPremiumHeader}>
-                    <View style={styles.iconSuccessBg}>
-                      <Ionicons name="checkmark-sharp" size={28} color="#00E676" />
-                    </View>
-                    <Text style={styles.reciboPremiumTitle}>RECIBO DIGITAL</Text>
-                    <Text style={styles.reciboPremiumSubtitle}>{dataReciboStr}</Text>
-                  </View>
-                  <View style={styles.dashedLine} />
-                  <View style={styles.reciboPremiumBody}>
-                    <View style={styles.reciboPremiumRow}>
-                      <Text style={styles.reciboPremiumLabel}>De (Aluno)</Text>
-                      <Text style={styles.reciboPremiumValue}>{v.faturaSelecionada?.nome}</Text>
-                    </View>
-                    <View style={styles.reciboPremiumRow}>
-                      <Text style={styles.reciboPremiumLabel}>Para</Text>
-                      <Text style={styles.reciboPremiumValue}>{v.nomePersonal}</Text>
-                    </View>
-                    <View style={styles.reciboPremiumRow}>
-                      <Text style={styles.reciboPremiumLabel}>Método</Text>
-                      <Text style={styles.reciboPremiumValue}>{v.formaPgto}</Text>
-                    </View>
-                    <View style={styles.reciboPremiumRow}>
-                      <Text style={styles.reciboPremiumLabel}>Vencimento</Text>
-                      <Text style={styles.reciboPremiumValue}>{v.faturaSelecionada?.dataExibicao}</Text>
-                    </View>
-                  </View>
-                  <View style={styles.dashedLine} />
-                  <View style={styles.reciboPremiumFooter}>
-                    <Text style={styles.reciboPremiumTotalLabel}>TOTAL PAGO</Text>
-                    <Text style={styles.reciboPremiumTotalValue}>R$ {v.valorInput}</Text>
-                  </View>
-                  <View style={styles.reciboPremiumBottomBrand}>
-                    <Ionicons name="flash" size={12} color={theme.colors.primary} style={{ marginRight: 4 }} />
-                    <Text style={styles.reciboPremiumBrandText}>Gerado por MatchTrainer</Text>
-                  </View>
-                </View>
-                <TouchableOpacity
-                  style={styles.btnSharePremium}
-                  onPress={() => v.compartilharReciboImage(reciboRef)}
-                  activeOpacity={0.8}
-                >
-                  <LinearGradient colors={["#0A84FF", "#0066CC"]} style={styles.btnShareGradient}>
-                    <Ionicons name="share-social" size={20} color="#FFF" style={{ marginRight: 8 }} />
-                    <Text style={styles.btnShareText}>Compartilhar Recibo</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.btnVoltarRecibo} onPress={() => v.setModalBaixaVisivel(false)}>
-                  <Text style={styles.btnVoltarReciboText}>Voltar ao Painel</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+              )}
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -578,45 +581,47 @@ export function RecebimentosModals({ v }: { v: any }) {
         <View style={mStyles.overlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[mStyles.card, { borderColor: "rgba(10, 132, 255, 0.48)" }]}>
-            <View
-              style={[
-                mStyles.iconRing,
-                { backgroundColor: "rgba(10, 132, 255, 0.14)", borderColor: "rgba(10, 132, 255, 0.5)" },
-              ]}
-            >
-              <Ionicons name="snow" size={32} color="#0A84FF" />
-            </View>
-            <Text style={[mStyles.kicker, { color: "#0A84FF" }]}>PLANO PAUSADO</Text>
-            <Text style={mStyles.title}>Plano congelado!</Text>
-            <Text style={mStyles.subtitle}>
-              O contrato de <Text style={{ color: "#FFF", fontWeight: "800" }}>{v.modalCongelamentoSucesso.nomeAluno}</Text>{" "}
-              ficará pausado somente no período escolhido e retorna ao normal nos meses seguintes.
-            </Text>
+            <ModalScroll centered>
+              <View
+                style={[
+                  mStyles.iconRing,
+                  { backgroundColor: "rgba(10, 132, 255, 0.14)", borderColor: "rgba(10, 132, 255, 0.5)" },
+                ]}
+              >
+                <Ionicons name="snow" size={32} color="#0A84FF" />
+              </View>
+              <Text style={[mStyles.kicker, { color: "#0A84FF" }]}>PLANO PAUSADO</Text>
+              <Text style={mStyles.title}>Plano congelado!</Text>
+              <Text style={mStyles.subtitle}>
+                O contrato de <Text style={{ color: "#FFF", fontWeight: "800" }}>{v.modalCongelamentoSucesso.nomeAluno}</Text>{" "}
+                ficará pausado somente no período escolhido e retorna ao normal nos meses seguintes.
+              </Text>
 
-            <View style={mStyles.summaryBox}>
-              <View style={mStyles.summaryRow}>
-                <Text style={mStyles.summaryLbl}>Período</Text>
-                <Text style={mStyles.summaryVal}>{v.modalCongelamentoSucesso.dias} dias</Text>
+              <View style={mStyles.summaryBox}>
+                <View style={mStyles.summaryRow}>
+                  <Text style={mStyles.summaryLbl}>Período</Text>
+                  <Text style={mStyles.summaryVal}>{v.modalCongelamentoSucesso.dias} dias</Text>
+                </View>
+                <View style={mStyles.summaryDiv} />
+                <View style={mStyles.summaryRow}>
+                  <Text style={mStyles.summaryLbl}>Retorno Automático</Text>
+                  <Text style={[mStyles.summaryVal, { color: "#0A84FF" }]}>{v.modalCongelamentoSucesso.dataRetorno}</Text>
+                </View>
+                <View style={mStyles.summaryDiv} />
+                <View style={mStyles.summaryRow}>
+                  <Text style={mStyles.summaryLbl}>Motivo</Text>
+                  <Text style={mStyles.summaryVal}>{v.modalCongelamentoSucesso.motivo}</Text>
+                </View>
               </View>
-              <View style={mStyles.summaryDiv} />
-              <View style={mStyles.summaryRow}>
-                <Text style={mStyles.summaryLbl}>Retorno Automático</Text>
-                <Text style={[mStyles.summaryVal, { color: "#0A84FF" }]}>{v.modalCongelamentoSucesso.dataRetorno}</Text>
-              </View>
-              <View style={mStyles.summaryDiv} />
-              <View style={mStyles.summaryRow}>
-                <Text style={mStyles.summaryLbl}>Motivo</Text>
-                <Text style={mStyles.summaryVal}>{v.modalCongelamentoSucesso.motivo}</Text>
-              </View>
-            </View>
 
-            <TouchableOpacity
-              style={mStyles.btnBlueOutline}
-              onPress={() => v.setModalCongelamentoSucesso((prev: any) => ({ ...prev, visivel: false }))}
-              activeOpacity={0.85}
-            >
-              <Text style={mStyles.btnBlueOutlineText}>Entendi</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={mStyles.btnBlueOutline}
+                onPress={() => v.setModalCongelamentoSucesso((prev: any) => ({ ...prev, visivel: false }))}
+                activeOpacity={0.85}
+              >
+                <Text style={mStyles.btnBlueOutlineText}>Entendi</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -625,30 +630,32 @@ export function RecebimentosModals({ v }: { v: any }) {
         <View style={mStyles.overlay}>
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={[mStyles.card, { borderColor: visualFeedback.border }]}>
-            <View
-              style={[
-                mStyles.iconRing,
-                { backgroundColor: visualFeedback.bg, borderColor: visualFeedback.border },
-              ]}
-            >
-              <Ionicons name={visualFeedback.icone} size={34} color={visualFeedback.cor} />
-            </View>
-            <Text style={[mStyles.kicker, { color: visualFeedback.cor }]}>
-              {v.feedbackModal.kicker || visualFeedback.kicker}
-            </Text>
-            <Text style={mStyles.title}>{v.feedbackModal.titulo}</Text>
-            <Text style={mStyles.subtitle}>{v.feedbackModal.mensagem}</Text>
+            <ModalScroll centered>
+              <View
+                style={[
+                  mStyles.iconRing,
+                  { backgroundColor: visualFeedback.bg, borderColor: visualFeedback.border },
+                ]}
+              >
+                <Ionicons name={visualFeedback.icone} size={34} color={visualFeedback.cor} />
+              </View>
+              <Text style={[mStyles.kicker, { color: visualFeedback.cor }]}>
+                {v.feedbackModal.kicker || visualFeedback.kicker}
+              </Text>
+              <Text style={mStyles.title}>{v.feedbackModal.titulo}</Text>
+              <Text style={mStyles.subtitle}>{v.feedbackModal.mensagem}</Text>
 
-            <TouchableOpacity
-              style={[
-                mStyles.btnFeedback,
-                { backgroundColor: visualFeedback.bg, borderColor: visualFeedback.cor },
-              ]}
-              onPress={v.fecharFeedback}
-              activeOpacity={0.85}
-            >
-              <Text style={[mStyles.btnFeedbackText, { color: visualFeedback.cor }]}>Entendi</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  mStyles.btnFeedback,
+                  { backgroundColor: visualFeedback.bg, borderColor: visualFeedback.cor },
+                ]}
+                onPress={v.fecharFeedback}
+                activeOpacity={0.85}
+              >
+                <Text style={[mStyles.btnFeedbackText, { color: visualFeedback.cor }]}>Entendi</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -664,57 +671,59 @@ export function RecebimentosModals({ v }: { v: any }) {
               },
             ]}
           >
-            <View
-              style={[
-                mStyles.iconRing,
-                v.confirmModal.perigoso
-                  ? { backgroundColor: "rgba(255, 59, 48, 0.12)", borderColor: "rgba(255, 59, 48, 0.48)" }
-                  : { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.48)" },
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={v.confirmModal.perigoso ? "lock-alert-outline" : "lock-open-check-outline"}
-                size={32}
-                color={v.confirmModal.perigoso ? "#FF3B30" : "#00E676"}
-              />
-            </View>
-            <Text style={[mStyles.kicker, { color: v.confirmModal.perigoso ? "#FF3B30" : "#00E676" }]}>
-              CONTROLE DE ACESSO
-            </Text>
-            <Text style={mStyles.title}>{v.confirmModal.titulo}</Text>
-            <Text style={mStyles.subtitle}>{v.confirmModal.mensagem}</Text>
-
-            <View style={mStyles.confirmRow}>
-              <TouchableOpacity
-                style={[mStyles.btnCancel, !v.confirmModal.perigoso && mStyles.btnCancelDanger]}
-                onPress={v.fecharConfirm}
-                activeOpacity={0.8}
-              >
-                <Text style={[mStyles.btnCancelText, !v.confirmModal.perigoso && mStyles.btnCancelDangerText]}>
-                  Cancelar
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+            <ModalScroll centered>
+              <View
                 style={[
-                  mStyles.btnConfirmAction,
+                  mStyles.iconRing,
                   v.confirmModal.perigoso
-                    ? { backgroundColor: "rgba(255, 59, 48, 0.14)", borderColor: "#FF3B30" }
-                    : { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "#00E676" },
+                    ? { backgroundColor: "rgba(255, 59, 48, 0.12)", borderColor: "rgba(255, 59, 48, 0.48)" }
+                    : { backgroundColor: "rgba(0, 230, 118, 0.12)", borderColor: "rgba(0, 230, 118, 0.48)" },
                 ]}
-                onPress={v.executarConfirm}
-                activeOpacity={0.85}
               >
-                <Text
-                  style={[
-                    mStyles.btnFeedbackText,
-                    { color: v.confirmModal.perigoso ? "#FF3B30" : "#00E676" },
-                  ]}
-                  numberOfLines={1}
+                <MaterialCommunityIcons
+                  name={v.confirmModal.perigoso ? "lock-alert-outline" : "lock-open-check-outline"}
+                  size={32}
+                  color={v.confirmModal.perigoso ? "#FF3B30" : "#00E676"}
+                />
+              </View>
+              <Text style={[mStyles.kicker, { color: v.confirmModal.perigoso ? "#FF3B30" : "#00E676" }]}>
+                CONTROLE DE ACESSO
+              </Text>
+              <Text style={mStyles.title}>{v.confirmModal.titulo}</Text>
+              <Text style={mStyles.subtitle}>{v.confirmModal.mensagem}</Text>
+
+              <View style={mStyles.confirmRow}>
+                <TouchableOpacity
+                  style={[mStyles.btnCancel, !v.confirmModal.perigoso && mStyles.btnCancelDanger]}
+                  onPress={v.fecharConfirm}
+                  activeOpacity={0.8}
                 >
-                  {v.confirmModal.textoConfirmar}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                  <Text style={[mStyles.btnCancelText, !v.confirmModal.perigoso && mStyles.btnCancelDangerText]}>
+                    Cancelar
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    mStyles.btnConfirmAction,
+                    v.confirmModal.perigoso
+                      ? { backgroundColor: "rgba(255, 59, 48, 0.14)", borderColor: "#FF3B30" }
+                      : { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "#00E676" },
+                  ]}
+                  onPress={v.executarConfirm}
+                  activeOpacity={0.85}
+                >
+                  <Text
+                    style={[
+                      mStyles.btnFeedbackText,
+                      { color: v.confirmModal.perigoso ? "#FF3B30" : "#00E676" },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {v.confirmModal.textoConfirmar}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -783,6 +792,7 @@ const mStyles = StyleSheet.create({
     paddingHorizontal: 22,
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: 26,

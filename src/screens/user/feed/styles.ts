@@ -1,7 +1,7 @@
 import { Platform, StyleSheet } from "react-native";
 import { iosShadow } from "../../../theme/shadows";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, SCREEN_HEIGHT, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, SCREEN_HEIGHT, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
 const CARD_IMAGE_HEIGHT = Math.min(Math.max(SCREEN_HEIGHT * 0.4, 280), 375);
 
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(40)),
     paddingBottom: verticalScale(13),
     paddingHorizontal: scale(18),
     backgroundColor: "rgba(5, 5, 8, 0.94)",
@@ -703,6 +703,7 @@ export const styles = StyleSheet.create({
     marginTop: 1,
   },
   modalTitle: {
+    flexShrink: 1,
     fontSize: moderateScale(17),
     fontFamily: theme.fonts.title,
     color: "#FFF",

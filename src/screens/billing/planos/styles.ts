@@ -301,7 +301,7 @@ export const styles = StyleSheet.create({
     gap: scale(6),
   },
   cicloOpcaoAtiva: { backgroundColor: "rgba(255, 107, 0, 0.16)", borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.5)" },
-  cicloOpcaoText: { color: "#A1A1AA", fontSize: moderateScale(12.5), fontWeight: "800" },
+  cicloOpcaoText: { flexShrink: 1, color: "#A1A1AA", fontSize: moderateScale(12.5), fontWeight: "800" },
   cicloOpcaoTextAtiva: { color: "#FF6B00" },
   cicloEconomiaPill: { backgroundColor: "rgba(0, 230, 118, 0.16)", borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   cicloEconomiaText: { color: "#00E676", fontSize: moderateScale(9), fontWeight: "900" },

@@ -17,6 +17,7 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../../../../comp
 import { BusinessKPIs } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
+import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
 type TipoCard = "autoridade" | "depoimento" | "marco";
 
 interface ModalEstudioMarcaProps {
@@ -170,7 +171,7 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
         <View style={styles.header}>
           <View>
             <Text style={styles.headerSub}>ESTÚDIO MATCHTRAINER</Text>
-            <Text style={styles.headerTitle}>Cards para Stories & WhatsApp</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Cards para Stories & WhatsApp</Text>
           </View>
           <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
             <Ionicons name="close" size={20} color="#FFF" />
@@ -191,7 +192,7 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
                 onPress={() => trocarTemplate(item.id)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.templatePillText, ativo && styles.templatePillTextActive]}>{item.label}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.templatePillText, ativo && styles.templatePillTextActive]}>{item.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -355,51 +356,53 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
             behavior={Platform.OS === "ios" ? "padding" : "height"}
           >
             <View style={styles.editorCard}>
-              <View style={styles.editorHeader}>
-                <Text style={styles.editorTitle}>Personalizar Card</Text>
-                <TouchableOpacity onPress={() => setEditorAberto(false)} style={styles.btnFechar}>
-                  <Ionicons name="close" size={18} color="#888" />
+              <ModalScroll>
+                <View style={styles.editorHeader}>
+                  <Text style={styles.editorTitle}>Personalizar Card</Text>
+                  <TouchableOpacity onPress={() => setEditorAberto(false)} style={styles.btnFechar}>
+                    <Ionicons name="close" size={18} color="#888" />
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.editorLabel}>CHAMADA DO TOPO (SELO)</Text>
+                <TextInput
+                  style={styles.editorInput}
+                  value={badgeTexto}
+                  onChangeText={setBadgeTexto}
+                  placeholder="Ex: ÚLTIMAS 3 VAGAS DO MÊS"
+                  placeholderTextColor="#555"
+                  maxLength={42}
+                />
+
+                <Text style={styles.editorLabel}>FRASE PRINCIPAL</Text>
+                <TextInput
+                  style={[styles.editorInput, { minHeight: 80, textAlignVertical: "top" }]}
+                  value={frasePrincipal}
+                  onChangeText={setFrasePrincipal}
+                  placeholder="Escreva sua frase de destaque..."
+                  placeholderTextColor="#555"
+                  multiline
+                  maxLength={160}
+                />
+
+                <Text style={styles.editorLabel}>RODAPÉ / INSTAGRAM OU CHAMADA</Text>
+                <TextInput
+                  style={styles.editorInput}
+                  value={rodapeCta}
+                  onChangeText={setRodapeCustomizado}
+                  placeholder="Ex: @seuinstagram ou Me chame no Direct"
+                  placeholderTextColor="#555"
+                  maxLength={36}
+                />
+
+                <TouchableOpacity
+                  style={styles.btnSalvarEdicao}
+                  onPress={() => setEditorAberto(false)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.btnSalvarEdicaoText}>Aplicar no Card</Text>
                 </TouchableOpacity>
-              </View>
-
-              <Text style={styles.editorLabel}>CHAMADA DO TOPO (SELO)</Text>
-              <TextInput
-                style={styles.editorInput}
-                value={badgeTexto}
-                onChangeText={setBadgeTexto}
-                placeholder="Ex: ÚLTIMAS 3 VAGAS DO MÊS"
-                placeholderTextColor="#555"
-                maxLength={42}
-              />
-
-              <Text style={styles.editorLabel}>FRASE PRINCIPAL</Text>
-              <TextInput
-                style={[styles.editorInput, { minHeight: 80, textAlignVertical: "top" }]}
-                value={frasePrincipal}
-                onChangeText={setFrasePrincipal}
-                placeholder="Escreva sua frase de destaque..."
-                placeholderTextColor="#555"
-                multiline
-                maxLength={160}
-              />
-
-              <Text style={styles.editorLabel}>RODAPÉ / INSTAGRAM OU CHAMADA</Text>
-              <TextInput
-                style={styles.editorInput}
-                value={rodapeCta}
-                onChangeText={setRodapeCustomizado}
-                placeholder="Ex: @seuinstagram ou Me chame no Direct"
-                placeholderTextColor="#555"
-                maxLength={36}
-              />
-
-              <TouchableOpacity
-                style={styles.btnSalvarEdicao}
-                onPress={() => setEditorAberto(false)}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.btnSalvarEdicaoText}>Aplicar no Card</Text>
-              </TouchableOpacity>
+              </ModalScroll>
             </View>
           </KeyboardAvoidingView>
         </Modal>

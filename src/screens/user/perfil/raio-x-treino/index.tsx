@@ -128,7 +128,7 @@ export function RaioXTreino({ navigation }: any) {
 
       <BlurView intensity={80} tint="dark" style={styles.header}>
         <BotaoVoltar onPress={() => navigation.goBack()} />
-        <Text style={styles.headerTitle}>RAIO-X DO TREINO</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>RAIO-X DO TREINO</Text>
         <View style={{ width: scale(40) }} />
       </BlurView>
 

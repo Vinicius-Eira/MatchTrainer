@@ -61,6 +61,7 @@ export const anexoStyles = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.35)",
   },
   btnSmallText: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(11.5),
     fontWeight: "700",
@@ -76,6 +77,7 @@ export const sucessoModalStyles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),

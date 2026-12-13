@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, verticalScale, safeBottomSpace } from "../../../utils/responsive";
 
 export const MATCH_COLORS = {
   primary: "#FF6B00",
@@ -378,7 +378,7 @@ export const styles = StyleSheet.create({
 
   footer: {
     padding: 22,
-    paddingBottom: Platform.OS === "ios" ? 36 : 22,
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? 36 : 22),
     backgroundColor: MATCH_COLORS.surface,
     borderTopWidth: 1,
     borderTopColor: MATCH_COLORS.border,

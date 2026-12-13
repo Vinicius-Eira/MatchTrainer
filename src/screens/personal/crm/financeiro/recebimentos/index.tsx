@@ -126,7 +126,7 @@ export function Recebimentos({ navigation }: any) {
                 onPress={() => v.setModalidadeAtiva(mod)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.modalidadeText, v.modalidadeAtiva === mod && styles.modalidadeTextAtiva]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.modalidadeText, v.modalidadeAtiva === mod && styles.modalidadeTextAtiva]}>
                   {mod}
                 </Text>
               </TouchableOpacity>
@@ -432,7 +432,7 @@ export function Recebimentos({ navigation }: any) {
                                 color={isAtrasado ? "#25D366" : "#FFD700"}
                                 style={{ marginRight: 7 }}
                               />
-                              <Text style={[styles.btnActionText, { color: isAtrasado ? "#25D366" : "#FFD700" }]}>
+                              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnActionText, { color: isAtrasado ? "#25D366" : "#FFD700" }]}>
                                 {isAtrasado ? "Cobrar" : "Lembrar"}
                               </Text>
                             </TouchableOpacity>

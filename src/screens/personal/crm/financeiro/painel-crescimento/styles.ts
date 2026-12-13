@@ -5,6 +5,7 @@ import {
   moderateScale,
   scale,
   verticalScale,
+  safeTopSpace,
 } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
@@ -32,7 +33,7 @@ export const styles = StyleSheet.create({
   },
 
   header: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(55) : verticalScale(38),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(55) : verticalScale(38)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -121,6 +122,7 @@ export const styles = StyleSheet.create({
     borderColor: "#FF6B00",
   },
   tabLabel: {
+    flexShrink: 1,
     color: "#777",
     fontSize: moderateScale(12),
     fontWeight: "800",

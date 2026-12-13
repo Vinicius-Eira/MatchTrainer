@@ -1,6 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(20),
     borderBottomWidth: 1,
@@ -67,6 +67,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fonts.title,
     fontSize: moderateScale(13),
     color: "#AAA",
@@ -77,7 +78,7 @@ export const styles = StyleSheet.create({
   scrollContent: { paddingBottom: verticalScale(40) },
   innerContent: {
     paddingHorizontal: scale(20),
-    paddingTop: Platform.OS === "ios" ? verticalScale(130) : verticalScale(110),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(130) : verticalScale(110)),
   },
 
   heroSection: { alignItems: "center", marginBottom: verticalScale(35) },
@@ -376,11 +377,12 @@ export const styles = StyleSheet.create({
 
   modalUploadOverlay: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.8)", justifyContent: "flex-end" },
   modalUploadSheet: {
+    maxHeight: "90%",
     backgroundColor: "#111",
     borderTopLeftRadius: moderateScale(30),
     borderTopRightRadius: moderateScale(30),
     paddingHorizontal: scale(24),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(40) : verticalScale(24),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(40) : verticalScale(24)),
     paddingTop: verticalScale(12),
     borderWidth: 1,
     borderColor: "#222",
@@ -394,6 +396,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(24),
   },
   sheetTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(22),
     fontFamily: theme.fonts.title,
@@ -450,6 +453,7 @@ export const conviteModalStyles = StyleSheet.create({
     paddingHorizontal: scale(20),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),

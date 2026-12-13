@@ -1,13 +1,13 @@
 import { StyleSheet, Platform } from "react-native";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#0D0D0D" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
 
   headerBlur: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)),
     paddingBottom: verticalScale(15),
     borderBottomWidth: 1,
     borderBottomColor: "rgba(255,255,255,0.05)",
@@ -169,7 +169,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#0D0D0D",
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(35) : verticalScale(15),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(35) : verticalScale(15)),
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.05)",
   },
@@ -217,6 +217,7 @@ export const parceriaModalStyles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),

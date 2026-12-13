@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Botao } from "../../../../../../components/ui/botao";
 import { theme } from "../../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../../utils/responsive";
 import { BioHistoricoItem, formatarValorBR, isoParaBR } from "../bio-helpers";
 
 interface BioDetalheModalProps {
@@ -158,7 +158,7 @@ const ds = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.35)",
     paddingHorizontal: scale(18),
     paddingTop: verticalScale(12),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(28) : verticalScale(18),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(28) : verticalScale(18)),
   },
   handle: {
     width: scale(40),

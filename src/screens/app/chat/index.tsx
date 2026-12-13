@@ -18,6 +18,7 @@ import { styles, parceriaModalStyles } from "./styles";
 import { theme } from "../../../theme/theme";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
+import { ModalScroll } from "../../../components/ui/modal-scroll";
 const formatarHora = (dataString: string) => {
   const data = new Date(dataString);
   return data.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -352,55 +353,57 @@ export function Chat({ route, navigation }: any) {
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={parceriaModalStyles.card}>
-            <View style={parceriaModalStyles.iconRing}>
-              <MaterialCommunityIcons name="handshake" size={32} color={theme.colors.primary} />
-            </View>
-
-            <Text style={parceriaModalStyles.tag}>SOLICITAÇÃO OFICIAL</Text>
-            <Text style={parceriaModalStyles.title}>
-              Fechar parceria com{"\n"}
-              <Text style={{ color: theme.colors.primary }}>{nomeOutro}</Text>?
-            </Text>
-            <Text style={parceriaModalStyles.subtitle}>
-              Ao confirmar, seu treinador será notificado imediatamente para preparar e enviar seu contrato comercial aqui mesmo no aplicativo.
-            </Text>
-
-            <View style={parceriaModalStyles.stepsBox}>
-              <View style={parceriaModalStyles.stepRow}>
-                <Ionicons name="notifications-outline" size={16} color={theme.colors.primary} />
-                <Text style={parceriaModalStyles.stepText}>O personal recebe sua solicitação na hora</Text>
+            <ModalScroll centered>
+              <View style={parceriaModalStyles.iconRing}>
+                <MaterialCommunityIcons name="handshake" size={32} color={theme.colors.primary} />
               </View>
-              <View style={parceriaModalStyles.stepDivider} />
-              <View style={parceriaModalStyles.stepRow}>
-                <Ionicons name="document-text-outline" size={16} color="#00E676" />
-                <Text style={parceriaModalStyles.stepText}>Você revisa valores e termos antes de assinar</Text>
+
+              <Text style={parceriaModalStyles.tag}>SOLICITAÇÃO OFICIAL</Text>
+              <Text style={parceriaModalStyles.title}>
+                Fechar parceria com{"\n"}
+                <Text style={{ color: theme.colors.primary }}>{nomeOutro}</Text>?
+              </Text>
+              <Text style={parceriaModalStyles.subtitle}>
+                Ao confirmar, seu treinador será notificado imediatamente para preparar e enviar seu contrato comercial aqui mesmo no aplicativo.
+              </Text>
+
+              <View style={parceriaModalStyles.stepsBox}>
+                <View style={parceriaModalStyles.stepRow}>
+                  <Ionicons name="notifications-outline" size={16} color={theme.colors.primary} />
+                  <Text style={parceriaModalStyles.stepText}>O personal recebe sua solicitação na hora</Text>
+                </View>
+                <View style={parceriaModalStyles.stepDivider} />
+                <View style={parceriaModalStyles.stepRow}>
+                  <Ionicons name="document-text-outline" size={16} color="#00E676" />
+                  <Text style={parceriaModalStyles.stepText}>Você revisa valores e termos antes de assinar</Text>
+                </View>
               </View>
-            </View>
 
-            <TouchableOpacity
-              style={[parceriaModalStyles.btnConfirmar, solicitandoParceria && { opacity: 0.7 }]}
-              onPress={actions.confirmarSolicitacaoParceria}
-              disabled={solicitandoParceria}
-              activeOpacity={0.85}
-            >
-              {solicitandoParceria ? (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
-              ) : (
-                <>
-                  <Ionicons name="paper-plane" size={18} color={theme.colors.primary} style={{ marginRight: 8 }} />
-                  <Text style={parceriaModalStyles.btnConfirmarText}>Enviar Solicitação</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[parceriaModalStyles.btnConfirmar, solicitandoParceria && { opacity: 0.7 }]}
+                onPress={actions.confirmarSolicitacaoParceria}
+                disabled={solicitandoParceria}
+                activeOpacity={0.85}
+              >
+                {solicitandoParceria ? (
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                ) : (
+                  <>
+                    <Ionicons name="paper-plane" size={18} color={theme.colors.primary} style={{ marginRight: 8 }} />
+                    <Text style={parceriaModalStyles.btnConfirmarText}>Enviar Solicitação</Text>
+                  </>
+                )}
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={parceriaModalStyles.btnCancelar}
-              onPress={() => actions.setModalParceriaVisivel(false)}
-              disabled={solicitandoParceria}
-              activeOpacity={0.75}
-            >
-              <Text style={parceriaModalStyles.btnCancelarText}>Agora não</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={parceriaModalStyles.btnCancelar}
+                onPress={() => actions.setModalParceriaVisivel(false)}
+                disabled={solicitandoParceria}
+                activeOpacity={0.75}
+              >
+                <Text style={parceriaModalStyles.btnCancelarText}>Agora não</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

@@ -22,7 +22,7 @@ import {
 } from "../../../services/auth/recuperacao-senha";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 import { validateStrongPassword } from "../../../utils/password-validation";
 
 export function RedefinirSenha({ navigation }: any) {
@@ -266,11 +266,11 @@ const styles = StyleSheet.create({
 
   loadingText: { color: "#888", marginTop: verticalScale(20), fontSize: moderateScale(15), fontFamily: theme.fonts.body, fontWeight: "600", letterSpacing: 0.5 },
 
-  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "ios" ? verticalScale(50) : verticalScale(40), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
+  headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: scale(12), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
 
   scrollContent: { flexGrow: 1 },
-  innerContent: { flex: 1, paddingHorizontal: scale(24), paddingTop: Platform.OS === "ios" ? verticalScale(140) : verticalScale(110), paddingBottom: verticalScale(40) },
+  innerContent: { flex: 1, paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(140) : verticalScale(110)), paddingBottom: verticalScale(40) },
 
   header: { alignItems: "center", marginBottom: verticalScale(40) },
   iconWrapper: { position: "relative", marginBottom: verticalScale(20), justifyContent: "center", alignItems: "center" },

@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   mainContainer: { flex: 1, backgroundColor: theme.colors.background },
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: Platform.OS === "ios" ? verticalScale(60) : verticalScale(40),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(40)),
     paddingBottom: verticalScale(20),
     paddingHorizontal: scale(24),
     backgroundColor: theme.colors.surface,
@@ -23,6 +23,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fonts.title,
     fontSize: moderateScale(20),
     color: theme.colors.text,
@@ -215,6 +216,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
   btnConviteAcaoText: {
+    flexShrink: 1,
     fontSize: moderateScale(12),
     fontWeight: "800",
   },
@@ -245,6 +247,7 @@ export const modalReemissaoStyles = StyleSheet.create({
     paddingHorizontal: scale(20),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0D0D12",
     borderRadius: moderateScale(26),

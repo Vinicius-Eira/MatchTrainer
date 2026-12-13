@@ -34,6 +34,7 @@ export const mStyles = StyleSheet.create({
     marginBottom: 4,
   },
   sheetTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(20),
     fontFamily: theme.fonts.title,
@@ -119,6 +120,7 @@ export const mStyles = StyleSheet.create({
     paddingHorizontal: scale(22),
   },
   card: {
+    maxHeight: "90%",
     width: "100%",
     backgroundColor: "#0B0B11",
     borderRadius: moderateScale(26),

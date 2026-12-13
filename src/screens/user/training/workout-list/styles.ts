@@ -406,6 +406,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   modalTitle: {
+    flexShrink: 1,
     color: "#FFFFFF",
     fontSize: moderateScale(21),
     fontWeight: "900",

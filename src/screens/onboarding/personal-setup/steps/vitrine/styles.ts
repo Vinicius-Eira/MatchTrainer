@@ -1,6 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../../../../utils/responsive";
 
 const { width } = Dimensions.get("window");
 const GRID_TILE_EDITOR = Math.floor((width - scale(40) - scale(32) - 12) / 3);
@@ -228,7 +228,7 @@ export const vStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
-  subTabText: { color: "#71717A", fontSize: moderateScale(10), fontWeight: "800", textAlign: "center" },
+  subTabText: { flexShrink: 1, color: "#71717A", fontSize: moderateScale(10), fontWeight: "800", textAlign: "center" },
 
 
   cardBlock: {
@@ -571,7 +571,7 @@ export const vStyles = StyleSheet.create({
 
   modalOverlay: { flex: 1, backgroundColor: "#000000" },
   modalHeader: {
-    paddingTop: Platform.OS === "ios" ? verticalScale(54) : verticalScale(36),
+    paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(54) : verticalScale(36)),
     paddingBottom: verticalScale(12),
     paddingHorizontal: scale(16),
     flexDirection: "row",
@@ -582,7 +582,7 @@ export const vStyles = StyleSheet.create({
     backgroundColor: "#07070A",
   },
   modalSub: { fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 1 },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(17), fontWeight: "900", marginTop: 2 },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(17), fontWeight: "900", marginTop: 2 },
   btnFecharModal: {
     width: scale(36),
     height: scale(36),
@@ -667,7 +667,7 @@ export const vStyles = StyleSheet.create({
 
   pubTopBarAbsolute: {
     position: "absolute",
-    top: Platform.OS === "ios" ? verticalScale(50) : verticalScale(36),
+    top: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(36)),
     left: scale(16),
     right: scale(16),
     zIndex: 100,
@@ -798,7 +798,7 @@ export const vStyles = StyleSheet.create({
     right: 0,
     paddingHorizontal: scale(16),
     paddingTop: verticalScale(10),
-    paddingBottom: Platform.OS === "ios" ? verticalScale(30) : verticalScale(16),
+    paddingBottom: safeBottomSpace(Platform.OS === "ios" ? verticalScale(30) : verticalScale(16)),
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.08)",
     backgroundColor: "rgba(8, 8, 12, 0.94)",
@@ -831,7 +831,7 @@ export const vStyles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  pubBtnChatText: { fontSize: moderateScale(13.5), fontWeight: "900", textTransform: "uppercase" },
+  pubBtnChatText: { flexShrink: 1, fontSize: moderateScale(13.5), fontWeight: "900", textTransform: "uppercase" },
 
   storyPopupOverlay: {
     flex: 1,

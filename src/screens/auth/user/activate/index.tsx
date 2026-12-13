@@ -20,6 +20,7 @@ import { theme } from "../../../../theme/theme";
 import { styles } from "./styles";
 import { useAtivarConta } from "./use-activate-account";
 
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
 export function AtivarConvite({ navigation }: any) {
   const {
     modo,
@@ -56,7 +57,7 @@ export function AtivarConvite({ navigation }: any) {
         <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="chevron-back" size={22} color="#FFF" style={{ marginLeft: -2 }} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ativar Convite</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Ativar Convite</Text>
         <View style={{ width: 44 }} />
       </BlurView>
 
@@ -88,7 +89,7 @@ export function AtivarConvite({ navigation }: any) {
                   onPress={() => setModo("novo")}
                   activeOpacity={0.8}
                 >
-                  <Text style={[extraStyles.modeText, modo === "novo" && extraStyles.modeTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[extraStyles.modeText, modo === "novo" && extraStyles.modeTextActive]}>
                     Sou Novo (Criar Conta)
                   </Text>
                 </TouchableOpacity>
@@ -98,7 +99,7 @@ export function AtivarConvite({ navigation }: any) {
                   onPress={() => setModo("existente")}
                   activeOpacity={0.8}
                 >
-                  <Text style={[extraStyles.modeText, modo === "existente" && extraStyles.modeTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[extraStyles.modeText, modo === "existente" && extraStyles.modeTextActive]}>
                     Já Tenho Conta
                   </Text>
                 </TouchableOpacity>
@@ -237,36 +238,38 @@ export function AtivarConvite({ navigation }: any) {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalGlow} />
+            <ModalScroll centered>
 
-            <View style={styles.modalIconContainer}>
-              <View style={styles.modalIconRing}>
-                <Ionicons name="checkmark-done" size={40} color={theme.colors.primary} />
+              <View style={styles.modalIconContainer}>
+                <View style={styles.modalIconRing}>
+                  <Ionicons name="checkmark-done" size={40} color={theme.colors.primary} />
+                </View>
               </View>
-            </View>
 
-            <Text style={styles.modalTitle}>Convite Validado!</Text>
-            <Text style={styles.modalSubtitle}>Sua conta foi vinculada ao convite do seu treinador com sucesso.</Text>
+              <Text style={styles.modalTitle}>Convite Validado!</Text>
+              <Text style={styles.modalSubtitle}>Sua conta foi vinculada ao convite do seu treinador com sucesso.</Text>
 
-            <View style={styles.modalHighlightBox}>
-              <Ionicons name="information-circle-outline" size={22} color={theme.colors.primary} style={{ marginRight: 10 }} />
-              <Text style={styles.modalHighlightText}>
-                {precisaOnboarding ? (
-                  <>
-                    Agora complete seu <Text style={{ color: "#FFF", fontWeight: "bold" }}>perfil rápido</Text> para revisar e assinar seu contrato.
-                  </>
-                ) : (
-                  <>
-                    Falta apenas <Text style={{ color: "#FFF", fontWeight: "bold" }}>revisar e assinar seu contrato</Text> para liberar seus treinos.
-                  </>
-                )}
-              </Text>
-            </View>
+              <View style={styles.modalHighlightBox}>
+                <Ionicons name="information-circle-outline" size={22} color={theme.colors.primary} style={{ marginRight: 10 }} />
+                <Text style={styles.modalHighlightText}>
+                  {precisaOnboarding ? (
+                    <>
+                      Agora complete seu <Text style={{ color: "#FFF", fontWeight: "bold" }}>perfil rápido</Text> para revisar e assinar seu contrato.
+                    </>
+                  ) : (
+                    <>
+                      Falta apenas <Text style={{ color: "#FFF", fontWeight: "bold" }}>revisar e assinar seu contrato</Text> para liberar seus treinos.
+                    </>
+                  )}
+                </Text>
+              </View>
 
-            <TouchableOpacity style={styles.modalBtnActionOutline} activeOpacity={0.8} onPress={handleProsseguir}>
-              <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />
-              <Text style={styles.modalBtnTextOutline}>{precisaOnboarding ? "Completar Perfil" : "Ver Minha Proposta"}</Text>
-              <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 8 }} />
-            </TouchableOpacity>
+              <TouchableOpacity style={styles.modalBtnActionOutline} activeOpacity={0.8} onPress={handleProsseguir}>
+                <LinearGradient colors={["rgba(255, 107, 0, 0.15)", "rgba(255, 107, 0, 0.02)"]} style={StyleSheet.absoluteFill} />
+                <Text style={styles.modalBtnTextOutline}>{precisaOnboarding ? "Completar Perfil" : "Ver Minha Proposta"}</Text>
+                <Ionicons name="arrow-forward" size={18} color={theme.colors.primary} style={{ marginLeft: 8 }} />
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

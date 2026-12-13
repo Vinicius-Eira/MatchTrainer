@@ -22,6 +22,7 @@ import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { anexoStyles, frequenciaList, styles, sucessoModalStyles } from "./styles";
 import { useCriarContratoMatch } from "./use-contrato-match";
 
+import { ModalScroll } from "../../../../../components/ui/modal-scroll";
 const OPCOES_MODALIDADE_ALUNO = [
   { id: "Consultoria" as const, label: "Consultoria", icon: "phone-portrait-outline" as any },
   { id: "Presencial" as const, label: "Presencial", icon: "barbell-outline" as any },
@@ -43,7 +44,7 @@ export function ContratoMatch({ route, navigation }: any) {
         <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="close" size={moderateScale(20)} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Proposta Comercial</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Proposta Comercial</Text>
         <View style={{ width: 40 }} />
       </BlurView>
 
@@ -229,7 +230,7 @@ export function ContratoMatch({ route, navigation }: any) {
                 <View style={anexoStyles.actionsRow}>
                   <TouchableOpacity style={anexoStyles.btnSmall} onPress={actions.handleVisualizarDocumento}>
                     <Ionicons name="eye-outline" size={14} color="#FFF" />
-                    <Text style={anexoStyles.btnSmallText}>Abrir Original</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={anexoStyles.btnSmallText}>Abrir Original</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[anexoStyles.btnSmall, anexoStyles.btnSmallPrimary]}
@@ -237,7 +238,7 @@ export function ContratoMatch({ route, navigation }: any) {
                     disabled={state.isProcessandoTexto}
                   >
                     <FontAwesome5 name="magic" size={12} color={theme.colors.primary} />
-                    <Text style={[anexoStyles.btnSmallText, { color: theme.colors.primary }]}>Ler com IA</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[anexoStyles.btnSmallText, { color: theme.colors.primary }]}>Ler com IA</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -304,67 +305,69 @@ export function ContratoMatch({ route, navigation }: any) {
             activeOpacity={1}
           />
           <View style={styles.modalUploadSheet}>
-            <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>Importar Documento</Text>
-            <Text style={styles.sheetSubtitle}>
-              O arquivo original será preservado com segurança (PDF até 10 MB, imagem até 5 MB).
-            </Text>
+            <ModalScroll>
+              <View style={styles.sheetHandle} />
+              <Text style={styles.sheetTitle}>Importar Documento</Text>
+              <Text style={styles.sheetSubtitle}>
+                O arquivo original será preservado com segurança (PDF até 10 MB, imagem até 5 MB).
+              </Text>
 
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickDocument} activeOpacity={0.7}>
-              <View
-                style={[
-                  styles.uploadOptionIcon,
-                  { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
-                ]}
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickDocument} activeOpacity={0.7}>
+                <View
+                  style={[
+                    styles.uploadOptionIcon,
+                    { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
+                  ]}
+                >
+                  <Ionicons name="document-text" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Arquivo Digital (PDF)</Text>
+                  <Text style={styles.uploadOptionDesc}>Suporta várias páginas e PDF digitalizado.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickImage} activeOpacity={0.7}>
+                <View
+                  style={[
+                    styles.uploadOptionIcon,
+                    { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
+                  ]}
+                >
+                  <Ionicons name="images" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Imagem da Galeria (Leitura IA)</Text>
+                  <Text style={styles.uploadOptionDesc}>A IA lê e organiza o conteúdo para sua revisão.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handleTakePicture} activeOpacity={0.7}>
+                <View
+                  style={[
+                    styles.uploadOptionIcon,
+                    { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
+                  ]}
+                >
+                  <Ionicons name="camera" size={24} color={theme.colors.primary} />
+                </View>
+                <View style={styles.uploadOptionTexts}>
+                  <Text style={styles.uploadOptionTitle}>Câmera (Leitura IA)</Text>
+                  <Text style={styles.uploadOptionDesc}>Fotografe o contrato para leitura assistida.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#444" />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.sheetBtnClose}
+                onPress={() => actions.setModalUploadVisivel(false)}
+                activeOpacity={0.7}
               >
-                <Ionicons name="document-text" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Arquivo Digital (PDF)</Text>
-                <Text style={styles.uploadOptionDesc}>Suporta várias páginas e PDF digitalizado.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handlePickImage} activeOpacity={0.7}>
-              <View
-                style={[
-                  styles.uploadOptionIcon,
-                  { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
-                ]}
-              >
-                <Ionicons name="images" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Imagem da Galeria (Leitura IA)</Text>
-                <Text style={styles.uploadOptionDesc}>A IA lê e organiza o conteúdo para sua revisão.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.uploadOptionBtn} onPress={actions.handleTakePicture} activeOpacity={0.7}>
-              <View
-                style={[
-                  styles.uploadOptionIcon,
-                  { backgroundColor: "rgba(255, 107, 0, 0.1)", borderColor: "rgba(255, 107, 0, 0.3)" },
-                ]}
-              >
-                <Ionicons name="camera" size={24} color={theme.colors.primary} />
-              </View>
-              <View style={styles.uploadOptionTexts}>
-                <Text style={styles.uploadOptionTitle}>Câmera (Leitura IA)</Text>
-                <Text style={styles.uploadOptionDesc}>Fotografe o contrato para leitura assistida.</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#444" />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.sheetBtnClose}
-              onPress={() => actions.setModalUploadVisivel(false)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.sheetBtnCloseText}>Cancelar</Text>
-            </TouchableOpacity>
+                <Text style={styles.sheetBtnCloseText}>Cancelar</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -386,47 +389,49 @@ export function ContratoMatch({ route, navigation }: any) {
           <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
 
           <View style={sucessoModalStyles.card}>
-            <View style={sucessoModalStyles.iconOuter}>
-              <Ionicons name="paper-plane" size={30} color="#00E676" />
-            </View>
-
-            <Text style={sucessoModalStyles.kicker}>Contrato Enviado</Text>
-            <Text style={sucessoModalStyles.title}>Proposta enviada!</Text>
-            <Text style={sucessoModalStyles.subtitle}>
-              {primeiroNomeAluno} já pode visualizar as condições no chat para revisar os termos e assinar o contrato.
-            </Text>
-
-            {state.resumoPropostaEnviada ? (
-              <View style={sucessoModalStyles.summaryBox}>
-                <View style={sucessoModalStyles.summaryRow}>
-                  <Text style={sucessoModalStyles.summaryLabel}>Modalidade</Text>
-                  <Text style={sucessoModalStyles.summaryValue}>{state.resumoPropostaEnviada.modalidade}</Text>
-                </View>
-                <View style={sucessoModalStyles.summaryDivider} />
-                <View style={sucessoModalStyles.summaryRow}>
-                  <Text style={sucessoModalStyles.summaryLabel}>Valor ({state.resumoPropostaEnviada.frequencia})</Text>
-                  <Text style={sucessoModalStyles.summaryValueAccent}>
-                    {state.resumoPropostaEnviada.valorFormatado}
-                  </Text>
-                </View>
-                <View style={sucessoModalStyles.summaryDivider} />
-                <View style={sucessoModalStyles.summaryRow}>
-                  <Text style={sucessoModalStyles.summaryLabel}>Vencimento</Text>
-                  <Text style={sucessoModalStyles.summaryValue}>
-                    Todo dia {String(state.resumoPropostaEnviada.diaVencimento).padStart(2, "0")}
-                  </Text>
-                </View>
+            <ModalScroll centered>
+              <View style={sucessoModalStyles.iconOuter}>
+                <Ionicons name="paper-plane" size={30} color="#00E676" />
               </View>
-            ) : null}
 
-            <TouchableOpacity
-              style={sucessoModalStyles.btnVoltarChat}
-              onPress={actions.handleConcluirEnvio}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="chatbubbles-outline" size={18} color={theme.colors.primary} />
-              <Text style={sucessoModalStyles.btnVoltarChatText}>Voltar ao Chat</Text>
-            </TouchableOpacity>
+              <Text style={sucessoModalStyles.kicker}>Contrato Enviado</Text>
+              <Text style={sucessoModalStyles.title}>Proposta enviada!</Text>
+              <Text style={sucessoModalStyles.subtitle}>
+                {primeiroNomeAluno} já pode visualizar as condições no chat para revisar os termos e assinar o contrato.
+              </Text>
+
+              {state.resumoPropostaEnviada ? (
+                <View style={sucessoModalStyles.summaryBox}>
+                  <View style={sucessoModalStyles.summaryRow}>
+                    <Text style={sucessoModalStyles.summaryLabel}>Modalidade</Text>
+                    <Text style={sucessoModalStyles.summaryValue}>{state.resumoPropostaEnviada.modalidade}</Text>
+                  </View>
+                  <View style={sucessoModalStyles.summaryDivider} />
+                  <View style={sucessoModalStyles.summaryRow}>
+                    <Text style={sucessoModalStyles.summaryLabel}>Valor ({state.resumoPropostaEnviada.frequencia})</Text>
+                    <Text style={sucessoModalStyles.summaryValueAccent}>
+                      {state.resumoPropostaEnviada.valorFormatado}
+                    </Text>
+                  </View>
+                  <View style={sucessoModalStyles.summaryDivider} />
+                  <View style={sucessoModalStyles.summaryRow}>
+                    <Text style={sucessoModalStyles.summaryLabel}>Vencimento</Text>
+                    <Text style={sucessoModalStyles.summaryValue}>
+                      Todo dia {String(state.resumoPropostaEnviada.diaVencimento).padStart(2, "0")}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
+              <TouchableOpacity
+                style={sucessoModalStyles.btnVoltarChat}
+                onPress={actions.handleConcluirEnvio}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="chatbubbles-outline" size={18} color={theme.colors.primary} />
+                <Text style={sucessoModalStyles.btnVoltarChatText}>Voltar ao Chat</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
