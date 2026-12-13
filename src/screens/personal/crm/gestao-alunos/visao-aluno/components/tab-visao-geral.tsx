@@ -103,7 +103,8 @@ export function TabVisaoGeral({
               style={[styles.btnCriarTreino, { marginBottom: 0, backgroundColor: theme.colors.primary }]} 
               onPress={() => navigation.navigate("QuestionnaireForm", { 
                  conexaoId: planoAtivo?.conexao_id,
-                 leituraModoPersonal: true 
+                 leituraModoPersonal: true,
+                 alunoNome: aluno?.nome,
               })}
               activeOpacity={0.8}
             >

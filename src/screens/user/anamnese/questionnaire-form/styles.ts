@@ -22,7 +22,6 @@ export const styles = StyleSheet.create({
   formContainer: { gap: verticalScale(20), marginBottom: verticalScale(40) },
   
   questionCard: { backgroundColor: "#0C0C0E", borderRadius: moderateScale(20), borderWidth: 1, borderColor: "#1A1A20", overflow: "hidden", ...iosShadow({ color: "#000", opacity: 0.5, radius: 10, offsetY: 5 }) },
-  questionCardLeitura: { borderColor: "rgba(0, 230, 118, 0.15)" },
   cardGradient: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   
   questionHeader: { flexDirection: "row", padding: scale(20), paddingBottom: scale(15), borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.03)" },

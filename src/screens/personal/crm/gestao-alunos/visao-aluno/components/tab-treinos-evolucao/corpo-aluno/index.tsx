@@ -24,6 +24,7 @@ const CardIndicador = ({
   subtitulo,
   destaqueCor = "#FFF",
   tagOrigem,
+  reservarDelta = false,
 }: {
   titulo: string;
   valor: string;
@@ -33,35 +34,44 @@ const CardIndicador = ({
   subtitulo: string;
   destaqueCor?: string;
   tagOrigem?: string | null;
-}) => (
-  <View style={styles.metricCard}>
-    <View style={styles.metricTop}>
-      <View style={styles.metricTitleRow}>
-        <Ionicons name={icone} size={14} color={theme.colors.primary} style={{ marginRight: 5 }} />
-        <Text style={styles.metricTitle} numberOfLines={1}>
-          {titulo}
-        </Text>
+  reservarDelta?: boolean;
+}) => {
+  const temDelta = Boolean(delta?.disponivel && delta.texto);
+  return (
+    <View style={styles.metricCard}>
+      <View style={styles.metricTop}>
+        <View style={styles.metricTitleRow}>
+          <Ionicons name={icone} size={14} color={theme.colors.primary} style={{ marginRight: 5 }} />
+          <Text style={styles.metricTitle} numberOfLines={1}>
+            {titulo}
+          </Text>
+        </View>
       </View>
-      {delta?.disponivel && delta.texto ? (
-        <View style={[styles.deltaBadge, { backgroundColor: `${delta.cor}1A`, borderColor: `${delta.cor}55` }]}>
-          <Text style={[styles.deltaText, { color: delta.cor }]}>{delta.texto}</Text>
+
+      {temDelta || reservarDelta ? (
+        <View style={styles.deltaSlot}>
+          {temDelta && delta ? (
+            <View style={[styles.deltaBadge, { backgroundColor: `${delta.cor}1A`, borderColor: `${delta.cor}55` }]}>
+              <Text style={[styles.deltaText, { color: delta.cor }]}>{delta.texto}</Text>
+            </View>
+          ) : null}
         </View>
       ) : null}
-    </View>
 
-    <View style={styles.metricValRow}>
-      <Text style={[styles.metricVal, { color: destaqueCor }]}>{valor}</Text>
-      {unidade ? <Text style={styles.metricUnit}>{unidade}</Text> : null}
-    </View>
+      <View style={styles.metricValRow}>
+        <Text style={[styles.metricVal, { color: destaqueCor }]}>{valor}</Text>
+        {unidade ? <Text style={styles.metricUnit}>{unidade}</Text> : null}
+      </View>
 
-    <View style={styles.metricFooter}>
-      <Text style={styles.metricSub} numberOfLines={2}>
-        {subtitulo}
-      </Text>
-      {tagOrigem ? <Text style={styles.metricOrigem}>{tagOrigem}</Text> : null}
+      <View style={styles.metricFooter}>
+        <Text style={styles.metricSub} numberOfLines={2}>
+          {subtitulo}
+        </Text>
+        {tagOrigem ? <Text style={styles.metricOrigem}>{tagOrigem}</Text> : null}
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 export function CorpoAluno(props: any) {
   const {
@@ -87,6 +97,7 @@ export function CorpoAluno(props: any) {
   } = props;
 
   const v = useCorpoAluno(props);
+  const reservarDelta = Boolean(bioAnterior);
 
   return (
     <View>
@@ -188,6 +199,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(bioAtual?.peso)}
           unidade="kg"
           delta={comparacaoAtual?.peso}
+          reservarDelta={reservarDelta}
           subtitulo={
             imcAtual?.valor
               ? `IMC ${formatarNumeroBR(imcAtual.valor)} (${imcAtual.classificacao})`
@@ -200,6 +212,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(bioAtual?.percentual_gordura)}
           unidade="%"
           delta={comparacaoAtual?.gorduraPct}
+          reservarDelta={reservarDelta}
           destaqueCor={theme.colors.primary}
           subtitulo={
             massaGordaAtual?.valor !== null
@@ -217,6 +230,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(mmeAtual?.valor)}
           unidade="kg"
           delta={comparacaoAtual?.massaMuscular}
+          reservarDelta={reservarDelta}
           destaqueCor="#00E676"
           subtitulo={mmeAtual?.valor !== null ? "Músculos esqueléticos (MME)" : "Disponível em Bioimpedância"}
         />
@@ -226,6 +240,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(massaMagraAtual?.valor)}
           unidade="kg"
           delta={comparacaoAtual?.massaMagra}
+          reservarDelta={reservarDelta}
           destaqueCor="#38BDF8"
           subtitulo="Massa livre de gordura (MLG)"
           tagOrigem={massaMagraAtual?.origem === "calculado" ? "calculado" : null}
@@ -239,6 +254,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(bioAtual?.agua_corporal)}
           unidade="L"
           delta={comparacaoAtual?.aguaCorporal}
+          reservarDelta={reservarDelta}
           subtitulo={
             parseNumeroBr(bioAtual?.agua_corporal) !== null
               ? "Hidratação e volume intracelular"
@@ -251,6 +267,7 @@ export function CorpoAluno(props: any) {
           valor={formatarNumeroBR(bioAtual?.gordura_visceral, 0)}
           unidade="lvl"
           delta={comparacaoAtual?.gorduraVisceral}
+          reservarDelta={reservarDelta}
           subtitulo={
             parseNumeroBr(bioAtual?.gordura_visceral) !== null
               ? "Gordura interna entre órgãos"
@@ -266,7 +283,9 @@ export function CorpoAluno(props: any) {
         <View style={{ flex: 1 }}>
           <View style={styles.tmbTopRow}>
             <Text style={[styles.tmbKicker, !v.temTmb && { color: "#71717A" }]}>TAXA METABÓLICA BASAL</Text>
-            {v.temTmb && comparacaoAtual?.tmb?.disponivel && comparacaoAtual.tmb.texto ? (
+          </View>
+          {v.temTmb && comparacaoAtual?.tmb?.disponivel && comparacaoAtual.tmb.texto ? (
+            <View style={[styles.deltaSlot, styles.tmbDeltaSlot]}>
               <View
                 style={[
                   styles.deltaBadge,
@@ -278,8 +297,8 @@ export function CorpoAluno(props: any) {
               >
                 <Text style={[styles.deltaText, { color: comparacaoAtual.tmb.cor }]}>{comparacaoAtual.tmb.texto}</Text>
               </View>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
 
           {v.temTmb ? (
             <>
