@@ -9,6 +9,8 @@ import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/respo
 import { styles } from "./styles";
 import { useQuestionnaireForm } from "./use-questionnaire-form";
 import { LeituraRespostas } from "./leitura-respostas";
+import { obterChavePergunta, obterRespostaPergunta } from "./anamnese-progress";
+import { theme } from "../../../../theme/theme";
 
 const COR_DESTAQUE = "#FF6B00";
 const BG_DESTAQUE = "rgba(255, 107, 0, 0.1)";
@@ -30,13 +32,17 @@ export function QuestionnaireForm({ route, navigation }: any) {
     respondidoEm,
     carregando,
     semQuestionario,
+    totalPerguntas,
+    respondidasCount,
+    progressoPct,
   } = useQuestionnaireForm(navigation, route);
 
   const renderizarPergunta = (pergunta: any, index: number) => {
-    const respostaAtual = respostas[pergunta.id];
+    const chave = obterChavePergunta(pergunta, index);
+    const respostaAtual = obterRespostaPergunta(respostas, pergunta, index);
 
     return (
-      <View key={pergunta.id} style={styles.questionCard}>
+      <View key={chave} style={styles.questionCard}>
         <LinearGradient colors={["#0A0A0C", "#120B05"]} style={styles.cardGradient} />
 
         <View style={styles.questionHeader}>
@@ -55,7 +61,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
                 <TouchableOpacity
                   key={opcao}
                   style={[styles.yesNoBtn, respostaAtual === opcao && { backgroundColor: BG_DESTAQUE, borderColor: COR_DESTAQUE }]}
-                  onPress={() => atualizarResposta(pergunta.id, opcao)}
+                  onPress={() => atualizarResposta(chave, opcao)}
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.yesNoText, respostaAtual === opcao && { color: COR_DESTAQUE, fontWeight: "900" }]}>
@@ -74,7 +80,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
                   <TouchableOpacity
                     key={idx}
                     style={[styles.optionChip, isSelected && { backgroundColor: BG_DESTAQUE, borderColor: COR_DESTAQUE }]}
-                    onPress={() => atualizarResposta(pergunta.id, op)}
+                    onPress={() => atualizarResposta(chave, op)}
                     activeOpacity={0.7}
                   >
                     <Text style={[styles.optionChipText, isSelected && { color: COR_DESTAQUE, fontWeight: "bold" }]}>{op}</Text>
@@ -90,8 +96,9 @@ export function QuestionnaireForm({ route, navigation }: any) {
               placeholder="Descreva aqui sua resposta..."
               placeholderTextColor="#555"
               multiline
+              blurOnSubmit={false}
               value={respostaAtual || ""}
-              onChangeText={(text) => atualizarResposta(pergunta.id, text)}
+              onChangeText={(text) => atualizarResposta(chave, text)}
             />
           )}
         </View>
@@ -103,13 +110,23 @@ export function QuestionnaireForm({ route, navigation }: any) {
     <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
 
-      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 12) }]}>
         <TouchableOpacity style={styles.btnVoltar} onPress={voltar} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
           <Ionicons name={leituraModoPersonal ? "chevron-back" : "close"} size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-          {leituraModoPersonal ? "Respostas da Anamnese" : "Avaliação VIP"}
-        </Text>
+        <View style={styles.headerTitleWrap}>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {leituraModoPersonal ? (
+              <>
+                Respostas da <Text style={styles.headerTitleAccent}>Anamnese</Text>
+              </>
+            ) : (
+              <>
+                Avaliação <Text style={styles.headerTitleAccent}>VIP</Text>
+              </>
+            )}
+          </Text>
+        </View>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -144,6 +161,32 @@ export function QuestionnaireForm({ route, navigation }: any) {
                   Sinceridade é a chave! Suas respostas moldam a qualidade do seu planejamento.
                 </Text>
               </View>
+              {totalPerguntas > 0 ? (
+                <View style={styles.progressBox}>
+                  <View style={styles.progressHeaderRow}>
+                    <Text style={styles.progressLabel}>Progresso do formulário</Text>
+                    <Text
+                      style={[
+                        styles.progressValue,
+                        progressoPct === 100 && { color: theme.colors.success },
+                      ]}
+                    >
+                      {respondidasCount}/{totalPerguntas} · {progressoPct}%
+                    </Text>
+                  </View>
+                  <View style={styles.progressTrack}>
+                    <View
+                      style={[
+                        styles.progressFill,
+                        {
+                          width: `${progressoPct}%`,
+                          backgroundColor: progressoPct === 100 ? theme.colors.success : COR_DESTAQUE,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+              ) : null}
             </View>
 
             <View style={styles.formContainer}>

@@ -85,56 +85,46 @@ export function TabVisaoGeral({
               <View style={styles.treinosIconBg}>
                 <MaterialCommunityIcons name="clipboard-text-search-outline" size={28} color={theme.colors.primary} />
               </View>
-              <View style={{ flex: 1, marginLeft: 12 }}>
+              <View style={{ flex: 1, minWidth: 0, marginLeft: 12 }}>
                 <Text style={styles.treinosCardTitle}>Questionário VIP</Text>
                 <Text style={styles.treinosCardDesc}>Crie perguntas personalizadas para a IA ler antes de montar o treino.</Text>
               </View>
             </View>
 
-            <TouchableOpacity
-              style={[
-                styles.btnCriarTreino,
-                {
-                  marginBottom: 10,
-                  backgroundColor: "transparent",
-                  borderWidth: 1.5,
-                  borderColor: theme.colors.primary,
-                },
-              ]}
-              onPress={() =>
-                navigation.navigate("AnamneseBuilder", {
-                  conexaoIdTarget: conexaoIdEfetivo,
-                  alunoNome: aluno?.nome,
-                })
-              }
-              activeOpacity={0.8}
-            >
-              <Ionicons name="settings-outline" size={20} color={theme.colors.primary} />
-              <Text style={[styles.btnCriarTreinoText, { color: theme.colors.primary }]}>Configurar Anamnese</Text>
-            </TouchableOpacity>
+            <View style={styles.anamneseActionsCol}>
+              <TouchableOpacity
+                style={styles.btnAnamnese}
+                onPress={() =>
+                  navigation.navigate("AnamneseBuilder", {
+                    conexaoIdTarget: conexaoIdEfetivo,
+                    alunoNome: aluno?.nome,
+                  })
+                }
+                activeOpacity={0.8}
+              >
+                <Ionicons name="settings-outline" size={17} color={theme.colors.primary} />
+                <Text style={styles.btnAnamneseText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  Configurar Anamnese
+                </Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[
-                styles.btnCriarTreino,
-                {
-                  marginBottom: 0,
-                  backgroundColor: "transparent",
-                  borderWidth: 1.5,
-                  borderColor: theme.colors.primary,
-                },
-              ]}
-              onPress={() =>
-                navigation.navigate("QuestionnaireForm", {
-                  conexaoId: conexaoIdEfetivo,
-                  leituraModoPersonal: true,
-                  alunoNome: aluno?.nome,
-                })
-              }
-              activeOpacity={0.8}
-            >
-              <Ionicons name="eye-outline" size={20} color={theme.colors.primary} />
-              <Text style={[styles.btnCriarTreinoText, { color: theme.colors.primary }]}>Ver Respostas do Aluno</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.btnAnamnese}
+                onPress={() =>
+                  navigation.navigate("QuestionnaireForm", {
+                    conexaoId: conexaoIdEfetivo,
+                    leituraModoPersonal: true,
+                    alunoNome: aluno?.nome,
+                  })
+                }
+                activeOpacity={0.8}
+              >
+                <Ionicons name="eye-outline" size={17} color={theme.colors.primary} />
+                <Text style={styles.btnAnamneseText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  Ver Respostas do Aluno
+                </Text>
+              </TouchableOpacity>
+            </View>
 
           </View>
         </View>

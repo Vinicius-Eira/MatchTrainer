@@ -7,7 +7,7 @@ export const COR_NAO = theme.colors.danger;
 export const COR_PENDENTE = "#FFB020";
 
 export const leituraStyles = StyleSheet.create({
-  scrollContent: { paddingHorizontal: scale(20), paddingTop: verticalScale(16) },
+  scrollContent: { paddingHorizontal: scale(16), paddingTop: verticalScale(16) },
 
   centerState: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: scale(32), gap: verticalScale(10) },
   centerStateText: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "600" },
@@ -47,7 +47,7 @@ export const leituraStyles = StyleSheet.create({
     padding: scale(18),
     marginBottom: verticalScale(14),
   },
-  headerTop: { flexDirection: "row", alignItems: "flex-start", gap: scale(12) },
+  headerTop: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: scale(10) },
   headerIcon: {
     width: scale(42),
     height: scale(42),
@@ -96,10 +96,11 @@ export const leituraStyles = StyleSheet.create({
   metaLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(10.5), fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.4 },
   metaValue: { color: theme.colors.text, fontSize: moderateScale(14), fontWeight: "800", marginTop: 3 },
 
-  progressHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginTop: verticalScale(14) },
-  progressLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(12), fontWeight: "700" },
+  progressHeader: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: scale(6), marginTop: verticalScale(14) },
+  progressLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(12), fontWeight: "700", flexShrink: 1 },
   progressValue: { color: theme.colors.textSecondary, fontSize: moderateScale(12), fontWeight: "700" },
   progressValueStrong: { color: theme.colors.primary, fontSize: moderateScale(15), fontWeight: "900" },
+  progressPercentText: { fontSize: moderateScale(13), fontWeight: "900" },
   progressTrack: { height: 6, borderRadius: 3, backgroundColor: "#1C1C20", marginTop: verticalScale(8), overflow: "hidden" },
   progressFill: { height: 6, borderRadius: 3, backgroundColor: theme.colors.primary },
 
@@ -174,7 +175,7 @@ export const leituraStyles = StyleSheet.create({
     borderWidth: 1.2,
     borderColor: theme.colors.primary,
   },
-  qTopRow: { flexDirection: "row", alignItems: "center", gap: scale(8), marginBottom: verticalScale(10) },
+  qTopRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: scale(8), marginBottom: verticalScale(10) },
   qIndexBadge: {
     minWidth: scale(26),
     height: scale(24),
@@ -234,6 +235,7 @@ export const leituraStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    maxWidth: "100%",
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(7),
     borderRadius: moderateScale(10),
@@ -241,7 +243,7 @@ export const leituraStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.primaryBorder,
   },
-  chipText: { color: theme.colors.primary, fontSize: moderateScale(13.5), fontWeight: "800" },
+  chipText: { color: theme.colors.primary, fontSize: moderateScale(13.5), fontWeight: "800", flexShrink: 1 },
   chipsCaption: { color: theme.colors.textMuted, fontSize: moderateScale(11), fontWeight: "600", marginTop: verticalScale(8) },
 
   textoBloco: {

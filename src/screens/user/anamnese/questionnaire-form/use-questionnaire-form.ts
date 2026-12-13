@@ -1,6 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Alert } from "react-native";
 import { supabase } from "../../../../services/supabase";
+import {
+  calcularProgressoAnamnese,
+  filtrarPerguntasAtivas,
+  obterChavePergunta,
+  obterRespostaPergunta,
+  temRespostaValida,
+} from "./anamnese-progress";
 
 export function useQuestionnaireForm(navigation: any, route: any) {
   const { id: questionarioIdUrl, titulo: tituloRoute, conexaoId, leituraModoPersonal, alunoNome } = route.params || {};
@@ -65,7 +72,7 @@ export function useQuestionnaireForm(navigation: any, route: any) {
 
         if (!error && data && isMounted) {
           setTitulo(data.titulo || "Anamnese");
-          setPerguntas(Array.isArray(data.perguntas) ? data.perguntas : []);
+          setPerguntas(filtrarPerguntasAtivas(data.perguntas));
           setStatusQuestionario(data.status || null);
           setEnviadoEm(data.created_at || null);
           setRespondidoEm(data.respondido_em || null);
@@ -87,36 +94,54 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     };
   }, [questionarioIdUrl, conexaoId, leituraModoPersonal]);
 
+  const resumoProgresso = useMemo(
+    () => calcularProgressoAnamnese(perguntas, respostas),
+    [perguntas, respostas]
+  );
+
   const atualizarResposta = (idPergunta: string, valor: any) => {
-    if (leituraModoPersonal) return; 
-    setRespostas(prev => ({ ...prev, [idPergunta]: valor }));
+    if (leituraModoPersonal) return;
+    setRespostas((prev) => ({ ...prev, [String(idPergunta)]: valor }));
   };
 
   const validarEEnviar = async () => {
     if (leituraModoPersonal) return navigation.goBack();
 
-    const faltam = perguntas.filter((p) => {
+    const perguntasAtivas = filtrarPerguntasAtivas(perguntas);
+    const faltam = perguntasAtivas.filter((p, idx) => {
       if (!p.obrigatorio) return false;
-      const val = respostas[p.id];
-      if (val === undefined || val === null) return true;
-      if (Array.isArray(val)) return val.length === 0;
-      return String(val).trim() === "";
+      const val = obterRespostaPergunta(respostas, p, idx);
+      return !temRespostaValida(val);
     });
-    if (faltam.length > 0) return Alert.alert("Atenção", "Responda todas as perguntas obrigatórias antes de enviar.");
+    if (faltam.length > 0) {
+      return Alert.alert("Atenção", "Responda todas as perguntas obrigatórias antes de enviar.");
+    }
+
+    const respostasLimpos: Record<string, any> = {};
+    perguntasAtivas.forEach((p, idx) => {
+      const chave = obterChavePergunta(p, idx);
+      const val = obterRespostaPergunta(respostas, p, idx);
+      if (temRespostaValida(val)) {
+        respostasLimpos[chave] = typeof val === "string" ? val.trim() : val;
+      }
+    });
 
     setEnviando(true);
     try {
       const { error: updateError } = await supabase
-        .from('questionarios')
-        .update({ 
-          status: 'respondido', 
+        .from("questionarios")
+        .update({
+          status: "respondido",
           respondido_em: new Date().toISOString(),
-          respostas: respostas 
+          respostas: respostasLimpos,
         })
-        .eq('id', questionarioId);
+        .eq("id", questionarioId);
 
       if (updateError) throw updateError;
-      Alert.alert("Check-in Enviado! ✅", "Respostas salvas.", [{ text: "OK", onPress: () => navigation.goBack() }]);
+      setRespostas(respostasLimpos);
+      Alert.alert("Anamnese Enviada!", "Suas respostas foram salvas com sucesso.", [
+        { text: "OK", onPress: () => navigation.goBack() },
+      ]);
     } catch {
       Alert.alert("Erro", "Problema ao enviar. Tente novamente.");
     } finally {
@@ -147,5 +172,8 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     respondidoEm,
     carregando,
     semQuestionario,
+    totalPerguntas: resumoProgresso.total,
+    respondidasCount: resumoProgresso.respondidas,
+    progressoPct: resumoProgresso.progresso,
   };
 }
