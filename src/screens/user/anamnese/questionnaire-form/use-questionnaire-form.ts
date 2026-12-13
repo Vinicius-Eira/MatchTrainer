@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { Alert } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
 import { supabase } from "../../../../services/supabase";
 import {
   calcularProgressoAnamnese,
@@ -9,9 +9,27 @@ import {
   temRespostaValida,
 } from "./anamnese-progress";
 
+export interface QuestionnaireFeedbackState {
+  visible: boolean;
+  variant: FeedbackModalVariant;
+  kicker?: string;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  onConfirmAction?: () => void;
+}
+
+const FEEDBACK_INICIAL: QuestionnaireFeedbackState = {
+  visible: false,
+  variant: "success",
+  title: "",
+  message: "",
+};
+
 export function useQuestionnaireForm(navigation: any, route: any) {
   const { id: questionarioIdUrl, titulo: tituloRoute, conexaoId, leituraModoPersonal, alunoNome } = route.params || {};
-  
+
   const [titulo, setTitulo] = useState(tituloRoute || "Carregando...");
   const [perguntas, setPerguntas] = useState<any[]>([]);
   const [respostas, setRespostas] = useState<Record<string, any>>({});
@@ -22,10 +40,19 @@ export function useQuestionnaireForm(navigation: any, route: any) {
   const [respondidoEm, setRespondidoEm] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [semQuestionario, setSemQuestionario] = useState(false);
+  const [feedbackModal, setFeedbackModal] = useState<QuestionnaireFeedbackState>(FEEDBACK_INICIAL);
+
+  const fecharFeedback = useCallback(() => {
+    setFeedbackModal((prev) => ({ ...prev, visible: false, onConfirmAction: undefined }));
+  }, []);
+
+  const abrirFeedback = useCallback((cfg: Omit<QuestionnaireFeedbackState, "visible">) => {
+    setFeedbackModal({ ...cfg, visible: true });
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
-    
+
     const carregarDados = async () => {
       try {
         let queryId = questionarioIdUrl || null;
@@ -99,10 +126,13 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     [perguntas, respostas]
   );
 
-  const atualizarResposta = (idPergunta: string, valor: any) => {
-    if (leituraModoPersonal) return;
-    setRespostas((prev) => ({ ...prev, [String(idPergunta)]: valor }));
-  };
+  const atualizarResposta = useCallback(
+    (idPergunta: string, valor: any) => {
+      if (leituraModoPersonal) return;
+      setRespostas((prev) => ({ ...prev, [String(idPergunta)]: valor }));
+    },
+    [leituraModoPersonal]
+  );
 
   const validarEEnviar = async () => {
     if (leituraModoPersonal) return navigation.goBack();
@@ -113,16 +143,24 @@ export function useQuestionnaireForm(navigation: any, route: any) {
       const val = obterRespostaPergunta(respostas, p, idx);
       return !temRespostaValida(val);
     });
+
     if (faltam.length > 0) {
-      return Alert.alert("Atenção", "Responda todas as perguntas obrigatórias antes de enviar.");
+      abrirFeedback({
+        variant: "warning",
+        kicker: "CAMPOS OBRIGATÓRIOS",
+        title: "Faltam respostas",
+        message: `Responda ${faltam.length === 1 ? "a pergunta obrigatória pendente" : `as ${faltam.length} perguntas obrigatórias pendentes`} antes de finalizar.`,
+        confirmText: "Revisar",
+      });
+      return;
     }
 
-    const respostasLimpos: Record<string, any> = {};
+    const respostasLimpas: Record<string, any> = {};
     perguntasAtivas.forEach((p, idx) => {
       const chave = obterChavePergunta(p, idx);
       const val = obterRespostaPergunta(respostas, p, idx);
       if (temRespostaValida(val)) {
-        respostasLimpos[chave] = typeof val === "string" ? val.trim() : val;
+        respostasLimpas[chave] = typeof val === "string" ? val.trim() : val;
       }
     });
 
@@ -133,29 +171,76 @@ export function useQuestionnaireForm(navigation: any, route: any) {
         .update({
           status: "respondido",
           respondido_em: new Date().toISOString(),
-          respostas: respostasLimpos,
+          respostas: respostasLimpas,
         })
         .eq("id", questionarioId);
 
       if (updateError) throw updateError;
-      setRespostas(respostasLimpos);
-      Alert.alert("Anamnese Enviada!", "Suas respostas foram salvas com sucesso.", [
-        { text: "OK", onPress: () => navigation.goBack() },
-      ]);
+
+      const resumoFinal = calcularProgressoAnamnese(perguntasAtivas, respostasLimpas);
+      setRespostas(respostasLimpas);
+      setStatusQuestionario("respondido");
+
+      abrirFeedback({
+        variant: "success",
+        kicker: resumoFinal.progresso === 100 ? "CONCLUÍDO · 100%" : "ANAMNESE CONCLUÍDA",
+        title: "Anamnese enviada com sucesso",
+        message:
+          "Suas respostas foram salvas e enviadas ao seu personal para montar ou ajustar o seu planejamento.",
+        confirmText: "Voltar ao Check-in",
+        onConfirmAction: () => {
+          fecharFeedback();
+          navigation.goBack();
+        },
+      });
     } catch {
-      Alert.alert("Erro", "Problema ao enviar. Tente novamente.");
+      abrirFeedback({
+        variant: "danger",
+        kicker: "ERRO NO ENVIO",
+        title: "Não foi possível enviar",
+        message: "Verifique sua conexão com a internet e tente novamente.",
+        confirmText: "Entendi",
+      });
     } finally {
       setEnviando(false);
     }
   };
 
-  const voltar = () => {
-    if (leituraModoPersonal) return navigation.goBack();
-    Alert.alert("Cancelar Check-in?", "Suas respostas não serão salvas.", [
-      { text: "Continuar", style: "cancel" },
-      { text: "Sair", style: "destructive", onPress: () => navigation.goBack() }
-    ]);
-  };
+  const voltar = useCallback(() => {
+    if (leituraModoPersonal || resumoProgresso.respondidas === 0) {
+      navigation.goBack();
+      return;
+    }
+
+    abrirFeedback({
+      variant: "danger",
+      kicker: "SAIR SEM ENVIAR",
+      title: "Cancelar preenchimento?",
+      message: "As respostas preenchidas até agora ainda não foram enviadas e serão descartadas.",
+      cancelText: "Continuar",
+      confirmText: "Sair",
+      onConfirmAction: () => {
+        fecharFeedback();
+        navigation.goBack();
+      },
+    });
+  }, [leituraModoPersonal, resumoProgresso.respondidas, navigation, abrirFeedback, fecharFeedback]);
+
+  const confirmarFeedback = useCallback(() => {
+    if (feedbackModal.onConfirmAction) {
+      feedbackModal.onConfirmAction();
+      return;
+    }
+    fecharFeedback();
+  }, [feedbackModal, fecharFeedback]);
+
+  const cancelarFeedback = useCallback(() => {
+    if (feedbackModal.variant === "success" && feedbackModal.onConfirmAction) {
+      feedbackModal.onConfirmAction();
+      return;
+    }
+    fecharFeedback();
+  }, [feedbackModal, fecharFeedback]);
 
   return {
     titulo,
@@ -175,5 +260,8 @@ export function useQuestionnaireForm(navigation: any, route: any) {
     totalPerguntas: resumoProgresso.total,
     respondidasCount: resumoProgresso.respondidas,
     progressoPct: resumoProgresso.progresso,
+    feedbackModal,
+    confirmarFeedback,
+    cancelarFeedback,
   };
 }
