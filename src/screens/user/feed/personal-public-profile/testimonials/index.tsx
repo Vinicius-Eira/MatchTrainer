@@ -1,6 +1,7 @@
 import React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "../../../../../components/ui/text";
 import { styles } from "./styles";
 
 interface TestimonialsProps {
@@ -20,7 +21,7 @@ export function Testimonials({ notaMedia, avaliacoes, depoimentosFixadosIds }: T
         <View style={styles.container}>
             {avaliacoes.length > 0 && (
                 <View style={styles.resumoCard}>
-                    <Text style={styles.notaGrande}>{notaMedia > 0 ? notaMedia.toFixed(1) : "5.0"}</Text>
+                    <Text style={styles.notaGrande}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
                     <View style={{ flex: 1 }}>
                         <View style={{ flexDirection: "row", gap: 4 }}>
                             {Array.from({ length: 5 }).map((_, i) => (
@@ -41,7 +42,9 @@ export function Testimonials({ notaMedia, avaliacoes, depoimentosFixadosIds }: T
 
             {ordenadas.length === 0 ? (
                 <View style={styles.emptyBox}>
-                    <Ionicons name="star-outline" size={36} color="rgba(255, 107, 0, 0.4)" />
+                    <View style={styles.emptyIconRing}>
+                        <Ionicons name="star-outline" size={26} color="#FF6B00" />
+                    </View>
                     <Text style={styles.emptyTitle}>Avaliações Verificadas</Text>
                     <Text style={styles.emptyDesc}>
                         Os depoimentos reais dos alunos aparecerão aqui assim que concluírem o primeiro ciclo de treinos.

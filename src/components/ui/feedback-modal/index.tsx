@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { styles } from "./styles";
@@ -15,6 +16,7 @@ export interface FeedbackModalProps {
   confirmText?: string;
   cancelText?: string;
   loading?: boolean;
+  useNativeModal?: boolean;
   onConfirm?: () => void;
   onCancel?: () => void;
 }
@@ -62,21 +64,27 @@ export function FeedbackModal({
   confirmText = "Entendi",
   cancelText,
   loading = false,
+  useNativeModal = true,
   onConfirm,
   onCancel,
 }: FeedbackModalProps) {
   const cfg = VARIANT_CONFIG[variant];
+  const empilharBotoes = Math.max(confirmText.length, cancelText?.length ?? 0) > 14;
   const handleClose = () => {
     if (loading) return;
     if (onCancel) onCancel();
     else if (onConfirm) onConfirm();
   };
 
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View style={styles.overlay}>
-        <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
-        <View style={[styles.card, { borderColor: cfg.borderSoft, shadowColor: cfg.color }]}>
+  if (!useNativeModal && !visible) {
+    return null;
+  }
+
+  const content = (
+    <View style={[styles.overlay, !useNativeModal && StyleSheet.absoluteFill, !useNativeModal && { zIndex: 9999 }]}>
+      {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
+      <View style={[styles.card, { borderColor: cfg.borderSoft, shadowColor: cfg.color }]}>
+        <ScrollView style={styles.cardScroll} contentContainerStyle={styles.cardContent} bounces={false} showsVerticalScrollIndicator={false}>
           <View style={[styles.iconRing, { backgroundColor: cfg.bgSoft, borderColor: cfg.borderSoft }]}>
             <Ionicons name={cfg.icon} size={32} color={cfg.color} />
           </View>
@@ -86,20 +94,25 @@ export function FeedbackModal({
           <Text style={styles.message}>{message}</Text>
 
           {cancelText ? (
-            <View style={styles.buttonsRow}>
+            <View style={[styles.buttonsRow, empilharBotoes && styles.buttonsStack]}>
               <TouchableOpacity
-                style={styles.btnSecondary}
+                style={[styles.btnSecondary, empilharBotoes && styles.btnStacked]}
                 onPress={handleClose}
                 disabled={loading}
                 activeOpacity={0.8}
               >
-                <Text style={styles.btnSecondaryText} numberOfLines={1}>
+                <Text
+                  style={[styles.btnSecondaryText, { flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
                   {cancelText}
                 </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.btnPrimary, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
+                style={[styles.btnPrimary, empilharBotoes && styles.btnStacked, { backgroundColor: cfg.bgSoft, borderColor: cfg.color }]}
                 onPress={onConfirm}
                 disabled={loading}
                 activeOpacity={0.82}
@@ -107,7 +120,12 @@ export function FeedbackModal({
                 {loading ? (
                   <ActivityIndicator size="small" color={cfg.color} />
                 ) : (
-                  <Text style={[styles.btnPrimaryText, { color: cfg.color }]} numberOfLines={1}>
+                  <Text
+                    style={[styles.btnPrimaryText, { color: cfg.color, flexShrink: 1 }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                  >
                     {confirmText}
                   </Text>
                 )}
@@ -123,12 +141,29 @@ export function FeedbackModal({
               {loading ? (
                 <ActivityIndicator size="small" color={cfg.color} />
               ) : (
-                <Text style={[styles.btnPrimaryText, { color: cfg.color }]}>{confirmText}</Text>
+                <Text
+                  style={[styles.btnPrimaryText, { color: cfg.color, flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {confirmText}
+                </Text>
               )}
             </TouchableOpacity>
           )}
-        </View>
+        </ScrollView>
       </View>
+    </View>
+  );
+
+  if (!useNativeModal) {
+    return content;
+  }
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+      {content}
     </Modal>
   );
 }

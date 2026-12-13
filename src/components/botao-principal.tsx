@@ -1,7 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, TouchableOpacityProps } from "react-native";
+import { StyleSheet, TouchableOpacity, TouchableOpacityProps } from "react-native";
+import { Text } from "./ui/text";
 import { theme } from "../theme/theme";
-import { moderateScale, scale, verticalScale } from "../utils/responsive";
+import { clamp, MAX_FONT_SCALE, moderateScale, scale, verticalScale } from "../utils/responsive";
 
 interface BotaoPrincipalProps extends TouchableOpacityProps {
   titulo: string;
@@ -15,7 +16,7 @@ export default function BotaoPrincipal({
   onPress,
   secundario = false,
   disabled = false,
-  ...rest 
+  ...rest
 }: BotaoPrincipalProps) {
   return (
     <TouchableOpacity
@@ -35,6 +36,10 @@ export default function BotaoPrincipal({
           secundario ? styles.textoSecundario : styles.textoPrimario,
           disabled && styles.textoDesabilitado,
         ]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
       >
         {titulo}
       </Text>
@@ -44,12 +49,15 @@ export default function BotaoPrincipal({
 
 const styles = StyleSheet.create({
   botao: {
-    paddingVertical: verticalScale(16),
-    paddingHorizontal: scale(24),
+    minHeight: clamp(verticalScale(46), 44, 48),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(16),
     borderRadius: moderateScale(12),
     alignItems: "center",
     justifyContent: "center",
     width: "100%",
+    maxWidth: "100%",
+    overflow: "hidden",
     marginBottom: verticalScale(15),
   },
   botaoPrimario: {
@@ -61,12 +69,14 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.primary,
   },
   botaoDesabilitado: {
-    opacity: 0.6, 
+    opacity: 0.6,
   },
   texto: {
+    flexShrink: 1,
     fontFamily: theme.fonts.title,
-    fontSize: moderateScale(22),
-    letterSpacing: 1,
+    fontSize: clamp(moderateScale(17, 0.35), 15, 18),
+    letterSpacing: 0.8,
+    textAlign: "center",
   },
   textoPrimario: {
     color: theme.colors.background,
@@ -74,6 +84,5 @@ const styles = StyleSheet.create({
   textoSecundario: {
     color: theme.colors.primary,
   },
-  textoDesabilitado: {
-  },
+  textoDesabilitado: {},
 });

@@ -4,18 +4,19 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { theme } from "../../../../theme/theme";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { styles } from "./styles";
 import {
   DURATION_OPTIONS,
@@ -27,15 +28,16 @@ import {
 } from "./use-quick-workout-log";
 
 export function QuickWorkoutLog({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const v = useQuickWorkoutLog(navigation, route);
   const suggestions = QUICK_EXERCISES_BY_GROUP[v.selectedGroup] || [];
   const feedbackColor = v.feedbackModal.type === "error" ? "#FF453A" : "#FFD700";
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity style={styles.btnCloseRed} onPress={v.handleRequestClose} activeOpacity={0.78}>
           <Ionicons name="close" size={22} color="#FF453A" />
         </TouchableOpacity>
@@ -52,7 +54,10 @@ export function QuickWorkoutLog({ route, navigation }: any) {
 
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -133,9 +138,9 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                 <View style={styles.exTopRow}>
                   <View style={{ flex: 1 }}>
                     <View style={styles.exGroupBadge}>
-                      <Text style={styles.exGroupBadgeText}>{ex.grupo_muscular.toUpperCase()}</Text>
+                      <Text style={styles.exGroupBadgeText}>{String(ex.grupo_muscular || "Geral").toUpperCase()}</Text>
                     </View>
-                    <Text style={styles.exName}>{ex.nome}</Text>
+                    <Text style={styles.exName}>{ex.nome || "Exercício"}</Text>
                   </View>
                   <TouchableOpacity
                     style={styles.btnRemoveEx}
@@ -190,7 +195,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                       keyboardAppearance="dark"
                       placeholder="10"
                       placeholderTextColor="#4B4B58"
-                      value={s.reps_feitas}
+                      value={typeof s.reps_feitas === "string" ? s.reps_feitas : ""}
                       onChangeText={(txt) => v.updateSetField(ex.id, s.id, "reps_feitas", txt)}
                       maxLength={4}
                     />
@@ -200,7 +205,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                       keyboardAppearance="dark"
                       placeholder="0"
                       placeholderTextColor="#4B4B58"
-                      value={s.carga_feita}
+                      value={typeof s.carga_feita === "string" ? s.carga_feita : ""}
                       onChangeText={(txt) => v.updateSetField(ex.id, s.id, "carga_feita", txt)}
                       maxLength={6}
                     />
@@ -234,7 +239,13 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                     onPress={() => v.setDurationMinutes(min)}
                     activeOpacity={0.8}
                   >
-                    <Text style={[styles.optionChipText, active && styles.optionChipTextActive]}>{min} min</Text>
+                    <Text
+                      style={[styles.optionChipText, active && styles.optionChipTextActive]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      {min} min
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -254,7 +265,11 @@ export function QuickWorkoutLog({ route, navigation }: any) {
                     onPress={() => v.setSelectedRpe(opt.rpe)}
                     activeOpacity={0.8}
                   >
-                    <Text style={[styles.optionChipText, active && { color: opt.color, fontWeight: "900" }]}>
+                    <Text
+                      style={[styles.optionChipText, active && { color: opt.color, fontWeight: "900" }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
                       {opt.label}
                     </Text>
                   </TouchableOpacity>
@@ -301,112 +316,130 @@ export function QuickWorkoutLog({ route, navigation }: any) {
         onRequestClose={() => v.setCancelModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: "rgba(255, 59, 48, 0.58)" }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: "rgba(255, 59, 48, 0.14)", borderColor: "rgba(255, 59, 48, 0.55)" },
-              ]}
-            >
-              <Ionicons name="close-circle-outline" size={32} color="#FF453A" />
-            </View>
-            <Text style={[styles.modalKicker, { color: "#FF453A" }]}>DESCARTAR REGISTRO</Text>
-            <Text style={styles.modalTitle}>Sair sem salvar?</Text>
-            <Text style={styles.modalSub}>
-              Os exercícios que você adicionou neste treino livre serão descartados.
-            </Text>
-            <View style={styles.modalBtnsRow}>
-              <TouchableOpacity
-                style={styles.modalBtnSecondary}
-                onPress={() => v.setCancelModalVisible(false)}
-                activeOpacity={0.8}
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: "rgba(255, 59, 48, 0.14)", borderColor: "rgba(255, 59, 48, 0.55)" },
+                ]}
               >
-                <Text style={styles.modalBtnSecondaryText}>Continuar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalBtnPrimary, { backgroundColor: "rgba(255, 59, 48, 0.16)", borderColor: "#FF453A" }]}
-                onPress={v.confirmCancel}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.modalBtnPrimaryText, { color: "#FF453A" }]}>Sair</Text>
-              </TouchableOpacity>
-            </View>
+                <Ionicons name="close-circle-outline" size={32} color="#FF453A" />
+              </View>
+              <Text style={[styles.modalKicker, { color: "#FF453A" }]}>DESCARTAR REGISTRO</Text>
+              <Text style={styles.modalTitle}>Sair sem salvar?</Text>
+              <Text style={styles.modalSub}>
+                Os exercícios que você adicionou neste treino livre serão descartados.
+              </Text>
+              <View style={styles.modalBtnsRow}>
+                <TouchableOpacity
+                  style={styles.modalBtnSecondary}
+                  onPress={() => v.setCancelModalVisible(false)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.modalBtnSecondaryText}>Continuar</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modalBtnPrimary, { backgroundColor: "rgba(255, 59, 48, 0.16)", borderColor: "#FF453A" }]}
+                  onPress={v.confirmCancel}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.modalBtnPrimaryText, { color: "#FF453A" }]}>Sair</Text>
+                </TouchableOpacity>
+              </View>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
 
       <Modal visible={v.feedbackModal.visible} transparent animationType="fade" onRequestClose={v.closeFeedback}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: `${feedbackColor}75` }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: `${feedbackColor}1F`, borderColor: `${feedbackColor}75` },
-              ]}
-            >
-              <Ionicons
-                name={v.feedbackModal.type === "error" ? "alert-circle-outline" : "warning-outline"}
-                size={30}
-                color={feedbackColor}
-              />
-            </View>
-            <Text style={styles.modalTitle}>{v.feedbackModal.title}</Text>
-            <Text style={styles.modalSub}>{v.feedbackModal.message}</Text>
-            <TouchableOpacity
-              style={[styles.modalBtnFull, { backgroundColor: `${feedbackColor}20`, borderColor: feedbackColor }]}
-              onPress={v.closeFeedback}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.modalBtnPrimaryText, { color: feedbackColor }]}>Entendi</Text>
-            </TouchableOpacity>
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: `${feedbackColor}1F`, borderColor: `${feedbackColor}75` },
+                ]}
+              >
+                <Ionicons
+                  name={v.feedbackModal.type === "error" ? "alert-circle-outline" : "warning-outline"}
+                  size={30}
+                  color={feedbackColor}
+                />
+              </View>
+              <Text style={styles.modalTitle}>{v.feedbackModal.title}</Text>
+              <Text style={styles.modalSub}>{v.feedbackModal.message}</Text>
+              <TouchableOpacity
+                style={[styles.modalBtnFull, { backgroundColor: `${feedbackColor}20`, borderColor: feedbackColor }]}
+                onPress={v.closeFeedback}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.modalBtnPrimaryText, { color: feedbackColor }]}>Entendi</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
 
       <Modal visible={v.successModal.visible} transparent animationType="fade" onRequestClose={v.finishSuccess}>
         <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
+          {Platform.OS === "ios" ? <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} /> : null}
           <View style={[styles.modalCard, { borderColor: "rgba(0, 230, 118, 0.5)" }]}>
-            <View
-              style={[
-                styles.modalIconRing,
-                { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "rgba(0, 230, 118, 0.5)" },
-              ]}
-            >
-              <Ionicons name="trophy-outline" size={32} color="#00E676" />
-            </View>
-            <Text style={[styles.modalKicker, { color: "#00E676" }]}>TREINO REGISTRADO</Text>
-            <Text style={styles.modalTitle}>Mapa de Força atualizado!</Text>
-            <Text style={styles.modalSub}>
-              Suas cargas já entraram nos recordes, gráficos de evolução e histórico compartilhado com seu personal.
-            </Text>
+            <ModalScroll centered>
+              <View
+                style={[
+                  styles.modalIconRing,
+                  { backgroundColor: "rgba(0, 230, 118, 0.14)", borderColor: "rgba(0, 230, 118, 0.5)" },
+                ]}
+              >
+                <Ionicons name="trophy-outline" size={32} color="#00E676" />
+              </View>
+              <Text style={[styles.modalKicker, { color: "#00E676" }]}>TREINO REGISTRADO</Text>
+              <Text style={styles.modalTitle}>Mapa de Força atualizado!</Text>
+              <Text style={styles.modalSub}>
+                {v.successModal.conexaoIdSalva
+                  ? "Suas cargas já entraram nos recordes, gráficos de evolução e histórico compartilhado com seu personal."
+                  : "Suas cargas já entraram nos seus recordes, gráficos de evolução e histórico pessoal."}
+              </Text>
 
-            <View style={styles.summaryPillRow}>
-              <View style={styles.summaryPillBox}>
-                <Text style={[styles.summaryPillVal, { color: theme.colors.primary }]}>
-                  {v.successModal.volumeKg.toLocaleString("pt-BR")} kg
-                </Text>
-                <Text style={styles.summaryPillLbl}>VOLUME</Text>
+              <View style={styles.summaryPillRow}>
+                <View style={styles.summaryPillBox}>
+                  <Text style={[styles.summaryPillVal, { color: theme.colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {v.successModal.volumeKg.toLocaleString("pt-BR")} kg
+                  </Text>
+                  <Text style={styles.summaryPillLbl} numberOfLines={1}>
+                    VOLUME
+                  </Text>
+                </View>
+                <View style={styles.summaryPillBox}>
+                  <Text style={[styles.summaryPillVal, { color: "#00E676" }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {v.successModal.totalSets}
+                  </Text>
+                  <Text style={styles.summaryPillLbl} numberOfLines={1}>
+                    SÉRIES
+                  </Text>
+                </View>
+                <View style={styles.summaryPillBox}>
+                  <Text style={styles.summaryPillVal} numberOfLines={1} adjustsFontSizeToFit>
+                    {v.successModal.exercisesCount}
+                  </Text>
+                  <Text style={styles.summaryPillLbl} numberOfLines={1}>
+                    EXERCÍCIOS
+                  </Text>
+                </View>
               </View>
-              <View style={styles.summaryPillBox}>
-                <Text style={[styles.summaryPillVal, { color: "#00E676" }]}>{v.successModal.totalSets}</Text>
-                <Text style={styles.summaryPillLbl}>SÉRIES</Text>
-              </View>
-              <View style={styles.summaryPillBox}>
-                <Text style={styles.summaryPillVal}>{v.successModal.exercisesCount}</Text>
-                <Text style={styles.summaryPillLbl}>EXERCÍCIOS</Text>
-              </View>
-            </View>
 
-            <TouchableOpacity
-              style={[styles.modalBtnFull, { backgroundColor: "rgba(0, 230, 118, 0.16)", borderColor: "#00E676" }]}
-              onPress={v.finishSuccess}
-              activeOpacity={0.85}
-            >
-              <Text style={[styles.modalBtnPrimaryText, { color: "#00E676" }]}>Ver Minha Evolução</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtnFull, { backgroundColor: "rgba(0, 230, 118, 0.16)", borderColor: "#00E676" }]}
+                onPress={v.finishSuccess}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.modalBtnPrimaryText, { color: "#00E676" }]}>Ver Minha Evolução</Text>
+              </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

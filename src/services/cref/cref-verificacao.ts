@@ -207,6 +207,13 @@ export async function enviarEVerificarCedulaCref(params: {
     },
   });
 
+  let parsedBody: any = data;
+  if (!parsedBody && error?.context && typeof error.context.json === "function") {
+    try { parsedBody = await error.context.json(); } catch {}
+  }
+  if (parsedBody?.error) {
+    throw new Error(parsedBody.error);
+  }
   if (error) {
     throw new Error(error.message || "Não foi possível analisar a cédula agora.");
   }

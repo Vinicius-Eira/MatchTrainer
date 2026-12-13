@@ -1,4 +1,5 @@
 import { Platform, StyleSheet } from "react-native";
+import { iosShadow } from "../../../../theme/shadows";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../utils/responsive";
 
@@ -130,11 +131,7 @@ export const styles = StyleSheet.create({
   },
   premiumOptionCardAtivo: {
     borderColor: theme.colors.primary,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 4,
+    ...iosShadow({ color: theme.colors.primary, opacity: 0.18, radius: 8, offsetY: 4 }),
   },
   premiumIconBox: {
     width: scale(42),
@@ -146,12 +143,13 @@ export const styles = StyleSheet.create({
     marginRight: scale(13),
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.06)",
+    flexShrink: 0,
   },
   premiumIconBoxAtivo: {
     backgroundColor: theme.colors.primary,
     borderColor: theme.colors.primary,
   },
-  premiumTextContent: { flex: 1, paddingRight: scale(10) },
+  premiumTextContent: { flex: 1, minWidth: 0, paddingRight: scale(10) },
   premiumOptionTitle: {
     color: "#FFF",
     fontSize: moderateScale(14),

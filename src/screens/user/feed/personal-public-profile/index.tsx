@@ -1,10 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
   Platform,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -12,20 +11,24 @@ import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "../../../../components/ui/text";
 import { Authority } from "./authority";
 import { Profile } from "./profile";
 import { Results } from "./results";
+import { ResultViewerModal } from "./results/result-viewer-modal";
 import { styles } from "./styles";
 import { Testimonials } from "./testimonials";
 import {
   AbaVitrine,
   formatarLocalizacaoPremium,
   hexToRgba,
+  PublicacaoVitrine,
   usePersonalPublicProfile,
 } from "./use-personal-public-profile";
 
 export function PersonalPublicProfile({ route, navigation }: any) {
   const { state, actions } = usePersonalPublicProfile(route, navigation);
+  const [publicacaoSelecionada, setPublicacaoSelecionada] = useState<PublicacaoVitrine | null>(null);
 
   const {
     isOwner,
@@ -126,11 +129,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
               <Image source={{ uri: fotoPerfil }} style={styles.avatarImg} resizeMode="cover" />
             </View>
             <View style={styles.avatarStatusBadge}>
-              {personal.cref_verificado ? (
-                <MaterialCommunityIcons name="check-decagram" size={20} color="#00E676" />
-              ) : (
-                <View style={[styles.onlineDot, { backgroundColor: isPoucasVagas ? "#FF3B30" : "#00E676" }]} />
-              )}
+              <View style={[styles.onlineDot, { backgroundColor: isPoucasVagas ? "#FF3B30" : "#00E676" }]} />
             </View>
           </View>
 
@@ -150,17 +149,19 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 style={[
                   styles.quickInfoPill,
                   {
-                    borderColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.4)" : accentBorder,
-                    backgroundColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.08)" : accentSoft,
+                    borderColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.4)" : "#1E1E2B",
+                    backgroundColor: personal.cref_verificado ? "rgba(0, 230, 118, 0.08)" : "rgba(113, 113, 122, 0.08)",
                   },
                 ]}
               >
                 <Ionicons
-                  name="shield-checkmark"
+                  name={personal.cref_verificado ? "shield-checkmark" : "card-outline"}
                   size={13}
-                  color={personal.cref_verificado ? "#00E676" : accent}
+                  color={personal.cref_verificado ? "#00E676" : "#A1A1AA"}
                 />
-                <Text style={styles.quickInfoText}>CREF {personal.cref}</Text>
+                <Text style={[styles.quickInfoText, !personal.cref_verificado && { color: "#A1A1AA" }]}>
+                  {personal.cref_verificado ? `CREF verificado • ${personal.cref}` : `CREF informado • ${personal.cref}`}
+                </Text>
               </View>
             ) : null}
 
@@ -267,17 +268,25 @@ export function PersonalPublicProfile({ route, navigation }: any) {
               {temAmbosPrecos ? (
                 <>
                   <View style={styles.priceTile}>
-                    <Text style={styles.priceTileLabel}>Consultoria Online</Text>
+                    <Text style={styles.priceTileLabel} numberOfLines={1}>
+                      Consultoria Online
+                    </Text>
                     <View style={styles.priceTileValRow}>
-                      <Text style={[styles.priceTileVal, { color: accent }]}>R$ {personal.preco_consultoria}</Text>
+                      <Text style={[styles.priceTileVal, { color: accent }]} numberOfLines={1} adjustsFontSizeToFit>
+                        R$ {personal.preco_consultoria}
+                      </Text>
                       <Text style={styles.priceTileUnit}>/mês</Text>
                     </View>
                   </View>
 
                   <View style={styles.priceTile}>
-                    <Text style={styles.priceTileLabel}>Presencial</Text>
+                    <Text style={styles.priceTileLabel} numberOfLines={1}>
+                      Presencial
+                    </Text>
                     <View style={styles.priceTileValRow}>
-                      <Text style={styles.priceTileVal}>R$ {personal.preco_presencial}</Text>
+                      <Text style={styles.priceTileVal} numberOfLines={1} adjustsFontSizeToFit>
+                        R$ {personal.preco_presencial}
+                      </Text>
                       <Text style={styles.priceTileUnit}>/aula</Text>
                     </View>
                   </View>
@@ -335,7 +344,13 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                 activeOpacity={0.8}
               >
                 <Ionicons name={tab.icon as any} size={15} color={ativa ? accent : "#71717A"} />
-                <Text style={[styles.tabText, ativa && { color: accent, fontWeight: "900" }]}>{tab.label}</Text>
+                <Text
+                  style={[styles.tabText, ativa && { color: accent, fontWeight: "900" }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {tab.label}
+                </Text>
               </TouchableOpacity>
             );
           })}
@@ -355,7 +370,12 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         ) : null}
 
         {abaAtiva === "resultados" ? (
-          <Results publicacoes={publicacoes} isOwner={false} onPublicarNovo={() => {}} />
+          <Results
+            publicacoes={publicacoes}
+            isOwner={false}
+            onPublicarNovo={() => {}}
+            onSelectPublicacao={(pub) => setPublicacaoSelecionada(pub)}
+          />
         ) : null}
 
         {abaAtiva === "depoimentos" ? (
@@ -434,6 +454,11 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         onFecharProposta={() => actions.setModalPropostaVisivel(false)}
         propostaPendente={propostaPendente}
         onAssinarContrato={actions.assinarContrato}
+      />
+      <ResultViewerModal
+        publicacao={publicacaoSelecionada}
+        accent={accent}
+        onClose={() => setPublicacaoSelecionada(null)}
       />
     </View>
   );

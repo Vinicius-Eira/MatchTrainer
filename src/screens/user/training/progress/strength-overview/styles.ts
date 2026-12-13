@@ -1,8 +1,9 @@
 import { StyleSheet } from "react-native";
 import { theme } from "../../../../../theme/theme";
+import { fontScale, scale } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
-  container: { paddingHorizontal: 16, paddingBottom: 44 },
+  container: { paddingHorizontal: scale(16), paddingBottom: 44 },
 
   emptyCard: {
     backgroundColor: "#0C0C12",
@@ -35,7 +36,7 @@ export const styles = StyleSheet.create({
   heroCard: {
     backgroundColor: "#0D0D15",
     borderRadius: 22,
-    padding: 18,
+    padding: scale(16),
     borderWidth: 1.3,
     borderColor: "rgba(255, 107, 0, 0.42)",
     marginBottom: 16,
@@ -45,9 +46,10 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     marginBottom: 10,
   },
-  heroKicker: { color: theme.colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 1.1 },
+  heroKicker: { color: theme.colors.primary, fontSize: fontScale(10), fontWeight: "900", letterSpacing: 1, flex: 1, minWidth: 0 },
   heroLevelPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -58,10 +60,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 9,
+    flexShrink: 0,
   },
-  heroLevelText: { color: "#00E676", fontSize: 10.5, fontWeight: "900" },
-  heroBigNumber: { color: "#FFFFFF", fontSize: 30, fontWeight: "900" },
-  heroBigUnit: { color: "#8E8E93", fontSize: 15, fontWeight: "800" },
+  heroLevelText: { color: "#00E676", fontSize: fontScale(10.5), fontWeight: "900" },
+  heroBigNumber: { color: "#FFFFFF", fontSize: fontScale(28), fontWeight: "900" },
+  heroBigUnit: { color: "#8E8E93", fontSize: fontScale(14), fontWeight: "800" },
   heroFunBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -75,27 +78,30 @@ export const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 14,
   },
-  heroFunText: { color: "#F4F4F5", fontSize: 12.5, fontWeight: "700", flex: 1, lineHeight: 17.5 },
+  heroFunText: { color: "#F4F4F5", fontSize: fontScale(12.5), fontWeight: "700", flex: 1, minWidth: 0, lineHeight: 17.5 },
   heroMiniRow: { flexDirection: "row", gap: 8 },
   heroMiniBox: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#13131E",
     borderRadius: 12,
     paddingVertical: 10,
+    paddingHorizontal: 4,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#222232",
   },
-  heroMiniVal: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
-  heroMiniLbl: { color: "#8E8E93", fontSize: 9.5, fontWeight: "800", marginTop: 2 },
+  heroMiniVal: { color: "#FFFFFF", fontSize: fontScale(16), fontWeight: "900" },
+  heroMiniLbl: { color: "#8E8E93", fontSize: 9, fontWeight: "800", marginTop: 2 },
 
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     marginBottom: 10,
   },
-  sectionTitle: { color: "#FFFFFF", fontSize: 16, fontWeight: "900" },
+  sectionTitle: { color: "#FFFFFF", fontSize: fontScale(16), fontWeight: "900", flex: 1, minWidth: 0 },
   clearFilterBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -106,6 +112,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
+    flexShrink: 0,
   },
   clearFilterText: { color: theme.colors.primary, fontSize: 10.5, fontWeight: "900" },
 
@@ -132,7 +139,7 @@ export const styles = StyleSheet.create({
   exerciseCard: {
     backgroundColor: "#0B0B11",
     borderRadius: 22,
-    padding: 16,
+    padding: scale(16),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.3)",
     marginBottom: 16,
@@ -144,46 +151,55 @@ export const styles = StyleSheet.create({
     gap: 8,
     marginBottom: 14,
   },
-  exGroupKicker: { color: theme.colors.primary, fontSize: 10, fontWeight: "900", letterSpacing: 0.9 },
-  exNameBig: { color: "#FFFFFF", fontSize: 18, fontWeight: "900", marginTop: 2 },
+  exHeaderLeft: {
+    flex: 1,
+    minWidth: 0,
+  },
+  exGroupKicker: { color: theme.colors.primary, fontSize: fontScale(10), fontWeight: "900", letterSpacing: 0.9 },
+  exNameBig: { color: "#FFFFFF", fontSize: fontScale(18), fontWeight: "900", marginTop: 2 },
   statusBadge: {
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 9,
     borderWidth: 1,
+    flexShrink: 0,
   },
   statusBadgeText: { fontSize: 10, fontWeight: "900" },
 
   recordRow: { flexDirection: "row", gap: 10, marginBottom: 14 },
   recordBox: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#12121C",
     borderRadius: 15,
-    padding: 12,
+    padding: scale(12),
     borderWidth: 1,
     borderColor: "#212132",
   },
-  recordTop: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4 },
-  recordLbl: { color: "#8E8E93", fontSize: 10, fontWeight: "900", letterSpacing: 0.4 },
-  recordVal: { color: "#FFFFFF", fontSize: 21, fontWeight: "900" },
-  recordSub: { color: "#71717A", fontSize: 10.5, fontWeight: "700", marginTop: 2 },
+  recordTop: { flexDirection: "row", alignItems: "center", gap: 5, marginBottom: 4, minWidth: 0 },
+  recordLbl: { color: "#8E8E93", fontSize: 10, fontWeight: "900", letterSpacing: 0.4, flex: 1, minWidth: 0 },
+  recordVal: { color: "#FFFFFF", fontSize: fontScale(21), fontWeight: "900" },
+  recordSub: { color: "#71717A", fontSize: fontScale(10.5), fontWeight: "700", marginTop: 2 },
 
   chartSwitchRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
   chartSwitchBtn: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: 8,
+    paddingHorizontal: 6,
     borderRadius: 10,
     backgroundColor: "#13131D",
     borderWidth: 1,
     borderColor: "#232333",
     alignItems: "center",
   },
-  chartSwitchText: { color: "#8E8E93", fontSize: 11.5, fontWeight: "800" },
+  chartSwitchText: { color: "#8E8E93", fontSize: fontScale(11.5), fontWeight: "800" },
 
   focusPill: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     backgroundColor: "#141422",
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -191,8 +207,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 8,
   },
-  focusDate: { color: "#D4D4D8", fontSize: 11.5, fontWeight: "700" },
-  focusVal: { fontSize: 13, fontWeight: "900" },
+  focusDate: { color: "#D4D4D8", fontSize: fontScale(11.5), fontWeight: "700", flex: 1, minWidth: 0 },
+  focusVal: { fontSize: fontScale(13), fontWeight: "900", flexShrink: 0 },
 
   chartWrap: { alignItems: "center", paddingTop: 10, paddingBottom: 4, overflow: "hidden" },
 
@@ -223,6 +239,7 @@ export const styles = StyleSheet.create({
   goalRow: { flexDirection: "row", gap: 6, marginBottom: 14 },
   goalChip: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: "#131917",
     borderRadius: 11,
     paddingVertical: 9,
@@ -235,9 +252,9 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 230, 118, 0.16)",
     borderColor: "#00E676",
   },
-  goalChipMain: { color: "#A1A1AA", fontSize: 11, fontWeight: "900" },
+  goalChipMain: { color: "#A1A1AA", fontSize: fontScale(11), fontWeight: "900" },
   goalChipMainActive: { color: "#00E676" },
-  goalChipSub: { color: "#71717A", fontSize: 9.5, fontWeight: "700", marginTop: 2 },
+  goalChipSub: { color: "#71717A", fontSize: 9, fontWeight: "700", marginTop: 2 },
   goalChipSubActive: { color: "#D4D4D8" },
 
   answerBox: {
@@ -247,8 +264,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(0, 230, 118, 0.25)",
   },
-  answerHeadline: { color: "#00E676", fontSize: 18, fontWeight: "900", marginBottom: 5 },
-  answerBody: { color: "#E4E4E7", fontSize: 12.5, lineHeight: 18.5 },
+  answerHeadline: { color: "#00E676", fontSize: fontScale(17), fontWeight: "900", marginBottom: 5 },
+  answerBody: { color: "#E4E4E7", fontSize: fontScale(12.5), lineHeight: 18.5 },
   safetyTipBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -258,5 +275,5 @@ export const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.07)",
   },
-  safetyTipText: { color: "#FDE047", fontSize: 11, fontWeight: "700", flex: 1, lineHeight: 16 },
+  safetyTipText: { color: "#FDE047", fontSize: fontScale(11), fontWeight: "700", flex: 1, minWidth: 0, lineHeight: 16 },
 });

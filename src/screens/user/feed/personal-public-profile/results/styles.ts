@@ -1,9 +1,8 @@
-import { Dimensions, Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import { Platform, StyleSheet } from "react-native";
+import { moderateScale, scale, SCREEN_WIDTH, verticalScale } from "../../../../../utils/responsive";
 
-const { width } = Dimensions.get("window");
 const GRID_GAP = 3;
-const TILE_SIZE = (width - GRID_GAP * 2) / 3;
+const TILE_SIZE = (SCREEN_WIDTH - GRID_GAP * 2) / 3;
 
 export const styles = StyleSheet.create({
     wrapper: { paddingBottom: verticalScale(24) },
@@ -71,13 +70,23 @@ export const styles = StyleSheet.create({
     emptyBox: {
         marginHorizontal: scale(16),
         marginTop: verticalScale(10),
-        backgroundColor: "#111115",
+        backgroundColor: "#111116",
         borderRadius: moderateScale(20),
         padding: scale(28),
         alignItems: "center",
         borderWidth: 1,
-        borderColor: "#22222A",
-        borderStyle: "dashed",
+        borderColor: "#242430",
+    },
+    emptyIconRing: {
+        width: scale(56),
+        height: scale(56),
+        borderRadius: moderateScale(28),
+        backgroundColor: "rgba(255, 107, 0, 0.1)",
+        borderWidth: 1,
+        borderColor: "rgba(255, 107, 0, 0.3)",
+        justifyContent: "center",
+        alignItems: "center",
+        marginBottom: verticalScale(4),
     },
     emptyTitle: { color: "#FFF", fontSize: moderateScale(15.5), fontWeight: "900", marginTop: verticalScale(10) },
     emptyDesc: {
@@ -131,7 +140,7 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "#24242E",
     },
-    lightboxImage: { width: "100%", height: width * 1.08, backgroundColor: "#000" },
+    lightboxImage: { width: "100%", height: SCREEN_WIDTH * 1.08, backgroundColor: "#000" },
     lightboxBody: { padding: scale(18) },
     lightboxMetricPill: {
         alignSelf: "flex-start",

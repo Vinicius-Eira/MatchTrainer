@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Platform, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { supabase } from "../../../services/supabase";

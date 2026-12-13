@@ -6,17 +6,18 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale } from "../../../../../utils/responsive";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { ModalRevisaoIA } from "../components/modal-revisao-ia";
 import { anexoStyles, frequenciaList, styles, sucessoModalStyles } from "./styles";
 import { useCriarContratoMatch } from "./use-contrato-match";
@@ -28,6 +29,8 @@ const OPCOES_MODALIDADE_ALUNO = [
 
 export function ContratoMatch({ route, navigation }: any) {
   const { state, actions } = useCriarContratoMatch(route, navigation);
+  const { alunosAtivos, maxAlunos } = useEntitlements();
+  const limiteTexto = maxAlunos === null || maxAlunos === 999 ? "∞" : String(maxAlunos);
   const exibirSeletorModalidade = state.modalidadesDisponiveis.length > 1;
   const primeiroNomeAluno = state.nomeAluno?.split(" ")[0] || "O aluno";
 
@@ -428,19 +431,28 @@ export function ContratoMatch({ route, navigation }: any) {
         </View>
       </Modal>
 
-      <FeedbackModal
+      <UpgradeModal
         visible={state.limiteLockVisible}
+        tier="pro"
+        title="Limite de Vagas Atingido"
+        description={`Você atingiu o limite de ${alunosAtivos}/${limiteTexto} vagas ocupadas (ativos + convites) do seu plano atual. Assine o Personal Pro (R$ 39,90/mês) para até 20 vagas ou Elite (R$ 79,90/mês) para vagas ilimitadas.`}
+        origin="contrato_match"
+        onClose={() => actions.setLimiteLockVisible(false)}
+      />
+
+      <FeedbackModal
+        visible={state.creditFeedbackVisible}
         variant="warning"
-        kicker="LIMITE ATINGIDO"
-        title="Limite de Alunos"
-        message="Você atingiu o máximo de alunos do seu plano atual. 1 aluno já paga vários meses do plano Pro. Faça upgrade para continuar crescendo."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
+        kicker="CREDITOS DE IA"
+        title={state.creditFeedbackData.title}
+        message={state.creditFeedbackData.message}
+        confirmText={state.creditFeedbackData.confirmText}
+        cancelText="Fechar"
         onConfirm={() => {
-          actions.setLimiteLockVisible(false);
-          navigation.navigate("PlanosScreen", { foco: "planos", origem: "contrato" });
+          actions.setCreditFeedbackVisible(false);
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "contrato_ia" });
         }}
-        onCancel={() => actions.setLimiteLockVisible(false)}
+        onCancel={() => actions.setCreditFeedbackVisible(false)}
       />
     </View>
   );

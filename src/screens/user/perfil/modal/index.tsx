@@ -1,6 +1,7 @@
 import React from "react";
-import { ActivityIndicator, Modal, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Text } from "../../../../components/ui/text";
 import { CompartilhamentoPersonal, RegistroConsentimento } from "../../../../services/lgpd/lgpd-service";
 import { styles } from "../styles";
 
@@ -50,9 +51,13 @@ export function PrivacyModal({
     <Modal visible={Boolean(visible)} animationType="slide" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalHeader}>
-          <View>
-            <Text style={styles.modalSub}>LGPD • LEI Nº 13.709/2018</Text>
-            <Text style={styles.modalTitle}>Privacidade e Seus Dados</Text>
+          <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+            <Text style={styles.modalSub} numberOfLines={1}>
+              LGPD • LEI Nº 13.709/2018
+            </Text>
+            <Text style={styles.modalTitle} numberOfLines={1} adjustsFontSizeToFit>
+              Privacidade e Seus Dados
+            </Text>
           </View>
           <TouchableOpacity style={styles.btnFecharModal} onPress={onClose} activeOpacity={0.8}>
             <Ionicons name="close" size={20} color="#FFF" />
@@ -121,9 +126,13 @@ export function PrivacyModal({
               ) : (
                 personalsComAcesso.map((item) => (
                   <View key={item.conexaoId} style={styles.sharedRow}>
-                    <View style={{ flex: 1, marginRight: 8 }}>
-                      <Text style={styles.actionTitle}>{item.personalNome || "Profissional"}</Text>
-                      <Text style={styles.actionDesc}>{item.personalCidade || "Atendimento Online"}</Text>
+                    <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+                      <Text style={styles.actionTitle} numberOfLines={1}>
+                        {item.personalNome || "Profissional"}
+                      </Text>
+                      <Text style={styles.actionDesc} numberOfLines={1}>
+                        {item.personalCidade || "Atendimento Online"}
+                      </Text>
                     </View>
                     <View
                       style={[
@@ -151,7 +160,7 @@ export function PrivacyModal({
               <View style={styles.actionIconBox}>
                 <Ionicons name="document-text-outline" size={20} color="#FF6B00" />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.actionTitle}>Termos de Uso e Política de Privacidade</Text>
                 <Text style={styles.actionDesc}>Consulte as diretrizes de tratamento e seus direitos como titular.</Text>
               </View>

@@ -1,9 +1,16 @@
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Modal, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { LinearGradient } from "expo-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
+import { AICreditsBar } from "../../../../../../components/ai/ai-credits-bar";
+import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../../services/supabase";
+import { usePlanAccent } from "../../../../../../theme/plan-accent";
+import { getAiCreditFeedback, parseAiCreditError } from "../../../../../../utils/ai-credits";
 import { styles } from "./styles";
 
 interface ModalEstrategistaIAProps {
@@ -12,11 +19,20 @@ interface ModalEstrategistaIAProps {
 }
 
 export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAProps) {
+    const navigation = useNavigation<any>();
+    const { refreshEntitlements } = useEntitlements();
+    const accent = usePlanAccent();
     const [loading, setLoading] = useState(false);
     const [erro, setErro] = useState(false);
     const [plano, setPlano] = useState<any | null>(null);
     const [origemIA, setOrigemIA] = useState<"gemini" | "fallback" | null>(null);
     const [copiadoIdx, setCopiadoIdx] = useState<number | null>(null);
+    const [creditFeedback, setCreditFeedback] = useState(false);
+    const [creditMsg, setCreditMsg] = useState({ title: "", message: "", confirmText: "" });
+    const [erroFeedback, setErroFeedback] = useState<{ visible: boolean; message: string }>({
+        visible: false,
+        message: "",
+    });
 
     const gerarPlano = useCallback(async () => {
         setLoading(true);
@@ -26,17 +42,35 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                 body: {},
             });
 
+            let parsedBody: any = data;
+            if (!parsedBody && error?.context && typeof error.context.json === "function") {
+                try { parsedBody = await error.context.json(); } catch {}
+            }
+            const creditErr = parseAiCreditError(parsedBody, error?.context?.status);
+            if (creditErr) {
+                refreshEntitlements().catch(() => {});
+                const fb = getAiCreditFeedback(creditErr);
+                setCreditMsg(fb);
+                onClose();
+                setTimeout(() => setCreditFeedback(true), 150);
+                return;
+            }
+
             if (error) throw error;
             if (!data?.plano) throw new Error("Resposta vazia da IA.");
             setPlano(data.plano);
             setOrigemIA(data.origem === "gemini" ? "gemini" : "fallback");
+            refreshEntitlements().catch(() => {});
         } catch (err: any) {
             setErro(true);
-            Alert.alert("Erro", err?.message || "Não foi possível gerar seu plano agora. Tente novamente.");
+            setErroFeedback({
+                visible: true,
+                message: err?.message || "Não foi possível gerar seu plano agora. Tente novamente.",
+            });
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [refreshEntitlements, onClose]);
 
     const handleModalShow = () => {
         if (!plano && !loading) {
@@ -57,11 +91,19 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
     };
 
     return (
+        <>
         <Modal visible={visible} animationType="slide" onShow={handleModalShow} onRequestClose={onClose}>
             <View style={styles.overlay}>
                 <View style={styles.header}>
                     <View>
-                        <Text style={styles.headerSub}>CONSULTOR GEMINI • MATCHBUSINESS</Text>
+                        <Text
+                            style={[
+                                styles.headerSub,
+                                { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                            ]}
+                        >
+                            CONSULTOR MATCH BUSINESS
+                        </Text>
                         <Text style={styles.headerTitle}>Plano Estratégico da Semana</Text>
                     </View>
                     <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
@@ -71,7 +113,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
 
                 {loading || (!plano && !erro) ? (
                     <View style={styles.loadingBox}>
-                        <ActivityIndicator size="large" color="#FF6B00" />
+                        <ActivityIndicator size="large" color={accent.primary} />
                         <Text style={styles.loadingTitle}>Analisando seu Negócio...</Text>
                         <Text style={styles.loadingSub}>
                             Cruzando seu MRR, funil de vendas, convites e força da marca para montar suas 3 missões e scripts prontos.
@@ -79,27 +121,42 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                     </View>
                 ) : plano ? (
                     <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-                        <View style={styles.diagCard}>
-                            <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={StyleSheet.absoluteFill} />
-                            <Text style={styles.diagBadgeText}>
-                                {origemIA === "gemini" ? "DIAGNÓSTICO GEMINI AO VIVO" : "DIAGNÓSTICO ESTRATÉGICO"}
+                        <View style={[styles.diagCard, { borderColor: accent.border }]}>
+                            <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
+                            <Text
+                                style={[
+                                    styles.diagBadgeText,
+                                    { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                ]}
+                            >
+                                {origemIA === "gemini" ? "DIAGNÓSTICO AO VIVO" : "DIAGNÓSTICO ESTRATÉGICO"}
                             </Text>
                             <Text style={styles.diagTitle}>{plano.diagnostico?.titulo}</Text>
                             <Text style={styles.diagResumo}>{plano.diagnostico?.resumo}</Text>
 
                             {plano.diagnostico?.foco_semana && (
-                                <View style={styles.focoBox}>
-                                    <Ionicons name="flag" size={16} color="#FF6B00" />
-                                    <Text style={styles.focoText}>Foco: {plano.diagnostico.foco_semana}</Text>
+                                <View style={[styles.focoBox, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+                                    <Ionicons name="flag" size={16} color={accent.primary} />
+                                    <Text style={[styles.focoText, accent.isElite && { color: "#DDD6FE" }]}>
+                                        Foco: {plano.diagnostico.foco_semana}
+                                    </Text>
                                 </View>
                             )}
                         </View>
 
                         <Text style={styles.sectionLabel}>3 Missões Práticas da Semana</Text>
                         {(plano.missoes || []).map((m: any, idx: number) => (
-                            <View key={idx} style={styles.missaoCard}>
-                                <View style={styles.missaoNum}>
-                                    <Text style={styles.missaoNumText}>{idx + 1}</Text>
+                            <View
+                                key={idx}
+                                style={[styles.missaoCard, accent.isElite && { borderColor: accent.border }]}
+                            >
+                                <View
+                                    style={[
+                                        styles.missaoNum,
+                                        { backgroundColor: accent.soft, borderColor: accent.primary },
+                                    ]}
+                                >
+                                    <Text style={[styles.missaoNumText, { color: accent.primary }]}>{idx + 1}</Text>
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={styles.missaoTitle}>{m.titulo}</Text>
@@ -117,12 +174,22 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                         {(plano.scripts || []).map((s: any, idx: number) => {
                             const copiado = copiadoIdx === idx;
                             return (
-                                <View key={idx} style={styles.scriptCard}>
+                                <View
+                                    key={idx}
+                                    style={[styles.scriptCard, accent.isElite && { borderColor: accent.border }]}
+                                >
                                     <View style={styles.scriptHeader}>
                                         <Text style={styles.scriptTitle}>{s.titulo}</Text>
-                                        <Text style={styles.scriptCanal}>{s.canal}</Text>
+                                        <Text
+                                            style={[
+                                                styles.scriptCanal,
+                                                { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                            ]}
+                                        >
+                                            {s.canal}
+                                        </Text>
                                     </View>
-                                    <View style={styles.scriptMsgBox}>
+                                    <View style={[styles.scriptMsgBox, { borderLeftColor: accent.primary }]}>
                                         <Text style={styles.scriptMsg}>{s.mensagem}</Text>
                                     </View>
                                     <View style={styles.scriptActions}>
@@ -141,31 +208,74 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                             </Text>
                                         </TouchableOpacity>
                                         <TouchableOpacity
-                                            style={styles.btnEnviar}
+                                            style={[
+                                                styles.btnEnviar,
+                                                { backgroundColor: accent.soft, borderColor: accent.primary },
+                                            ]}
                                             onPress={() => compartilharScript(s.mensagem)}
                                             activeOpacity={0.8}
                                         >
-                                            <Ionicons name="share-social-outline" size={15} color="#FF6B00" />
-                                            <Text style={styles.btnEnviarText}>Enviar</Text>
+                                            <Ionicons name="share-social-outline" size={15} color={accent.primary} />
+                                            <Text style={[styles.btnEnviarText, { color: accent.primary }]}>Enviar</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
                             );
                         })}
 
-                        <TouchableOpacity style={styles.btnRegerar} onPress={gerarPlano} activeOpacity={0.85}>
-                            <Ionicons name="refresh" size={16} color="#FF6B00" />
-                            <Text style={styles.btnRegerarText}>Atualizar Análise com IA</Text>
+                        <View style={{ marginTop: 12 }}>
+                            <AICreditsBar cost={1} />
+                        </View>
+
+                        <TouchableOpacity
+                            style={[styles.btnRegerar, { backgroundColor: accent.soft, borderColor: accent.primary }]}
+                            onPress={gerarPlano}
+                            activeOpacity={0.85}
+                        >
+                            <Ionicons name="refresh" size={16} color={accent.primary} />
+                            <Text style={[styles.btnRegerarText, { color: accent.primary }]}>
+                                Atualizar Análise com IA
+                            </Text>
                         </TouchableOpacity>
                     </ScrollView>
                 ) : (
                     <View style={styles.loadingBox}>
-                        <TouchableOpacity style={styles.btnRegerar} onPress={gerarPlano}>
-                            <Text style={styles.btnRegerarText}>Tentar Gerar Novamente</Text>
+                        <TouchableOpacity
+                            style={[styles.btnRegerar, { backgroundColor: accent.soft, borderColor: accent.primary }]}
+                            onPress={gerarPlano}
+                        >
+                            <Text style={[styles.btnRegerarText, { color: accent.primary }]}>
+                                Tentar Gerar Novamente
+                            </Text>
                         </TouchableOpacity>
                     </View>
                 )}
             </View>
         </Modal>
+
+        <FeedbackModal
+            visible={creditFeedback}
+            variant="warning"
+            kicker="CRÉDITOS DE IA"
+            title={creditMsg.title}
+            message={creditMsg.message}
+            confirmText={creditMsg.confirmText}
+            cancelText="Fechar"
+            onConfirm={() => {
+                setCreditFeedback(false);
+                navigation.navigate("PlanosScreen", { foco: "planos", origem: "estrategista_ia" });
+            }}
+            onCancel={() => setCreditFeedback(false)}
+        />
+
+        <FeedbackModal
+            visible={erroFeedback.visible}
+            variant="danger"
+            title="Erro na Análise"
+            message={erroFeedback.message}
+            confirmText="Entendi"
+            onConfirm={() => setErroFeedback({ visible: false, message: "" })}
+        />
+        </>
     );
 }

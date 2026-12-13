@@ -3,19 +3,18 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Linking,
   Platform,
   RefreshControl,
   ScrollView,
   StatusBar,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../../components/ui/text";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { theme } from "../../../../../theme/theme";
-import { moderateScale } from "../../../../../utils/responsive";
 import { styles } from "./styles";
 import { useVisaoAluno } from "./use-visao-aluno";
 
@@ -150,12 +149,7 @@ export function VisaoAluno({ route, navigation }: any) {
 
               <TouchableOpacity
                 style={styles.btnWaiting}
-                onPress={() =>
-                  Alert.alert(
-                    "Aguardando Assinatura",
-                    "A proposta já foi enviada. Converse com o aluno pelo chat para tirar dúvidas e ajudar no fechamento."
-                  )
-                }
+                onPress={v.mostrarAguardandoAssinatura}
                 activeOpacity={0.8}
               >
                 <Ionicons name="time-outline" size={16} color="#9CA3AF" />
@@ -196,6 +190,19 @@ export function VisaoAluno({ route, navigation }: any) {
           )}
         </View>
       )}
+
+      <FeedbackModal
+        visible={v.feedbackModal.visible}
+        variant={v.feedbackModal.variant}
+        kicker={v.feedbackModal.kicker}
+        title={v.feedbackModal.title}
+        message={v.feedbackModal.message}
+        confirmText={v.feedbackModal.confirmText}
+        cancelText={v.feedbackModal.cancelText}
+        loading={v.loading}
+        onConfirm={v.handleConfirmarFeedback}
+        onCancel={v.feedbackModal.cancelText ? v.fecharFeedback : undefined}
+      />
     </View>
   );
 }

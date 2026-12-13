@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Alert, Modal } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Animated, Alert, Modal } from 'react-native';
+import { Text } from './ui/text';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import ConfettiCannon from 'react-native-confetti-cannon';
+import { ModalScroll } from "./ui/modal-scroll";
 
 export interface JornadaData {
   tour_finalizado?: boolean;
@@ -158,6 +160,7 @@ export function WidgetOnboarding({
 
           <View style={styles.modalCard}>
             <LinearGradient colors={['rgba(255, 107, 0, 0.1)', 'transparent']} style={StyleSheet.absoluteFill} />
+            <ModalScroll centered>
             
             <View style={styles.modalIconBox}>
               <FontAwesome5 name="trophy" size={40} color="#FFD700" />
@@ -174,6 +177,7 @@ export function WidgetOnboarding({
                 <Ionicons name="arrow-forward" size={20} color="#FFF" style={{marginLeft: 8}} />
               </LinearGradient>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
@@ -183,7 +187,7 @@ export function WidgetOnboarding({
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.5, shadowRadius: 24, elevation: 10, zIndex: 10, 
+    marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.5, shadowRadius: 24, zIndex: 10, 
   },
   container: {
     borderRadius: 24, padding: 24, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.06)', position: 'relative', overflow: 'hidden',
@@ -215,7 +219,7 @@ const styles = StyleSheet.create({
     width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.02)',
   },
   checkedCircle: {
-    width: 20, height: 20, borderRadius: 10, backgroundColor: '#00E676', justifyContent: 'center', alignItems: 'center', shadowColor: '#00E676', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.6, shadowRadius: 8, elevation: 4,
+    width: 20, height: 20, borderRadius: 10, backgroundColor: '#00E676', justifyContent: 'center', alignItems: 'center', shadowColor: '#00E676', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.6, shadowRadius: 8, 
   },
   missionText: { flex: 1, color: '#E0E0E0', fontSize: 14, fontWeight: '600', letterSpacing: 0.2 },
   missionTextDone: { color: 'rgba(255,255,255,0.25)', textDecorationLine: 'line-through' },
@@ -224,7 +228,7 @@ const styles = StyleSheet.create({
     flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20,
   },
   modalCard: {
-    backgroundColor: '#111', width: '100%', borderRadius: 30, padding: 30, alignItems: 'center', borderWidth: 1, borderColor: '#222', shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30, elevation: 15,
+    backgroundColor: '#111', width: '100%', maxHeight: '90%', borderRadius: 30, padding: 30, alignItems: 'center', borderWidth: 1, borderColor: '#222', shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.8, shadowRadius: 30, 
   },
   modalIconBox: {
     width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(255, 215, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: 20, borderWidth: 1, borderColor: 'rgba(255, 215, 0, 0.3)',
@@ -236,7 +240,7 @@ const styles = StyleSheet.create({
     color: '#AAA', fontSize: 15, textAlign: 'center', lineHeight: 22, marginBottom: 30,
   },
   btnSuccess: {
-    width: '100%', shadowColor: '#FF6B00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 15, elevation: 8,
+    width: '100%', shadowColor: '#FF6B00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.4, shadowRadius: 15, 
   },
   btnSuccessGradient: {
     flexDirection: 'row', height: 56, borderRadius: 16, justifyContent: 'center', alignItems: 'center',

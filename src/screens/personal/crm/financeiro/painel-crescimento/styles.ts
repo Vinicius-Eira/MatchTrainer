@@ -1,5 +1,11 @@
 import { Platform, StyleSheet } from "react-native";
-import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
+import {
+  BACK_BUTTON_SIZE,
+  HEADER_TITLE_SIZE,
+  moderateScale,
+  scale,
+  verticalScale,
+} from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#000000" },
@@ -37,32 +43,55 @@ export const styles = StyleSheet.create({
     zIndex: 10,
   },
   btnVoltar: {
-    width: scale(38),
-    height: scale(38),
-    borderRadius: moderateScale(19),
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
+    borderRadius: BACK_BUTTON_SIZE / 2,
     backgroundColor: "rgba(255,255,255,0.06)",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.1)",
+    flexShrink: 0,
   },
   headerSubtitle: {
     color: "#FF6B00",
-    fontSize: moderateScale(10),
+    fontSize: moderateScale(9.5),
     fontWeight: "900",
     textTransform: "uppercase",
-    letterSpacing: 1.4,
+    letterSpacing: 1.2,
   },
   headerTitle: {
-    fontSize: moderateScale(20),
+    fontSize: HEADER_TITLE_SIZE,
     fontWeight: "900",
     color: "#FFF",
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   },
   btnInfo: {
     padding: scale(4),
     marginLeft: scale(4),
     opacity: 0.85,
+  },
+  btnComoFunciona: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(5),
+    paddingHorizontal: scale(10),
+    paddingVertical: verticalScale(6),
+    borderRadius: moderateScale(999),
+    backgroundColor: "#141418",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 0, 0.42)",
+    marginLeft: scale(8),
+    flexShrink: 0,
+    maxWidth: scale(132),
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  btnComoFuncionaText: {
+    color: "#FF6B00",
+    fontSize: moderateScale(11),
+    fontWeight: "800",
+    flexShrink: 1,
   },
 
   tabsWrapper: {

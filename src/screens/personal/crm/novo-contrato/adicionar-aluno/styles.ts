@@ -95,7 +95,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
-    elevation: 5,
   },
   title: {
     fontFamily: theme.fonts.title,
@@ -364,7 +363,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
-    elevation: 6,
   },
   btnFinalizarText: {
     color: theme.colors.primary,

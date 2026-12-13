@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TipoCarga } from "../../../../domain/training-engine/types";
 import {
   calcularResumoSessao,
@@ -21,7 +21,7 @@ export const QUICK_EXERCISES_BY_GROUP: Record<string, string[]> = {
   Abdômen: ["Abdominal Supra", "Abdominal Infra", "Prancha", "Abdominal Corda"],
 };
 
-export const LOAD_TYPE_OPTIONS: Array<{ id: TipoCarga; label: string }> = [
+export const LOAD_TYPE_OPTIONS: { id: TipoCarga; label: string }[] = [
   { id: "barra_maquina", label: "Barra/Máq." },
   { id: "halter_por_lado", label: "Halter (lado)" },
   { id: "unilateral", label: "Unilateral" },
@@ -30,7 +30,7 @@ export const LOAD_TYPE_OPTIONS: Array<{ id: TipoCarga; label: string }> = [
 
 export const DURATION_OPTIONS = [30, 45, 60, 75];
 
-export const INTENSITY_OPTIONS: Array<{ label: string; rpe: number; color: string }> = [
+export const INTENSITY_OPTIONS: { label: string; rpe: number; color: string }[] = [
   { label: "Leve", rpe: 4, color: "#4ADE80" },
   { label: "Moderado", rpe: 7, color: "#FBBF24" },
   { label: "Intenso", rpe: 8, color: "#FF6B00" },
@@ -76,9 +76,21 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
     volumeKg: number;
     totalSets: number;
     exercisesCount: number;
-  }>({ visible: false, volumeKg: 0, totalSets: 0, exercisesCount: 0 });
+    conexaoIdSalva: string | null;
+  }>({ visible: false, volumeKg: 0, totalSets: 0, exercisesCount: 0, conexaoIdSalva: null });
+
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const showFeedback = (type: "warning" | "error", title: string, message: string) => {
+    if (!isMountedRef.current) return;
+    setCancelModalVisible(false);
     setFeedbackModal({ visible: true, type, title, message });
   };
 
@@ -117,12 +129,22 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
   };
 
   const updateSetField = (exId: string, setId: string, field: "reps_feitas" | "carga_feita", value: string) => {
+    const raw = typeof value === "string" ? value : "";
+    let sanitized = raw;
+    if (field === "reps_feitas") {
+      sanitized = raw.replace(/[^0-9]/g, "").slice(0, 4);
+    } else {
+      const cleaned = raw.replace(/[^0-9.,]/g, "");
+      const parts = cleaned.split(/[.,]/);
+      sanitized = parts.length <= 1 ? cleaned.slice(0, 6) : `${parts[0]}.${parts.slice(1).join("")}`.slice(0, 6);
+    }
+
     setExercises((prev) =>
       prev.map((ex) =>
         ex.id === exId
           ? {
               ...ex,
-              series: ex.series.map((s) => (s.id === setId ? { ...s, [field]: value } : s)),
+              series: ex.series.map((s) => (s.id === setId ? { ...s, [field]: sanitized } : s)),
             }
           : ex
       )
@@ -203,10 +225,13 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
       },
       pesoCorporal
     );
+    const volumeRaw = Number.isFinite(calc.volumeTotalKg) ? calc.volumeTotalKg : 0;
+    const validSetsRaw = Number.isFinite(calc.totalSeriesValidas) ? calc.totalSeriesValidas : 0;
+    const totalRepsRaw = Number.isFinite(calc.totalReps) ? calc.totalReps : 0;
     return {
-      volumeKg: Math.round(calc.volumeTotalKg),
-      validSets: calc.totalSeriesValidas,
-      totalReps: calc.totalReps,
+      volumeKg: Math.round(volumeRaw),
+      validSets: validSetsRaw,
+      totalReps: totalRepsRaw,
     };
   }, [normalizedPayload, durationMinutes, selectedRpe, pesoCorporal]);
 
@@ -240,66 +265,74 @@ export function useQuickWorkoutLog(navigation: any, route: any) {
 
     setSaving(true);
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Usuário não autenticado.");
+
       let cidFinal = conexaoId || null;
 
       if (!cidFinal) {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (user) {
-          const { data: con } = await supabase
-            .from("conexoes")
-            .select("id")
-            .eq("usuario_id", user.id)
-            .in("status", ["aluno_ativo", "aguardando_assinatura", "pendente"])
-            .order("criado_em", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (con?.id) cidFinal = con.id;
-        }
-      }
-
-      if (!cidFinal) {
-        throw new Error("Não foi possível identificar sua conexão ativa para salvar este treino.");
+        const { data: con } = await supabase
+          .from("conexoes")
+          .select("id")
+          .eq("usuario_id", user.id)
+          .in("status", ["aluno_ativo", "aguardando_assinatura", "pendente"])
+          .order("criado_em", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (con?.id) cidFinal = con.id;
       }
 
       const fimIso = new Date().toISOString();
       const inicioIso = new Date(Date.now() - durationMinutes * 60 * 1000).toISOString();
 
-      const { error } = await supabase.from("treinos_execucoes").insert([
-        {
-          conexao_id: cidFinal,
-          treino_id: null,
-          origem: "registro_rapido",
-          data_inicio: inicioIso,
-          data_fim: fimIso,
-          tempo_total_segundos: durationMinutes * 60,
-          volume_total_kg: liveSummary.volumeKg,
-          esforco_rpe: selectedRpe,
-          sentiu_dor: false,
-          observacao_geral: notes.trim() || null,
-          dados_execucao: normalizedPayload,
-        },
-      ]);
+      const payload: Record<string, any> = {
+        treino_id: null,
+        origem: "registro_rapido",
+        data_inicio: inicioIso,
+        data_fim: fimIso,
+        tempo_total_segundos: durationMinutes * 60,
+        volume_total_kg: liveSummary.volumeKg,
+        esforco_rpe: selectedRpe,
+        sentiu_dor: false,
+        observacao_geral: notes.trim() || null,
+        dados_execucao: normalizedPayload,
+      };
+
+      if (cidFinal) {
+        payload.conexao_id = cidFinal;
+      } else {
+        payload.user_id = user.id;
+      }
+
+      const { error } = await supabase.from("treinos_execucoes").insert([payload]);
 
       if (error) throw error;
 
+      if (!isMountedRef.current) return;
       setSuccessModal({
         visible: true,
         volumeKg: liveSummary.volumeKg,
         totalSets: liveSummary.validSets,
         exercisesCount: exercises.length,
+        conexaoIdSalva: cidFinal || null,
       });
     } catch (err: any) {
-      showFeedback("error", "Erro ao Salvar", err?.message || "Não foi possível salvar seu treino livre agora.");
+      if (isMountedRef.current) {
+        showFeedback("error", "Erro ao Salvar", err?.message || "Não foi possível salvar seu treino livre agora.");
+      }
     } finally {
-      setSaving(false);
+      if (isMountedRef.current) {
+        setSaving(false);
+      }
     }
   };
 
   const finishSuccess = () => {
+    const cidSalva = successModal.conexaoIdSalva;
     setSuccessModal((prev) => ({ ...prev, visible: false }));
-    navigation.goBack();
+    navigation.replace("Progress", cidSalva ? { conexaoId: cidSalva } : { modoAutonomo: true });
   };
 
   return {

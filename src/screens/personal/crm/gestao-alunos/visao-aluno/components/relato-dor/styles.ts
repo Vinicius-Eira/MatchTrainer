@@ -14,7 +14,6 @@ export const localStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 10,
-    elevation: 4,
   },
   iconContainer: {
     backgroundColor: 'rgba(239, 68, 68, 0.15)',

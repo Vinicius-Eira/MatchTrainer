@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(12), 
     backgroundColor: MATCH_COLORS.primary, 
     justifyContent: "center", alignItems: "center",
-    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 5
+    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8
   },
   headerTitle: { color: MATCH_COLORS.text, fontSize: moderateScale(15), fontWeight: '900', letterSpacing: 1 },
   headerSubtitle: { color: MATCH_COLORS.primary, fontSize: moderateScale(10), fontWeight: '800', marginTop: verticalScale(2), textTransform: 'uppercase' },
@@ -43,7 +43,7 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(24), backgroundColor: '#0A0A0C', 
     borderWidth: 1, borderColor: '#1A1A20' 
   },
-  filterChipActive: { backgroundColor: MATCH_COLORS.primaryGlow, borderColor: MATCH_COLORS.primary, shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 4 },
+  filterChipActive: { backgroundColor: MATCH_COLORS.primaryGlow, borderColor: MATCH_COLORS.primary, shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8 },
   filterChipText: { color: MATCH_COLORS.textMuted, fontSize: moderateScale(12), fontWeight: '700' },
   filterChipTextActive: { color: MATCH_COLORS.primary, fontWeight: '900' },
   
@@ -55,6 +55,117 @@ export const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#1A1A20' 
   },
   content: { flex: 1, padding: scale(16), justifyContent: 'space-between', zIndex: 2 },
+  cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: scale(8) },
+  cardTopLeft: { flexDirection: 'row', alignItems: 'center', gap: scale(6), flexWrap: 'wrap', flex: 1 },
+  videoPlaceholder: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: MATCH_COLORS.surfaceCard,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: verticalScale(8),
+  },
+  videoPlaceholderLabel: {
+    color: MATCH_COLORS.textMuted,
+    fontSize: moderateScale(11),
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  videoBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(18, 18, 22, 0.85)',
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(5),
+    borderRadius: moderateScale(8),
+    gap: scale(4),
+    borderWidth: 1,
+    borderColor: 'rgba(255, 107, 0, 0.4)',
+  },
+  videoBadgeText: {
+    color: '#FF6B00',
+    fontSize: moderateScale(10),
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  previewActionBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: moderateScale(10),
+    backgroundColor: 'rgba(255, 107, 0, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  previewModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.88)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+  },
+  previewModalCard: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: '#0C0C12',
+    borderRadius: moderateScale(20),
+    borderWidth: 1,
+    borderColor: '#1E1E2A',
+    overflow: 'hidden',
+  },
+  previewModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(14),
+    borderBottomWidth: 1,
+    borderColor: '#1A1A22',
+    gap: scale(12),
+  },
+  previewModalTitle: {
+    flex: 1,
+    color: MATCH_COLORS.text,
+    fontSize: moderateScale(15),
+    fontWeight: '900',
+  },
+  previewModalCloseBtn: {
+    width: scale(32),
+    height: scale(32),
+    borderRadius: moderateScale(10),
+    backgroundColor: '#171720',
+    borderWidth: 1,
+    borderColor: '#272736',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  previewPlayerBox: {
+    width: '100%',
+    height: verticalScale(260),
+    backgroundColor: '#050507',
+  },
+  studioActionsRow: { flexDirection: 'row', alignItems: 'center', gap: scale(8) },
+  studioActionBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: moderateScale(10),
+    backgroundColor: 'rgba(18, 18, 22, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  studioDeleteBtn: {
+    width: scale(34),
+    height: scale(34),
+    borderRadius: moderateScale(10),
+    backgroundColor: 'rgba(255, 69, 58, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 69, 58, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   
   uploadingOverlay: { 
     ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5, 5, 5, 0.85)', 
@@ -64,7 +175,7 @@ export const styles = StyleSheet.create({
   
   customBadge: { 
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', 
-    backgroundColor: 'rgba(255, 81, 0, 0.8)', paddingHorizontal: scale(10), 
+    backgroundColor: 'rgba(255, 107, 0, 0.8)', paddingHorizontal: scale(10), 
     paddingVertical: verticalScale(6), borderRadius: moderateScale(8), gap: scale(6),
     borderWidth: 1, borderColor: MATCH_COLORS.primary
   },
@@ -84,7 +195,7 @@ export const styles = StyleSheet.create({
   addButton: { 
     width: scale(46), height: scale(46), borderRadius: moderateScale(23), 
     backgroundColor: MATCH_COLORS.primary, justifyContent: 'center', alignItems: 'center',
-    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 5
+    shadowColor: MATCH_COLORS.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8
   },
   
   studioButton: { 

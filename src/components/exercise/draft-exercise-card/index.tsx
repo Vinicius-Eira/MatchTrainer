@@ -1,26 +1,101 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, LayoutAnimation, Alert, ActivityIndicator } from 'react-native';
-import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image'; 
-import { useVideoPlayer, VideoView } from 'expo-video'; 
+import React, { useEffect, useRef, useState } from 'react';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from '../../ui/text';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useWorkoutCreatorStore } from '../../../store/use-workout-creator-store';
-import { ExerciseService } from '../../../services/exercise-service'; 
+import { ExerciseService } from '../../../services/exercise-service';
+import { FeedbackModal, type FeedbackModalVariant } from '../../ui/feedback-modal';
+import { isNativeVideoUrl } from '../exercise-media-player';
+import { YouTubeThumbnail } from '../youtube-thumbnail';
+import { buildExerciseUploadOptions, pickExerciseVideoFromGallery } from '../video-picker-helper';
+import { isValidVideoThumbnailUrl } from '../../../utils/video-thumbnail';
+import { isYouTubeUrl } from '../../../utils/youtube';
+import { DraftExerciseExpandedDetails } from './expanded-details';
 import { styles } from './styles';
 
 const TECHNIQUE_OPTIONS = ['Normal', 'Bi-Set', 'Drop-Set', 'Superset', 'Rest-Pause'];
 
-export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
-  const store = useWorkoutCreatorStore((state: any) => state);
+const toInputString = (val: unknown): string => {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number') return Number.isFinite(val) ? String(val) : '';
+  if (typeof val === 'string') {
+    const trimmed = val.trim().toLowerCase();
+    if (trimmed === 'nan' || trimmed === 'undefined' || trimmed === 'null') return '';
+    return val;
+  }
+  return '';
+};
+
+const sanitizeIntegerInput = (text: string): string => {
+  return String(text || '').replace(/[^0-9]/g, '').slice(0, 4);
+};
+
+const sanitizeDecimalInput = (text: string): string => {
+  const cleaned = String(text || '').replace(/[^0-9.,]/g, '');
+  const parts = cleaned.split(/[.,]/);
+  if (parts.length <= 1) return cleaned.slice(0, 6);
+  return `${parts[0]}.${parts.slice(1).join('')}`.slice(0, 7);
+};
+
+export interface DraftExerciseCardProps {
+  dayId: string;
+  exercise: any;
+  drag: () => void;
+  isActive: boolean;
+  onPreviewMedia?: (url: string, title: string, thumbnailUrl?: string) => void;
+  onFeedback?: (variant: FeedbackModalVariant, title: string, message: string) => void;
+}
+
+export const DraftExerciseCard = React.memo(function DraftExerciseCard({
+  dayId,
+  exercise,
+  drag,
+  isActive,
+  onPreviewMedia,
+  onFeedback,
+}: DraftExerciseCardProps) {
+  const activeWeekId = useWorkoutCreatorStore((state) => state.activeWeekId);
+  const updateExercise = useWorkoutCreatorStore((state) => state.updateExercise);
+  const removeExercise = useWorkoutCreatorStore((state) => state.removeExercise);
+
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const videoViewRef = useRef(null);
+  const [uploadStatusText, setUploadStatusText] = useState<string | null>(null);
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [localFeedback, setLocalFeedback] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: 'info', title: '', message: '' });
 
-  const currentTechnique = exercise.technique || 'Normal';
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const notify = (variant: FeedbackModalVariant, title: string, message: string) => {
+    if (onFeedback) {
+      onFeedback(variant, title, message);
+    } else if (isMountedRef.current) {
+      setLocalFeedback({ visible: true, variant, title, message });
+    }
+  };
+
+  const safeExercise = exercise && typeof exercise === 'object' ? exercise : {};
+  const exerciseId = typeof safeExercise.id === 'string' ? safeExercise.id : '';
+  const exerciseName = toInputString(safeExercise.exercise_name) || 'Exercício';
+  const groupCode = toInputString(safeExercise.group_code) || 'Geral';
+  const currentTechnique = toInputString(safeExercise.technique) || 'Normal';
 
   const handleUpdate = (field: string, value: string | number) => {
-    if (store.activeWeekId && dayId) {
-      store.updateExercise(store.activeWeekId, dayId, exercise.id, field, value);
+    if (activeWeekId && dayId && exerciseId) {
+      updateExercise(activeWeekId, dayId, exerciseId, field, value);
     }
   };
 
@@ -31,91 +106,101 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
   };
 
   const handleRemove = () => {
-    if (store.activeWeekId && dayId) {
-      store.removeExercise(store.activeWeekId, dayId, exercise.id);
+    if (activeWeekId && dayId && exerciseId) {
+      removeExercise(activeWeekId, dayId, exerciseId);
     }
   };
 
-  const displayMedia = exercise.custom_media_url || exercise.video_url || exercise.gif_url || exercise.thumbnail_url;
-  const isVideo = displayMedia ? displayMedia.toLowerCase().includes('.mp4') || displayMedia.toLowerCase().includes('.mov') : false;
+  const rawCustom = toInputString(safeExercise.custom_media_url).trim();
+  const rawVideo = toInputString(safeExercise.video_url).trim();
+  const rawGif = toInputString(safeExercise.gif_url).trim();
+  const rawThumb = toInputString(safeExercise.thumbnail_url).trim();
 
-  const videoSource = isVideo && displayMedia ? displayMedia : null;
-  const player = useVideoPlayer(videoSource, (player) => {
-    player.loop = false;
-    player.muted = false;
-    player.currentTime = 0.5; 
-  });
+  const displayMedia = rawCustom || rawVideo || rawGif || rawThumb;
+  const hasValidMedia = Boolean(displayMedia) && isValidVideoThumbnailUrl(displayMedia);
+  const isYT = hasValidMedia && isYouTubeUrl(displayMedia);
+  const isVideo = hasValidMedia && !isYT && isNativeVideoUrl(displayMedia);
+
+  const safeImageThumb =
+    rawThumb && !isNativeVideoUrl(rawThumb) && !isYouTubeUrl(rawThumb) && isValidVideoThumbnailUrl(rawThumb)
+      ? rawThumb
+      : !isVideo && !isYT && hasValidMedia
+        ? displayMedia
+        : '';
+
+  const showStaticImage = Boolean(safeImageThumb) && !thumbFailed;
 
   const toggleExpand = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setIsExpanded(!isExpanded);
+    setIsExpanded((prev) => !prev);
   };
 
   const handleUploadVideo = async () => {
     try {
-      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      
-      if (permissionResult.granted === false) {
-        Alert.alert('Ops!', 'Precisamos de permissão para acessar a galeria do celular.');
+      setIsUploading(true);
+      setUploadStatusText('Preparando vídeo...');
+      const picked = await pickExerciseVideoFromGallery();
+      if (!isMountedRef.current) return;
+
+      if (picked.status === 'canceled') return;
+      if (picked.status === 'error') {
+        notify('warning', picked.title, picked.message);
         return;
       }
 
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Videos, 
-        allowsEditing: true,
-        quality: 0.5,
-      });
+      setUploadStatusText('Enviando vídeo...');
+      const uploadResult = await ExerciseService.uploadExerciseMedia(
+        picked.video.uri,
+        true,
+        buildExerciseUploadOptions(picked.video)
+      );
+      if (!isMountedRef.current) return;
 
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        setIsUploading(true);
-        const uri = result.assets[0].uri;
-        
-        const uploadResult = await ExerciseService.uploadExerciseMedia(uri, true);
-        
-        if (uploadResult.success && uploadResult.url) {
-          handleUpdate('custom_media_url', uploadResult.url);
-          Alert.alert("Sucesso", "Vídeo exclusivo adicionado para este aluno!");
-        } else {
-          throw new Error('Falha ao subir o vídeo.');
-        }
+      if (uploadResult.success && uploadResult.url) {
+        setThumbFailed(false);
+        handleUpdate('custom_media_url', uploadResult.url);
+        notify('success', 'Vídeo Adicionado', 'Vídeo exclusivo adicionado para este exercício!');
+      } else {
+        throw new Error(uploadResult.error || 'Não foi possível concluir o upload do vídeo.');
       }
-    } catch (error) {
-      Alert.alert('Erro', 'Ocorreu um problema durante o upload do vídeo.');
+    } catch (error: any) {
+      notify('danger', 'Erro no Upload', error?.message || 'Ocorreu um problema durante o upload do vídeo.');
     } finally {
-      setIsUploading(false);
+      if (isMountedRef.current) {
+        setIsUploading(false);
+        setUploadStatusText(null);
+      }
     }
   };
 
-  const handlePlayFullscreen = () => {
-    if (player) {
-      player.play();
+  const handleOpenPreview = () => {
+    if (isVideo && displayMedia && onPreviewMedia) {
+      onPreviewMedia(displayMedia, exerciseName, safeImageThumb || undefined);
     }
   };
 
   return (
     <View style={[styles.card, isActive && styles.activeCard]}>
-      
       <View style={styles.header}>
-        <TouchableOpacity 
-          onLongPress={drag} 
-          delayLongPress={150} 
+        <TouchableOpacity
+          onLongPress={drag}
+          delayLongPress={150}
           style={styles.dragHandle}
         >
-          <MaterialCommunityIcons name="drag-vertical" size={26} color={isActive ? "#FF5100" : "#555"} />
+          <MaterialCommunityIcons name="drag-vertical" size={26} color={isActive ? '#FF6B00' : '#555'} />
         </TouchableOpacity>
 
         <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={2}>{exercise.exercise_name}</Text>
+          <Text style={styles.title} numberOfLines={2}>{exerciseName}</Text>
           <View style={styles.badgeRow}>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{exercise.group_code || 'Geral'}</Text>
+              <Text style={styles.badgeText}>{groupCode}</Text>
             </View>
             <TouchableOpacity
               onPress={handleCycleTechnique}
               activeOpacity={0.7}
-              style={[styles.badge, { backgroundColor: 'rgba(255, 81, 0, 0.1)', borderColor: 'rgba(255, 81, 0, 0.35)' }]}
+              style={[styles.badge, { backgroundColor: 'rgba(255, 107, 0, 0.1)', borderColor: 'rgba(255, 107, 0, 0.35)' }]}
             >
-              <Text style={[styles.badgeText, { color: '#FF5100' }]}>{currentTechnique}</Text>
+              <Text style={[styles.badgeText, { color: '#FF6B00' }]}>{currentTechnique}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -126,29 +211,39 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
       </View>
 
       <View style={styles.body}>
-        
         <View style={styles.mediaColumn}>
           {isUploading ? (
-            <ActivityIndicator size="small" color="#FF5100" />
-          ) : displayMedia ? (
+            <View style={{ alignItems: 'center', paddingHorizontal: 6, gap: 6 }}>
+              <ActivityIndicator size="small" color="#FF6B00" />
+              <Text style={[styles.noMediaText, { textAlign: 'center', fontSize: 10 }]} numberOfLines={3}>
+                {uploadStatusText || 'Preparando vídeo...'}
+              </Text>
+            </View>
+          ) : hasValidMedia ? (
             <>
-              {isVideo ? (
-                <VideoView
-                  ref={videoViewRef}
-                  player={player}
+              {isYT ? (
+                <YouTubeThumbnail url={displayMedia} style={styles.image} compact />
+              ) : showStaticImage ? (
+                <Image
+                  source={{ uri: safeImageThumb }}
                   style={styles.image}
                   contentFit="cover"
-                  nativeControls={true}
+                  cachePolicy="memory-disk"
+                  transition={150}
+                  onError={() => setThumbFailed(true)}
                 />
               ) : (
-                <Image source={{ uri: displayMedia }} style={styles.image} contentFit="cover" transition={200} />
+                <View style={{ alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  <MaterialCommunityIcons name={isVideo ? 'video-outline' : 'dumbbell'} size={26} color="#666" />
+                  <Text style={styles.noMediaText}>{isVideo ? 'Vídeo' : 'Mídia'}</Text>
+                </View>
               )}
-              
-              {isVideo && (
-                <TouchableOpacity style={styles.playOverlay} onPress={handlePlayFullscreen}>
-                  <Feather name="play-circle" size={32} color="rgba(255,255,255,0.9)" />
+
+              {isVideo ? (
+                <TouchableOpacity style={styles.playOverlay} onPress={handleOpenPreview} activeOpacity={0.8}>
+                  <Feather name="play-circle" size={30} color="rgba(255,255,255,0.92)" />
                 </TouchableOpacity>
-              )}
+              ) : null}
 
               <TouchableOpacity style={styles.editMediaBadge} onPress={handleUploadVideo}>
                 <Feather name="edit-2" size={12} color="#FFF" />
@@ -166,41 +261,46 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
           <View style={styles.inputRow}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Séries</Text>
-              <TextInput 
-                style={styles.input} 
-                value={exercise.sets?.toString() || ''} 
-                keyboardType="numeric" 
-                onChangeText={(text) => handleUpdate('sets', text)} 
+              <TextInput
+                style={styles.input}
+                value={toInputString(safeExercise.sets)}
+                keyboardType="number-pad"
+                maxLength={4}
+                onChangeText={(text) => handleUpdate('sets', sanitizeIntegerInput(text))}
               />
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Reps</Text>
-              <TextInput 
-                style={styles.input} 
-                value={exercise.reps_target?.toString() || ''} 
-                onChangeText={(text) => handleUpdate('reps_target', text)} 
+              <TextInput
+                style={styles.input}
+                value={toInputString(safeExercise.reps_target)}
+                maxLength={20}
+                onChangeText={(text) => handleUpdate('reps_target', text)}
               />
             </View>
           </View>
-          
+
           <View style={styles.inputRow}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Carga (kg)</Text>
-              <TextInput 
-                style={styles.input} 
-                placeholder="Ex: 20" 
-                placeholderTextColor="#444" 
-                value={exercise.weight_target?.toString() || ''} 
-                onChangeText={(text) => handleUpdate('weight_target', text)} 
+              <TextInput
+                style={styles.input}
+                placeholder="Ex: 20"
+                placeholderTextColor="#444"
+                keyboardType="decimal-pad"
+                maxLength={7}
+                value={toInputString(safeExercise.weight_target)}
+                onChangeText={(text) => handleUpdate('weight_target', sanitizeDecimalInput(text))}
               />
             </View>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Pausa (s)</Text>
-              <TextInput 
-                style={styles.input} 
-                value={exercise.rest_seconds?.toString() || ''} 
-                keyboardType="numeric" 
-                onChangeText={(text) => handleUpdate('rest_seconds', text)} 
+              <TextInput
+                style={styles.input}
+                value={toInputString(safeExercise.rest_seconds)}
+                keyboardType="number-pad"
+                maxLength={4}
+                onChangeText={(text) => handleUpdate('rest_seconds', sanitizeIntegerInput(text))}
               />
             </View>
           </View>
@@ -208,67 +308,31 @@ export const DraftExerciseCard = ({ dayId, exercise, drag, isActive }: any) => {
       </View>
 
       <TouchableOpacity style={styles.expandButton} onPress={toggleExpand} activeOpacity={0.8}>
-        <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Anotações' : 'Anotações (Públicas/Privadas)'}</Text>
-        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF5100" />
+        <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Detalhes e Vídeo' : 'Vídeo YouTube e Anotações'}</Text>
+        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF6B00" />
       </TouchableOpacity>
 
-      {isExpanded && (
-        <View style={styles.expandedArea}>
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="flash" size={16} color="#FF5100" />
-              <Text style={[styles.detailLabel, { color: '#FF5100' }]}>Técnica (Bi-Set / Drop-Set / Superset)</Text>
-            </View>
-            <View style={styles.techniqueRow}>
-              {TECHNIQUE_OPTIONS.map((tech) => {
-                const selected = currentTechnique === tech;
-                return (
-                  <TouchableOpacity
-                    key={tech}
-                    onPress={() => handleUpdate('technique', tech)}
-                    style={[styles.techPill, selected && styles.techPillActive]}
-                  >
-                    <Text style={[styles.techPillText, selected && styles.techPillTextActive]}>{tech}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
+      {isExpanded ? (
+        <DraftExerciseExpandedDetails
+          exercise={safeExercise}
+          currentTechnique={currentTechnique}
+          isUploading={isUploading}
+          uploadStatusText={uploadStatusText}
+          onUpdate={handleUpdate}
+          onUploadGallery={handleUploadVideo}
+          onFeedback={notify}
+        />
+      ) : null}
 
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="eye" size={16} color="#00E676" />
-              <Text style={[styles.detailLabel, { color: '#00E676' }]}>Nota Pública (O Aluno vê no treino)</Text>
-            </View>
-            <TextInput 
-              style={[styles.textArea, { borderColor: 'rgba(0, 230, 118, 0.3)' }]} 
-              placeholder="Ex: Foque na descida lenta. Mantenha o abdômen contraído." 
-              placeholderTextColor="#555" 
-              multiline
-              textAlignVertical="top"
-              value={exercise.public_note} 
-              onChangeText={(text) => handleUpdate('public_note', text)} 
-            />
-          </View>
-          
-          <View style={styles.detailGroup}>
-            <View style={styles.detailHeader}>
-              <Ionicons name="lock-closed" size={16} color="#FFD700" />
-              <Text style={[styles.detailLabel, { color: '#FFD700' }]}>Nota Privada (Só você vê)</Text>
-            </View>
-            <TextInput 
-              style={[styles.textArea, { borderColor: 'rgba(255, 215, 0, 0.3)' }]} 
-              placeholder="Ex: Aluno sente desconforto no ombro. Acompanhar." 
-              placeholderTextColor="#555" 
-              multiline
-              textAlignVertical="top"
-              value={exercise.private_note} 
-              onChangeText={(text) => handleUpdate('private_note', text)} 
-            />
-          </View>
-        </View>
-      )}
-
+      {!onFeedback ? (
+        <FeedbackModal
+          visible={localFeedback.visible}
+          variant={localFeedback.variant}
+          title={localFeedback.title}
+          message={localFeedback.message}
+          onConfirm={() => setLocalFeedback((prev) => ({ ...prev, visible: false }))}
+        />
+      ) : null}
     </View>
   );
-};
+});

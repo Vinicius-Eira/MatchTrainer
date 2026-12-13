@@ -1,21 +1,22 @@
 import React, { useState } from "react";
+import { useNavigation } from "@react-navigation/native";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
+import { Text, TextInput } from "../../../../../components/ui/text";
+import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
@@ -41,7 +42,7 @@ interface ConteudoEditorProps {
   onSalvo: () => void;
 }
 
-const ICONES_DESTAQUE = ["flame", "barbell", "trophy", "ribbon", "heart", "location", "wallet", "sparkles"];
+const ICONES_DESTAQUE = ["flame", "barbell", "trophy", "ribbon", "heart", "location", "wallet", "diamond"];
 
 function ConteudoEditorVitrine({
   personal,
@@ -50,8 +51,10 @@ function ConteudoEditorVitrine({
   onClose,
   onSalvo,
 }: ConteudoEditorProps) {
+  const navigation = useNavigation<any>();
   const { hasFeature } = useEntitlements();
-  const vitrinePro = hasFeature("vitrine_pro");
+  const feedback = useFeedbackModal();
+  const podePersonalizar = hasFeature("vitrine_personalizacao");
   const [proLockVisible, setProLockVisible] = useState(false);
 
   const [aba, setAba] = useState<AbaEditor>("identidade");
@@ -92,12 +95,12 @@ function ConteudoEditorVitrine({
   const selecionarImagem = async (tipo: "capa" | "avatar") => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
-      Alert.alert("Permissão necessária", "Libere o acesso à galeria para trocar sua foto.");
+      feedback.mostrar({ variant: "warning", title: "Permissão necessária", message: "Libere o acesso à galeria para trocar sua foto." });
       return;
     }
 
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: tipo === "capa" ? [16, 9] : [1, 1],
       quality: 0.7,
@@ -122,9 +125,8 @@ function ConteudoEditorVitrine({
   };
 
   const adicionarDestaque = () => {
-    if (!vitrinePro) { setProLockVisible(true); return; }
     if (!destTitulo.trim() || !destConteudo.trim()) {
-      Alert.alert("Campos obrigatórios", "Preencha o nome da bolinha e o conteúdo do destaque.");
+      feedback.mostrar({ variant: "warning", title: "Campos obrigatórios", message: "Preencha o nome da bolinha e o conteúdo do destaque." });
       return;
     }
     const item: DestaqueStory = {
@@ -142,7 +144,7 @@ function ConteudoEditorVitrine({
 
   const adicionarFormacao = () => {
     if (!formTitulo.trim() || !formInst.trim()) {
-      Alert.alert("Campos obrigatórios", "Informe o curso/formação e a instituição.");
+      feedback.mostrar({ variant: "warning", title: "Campos obrigatórios", message: "Informe o curso/formação e a instituição." });
       return;
     }
     const item: FormacaoItem = {
@@ -201,7 +203,7 @@ function ConteudoEditorVitrine({
       onSalvo();
       onClose();
     } catch (err: any) {
-      Alert.alert("Erro ao salvar", err?.message || "Não foi possível atualizar sua vitrine.");
+      feedback.mostrar({ variant: "danger", title: "Erro ao salvar", message: err?.message || "Não foi possível atualizar sua vitrine." });
     } finally {
       setSalvando(false);
     }
@@ -210,9 +212,13 @@ function ConteudoEditorVitrine({
   return (
     <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.headerSub}>ESTÚDIO DA VITRINE</Text>
-          <Text style={styles.headerTitle}>Personalizar Mini-Instagram</Text>
+        <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
+          <Text style={styles.headerSub} numberOfLines={1}>
+            ESTÚDIO DA VITRINE
+          </Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
+            Personalizar Mini-Instagram
+          </Text>
         </View>
         <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
           <Ionicons name="close" size={20} color="#FFF" />
@@ -222,7 +228,6 @@ function ConteudoEditorVitrine({
       <View style={styles.tabsRow}>
         {[
           { id: "identidade" as AbaEditor, label: "Identidade" },
-          { id: "destaques" as AbaEditor, label: "Destaques" },
           { id: "formacoes" as AbaEditor, label: "Formação" },
           { id: "avaliacoes" as AbaEditor, label: "Fixados" },
         ].map((t) => {
@@ -243,17 +248,36 @@ function ConteudoEditorVitrine({
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {aba === "identidade" && (
           <View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text style={styles.label}>Foto de Capa</Text>
-              {!vitrinePro && <ProBadge tier="pro" />}
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
+              <Text style={[styles.label, { marginBottom: 0 }]}>Foto de Capa</Text>
+              {!podePersonalizar && <ProBadge tier="pro" />}
             </View>
-            <TouchableOpacity style={styles.capaPreview} onPress={() => vitrinePro ? selecionarImagem("capa") : setProLockVisible(true)} activeOpacity={0.85}>
-              {capaUrl ? (
+            <TouchableOpacity
+              style={[styles.capaPreview, !podePersonalizar && styles.capaLockedCard]}
+              onPress={() => (podePersonalizar ? selecionarImagem("capa") : setProLockVisible(true))}
+              activeOpacity={0.85}
+            >
+              {capaUrl && podePersonalizar ? (
                 <Image source={{ uri: capaUrl }} style={styles.capaImg} resizeMode="cover" />
+              ) : !podePersonalizar ? (
+                <View style={styles.capaLockedInner}>
+                  <View style={styles.capaIconRing}>
+                    <Ionicons name="lock-closed" size={20} color="#FF6B00" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemTitle}>Foto de Capa Personalizada</Text>
+                    <Text style={styles.itemSub}>
+                      Destaque sua marca no topo do perfil com capa e paleta no Personal Pro.
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#FF6B00" />
+                </View>
               ) : (
                 <>
-                  <Ionicons name="image-outline" size={28} color="#FF6B00" />
-                  <Text style={[styles.btnMiniLaranjaText, { marginTop: 6 }]}>Adicionar foto de capa</Text>
+                  <View style={styles.capaIconRing}>
+                    <Ionicons name="image-outline" size={22} color="#FF6B00" />
+                  </View>
+                  <Text style={[styles.btnMiniLaranjaText, { marginTop: 8 }]}>Adicionar foto de capa</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -552,16 +576,18 @@ function ConteudoEditorVitrine({
         </TouchableOpacity>
       </View>
 
-      <FeedbackModal
+      <FeedbackModal {...feedback.props} />
+      <UpgradeModal
         visible={proLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
-        title="Vitrine Completa"
-        message="Personalize sua capa, destaques e publicações com o plano Pro. Mais visibilidade, mais alunos."
-        confirmText="VER PLANOS"
-        cancelText="Voltar"
-        onConfirm={() => { setProLockVisible(false); onClose(); }}
-        onCancel={() => setProLockVisible(false)}
+        tier="pro"
+        title="Vitrine Personalizada"
+        description="Personalize a foto de capa e a paleta de cores da sua vitrine com o plano Personal Pro (R$ 39,90/mês)."
+        origin="showcase"
+        onClose={() => setProLockVisible(false)}
+        onConfirm={() => {
+          onClose();
+          navigation.navigate("PlanosScreen", { foco: "planos", origem: "showcase" });
+        }}
       />
     </KeyboardAvoidingView>
   );

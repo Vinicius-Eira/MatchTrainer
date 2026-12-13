@@ -1,18 +1,20 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  ScrollView, 
-  TouchableOpacity, 
-  SafeAreaView, 
-  ActivityIndicator
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text } from '../../../../../components/ui/text';
 import { Ionicons } from '@expo/vector-icons';
-import { theme } from '../../../../../theme/theme'; 
+import { theme } from '../../../../../theme/theme';
+import { getSafeBottomPadding, getSafeTopPadding } from '../../../../../utils/responsive';
 import { styles } from './styles';
 import { useInsightDetail } from './use-insight-detail';
 
 export function InsightDetailScreen({ navigation, route }: any) {
+  const insets = useSafeAreaInsets();
   const {
     copilotState,
     suggestion,
@@ -22,16 +24,24 @@ export function InsightDetailScreen({ navigation, route }: any) {
   } = useInsightDetail(navigation, route);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+    <SafeAreaView style={styles.container} edges={['left', 'right']}>
+      <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Análise de Insight</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+          Análise de Insight
+        </Text>
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: getSafeBottomPadding(insets.bottom, 28) },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         
         <View style={styles.contextCard}>
           <View style={styles.contextHeader}>

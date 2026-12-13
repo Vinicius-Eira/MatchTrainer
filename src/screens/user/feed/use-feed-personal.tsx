@@ -1,7 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
+import { registrarInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
+
+export const RAIO_PRESETS = [10, 25, 50, 100, 150] as const;
+
+function proximoPreset(atual: number): number | null {
+  return RAIO_PRESETS.find((p) => p > atual) ?? null;
+}
 
 export function useFeedPersonal(navigation: any) {
   const [loading, setLoading] = useState(true);
@@ -9,7 +16,7 @@ export function useFeedPersonal(navigation: any) {
   const [buscandoRadar, setBuscandoRadar] = useState(false);
 
   const [personalsExibidos, setPersonalsExibidos] = useState<PersonalMatchItem[]>([]);
-  const [distanciaMaxima, setDistanciaMaxima] = useState(20);
+  const [distanciaMaxima, setDistanciaMaxima] = useState(25);
   const [isAlunoConsultoria, setIsAlunoConsultoria] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -23,6 +30,7 @@ export function useFeedPersonal(navigation: any) {
   const [saindoConta, setSaindoConta] = useState(false);
 
   const radarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const distanciaMaximaRef = useRef(distanciaMaxima);
 
   const executarBuscaMatches = useCallback(async (maxKm: number, silencioso = false) => {
     if (silencioso) setBuscandoRadar(true);
@@ -71,22 +79,25 @@ export function useFeedPersonal(navigation: any) {
 
       setIsAlunoConsultoria(prefsAluno.servico_buscado === "Consultoria");
 
-      await executarBuscaMatches(distanciaMaxima, false);
+      await executarBuscaMatches(distanciaMaximaRef.current, false);
     } catch (error) {
       console.log("Erro no Feed:", error);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [distanciaMaxima, navigation, executarBuscaMatches]);
+  }, [navigation, executarBuscaMatches]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", carregarFeed);
+    return unsubscribe;
+  }, [navigation, carregarFeed]);
+
+  useEffect(() => {
     return () => {
-      unsubscribe();
       if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
     };
-  }, [navigation, carregarFeed]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -115,12 +126,26 @@ export function useFeedPersonal(navigation: any) {
   );
 
   const handleSliderChange = (valor: number) => {
+    distanciaMaximaRef.current = valor;
     setDistanciaMaxima(valor);
     if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
     radarTimeoutRef.current = setTimeout(() => {
       executarBuscaMatches(valor, true);
     }, 280);
   };
+
+  const selecionarPreset = (km: number) => {
+    distanciaMaximaRef.current = km;
+    setDistanciaMaxima(km);
+    if (radarTimeoutRef.current) clearTimeout(radarTimeoutRef.current);
+    executarBuscaMatches(km, true);
+  };
+
+  const proximoRaio = useMemo(() => proximoPreset(distanciaMaxima), [distanciaMaxima]);
+  const sugereExpandirRadar = !isAlunoConsultoria
+    && personalsExibidos.length < 3
+    && proximoRaio !== null
+    && !loading;
 
   return {
     state: {
@@ -137,6 +162,8 @@ export function useFeedPersonal(navigation: any) {
       dadosNovaProposta,
       modalLogoutVisivel,
       saindoConta,
+      proximoRaio,
+      sugereExpandirRadar,
     },
     actions: {
       onRefresh: () => {
@@ -144,6 +171,7 @@ export function useFeedPersonal(navigation: any) {
         carregarFeed();
       },
       handleSliderChange,
+      selecionarPreset,
       nextPersonal: () => {
         setCurrentIndex((prev) => (prev < personalsExibidos.length - 1 ? prev + 1 : prev));
       },
@@ -208,6 +236,19 @@ export function useFeedPersonal(navigation: any) {
           navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
         } catch (error) {
           console.log("Erro ao mudar para modo autônomo:", error);
+        }
+      },
+      continuarAutonomoEnquantoBusca: async () => {
+        try {
+          const res = await registrarInteresseFuturoMatch({
+            preferenciasExtras: { raio_km: distanciaMaximaRef.current },
+          });
+          if (!res.ok) {
+            console.log("Aviso ao registrar interesse futuro no Match:", res.error);
+          }
+          navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
+        } catch (error) {
+          console.log("Erro ao continuar por conta própria:", error);
         }
       },
     },

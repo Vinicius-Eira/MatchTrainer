@@ -2,6 +2,16 @@
 /* eslint-disable */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  consumirCreditoIA,
+  estornarCreditoIA,
+  creditoInsuficienteResponse,
+} from "../_shared/ai-credits.ts";
+import {
+  carregarCatalogoIA,
+  catalogoParaPrompt,
+  vincularAoCatalogo,
+} from "../_shared/exercise-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,6 +70,9 @@ function normalizeExercises(exercises: any[], dayIndex: number) {
       rest_seconds: String(ex.rest_seconds ?? "60"),
       technique: String(ex.technique || "Normal"),
       public_note: typeof ex.public_note === "string" ? ex.public_note : "",
+      // Vínculo com a biblioteca (resolvido depois por vincularAoCatalogo)
+      catalog_ref: typeof ex.catalog_ref === "string" ? ex.catalog_ref : null,
+      exercise_id: typeof ex.exercise_id === "string" ? ex.exercise_id : null,
     }));
 }
 
@@ -238,6 +251,7 @@ serve(async (req) => {
   }
 
   const inicioTotal = Date.now();
+  let creditoConsumido: null | { supabaseAdmin: any; userId: string; role: string; requestId: string } = null;
 
   try {
     const authHeader = req.headers.get("Authorization");
@@ -298,7 +312,27 @@ serve(async (req) => {
       });
     }
 
-    const body = await req.json();
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const supabaseAdmin = createClient(supabaseUrl, serviceKey);
+
+    const { data: perfilPersonal } = await supabaseAdmin
+      .from("personals")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+    const role = perfilPersonal ? "personal" : "aluno";
+
+    let body: any = null;
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResponse({
+        success: false,
+        error: "Requisição inválida. Atualize o app e tente novamente.",
+        code: "INVALID_PAYLOAD",
+        retryable: false,
+      }, 400);
+    }
     const {
       isImport = false,
       base64Image,
@@ -326,19 +360,50 @@ serve(async (req) => {
       .slice(0, MAX_CSV_CHARS);
     const textoBruto = String(rawText || "").trim();
 
+    if (isImport && !base64Image && !pdfBase64 && !csvLimpo && !textoBruto) {
+      return jsonResponse({
+        success: false,
+        error: "Envie uma foto, PDF, planilha CSV ou texto da ficha para a IA extrair.",
+        code: "INVALID_PAYLOAD",
+        retryable: false,
+      });
+    }
+
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role, operation: "AI-Treino", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+    creditoConsumido = { supabaseAdmin, userId: user.id, role, requestId };
+
+    let catalogo: Awaited<ReturnType<typeof carregarCatalogoIA>> = [];
+    try {
+      catalogo = await carregarCatalogoIA(supabaseAdmin, user.id);
+    } catch (catErr: any) {
+      console.warn("[AI-Treino] Catálogo indisponível, seguindo sem vínculo:", catErr?.message);
+    }
+
+    const blocoCatalogo = catalogo.length
+      ? `
+
+CATÁLOGO DE EXERCÍCIOS DO APP (formato: CODIGO|Nome|Grupo muscular):
+${catalogoParaPrompt(catalogo)}
+
+REGRAS DO CATÁLOGO (OBRIGATÓRIO):
+- Para CADA exercício, PRIORIZE um exercício existente no catálogo acima e preencha "catalog_ref" com o CODIGO exato (ex.: "G12" ou "P3").
+- Quando usar um item do catálogo, escreva "exercise_name" exatamente igual ao nome do catálogo.
+- Variações de escrita do mesmo exercício (acentos, preposições, "halter"/"halteres", "sentado", "na polia", "puxada alta" = "Puxada Frontal") DEVEM usar o item do catálogo.
+- Códigos iniciados por "P" são exercícios do próprio personal: prefira-os quando equivalentes.
+- Só use um exercício fora do catálogo se nenhum item servir (ex.: restrição ou pedido específico); nesse caso "catalog_ref": null.
+- NUNCA invente códigos que não estejam na lista.`
+      : "";
+
     let systemPrompt = "";
     const userParts: Array<Record<string, unknown>> = [];
 
     if (isImport) {
-      if (!base64Image && !pdfBase64 && !csvLimpo && !textoBruto) {
-        return jsonResponse({
-          success: false,
-          error: "Envie uma foto, PDF, planilha CSV ou texto da ficha para a IA extrair.",
-          code: "INVALID_PAYLOAD",
-          retryable: false,
-        });
-      }
-
       systemPrompt = `Você é um Personal Trainer de Elite e um Extrator Avançado de Dados.
 Sua missão é analisar a ficha de treino fornecida (imagem, PDF, planilha CSV ou texto) e estruturar EXATAMENTE no formato JSON exigido pelo aplicativo MatchTrainer.
 
@@ -369,7 +434,8 @@ ESTRUTURA JSON OBRIGATÓRIA:
           "exercises": [
             {
               "id": "ex_1",
-              "exercise_name": "Supino Reto",
+              "catalog_ref": "G1",
+              "exercise_name": "Supino Reto com Barra",
               "group_code": "Peito",
               "sets": "4",
               "reps_target": "10-12",
@@ -460,7 +526,8 @@ ESTRUTURA JSON OBRIGATÓRIA:
           "exercises": [
             {
               "id": "ex_1",
-              "exercise_name": "Supino Reto",
+              "catalog_ref": "G1",
+              "exercise_name": "Supino Reto com Barra",
               "group_code": "Peito",
               "sets": "3",
               "reps_target": "10-12",
@@ -490,6 +557,8 @@ ESTRUTURA JSON OBRIGATÓRIA:
       });
     }
 
+    systemPrompt += blocoCatalogo;
+
     const aiResult = await chamarGeminiComFallback(geminiKey, systemPrompt, userParts);
     const normalizedData = normalizeWorkoutPayload(
       aiResult.parsedJson,
@@ -497,13 +566,18 @@ ESTRUTURA JSON OBRIGATÓRIA:
       isImport ? undefined : semanasAlvo
     );
 
+    const vinculo = vincularAoCatalogo(normalizedData, catalogo);
+
     console.log(
-      `[AI-Treino] Concluído em ${Date.now() - inicioTotal}ms | modelo=${aiResult.model} | modo=${isImport ? (csvLimpo ? "import-csv" : "import") : "manual"} | semanasAlvo=${semanasAlvo} | semanasRetornadas=${normalizedData.weeks.length}`
+      `[AI-Treino] Concluído em ${Date.now() - inicioTotal}ms | modelo=${aiResult.model} | modo=${isImport ? (csvLimpo ? "import-csv" : "import") : "manual"} | semanasAlvo=${semanasAlvo} | semanasRetornadas=${normalizedData.weeks.length} | catalogo=${catalogo.length} | vinculo=${JSON.stringify(vinculo)}`
     );
 
+    creditoConsumido = null; 
     return jsonResponse({
       success: true,
       data: normalizedData,
+      remaining: typeof creditCheck.remaining === "number" ? creditCheck.remaining : null,
+      catalogo: vinculo,
       telemetry: {
         model: aiResult.model,
         tokensInput: aiResult.tokensInput,
@@ -517,6 +591,14 @@ ESTRUTURA JSON OBRIGATÓRIA:
   } catch (error: any) {
     const status = error?.httpStatus || 500;
     console.error(`[AI-Treino] Erro (${status}, ${Date.now() - inicioTotal}ms):`, error?.message || error);
+
+    if (creditoConsumido) {
+      const { supabaseAdmin, userId, role, requestId } = creditoConsumido;
+      creditoConsumido = null;
+      await estornarCreditoIA(supabaseAdmin, {
+        userId, role, operation: "AI-Treino", cost: 1, requestId,
+      });
+    }
 
     const mensagemAmigavel =
       status === 503 || status === 429

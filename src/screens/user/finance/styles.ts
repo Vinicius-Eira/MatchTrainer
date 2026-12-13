@@ -1,14 +1,12 @@
-import { StyleSheet, Platform, StatusBar } from "react-native";
+import { StyleSheet } from "react-native";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
-
-const STATUSBAR_HEIGHT = Platform.OS === 'android' ? StatusBar.currentHeight : 0;
 
 export const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#050505" },
-  
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: STATUSBAR_HEIGHT ? STATUSBAR_HEIGHT + 10 : 20, paddingBottom: verticalScale(15), paddingHorizontal: scale(20), backgroundColor: "#050505" },
+
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: verticalScale(15), paddingHorizontal: scale(20), backgroundColor: "#050505" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: moderateScale(20), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center" },
-  headerTitle: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "900", letterSpacing: 1.5 },
+  headerTitle: { flex: 1, minWidth: 0, textAlign: "center", color: "#FFF", fontSize: moderateScale(16), fontWeight: "900", letterSpacing: 1.2, paddingHorizontal: 8 },
   
   scrollContent: { padding: scale(20), paddingBottom: verticalScale(60) },
   
@@ -42,10 +40,10 @@ export const styles = StyleSheet.create({
   historyList: { gap: verticalScale(12) },
   historyCard: { flexDirection: "row", alignItems: "center", backgroundColor: "#0C0C0C", padding: scale(16), borderRadius: moderateScale(12), borderWidth: 1, borderColor: "#151515" },
   historyIconBox: { width: scale(36), height: scale(36), borderRadius: moderateScale(18), backgroundColor: "rgba(0, 230, 118, 0.1)", justifyContent: "center", alignItems: "center", marginRight: scale(12), borderWidth: 1, borderColor: "rgba(0, 230, 118, 0.2)" },
-  historyInfo: { flex: 1 },
+  historyInfo: { flex: 1, minWidth: 0, marginRight: scale(8) },
   historyMonth: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "bold", marginBottom: verticalScale(2) },
   historyDate: { color: "#666", fontSize: moderateScale(11) },
-  historyRight: { alignItems: "flex-end" },
+  historyRight: { alignItems: "flex-end", flexShrink: 0 },
   historyValue: { color: "#FFF", fontSize: moderateScale(15), fontWeight: "900" },
   
   historyEmpty: { backgroundColor: "#0C0C0C", padding: scale(30), borderRadius: moderateScale(16), borderWidth: 1, borderColor: "#1A1A1A", alignItems: "center", borderStyle: "dashed" },

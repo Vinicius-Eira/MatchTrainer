@@ -5,10 +5,10 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
@@ -16,11 +16,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "../../../../../theme/theme";
 import { scale } from "../../../../../utils/responsive";
 
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { usePropostaAluno } from "./use-proposta-aluno";
 import { styles } from "./styles";
 
 export function PropostaAluno({ route, navigation }: any) {
-  const { state, actions } = usePropostaAluno(route, navigation);
+  const { state, actions, feedbackModal } = usePropostaAluno(route, navigation);
 
   const renderRegras = (text: string) => {
     if (!text) return null;
@@ -341,6 +342,7 @@ export function PropostaAluno({ route, navigation }: any) {
           </View>
         </View>
       </Modal>
+      <FeedbackModal {...feedbackModal} />
     </View>
   );
 }

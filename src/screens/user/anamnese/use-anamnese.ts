@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Alert } from "react-native";
 import { supabase } from "../../../services/supabase";
 
 export function useAnamnese(navigation: any) {

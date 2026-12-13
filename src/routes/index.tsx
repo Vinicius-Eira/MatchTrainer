@@ -2,6 +2,11 @@ import React, { useEffect, useState } from "react";
 import { FeedbackModal } from "../components/ui/feedback-modal";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import * as Linking from "expo-linking";
+import {
+  estabelecerSessaoDeUrl,
+  isUrlDeRecuperacaoSenha,
+  marcarRecuperacaoAtiva,
+} from "../services/auth/recuperacao-senha";
 import { supabase } from "../services/supabase";
 import { AppRoutes } from "./app-routes";
 
@@ -11,44 +16,52 @@ export function Routes() {
   const [contaAtivada, setContaAtivada] = useState(false);
 
   useEffect(() => {
-    const forcarNavegacao = (telaDestino: string) => {
-      const tentativa = setInterval(() => {
-        if (navigationRef.isReady()) {
+    let ativo = true;
+    const timers = new Set<ReturnType<typeof setInterval>>();
+
+    const navegarComSeguranca = (telaDestino: string, usarReset: boolean) => {
+      const executar = () => {
+        if (!ativo || !navigationRef.isReady()) return false;
+        if (usarReset) {
+          navigationRef.reset({ index: 0, routes: [{ name: telaDestino }] });
+        } else {
           navigationRef.navigate(telaDestino);
+        }
+        return true;
+      };
+
+      if (executar()) return;
+
+      const tentativa = setInterval(() => {
+        if (!ativo || executar()) {
           clearInterval(tentativa);
+          timers.delete(tentativa);
         }
       }, 100);
+      timers.add(tentativa);
     };
 
     const processarLinkBruto = async (url: string | null) => {
-      if (!url || (!url.includes("type=recovery") && !url.includes("type=signup"))) return;
+      if (!url) return;
+
+      const isRecoveryUrl = isUrlDeRecuperacaoSenha(url);
+      const isSignupUrl = url.toLowerCase().includes("type=signup");
+      if (!isRecoveryUrl && !isSignupUrl) return;
+
+      if (isRecoveryUrl) {
+        marcarRecuperacaoAtiva(true);
+      }
 
       try {
-        const separador = url.includes("#") ? "#" : "?";
-        const fragmentos = url.split(separador)[1];
+        const res = await estabelecerSessaoDeUrl(url);
+        if (!ativo) return;
 
-        if (fragmentos) {
-          let accessToken: string | null = null;
-          let refreshToken: string | null = null;
-          let type: string | null = null;
-
-          fragmentos.split("&").forEach((par) => {
-            const [chave, valor] = par.split("=");
-            if (chave === "access_token") accessToken = valor;
-            if (chave === "refresh_token") refreshToken = valor;
-            if (chave === "type") type = valor;
-          });
-
-          if (accessToken && refreshToken) {
-            await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-
-            if (type === "recovery") {
-              forcarNavegacao("RedefinirSenha");
-            } else if (type === "signup") {
-              setContaAtivada(true);
-              forcarNavegacao("Splash");
-            }
-          }
+        if (res.isRecovery || isRecoveryUrl) {
+          marcarRecuperacaoAtiva(true);
+          navegarComSeguranca("RedefinirSenha", true);
+        } else if (res.isSignup && res.ok) {
+          setContaAtivada(true);
+          navegarComSeguranca("Splash", false);
         }
       } catch (erro) {
         console.log("Erro ao processar tokens da URL:", erro);
@@ -56,14 +69,22 @@ export function Routes() {
     };
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") forcarNavegacao("RedefinirSenha");
+      if (event === "PASSWORD_RECOVERY") {
+        marcarRecuperacaoAtiva(true);
+        navegarComSeguranca("RedefinirSenha", true);
+      }
     });
 
-    const handleDeepLink = (event: { url: string }) => processarLinkBruto(event.url);
+    const handleDeepLink = (event: { url: string }) => {
+      processarLinkBruto(event.url);
+    };
     Linking.getInitialURL().then((url) => processarLinkBruto(url));
     const subscription = Linking.addEventListener("url", handleDeepLink);
 
     return () => {
+      ativo = false;
+      timers.forEach((timer) => clearInterval(timer));
+      timers.clear();
       if (authListener && authListener.subscription) authListener.subscription.unsubscribe();
       subscription.remove();
     };

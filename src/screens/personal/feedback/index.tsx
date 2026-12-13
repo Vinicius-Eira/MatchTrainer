@@ -5,11 +5,10 @@ import {
   FlatList,
   Image,
   ListRenderItemInfo,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { StatusBar } from "expo-status-bar";
+import { Text } from "../../../components/ui/text";
 import { theme } from "../../../theme/theme";
 import { styles } from "./styles";
 import { Avaliacao, useAvaliacoes } from "./use-avaliacoes";

@@ -350,7 +350,6 @@ export const modalStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    elevation: 5,
   },
   btnConfirmarText: {
     color: "#000",
@@ -372,7 +371,6 @@ export const modalStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.6,
     shadowRadius: 20,
-    elevation: 10,
   },
   watermarkIcon: {
     position: "absolute",
@@ -472,7 +470,6 @@ export const modalStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
-    elevation: 6,
   },
   btnShareGradient: {
     flexDirection: "row",

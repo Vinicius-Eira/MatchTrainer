@@ -6,14 +6,14 @@ import {
     Image,
     KeyboardAvoidingView,
     Platform,
+    ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from "react-native";
 
 import BotaoPrincipal from "../../../components/botao-principal";
+import { Text, TextInput } from "../../../components/ui/text";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -90,11 +90,6 @@ export function Avaliar({ route, navigation }: any) {
         }]);
       }
 
-      await supabase
-        .from("conexoes")
-        .update({ status: "avaliado" })
-        .match({ usuario_id: userId, personal_id: personalId });
-
       setSucesso(true);
       Animated.spring(checkScale, {
         toValue: 1,
@@ -127,7 +122,7 @@ export function Avaliar({ route, navigation }: any) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         
         <View style={styles.header}>
           <Image source={{ uri: personalFoto || "https://via.placeholder.com/150" }} style={styles.avatar} />
@@ -141,7 +136,7 @@ export function Avaliar({ route, navigation }: any) {
             <TouchableOpacity key={estrela} activeOpacity={0.7} onPress={() => handleSelecionarNota(estrela)}>
               <Ionicons
                 name={estrela <= nota ? "star" : "star-outline"}
-                size={moderateScale(48)}
+                size={scale(42)}
                 color={estrela <= nota ? theme.colors.primary : "#444"}
                 style={styles.star}
               />
@@ -180,7 +175,7 @@ export function Avaliar({ route, navigation }: any) {
           </TouchableOpacity>
         </View>
 
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -188,7 +183,7 @@ export function Avaliar({ route, navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#050505" },
   center: { justifyContent: "center", alignItems: "center" },
-  content: { flex: 1, paddingHorizontal: scale(20), paddingVertical: verticalScale(20), justifyContent: "center" },
+  content: { flexGrow: 1, paddingHorizontal: scale(20), paddingVertical: verticalScale(20), justifyContent: "center" },
   
   header: { alignItems: "center", marginBottom: verticalScale(30) },
   avatar: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), backgroundColor: "#222", marginBottom: verticalScale(20), borderWidth: 2, borderColor: "rgba(255, 107, 0, 0.4)" },

@@ -22,7 +22,6 @@ export function useQuestionnaireForm(navigation: any, route: any) {
           .from('questionarios')
           .select('id')
           .eq('conexao_id', conexaoId)
-          //.in('status', ['respondido', 'concluido']) 
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
@@ -85,7 +84,7 @@ export function useQuestionnaireForm(navigation: any, route: any) {
 
       if (updateError) throw updateError;
       Alert.alert("Check-in Enviado! ✅", "Respostas salvas.", [{ text: "OK", onPress: () => navigation.goBack() }]);
-    } catch (error) {
+    } catch {
       Alert.alert("Erro", "Problema ao enviar. Tente novamente.");
     } finally {
       setEnviando(false);

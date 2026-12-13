@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, TextInput, ActivityIndicator, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { View, Modal, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text, TextInput } from '../ui/text';
+import { Ionicons } from '@expo/vector-icons';
 import { supabase } from '../../services/supabase'; 
 import { moderateScale, scale, verticalScale } from '../../utils/responsive'; 
 
@@ -108,7 +109,7 @@ export function PainModal({ isVisible, onClose, session_id, session_exercise_id,
                                 style={[
                                     styles.scaleItem, 
                                     { backgroundColor: isSelected ? baseColor : "#222" },
-                                    isSelected && { borderColor: baseColor, shadowColor: baseColor, shadowOpacity: 0.5, shadowRadius: 8, elevation: 4 }
+                                    isSelected && { borderColor: baseColor, shadowColor: baseColor, shadowOpacity: 0.5, shadowRadius: 8 }
                                 ]}
                                 onPress={() => setIntensidade(num)}
                                 activeOpacity={0.7}
@@ -203,6 +204,6 @@ const styles = StyleSheet.create({
   btnCancel: { flex: 1, paddingVertical: verticalScale(16), borderRadius: moderateScale(16), alignItems: 'center', backgroundColor: '#1A1A1A' },
   btnCancelText: { color: '#888', fontWeight: '900', fontSize: moderateScale(12), letterSpacing: 1 },
   
-  btnSave: { flex: 1.5, backgroundColor: '#FF6B00', paddingVertical: verticalScale(16), borderRadius: moderateScale(16), alignItems: 'center', shadowColor: "#FF6B00", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10, elevation: 5 },
+  btnSave: { flex: 1.5, backgroundColor: '#FF6B00', paddingVertical: verticalScale(16), borderRadius: moderateScale(16), alignItems: 'center', shadowColor: "#FF6B00", shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10 },
   btnSaveText: { color: '#000', fontWeight: '900', fontSize: moderateScale(13), letterSpacing: 1 }
 });

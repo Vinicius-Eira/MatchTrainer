@@ -1,18 +1,28 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
   RefreshControl,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
+import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
+import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
+import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
+import {
+  GuiaRapidoModal,
+  hasSeenMatchBusinessGuide,
+  markMatchBusinessGuideSeen,
+} from "./guia-rapido-modal";
 import { Marca } from "./marca";
 import { NegocioCaixa } from "./negocio-caixa";
 import { Painel } from "./painel";
@@ -27,10 +37,39 @@ const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
 ];
 
 export function PainelCrescimento({ navigation }: any) {
+  const insets = useSafeAreaInsets();
+  const { hasFeature, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
-  const [estrategistaVisivel, setEstrategistaVisivel] = React.useState(false);
+  const [estrategistaVisivel, setEstrategistaVisivel] = useState(false);
+  const [guiaVisivel, setGuiaVisivel] = useState(false);
+  const guiaChecadoRef = useRef(false);
+  const [upgradeModal, setUpgradeModal] = useState<{
+    visible: boolean;
+    tier: UpgradeTier;
+    title: string;
+    description: string;
+    origin: string;
+  }>({ visible: false, tier: "elite", title: "", description: "", origin: "matchbusiness" });
+
+  const podeEstudio = hasFeature("estudio_cards");
+  const podeEstrategista = hasFeature("estrategista_ia");
+
+  const handleNovoConvite = () => {
+    if (limiteAlunosAtingido) {
+      setUpgradeModal({
+        visible: true,
+        tier: "pro",
+        title: "Limite de Vagas Atingido",
+        description: mensagemLimiteAlunos,
+        origin: "matchbusiness_convite",
+      });
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const {
+    personalUserId,
     abaAtiva,
     setAbaAtiva,
     loading,
@@ -48,6 +87,8 @@ export function PainelCrescimento({ navigation }: any) {
     setModalInfoVisivel,
     infoDados,
     abrirInfo,
+    feedback,
+    fecharFeedback,
     indicacaoCopiada,
     handleCompartilharIndicacao,
     handleCopiarIndicacao,
@@ -55,12 +96,52 @@ export function PainelCrescimento({ navigation }: any) {
     executarAcaoInsight,
     insightAtual,
     metricas,
-  } = usePainelCrescimento(navigation);
+  } = usePainelCrescimento(navigation, { onNovoConvite: handleNovoConvite });
 
-  const handleAbrirEstudio = () => setEstudioVisivel(true);
+  useEffect(() => {
+    if (loading || guiaChecadoRef.current) return;
+    guiaChecadoRef.current = true;
+    hasSeenMatchBusinessGuide(personalUserId)
+      .then((seen) => {
+        if (!seen) setGuiaVisivel(true);
+      })
+      .catch(() => {});
+  }, [loading, personalUserId]);
 
+  const fecharGuia = () => {
+    setGuiaVisivel(false);
+    void markMatchBusinessGuideSeen(personalUserId);
+  };
 
-  const handleAbrirEstrategistaIA = () => setEstrategistaVisivel(true);
+  const handleAbrirEstudio = () => {
+    if (!podeEstudio) {
+      setUpgradeModal({
+        visible: true,
+        tier: "elite",
+        title: "Estúdio de Autoridade",
+        description:
+          "Crie cards profissionais da sua marca, depoimentos 5 estrelas e marcos de resultados prontos para Stories e WhatsApp no plano Personal Elite (R$ 79,90/mês).",
+        origin: "matchbusiness_estudio",
+      });
+      return;
+    }
+    setEstudioVisivel(true);
+  };
+
+  const handleAbrirEstrategistaIA = () => {
+    if (!podeEstrategista) {
+      setUpgradeModal({
+        visible: true,
+        tier: "elite",
+        title: "Estrategista MatchBusiness IA",
+        description:
+          "Receba planos semanais de crescimento, metas e scripts prontos de vendas com IA no plano Personal Elite (R$ 79,90/mês).",
+        origin: "matchbusiness_estrategista",
+      });
+      return;
+    }
+    setEstrategistaVisivel(true);
+  };
 
   if (loading) {
     return (
@@ -78,27 +159,39 @@ export function PainelCrescimento({ navigation }: any) {
       <View style={styles.glowBottomRight} />
 
       <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.75}>
-            <Ionicons name="chevron-back" size={20} color="#FFF" style={{ marginLeft: -2 }} />
+        <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }}>
+          <TouchableOpacity
+            style={styles.btnVoltar}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.75}
+            hitSlop={BACK_BUTTON_HIT_SLOP}
+          >
+            <Ionicons name="chevron-back" size={BACK_ICON_SIZE} color="#FFF" style={{ marginLeft: -1 }} />
           </TouchableOpacity>
-          <View style={{ marginLeft: 12 }}>
-            <Text style={styles.headerSubtitle}>Central de Marca & Escala</Text>
-            <Text style={styles.headerTitle}>MatchBusiness</Text>
+          <View style={{ marginLeft: 10, flex: 1, minWidth: 0 }}>
+            <Text style={styles.headerSubtitle} numberOfLines={1}>
+              Central de Marca & Escala
+            </Text>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+              MatchBusiness
+            </Text>
           </View>
         </View>
 
         <TouchableOpacity
-          style={styles.btnInfo}
-          onPress={() =>
-            abrirInfo(
-              "MatchBusiness 2.0",
-              "Aqui você controla o faturamento recorrente, fortalece sua marca para atrair mais alunos e acompanha cada lead até a assinatura do contrato.",
-              "Alterne entre as 3 abas no topo: Negócio (caixa e retenção), Marca (autoridade e indicação) e Aquisição (funil e vendas)."
-            )
-          }
+          style={styles.btnComoFunciona}
+          onPress={() => setGuiaVisivel(true)}
+          activeOpacity={0.8}
         >
-          <Ionicons name="information-circle-outline" size={24} color="#FF6B00" />
+          <Ionicons name="help-circle-outline" size={16} color="#FF6B00" />
+          <Text
+            style={styles.btnComoFuncionaText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Como funciona
+          </Text>
         </TouchableOpacity>
       </BlurView>
 
@@ -121,7 +214,7 @@ export function PainelCrescimento({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 72 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
       >
         {abaAtiva === "negocio" && (
@@ -129,9 +222,12 @@ export function PainelCrescimento({ navigation }: any) {
             kpis={kpis}
             metricas={metricas}
             insightAtual={insightAtual}
+            limiteAlunosAtingido={limiteAlunosAtingido}
             onExecutarInsight={executarAcaoInsight}
             onAbrirModalMeta={abrirModalMeta}
             onAbrirInfo={abrirInfo}
+            onAbrirAbaMarca={() => setAbaAtiva("marca")}
+            onNovoConvite={handleNovoConvite}
             navigation={navigation}
           />
         )}
@@ -144,6 +240,7 @@ export function PainelCrescimento({ navigation }: any) {
             onCompartilharIndicacao={handleCompartilharIndicacao}
             onCopiarIndicacao={handleCopiarIndicacao}
             onAbrirEstudio={handleAbrirEstudio}
+            estudioBloqueado={!podeEstudio}
             navigation={navigation}
           />
         )}
@@ -153,6 +250,9 @@ export function PainelCrescimento({ navigation }: any) {
             kpis={kpis}
             onAbrirInfo={abrirInfo}
             onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
+            onNovoConvite={handleNovoConvite}
+            limiteAlunosAtingido={limiteAlunosAtingido}
+            estrategistaBloqueado={!podeEstrategista}
             navigation={navigation}
           />
         )}
@@ -179,6 +279,25 @@ export function PainelCrescimento({ navigation }: any) {
         visible={estrategistaVisivel}
         onClose={() => setEstrategistaVisivel(false)}
       />
+
+      <UpgradeModal
+        visible={upgradeModal.visible}
+        tier={upgradeModal.tier}
+        title={upgradeModal.title}
+        description={upgradeModal.description}
+        origin={upgradeModal.origin}
+        onClose={() => setUpgradeModal((prev) => ({ ...prev, visible: false }))}
+      />
+
+      <FeedbackModal
+        visible={feedback.visible}
+        variant={feedback.variant}
+        title={feedback.title}
+        message={feedback.message}
+        onConfirm={fecharFeedback}
+      />
+
+      <GuiaRapidoModal visible={guiaVisivel} onClose={fecharGuia} />
     </View>
   );
 }

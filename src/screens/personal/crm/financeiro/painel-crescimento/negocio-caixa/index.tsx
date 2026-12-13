@@ -1,12 +1,13 @@
 import React from "react";
-import { Dimensions, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { Text } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { BarChart } from "react-native-gifted-charts";
+import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { AlunoRiscoItem, BusinessKPIs, formatarMoeda, InsightBusiness } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
-const { width } = Dimensions.get("window");
 const MESES_NOME_CURTO = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
 interface AbaNegocioCaixaProps {
@@ -23,9 +24,12 @@ interface AbaNegocioCaixaProps {
     diasParaMeta: number | null;
   };
   insightAtual: InsightBusiness | null;
+  limiteAlunosAtingido?: boolean;
   onExecutarInsight: (rota?: string) => void;
   onAbrirModalMeta: () => void;
   onAbrirInfo: (titulo: string, texto: string, dica: string) => void;
+  onAbrirAbaMarca: () => void;
+  onNovoConvite?: () => void;
   navigation: any;
 }
 
@@ -33,11 +37,16 @@ export function NegocioCaixa({
   kpis,
   metricas,
   insightAtual,
+  limiteAlunosAtingido = false,
   onExecutarInsight,
   onAbrirModalMeta,
   onAbrirInfo,
+  onAbrirAbaMarca,
+  onNovoConvite,
   navigation,
 }: AbaNegocioCaixaProps) {
+  const { width } = useWindowDimensions();
+  const chartWidth = Math.max(200, width - 92);
   const {
     mrrAtual,
     mrrAnterior,
@@ -109,6 +118,64 @@ export function NegocioCaixa({
   const maxValueY = Math.max(faturamentoMaximo, valorLinhaReferencia, 100) * 1.2;
   const alunosRisco = kpis?.alunos_risco || [];
 
+  const checklistMarca = Array.isArray(kpis?.marca?.checklist) ? kpis.marca.checklist : [];
+  const scoreMarca = Number(kpis?.marca?.score_marca || 0);
+  const metaDefinida = Boolean(valorMeta && valorMeta > 0);
+  const temAlunoAtivo = Number(kpis?.alunos_ativos || 0) >= 1;
+  const vitrineCompleta =
+    scoreMarca >= 80 || (checklistMarca.length > 0 && checklistMarca.every((item) => item.concluido));
+
+  const primeirosPassos = [
+    {
+      id: "meta",
+      label: "Definir sua meta mensal de faturamento",
+      concluido: metaDefinida,
+      onPress: onAbrirModalMeta,
+    },
+    {
+      id: "aluno",
+      label: "Ter pelo menos 1 aluno ativo",
+      concluido: temAlunoAtivo,
+      onPress: () => (onNovoConvite ? onNovoConvite() : navigation.navigate("AdicionarAluno")),
+    },
+    {
+      id: "vitrine",
+      label: "Completar sua vitrine de autoridade",
+      concluido: vitrineCompleta,
+      onPress: onAbrirAbaMarca,
+    },
+  ];
+  const passosConcluidos = primeirosPassos.filter((item) => item.concluido).length;
+  const mostrarPrimeirosPassos = Boolean(kpis) && passosConcluidos < primeirosPassos.length;
+
+  const abrirInfoMRR = () =>
+    onAbrirInfo(
+      "Receita Fixa Mensal (MRR)",
+      "É a soma das mensalidades recorrentes dos seus alunos ativos neste mês. Exemplo: 10 alunos pagando R$ 250,00/mês geram um MRR de R$ 2.500,00.",
+      "Reter 2 alunos de R$ 250,00/mês garante R$ 6.000,00 no seu ano. Constância mensal vale mais do que vendas avulsas isoladas."
+    );
+
+  const abrirInfoTicketMedio = () =>
+    onAbrirInfo(
+      "Ticket Médio",
+      "É o valor médio mensal pago por cada aluno ativo (MRR dividido pela quantidade de contratos ativos). Exemplo: R$ 3.000,00 com 10 alunos dá ticket médio de R$ 300,00.",
+      "Subir o ticket médio de R$ 250,00 para R$ 300,00 em 12 alunos gera R$ 600,00 extras por mês sem precisar captar nenhum aluno novo."
+    );
+
+  const abrirInfoMetaMensal = () =>
+    onAbrirInfo(
+      "Meta Mensal",
+      "É o faturamento fixo que você quer atingir no mês. Exemplo: se seu MRR atual é R$ 2.000,00, sua meta é R$ 3.500,00 e seu ticket é R$ 250,00, faltam 6 alunos novos.",
+      "Defina um alvo realista para os próximos 30 dias. O MatchBusiness calcula automaticamente quantos alunos faltam para você bater a meta."
+    );
+
+  const abrirInfoScore = () =>
+    onAbrirInfo(
+      "Score Operacional",
+      "Nota de 0 a 100 calculada automaticamente a partir da conversão de Matches, pagamentos em dia, velocidade de resposta e retenção dos últimos 30 dias.",
+      "Exemplo prático: recuperar R$ 500,00 em atraso ou fechar 1 proposta de R$ 300,00 parada no chat melhora seu score e fortalece seu caixa."
+    );
+
   const getCorPrioridade = (prioridade: AlunoRiscoItem["prioridade"]) => {
     if (prioridade === "alta") return "#FF3B30";
     if (prioridade === "media") return "#FF6B00";
@@ -145,6 +212,65 @@ export function NegocioCaixa({
 
   return (
     <View>
+      {mostrarPrimeirosPassos ? (
+        <View style={styles.firstStepsCard}>
+          <View style={styles.firstStepsHeader}>
+            <View style={styles.firstStepsTitleGroup}>
+              <Ionicons name="checkmark-done-circle-outline" size={16} color="#FF6B00" />
+              <Text style={styles.firstStepsTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                Primeiros passos no MatchBusiness
+              </Text>
+            </View>
+            <View style={styles.firstStepsCountPill}>
+              <Text style={styles.firstStepsCountText}>
+                {passosConcluidos}/{primeirosPassos.length}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.firstStepsTrack}>
+            <View
+              style={[
+                styles.firstStepsFill,
+                { width: `${Math.round((passosConcluidos / primeirosPassos.length) * 100)}%` },
+              ]}
+            />
+          </View>
+
+          <View style={styles.firstStepsList}>
+            {primeirosPassos.map((item, idx) => (
+              <TouchableOpacity
+                key={item.id}
+                style={[
+                  styles.firstStepsRow,
+                  idx === primeirosPassos.length - 1 && styles.firstStepsRowLast,
+                ]}
+                onPress={item.onPress}
+                disabled={item.concluido}
+                activeOpacity={0.78}
+              >
+                <Ionicons
+                  name={item.concluido ? "checkmark-circle" : "ellipse-outline"}
+                  size={18}
+                  color={item.concluido ? "#00E676" : "#FF6B00"}
+                />
+                <Text
+                  style={[styles.firstStepsRowText, item.concluido && styles.firstStepsRowTextDone]}
+                  numberOfLines={2}
+                >
+                  {item.label}
+                </Text>
+                {item.concluido ? (
+                  <Text style={styles.firstStepsDoneTag}>OK</Text>
+                ) : (
+                  <Ionicons name="chevron-forward" size={15} color="#71717A" />
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
       {insightAtual && (
         <View style={styles.aiCardContainer}>
           <View style={styles.aiHeaderRow}>
@@ -166,8 +292,22 @@ export function NegocioCaixa({
               onPress={() => onExecutarInsight(insightAtual.ctaRota)}
               activeOpacity={0.8}
             >
-              <Text style={styles.aiActionBtnText}>{insightAtual.ctaLabel}</Text>
-              <Ionicons name="arrow-forward" size={14} color="#FF6B00" />
+              {insightAtual.ctaRota === "AdicionarAluno" && limiteAlunosAtingido ? (
+                <Ionicons name="lock-closed" size={13} color="#FF6B00" />
+              ) : null}
+              <Text
+                style={[styles.aiActionBtnText, { flexShrink: 1 }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
+                {insightAtual.ctaLabel}
+              </Text>
+              {insightAtual.ctaRota === "AdicionarAluno" && limiteAlunosAtingido ? (
+                <ProBadge tier="pro" />
+              ) : (
+                <Ionicons name="arrow-forward" size={14} color="#FF6B00" />
+              )}
             </TouchableOpacity>
           )}
         </View>
@@ -177,28 +317,30 @@ export function NegocioCaixa({
         <LinearGradient colors={["rgba(255, 107, 0, 0.12)", "transparent"]} style={StyleSheet.absoluteFill} />
         <View style={styles.mrrHeader}>
           <View style={styles.mrrLabelRow}>
-            <Text style={styles.mrrLabel}>Receita Fixa Mensal (MRR)</Text>
-            <TouchableOpacity
-              style={styles.btnInfo}
-              onPress={() =>
-                onAbrirInfo(
-                  "Receita Fixa Mensal (MRR)",
-                  "É a soma mensal de todos os seus contratos recorrentes ativos (desconsiderando vendas avulsas). Representa a previsibilidade real do seu negócio.",
-                  "Subir seu ticket médio em R$ 30 ou reter 2 alunos por trimestre faz mais diferença no ano do que picos isolados."
-                )
-              }
-            >
+            <Text style={styles.mrrLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+              Receita Fixa Mensal (MRR)
+            </Text>
+            <TouchableOpacity style={styles.btnInfo} onPress={abrirInfoMRR} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Ionicons name="information-circle-outline" size={16} color="#888" />
             </TouchableOpacity>
           </View>
           <TouchableOpacity style={styles.btnEditarMetaPill} onPress={onAbrirModalMeta} activeOpacity={0.75}>
             <Ionicons name="pencil" size={13} color="#FF6B00" />
-            <Text style={styles.btnEditarMetaText}>{valorMeta ? "Editar Meta" : "Definir Meta"}</Text>
+            <Text style={styles.btnEditarMetaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {valorMeta ? "Editar Meta" : "Definir Meta"}
+            </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.mrrValueRow}>
-          <Text style={styles.mrrValue}>{formatarMoeda(mrrAtual)}</Text>
+          <Text
+            style={[styles.mrrValue, { flexShrink: 1 }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {formatarMoeda(mrrAtual)}
+          </Text>
           <View style={[styles.badgeGrowth, { backgroundColor: growthBg, borderColor: `${growthColor}40` }]}>
             <Ionicons name={growthIcon} size={13} color={growthColor} style={{ marginRight: 4 }} />
             <Text style={[styles.badgeGrowthText, { color: growthColor }]}>
@@ -209,21 +351,52 @@ export function NegocioCaixa({
         </View>
 
         <View style={styles.mrrHistoryRow}>
-          <View style={styles.mrrHistoryItem}>
-            <Text style={styles.mrrHistoryLabel}>Mês Anterior</Text>
-            <Text style={styles.mrrHistoryValue}>{formatarMoeda(mrrAnterior)}</Text>
+          <View style={[styles.mrrHistoryItem, { flex: 1, minWidth: 0 }]}>
+            <Text style={styles.mrrHistoryLabel} numberOfLines={1}>
+              Mês Anterior
+            </Text>
+            <Text style={styles.mrrHistoryValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              {formatarMoeda(mrrAnterior)}
+            </Text>
           </View>
-          <View style={[styles.mrrHistoryItem, { alignItems: "flex-end" }]}>
-            <Text style={styles.mrrHistoryLabel}>Ticket Médio</Text>
-            <Text style={[styles.mrrHistoryValue, { color: "#FF6B00" }]}>{formatarMoeda(ticketMedio)}</Text>
+          <View style={[styles.mrrHistoryItem, { flex: 1, minWidth: 0, alignItems: "flex-end" }]}>
+            <View style={styles.inlineInfoRow}>
+              <Text style={styles.mrrHistoryLabel} numberOfLines={1}>
+                Ticket Médio
+              </Text>
+              <TouchableOpacity
+                style={styles.btnInfoCompact}
+                onPress={abrirInfoTicketMedio}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="information-circle-outline" size={14} color="#888" />
+              </TouchableOpacity>
+            </View>
+            <Text
+              style={[styles.mrrHistoryValue, { color: "#FF6B00" }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {formatarMoeda(ticketMedio)}
+            </Text>
           </View>
         </View>
 
         {valorMeta ? (
           <View style={styles.metaProgressoContainer}>
             <View style={styles.metaProgressoHeader}>
-              <Text style={styles.metaProgressoLabel}>Meta Mensal</Text>
-              <Text style={styles.metaProgressoValue}>
+              <View style={styles.inlineInfoRow}>
+                <Text style={styles.metaProgressoLabel}>Meta Mensal</Text>
+                <TouchableOpacity
+                  style={styles.btnInfoCompact}
+                  onPress={abrirInfoMetaMensal}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="information-circle-outline" size={14} color="#888" />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.metaProgressoValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {progressoPct.toFixed(0)}% ({formatarMoeda(valorMeta)})
               </Text>
             </View>
@@ -240,7 +413,7 @@ export function NegocioCaixa({
               <View style={styles.insightPredicaoBox}>
                 <Ionicons name="calculator-outline" size={18} color="#FF6B00" />
                 <Text style={styles.insightPredicaoText}>
-                  Faltam <Text style={{ color: "#FFF" }}>{formatarMoeda(faltamReais)}</Text> — ou cerca de{" "}
+                  Faltam <Text style={{ color: "#FFF" }}>{formatarMoeda(faltamReais)}</Text>, ou cerca de{" "}
                   <Text style={{ color: "#FFF" }}>
                     {alunosParaMeta} {alunosParaMeta === 1 ? "novo aluno" : "novos alunos"}
                   </Text>{" "}
@@ -263,10 +436,26 @@ export function NegocioCaixa({
             )}
           </View>
         ) : (
-          <TouchableOpacity onPress={onAbrirModalMeta} style={styles.btnMetaVazia} activeOpacity={0.75}>
-            <Ionicons name="flag-outline" size={16} color="#FF6B00" style={{ marginRight: 8 }} />
-            <Text style={styles.btnMetaVaziaText}>Definir Meta de Faturamento Mensal</Text>
-          </TouchableOpacity>
+          <View style={styles.metaVaziaWrapper}>
+            <TouchableOpacity onPress={onAbrirModalMeta} style={styles.btnMetaVazia} activeOpacity={0.75}>
+              <Ionicons name="flag-outline" size={16} color="#FF6B00" style={{ marginRight: 6 }} />
+              <Text
+                style={styles.btnMetaVaziaText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
+                Definir Meta de Faturamento Mensal
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.btnMetaVaziaInfo}
+              onPress={abrirInfoMetaMensal}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="information-circle-outline" size={18} color="#888" />
+            </TouchableOpacity>
+          </View>
         )}
       </View>
 
@@ -280,13 +469,8 @@ export function NegocioCaixa({
               <Text style={styles.scoreLabel}>Score Operacional</Text>
               <TouchableOpacity
                 style={styles.btnInfo}
-                onPress={() =>
-                  onAbrirInfo(
-                    "Score Operacional",
-                    "Nota de 0 a 100 calculada automaticamente a partir da sua taxa de conversão, inadimplência, tempo de resposta aos leads e retenção de alunos nos últimos 30 dias.",
-                    "Mantenha a inadimplência abaixo de 5% e responda novos Matches rápido para atingir o nível Elite (80+)."
-                  )
-                }
+                onPress={abrirInfoScore}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
                 <Ionicons name="information-circle-outline" size={14} color="#888" />
               </TouchableOpacity>
@@ -326,24 +510,41 @@ export function NegocioCaixa({
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 107, 0, 0.14)" }]}>
             <Ionicons name="bar-chart" size={16} color="#FF6B00" />
           </View>
-          <Text style={styles.kpiLabel}>Previsto</Text>
-          <Text style={styles.kpiValue}>{formatarMoeda(kpis?.receita_total)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Previsto
+          </Text>
+          <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+            {formatarMoeda(kpis?.receita_total)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.kpiBox} onPress={() => navigation.navigate("Recebimentos")} activeOpacity={0.8}>
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(0, 230, 118, 0.14)" }]}>
             <Ionicons name="checkmark-circle" size={16} color="#00E676" />
           </View>
-          <Text style={styles.kpiLabel}>Recebido</Text>
-          <Text style={[styles.kpiValue, { color: "#00E676" }]}>{formatarMoeda(kpis?.receita_recebida)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Recebido
+          </Text>
+          <Text
+            style={[styles.kpiValue, { color: "#00E676" }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+          >
+            {formatarMoeda(kpis?.receita_recebida)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.kpiBox} onPress={() => navigation.navigate("Recebimentos")} activeOpacity={0.8}>
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 255, 255, 0.08)" }]}>
             <Ionicons name="time" size={16} color="#E4E4E7" />
           </View>
-          <Text style={styles.kpiLabel}>A Vencer</Text>
-          <Text style={styles.kpiValue}>{formatarMoeda(kpis?.receita_pendente)}</Text>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            A Vencer
+          </Text>
+          <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72}>
+            {formatarMoeda(kpis?.receita_pendente)}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -354,8 +555,15 @@ export function NegocioCaixa({
           <View style={[styles.kpiIconBg, { backgroundColor: "rgba(255, 59, 48, 0.14)" }]}>
             <Ionicons name="alert-circle" size={16} color="#FF3B30" />
           </View>
-          <Text style={styles.kpiLabel}>Em Atraso</Text>
-          <Text style={[styles.kpiValue, { color: (kpis?.receita_atraso || 0) > 0 ? "#FF3B30" : "#FFF" }]}>
+          <Text style={styles.kpiLabel} numberOfLines={1}>
+            Em Atraso
+          </Text>
+          <Text
+            style={[styles.kpiValue, { color: (kpis?.receita_atraso || 0) > 0 ? "#FF3B30" : "#FFF" }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+          >
             {formatarMoeda(kpis?.receita_atraso)}
           </Text>
         </TouchableOpacity>
@@ -370,11 +578,11 @@ export function NegocioCaixa({
           <>
             <BarChart
               data={chartData}
-              width={width - 88}
+              width={chartWidth}
               height={175}
               maxValue={maxValueY}
-              barWidth={26}
-              spacing={18}
+              barWidth={width <= 360 ? 20 : 26}
+              spacing={width <= 360 ? 12 : 18}
               roundedTop
               isAnimated
               animationDuration={850}

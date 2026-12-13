@@ -1,5 +1,6 @@
 import React from "react";
-import { ActivityIndicator, Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Modal, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../../../../../../components/ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -15,6 +16,7 @@ import {
   getAnaliseIntensidade,
   useTabTreinosEvolucao,
 } from "./use-tab-treinos-evolucao";
+import { ModalScroll } from "../../../../../../../components/ui/modal-scroll";
 
 const BentoDesempenho = ({ valor, titulo, icone, descricao, corDestaque = "#FFF" }: any) => (
   <View style={localStyles.bentoCard}>
@@ -268,7 +270,14 @@ export function TabTreinosEvolucao({
                       </Text>
                     </View>
                     <View style={{ height: 6, backgroundColor: "#1A1A1A", borderRadius: 3, overflow: "hidden" }}>
-                      <View style={{ width: `${item.percentual}%`, height: "100%", backgroundColor: barColor, borderRadius: 3 }} />
+                      <View
+                        style={{
+                          width: `${Math.max(0, Math.min(100, Number.isFinite(Number(item?.percentual)) ? Number(item.percentual) : 0))}%`,
+                          height: "100%",
+                          backgroundColor: barColor,
+                          borderRadius: 3,
+                        }}
+                      />
                     </View>
                   </View>
                 );
@@ -398,7 +407,14 @@ export function TabTreinosEvolucao({
                       </View>
 
                       <View style={{ height: 5, backgroundColor: "#1F1F24", borderRadius: 3, overflow: "hidden", marginBottom: 6 }}>
-                        <View style={{ width: `${analise.percentual}%`, height: "100%", backgroundColor: analise.cor, borderRadius: 3 }} />
+                        <View
+                          style={{
+                            width: `${Math.max(0, Math.min(100, Number.isFinite(Number(analise?.percentual)) ? Number(analise.percentual) : 0))}%`,
+                            height: "100%",
+                            backgroundColor: analise.cor,
+                            borderRadius: 3,
+                          }}
+                        />
                       </View>
 
                       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
@@ -474,6 +490,7 @@ export function TabTreinosEvolucao({
           <View
             style={{
               backgroundColor: "#0B0B11",
+              maxHeight: "90%",
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               padding: 20,
@@ -482,6 +499,7 @@ export function TabTreinosEvolucao({
               borderColor: "rgba(255, 107, 0, 0.45)",
             }}
           >
+            <ModalScroll>
             <View
               style={{
                 width: 42,
@@ -527,7 +545,7 @@ export function TabTreinosEvolucao({
                   marginRight: 12,
                 }}
               >
-                <Ionicons name="sparkles-outline" size={20} color="#FF6B00" />
+                <Ionicons name="flash-outline" size={20} color="#FF6B00" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: "#FFF", fontSize: 14.5, fontWeight: "800" }}>Bioimpedância (IA ou Manual)</Text>
@@ -628,6 +646,7 @@ export function TabTreinosEvolucao({
                 Cancelar
               </Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>

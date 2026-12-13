@@ -26,7 +26,7 @@ export function useCorpoAluno({ bioAtual, metadataAtual, dobrasAtuais, perimetri
 
   const listaDobras = useMemo(
     () =>
-      (Object.keys(LABELS_DOBRAS) as Array<keyof typeof LABELS_DOBRAS>)
+      (Object.keys(LABELS_DOBRAS) as (keyof typeof LABELS_DOBRAS)[])
         .map((campo) => ({
           key: campo,
           lbl: LABELS_DOBRAS[campo],

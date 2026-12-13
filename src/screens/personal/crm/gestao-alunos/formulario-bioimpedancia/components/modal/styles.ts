@@ -9,6 +9,7 @@ export const mStyles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   sheetBox: {
+    maxHeight: "90%",
     backgroundColor: "#0B0B11",
     borderTopLeftRadius: moderateScale(28),
     borderTopRightRadius: moderateScale(28),

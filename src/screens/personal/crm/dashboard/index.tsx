@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -7,21 +7,31 @@ import {
   Platform,
   RefreshControl,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   UIManager,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEntitlementsView } from "../../../../components/planos/entitlements-view";
+import { TrialExpiredModal } from "../../../../components/planos/trial-expired-modal";
+import {
+  hasSeenWelcomeElite,
+  markWelcomeEliteSeen,
+  WelcomeEliteModal,
+} from "../../../../components/planos/welcome-elite-modal";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../../components/ui/pro-badge";
+import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { WidgetOnboarding } from "../../../../components/widget-onboarding";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
-import { useEntitlements } from "../../../../contexts/entitlements-context";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -30,14 +40,7 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 }
 
 export function PersonalDashboard({ navigation }: any) {
-  const ent = useEntitlements();
-
-  const diasTrialRestantes = (() => {
-    if (!ent.isTrial || !ent.trialEndsAt) return 0;
-    const diff = new Date(ent.trialEndsAt).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  })();
-
+  const insets = useSafeAreaInsets();
   const {
     jornada,
     progressoPct,
@@ -69,10 +72,74 @@ export function PersonalDashboard({ navigation }: any) {
     handleLogout,
     confirmarLogout,
     getListaAtiva,
-    deleteAccount,
-    abrirTermos,
-    confirmDeleteAccount,
   } = useDashboard(navigation);
+  const ent = useEntitlementsView();
+  const accent = usePlanAccent();
+  const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
+  const [trialExpiredModalVisivel, setTrialExpiredModalVisivel] = useState(false);
+  const [welcomeEliteVisivel, setWelcomeEliteVisivel] = useState(false);
+  const trialModalChecadoRef = useRef(false);
+  const welcomeEliteChecadoRef = useRef(false);
+
+  const storageKeyTrialExpired = `@matchtrainer:plan_notice_dismissed:${ent.freeGrantBlocked ? "blocked" : "expired"}:${personal?.id || "anon"}`;
+
+  useEffect(() => {
+    if (ent.loading || !personal?.id || trialModalChecadoRef.current) return;
+    if ((ent.trialExpired === true || ent.freeGrantBlocked === true) && ent.planState === "free") {
+      trialModalChecadoRef.current = true;
+      AsyncStorage.getItem(storageKeyTrialExpired)
+        .then((dismissed) => {
+          if (!dismissed) setTrialExpiredModalVisivel(true);
+        })
+        .catch(() => {
+          setTrialExpiredModalVisivel(true);
+        });
+    }
+  }, [ent.loading, ent.trialExpired, ent.freeGrantBlocked, ent.planState, personal?.id, storageKeyTrialExpired]);
+
+  useEffect(() => {
+    if (ent.loading || !personal?.id || welcomeEliteChecadoRef.current) return;
+    if (ent.role === "personal" && accent.isElite) {
+      welcomeEliteChecadoRef.current = true;
+      hasSeenWelcomeElite(personal.id)
+        .then((seen) => {
+          if (!seen) setWelcomeEliteVisivel(true);
+        })
+        .catch(() => {});
+    }
+  }, [ent.loading, ent.role, accent.isElite, personal?.id]);
+
+  const fecharWelcomeElite = () => {
+    setWelcomeEliteVisivel(false);
+    if (personal?.id) {
+      void markWelcomeEliteSeen(personal.id);
+    }
+  };
+
+  const abrirIconeElitePeloWelcome = () => {
+    fecharWelcomeElite();
+    navigation.navigate("PersonalPerfil");
+  };
+
+  const dispensarModalTrialExpirado = async () => {
+    setTrialExpiredModalVisivel(false);
+    try {
+      await AsyncStorage.setItem(storageKeyTrialExpired, "1");
+    } catch {}
+  };
+
+  const handleVerPlanosTrialExpirado = async () => {
+    await dispensarModalTrialExpirado();
+    navigation.navigate("PlanosScreen", { origin: "trial_expired_modal" });
+  };
+
+  const handleConvidarAluno = () => {
+    if (ent.limiteAlunosAtingido) {
+      setUpgradeLimiteVisivel(true);
+      return;
+    }
+    navigation.navigate("AdicionarAluno");
+  };
 
   const fotoPersonalValida =
     personal?.foto_url && typeof personal.foto_url === "string" && personal.foto_url.trim().length > 5
@@ -233,7 +300,7 @@ export function PersonalDashboard({ navigation }: any) {
   if (loading && !personal && !refreshing) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <ActivityIndicator size="large" color={accent.primary} />
       </View>
     );
   }
@@ -242,10 +309,26 @@ export function PersonalDashboard({ navigation }: any) {
     <View style={styles.container}>
       <StatusBar style="light" />
 
-      <LinearGradient colors={["#13131C", "#040406"]} style={styles.headerBackground}>
+      <LinearGradient
+        colors={["#13131C", "#040406"]}
+        style={[styles.headerBackground, accent.isElite && { borderColor: accent.border }]}
+      >
         <View style={styles.headerTop}>
-          <View style={{ flex: 1, paddingRight: scale(10) }}>
-            <Text style={styles.greeting}>PAINEL DO TREINADOR</Text>
+          <View style={{ flex: 1, minWidth: 0, paddingRight: scale(10) }}>
+            <View style={styles.greetingRow}>
+              <Text style={[styles.greeting, { color: accent.primary }]}>PAINEL DO TREINADOR</Text>
+              {accent.isElite ? (
+                <View
+                  style={[
+                    styles.eliteBadge,
+                    { backgroundColor: accent.soft, borderColor: accent.border },
+                  ]}
+                >
+                  <Ionicons name="diamond" size={moderateScale(10)} color={accent.primaryStrong} />
+                  <Text style={[styles.eliteBadgeText, { color: accent.primaryStrong }]}>ELITE</Text>
+                </View>
+              ) : null}
+            </View>
             <Text style={styles.personalName} numberOfLines={1}>
               Olá, {personal?.nome?.split(" ")[0] || "Professor"}
             </Text>
@@ -258,10 +341,10 @@ export function PersonalDashboard({ navigation }: any) {
 
             <TouchableOpacity
               style={styles.settingsBtn}
-              onPress={() => navigation.navigate("PersonalSetup")}
+              onPress={() => navigation.navigate("PersonalPerfil")}
               activeOpacity={0.8}
             >
-              <View style={styles.headerAvatarRing}>
+              <View style={[styles.headerAvatarRing, { borderColor: accent.primary }]}>
                 {fotoPersonalValida ? (
                   <Image source={{ uri: fotoPersonalValida }} style={styles.headerAvatar} />
                 ) : (
@@ -270,7 +353,7 @@ export function PersonalDashboard({ navigation }: any) {
                   </View>
                 )}
               </View>
-              <View style={styles.settingsOverlay}>
+              <View style={[styles.settingsOverlay, { backgroundColor: accent.primary }]}>
                 <Ionicons name="pencil" size={moderateScale(10)} color="#000" />
               </View>
             </TouchableOpacity>
@@ -294,7 +377,7 @@ export function PersonalDashboard({ navigation }: any) {
             <View style={styles.iconWrapperPrimary}>
               <MaterialCommunityIcons name="star" size={moderateScale(20)} color={theme.colors.primary} />
             </View>
-            <Text style={styles.statValue}>{Number(notaMedia).toFixed(1)}</Text>
+            <Text style={styles.statValue}>{Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "Novo"}</Text>
             <Text style={styles.statLabel}>Sua Nota</Text>
           </TouchableOpacity>
 
@@ -316,13 +399,13 @@ export function PersonalDashboard({ navigation }: any) {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 64 }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={theme.colors.primary}
-            colors={[theme.colors.primary]}
+            tintColor={accent.primary}
+            colors={[accent.primary]}
           />
         }
       >
@@ -332,26 +415,6 @@ export function PersonalDashboard({ navigation }: any) {
           navigation={navigation}
           completarMissao={completarMissao}
         />
-
-        <TouchableOpacity
-          style={[styles.fullWidthCard, { borderColor: "rgba(255, 107, 0, 0.25)", overflow: "hidden" }]}
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate("PlanosScreen", { foco: "planos", origem: "dashboard" })}
-        >
-          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 107, 0, 0.14)" }]}>
-            <MaterialCommunityIcons name="shield-crown-outline" size={moderateScale(22)} color={theme.colors.primary} />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>
-              {ent.planName || "Plano Grátis"}
-              {ent.isTrial ? ` (${diasTrialRestantes}d trial)` : ""}
-            </Text>
-            <Text style={styles.fullWidthCardSubtitle}>
-              {ent.aiCreditsRemaining} créditos IA {ent.boostAtivo ? "• Boost ativo" : "• Planos & Boost"}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
 
         <View style={styles.quickAccessGrid}>
           <TouchableOpacity
@@ -417,49 +480,93 @@ export function PersonalDashboard({ navigation }: any) {
 
         <View style={styles.crmHeader}>
           <View style={styles.sectionTitleRow}>
-            <View style={styles.sectionBar} />
-            <Text style={styles.sectionTitle}>Gestão de Alunos</Text>
+            <View style={[styles.sectionBar, { backgroundColor: accent.primary }]} />
+            <Text style={styles.sectionTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+              Gestão de Alunos
+            </Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
-              style={styles.actionHeaderBtn}
-              onPress={() => navigation.navigate("AdicionarAluno")}
+              style={[
+                styles.actionHeaderBtn,
+                { backgroundColor: accent.soft, borderColor: accent.primary },
+              ]}
+              onPress={handleConvidarAluno}
               activeOpacity={0.8}
             >
-              <Ionicons name="person-add-outline" size={moderateScale(16)} color={theme.colors.primary} />
-              <Text style={styles.actionHeaderBtnText}>Convidar</Text>
+              {!ent.limiteAlunosAtingido ? (
+                <Ionicons name="person-add-outline" size={moderateScale(15)} color={accent.primary} />
+              ) : null}
+              <Text style={[styles.actionHeaderBtnText, { color: accent.primary }]}>
+                {ent.maxAlunos !== null && ent.maxAlunos < 999
+                  ? `Convidar (${ent.alunosAtivos}/${ent.maxAlunos} vagas)`
+                  : "Convidar"}
+              </Text>
+              {ent.limiteAlunosAtingido ? <ProBadge tier="pro" compact /> : null}
             </TouchableOpacity>
           </View>
         </View>
 
         <View style={styles.segmentControl}>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "em_contato" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "em_contato" && styles.segmentBtnActive,
+              activeTab === "em_contato" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => setActiveTab("em_contato")}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "em_contato" && styles.segmentTextActive]}>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "em_contato" && styles.segmentTextActive,
+                activeTab === "em_contato" && { color: accent.primary },
+              ]}
+            >
               Novos {emContato.length > 0 ? `(${emContato.length})` : ""}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "aluno_ativo" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "aluno_ativo" && styles.segmentBtnActive,
+              activeTab === "aluno_ativo" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => {
               setActiveTab("aluno_ativo");
               setModalidadeFilter("Todos");
             }}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "aluno_ativo" && styles.segmentTextActive]}>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "aluno_ativo" && styles.segmentTextActive,
+                activeTab === "aluno_ativo" && { color: accent.primary },
+              ]}
+            >
               Ativos {ativos.length > 0 ? `(${ativos.length})` : ""}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.segmentBtn, activeTab === "inativo" && styles.segmentBtnActive]}
+            style={[
+              styles.segmentBtn,
+              activeTab === "inativo" && styles.segmentBtnActive,
+              activeTab === "inativo" && { backgroundColor: accent.soft, borderColor: accent.border },
+            ]}
             onPress={() => setActiveTab("inativo")}
             activeOpacity={0.8}
           >
-            <Text style={[styles.segmentText, activeTab === "inativo" && styles.segmentTextActive]}>Inativos</Text>
+            <Text
+              style={[
+                styles.segmentText,
+                activeTab === "inativo" && styles.segmentTextActive,
+                activeTab === "inativo" && { color: accent.primary },
+              ]}
+            >
+              Inativos
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -543,39 +650,6 @@ export function PersonalDashboard({ navigation }: any) {
           }
         />
 
-        <View style={styles.crmHeader}>
-          <View style={styles.sectionTitleRow}>
-            <View style={styles.sectionBar} />
-            <Text style={styles.sectionTitle}>Conta e Privacidade</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity style={styles.fullWidthCard} activeOpacity={0.8} onPress={abrirTermos}>
-          <View style={styles.fullWidthCardIconBg}>
-            <Ionicons name="document-text-outline" size={moderateScale(22)} color="#00E676" />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>Termos de Uso e Privacidade</Text>
-            <Text style={styles.fullWidthCardSubtitle}>Consulte seus direitos como titular (LGPD)</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.fullWidthCard, { borderColor: "rgba(255, 59, 48, 0.25)" }]}
-          activeOpacity={0.8}
-          onPress={deleteAccount.openDeleteModal}
-        >
-          <View style={[styles.fullWidthCardIconBg, { backgroundColor: "rgba(255, 59, 48, 0.14)" }]}>
-            <Ionicons name="trash-outline" size={moderateScale(22)} color="#FF3B30" />
-          </View>
-          <View style={styles.fullWidthCardText}>
-            <Text style={styles.fullWidthCardTitle}>Excluir Minha Conta</Text>
-            <Text style={styles.fullWidthCardSubtitle}>Ação permanente e irreversível</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={moderateScale(18)} color="#71717A" />
-        </TouchableOpacity>
-
         <AdminPlanSwitcher />
       </ScrollView>
 
@@ -644,27 +718,6 @@ export function PersonalDashboard({ navigation }: any) {
       </Modal>
 
       <FeedbackModal
-        visible={deleteAccount.showDeleteModal}
-        variant="danger"
-        title="Excluir sua conta?"
-        message="Essa ação é permanente. Todos os dados do seu perfil, alunos e histórico serão apagados e não poderão ser recuperados."
-        confirmText="EXCLUIR CONTA"
-        cancelText="Cancelar"
-        loading={deleteAccount.deletingAccount}
-        onConfirm={confirmDeleteAccount}
-        onCancel={deleteAccount.closeDeleteModal}
-      />
-
-      <FeedbackModal
-        visible={deleteAccount.showError}
-        variant="danger"
-        title="Erro ao excluir conta"
-        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
-        confirmText="Entendi"
-        onConfirm={deleteAccount.closeError}
-      />
-
-      <FeedbackModal
         visible={Boolean(modalSairVisivel)}
         variant="danger"
         title="Sair do painel?"
@@ -674,6 +727,27 @@ export function PersonalDashboard({ navigation }: any) {
         loading={saindo}
         onConfirm={confirmarLogout}
         onCancel={() => setModalSairVisivel(false)}
+      />
+
+      <UpgradeModal
+        visible={upgradeLimiteVisivel}
+        tier="pro"
+        title="Limite de Vagas Atingido"
+        description={ent.mensagemLimiteAlunos}
+        origin="personal_dashboard_convidar"
+        onClose={() => setUpgradeLimiteVisivel(false)}
+      />
+
+      <TrialExpiredModal
+        visible={trialExpiredModalVisivel}
+        onVerPlanos={handleVerPlanosTrialExpirado}
+        onContinuarGratis={dispensarModalTrialExpirado}
+      />
+
+      <WelcomeEliteModal
+        visible={welcomeEliteVisivel}
+        onClose={fecharWelcomeElite}
+        onOpenEliteIcon={abrirIconeElitePeloWelcome}
       />
     </View>
   );

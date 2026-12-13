@@ -6,12 +6,11 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { theme } from "../../../../theme/theme";
 import { styles } from "./styles";
 import { useFeedbackPersonal } from "./use-feedback-personal";

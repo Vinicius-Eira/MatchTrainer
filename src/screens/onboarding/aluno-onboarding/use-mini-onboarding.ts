@@ -60,10 +60,10 @@ export function useMiniOnboarding(route: any, navigation: any) {
   const [inputFocado, setInputFocado] = useState<string | null>(null);
 
   const [feedbackModal, setFeedbackModal] = useState({
-    visible: false,
-    variant: "warning" as FeedbackModalVariant,
-    title: "",
-    message: "",
+    visible: !conexaoId,
+    variant: (conexaoId ? "warning" : "danger") as FeedbackModalVariant,
+    title: conexaoId ? "" : "Erro",
+    message: conexaoId ? "" : "Conexão não encontrada. Tente validar o convite novamente.",
   });
 
   const mostrarFeedback = (variant: FeedbackModalVariant, title: string, message: string) => {
@@ -78,7 +78,6 @@ export function useMiniOnboarding(route: any, navigation: any) {
     let ativo = true;
 
     if (!conexaoId) {
-      mostrarFeedback("danger", "Erro", "Conexão não encontrada. Tente validar o convite novamente.");
       navigation.goBack();
       return;
     }
@@ -118,7 +117,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
         setFotoAluno(result.assets[0].uri);
         setFotoAlterada(true);
       }
-    } catch (error) {
+    } catch {
       mostrarFeedback("danger", "Erro", "Não foi possível carregar a foto.");
     }
   };

@@ -8,6 +8,8 @@ import {
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
 
+const LIMITE_DIARIO_CREF = 5;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -92,7 +94,6 @@ serve(async (req) => {
       });
     }
 
-    // Impede acesso a arquivos de outro usuário
     if (!String(storage_path).startsWith(`${user.id}/`)) {
       return new Response(JSON.stringify({ error: "Caminho de documento não autorizado." }), {
         status: 403,
@@ -102,7 +103,6 @@ serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
-    // Garante que o CREF não pertença a outro personal
     const crefLimpo = String(cref_informado).trim().toUpperCase();
     const { data: duplicado } = await adminClient
       .from("personals")
@@ -118,7 +118,6 @@ serve(async (req) => {
       });
     }
 
-    // Baixa o documento do bucket privado
     const { data: fileBlob, error: dlErr } = await adminClient.storage
       .from("cref-documentos")
       .download(storage_path);
@@ -132,6 +131,35 @@ serve(async (req) => {
 
     const bytes = new Uint8Array(await fileBlob.arrayBuffer());
     const base64Data = uint8ToBase64(bytes);
+
+    const inicioDoDia = new Date();
+    inicioDoDia.setUTCHours(0, 0, 0, 0);
+    const { count: tentativasHoje } = await adminClient
+      .from("ai_credits_ledger")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("operation", "verificar-cref-ia")
+      .gte("created_at", inicioDoDia.toISOString());
+
+    if ((tentativasHoje ?? 0) >= LIMITE_DIARIO_CREF) {
+      return new Response(
+        JSON.stringify({
+          error: "Você atingiu o limite de verificações de CREF de hoje. Tente novamente amanhã.",
+          code: "LIMITE_DIARIO_ATINGIDO",
+          retryable: false,
+        }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    await adminClient.from("ai_credits_ledger").insert({
+      user_id: user.id,
+      operation: "verificar-cref-ia",
+      delta: 0,
+      balance_after: 0,
+      request_id: crypto.randomUUID(),
+      metadata: { gratuito: true },
+    });
 
     const prompt = `Você é um auditor documental especializado em Cédulas de Identidade Profissional do Sistema CONFEF/CREF (Conselho Regional de Educação Física do Brasil, física ou CREF Digital).
 Analise o documento enviado e responda EXCLUSIVAMENTE um JSON válido com esta estrutura:
@@ -173,7 +201,6 @@ Regras:
 
     const parsed: any = aiResult.parsedJson || {};
 
-    // Regra de decisão
     let statusFinal: "aprovado" | "em_analise" | "rejeitado" = "em_analise";
     let motivo = "";
 
@@ -215,7 +242,6 @@ Regras:
         : "O nome na cédula difere um pouco do Nome Público do perfil. Enviamos para conferência manual rápida.";
     }
 
-    // Garante que existe linha do personal antes de salvar verificação
     const { data: existePersonal } = await adminClient
       .from("personals")
       .select("id")

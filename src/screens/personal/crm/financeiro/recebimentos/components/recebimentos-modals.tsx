@@ -1,4 +1,4 @@
-import React, { ComponentRef, useRef } from "react";
+import React, { ComponentRef, useMemo, useRef } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -7,11 +7,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -56,6 +55,7 @@ const CORES_FEEDBACK: Record<
 
 export function RecebimentosModals({ v }: { v: any }) {
   const reciboRef = useRef<ComponentRef<typeof View>>(null);
+  const dataReciboStr = useMemo(() => new Date().toLocaleString("pt-BR"), []);
 
   const renderizarGradeCalendario = (
     ano: number,
@@ -391,7 +391,7 @@ export function RecebimentosModals({ v }: { v: any }) {
                       <Ionicons name="checkmark-sharp" size={28} color="#00E676" />
                     </View>
                     <Text style={styles.reciboPremiumTitle}>RECIBO DIGITAL</Text>
-                    <Text style={styles.reciboPremiumSubtitle}>{new Date().toLocaleString("pt-BR")}</Text>
+                    <Text style={styles.reciboPremiumSubtitle}>{dataReciboStr}</Text>
                   </View>
                   <View style={styles.dashedLine} />
                   <View style={styles.reciboPremiumBody}>
@@ -732,7 +732,6 @@ const mStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.28,
     shadowRadius: 10,
-    elevation: 4,
   },
   btnNeonOutlineText: {
     color: "#FF6B00",

@@ -1,17 +1,16 @@
 import React, { useState } from "react";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import {
-    ActivityIndicator,
-    Image,
-    Modal,
-    Platform,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Image,
+  Modal,
+  Platform,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { Text, TextInput } from "../../../../components/ui/text";
 import { ProBadge } from "../../../../components/ui/pro-badge";
+import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../contexts/entitlements-context";
 import { EXIGIR_CEDULA_CREF_NO_SETUP, validarFormatoCref } from "../../../../services/cref/cref-verificacao";
 import { theme } from "../../../../theme/theme";
@@ -19,10 +18,11 @@ import { moderateScale } from "../../../../utils/responsive";
 import { OPCOES_GENERO } from "../constants";
 import { styles } from "../styles";
 import { ChipsSelector } from "./form-controls";
+import { ModalScroll } from "../../../../components/ui/modal-scroll";
 
 export function Identity({ state, actions }: { state: any; actions: any }) {
   const { hasFeature } = useEntitlements();
-  const vitrinePro = hasFeature("vitrine_pro");
+  const vitrineRedes = hasFeature("vitrine_redes_sociais");
   const [proLockVisible, setProLockVisible] = useState(false);
   const webOutline = Platform.OS === "web" ? { outlineStyle: "none" as any } : {};
 
@@ -31,19 +31,22 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
   const isAprovado = Boolean(verif.crefVerificado || verif.status === "aprovado");
   const isEmAnalise = !isAprovado && verif.status === "em_analise";
   const isRejeitado = !isAprovado && verif.status === "rejeitado";
+  const temCrefInformado = Boolean(String(state.cref || "").trim());
 
   const statusBadge = isAprovado
-    ? { label: "Verificado", cor: "#00E676", bg: "rgba(0, 230, 118, 0.12)", border: "rgba(0, 230, 118, 0.45)" }
+    ? { label: "CREF verificado", cor: "#00E676", bg: "rgba(0, 230, 118, 0.12)", border: "rgba(0, 230, 118, 0.45)" }
     : isEmAnalise
       ? { label: "Em Análise", cor: "#FFD700", bg: "rgba(255, 215, 0, 0.12)", border: "rgba(255, 215, 0, 0.4)" }
       : isRejeitado
         ? { label: "Ajuste Necessário", cor: "#FF3B30", bg: "rgba(255, 59, 48, 0.12)", border: "rgba(255, 59, 48, 0.45)" }
-        : {
-            label: EXIGIR_CEDULA_CREF_NO_SETUP ? "Obrigatório" : "Pendente",
-            cor: theme.colors.primary,
-            bg: "rgba(255, 107, 0, 0.12)",
-            border: "rgba(255, 107, 0, 0.4)",
-          };
+        : temCrefInformado
+          ? { label: "CREF informado", cor: "#A1A1AA", bg: "rgba(161, 161, 170, 0.12)", border: "rgba(161, 161, 170, 0.35)" }
+          : {
+              label: EXIGIR_CEDULA_CREF_NO_SETUP ? "Obrigatório" : "Opcional",
+              cor: theme.colors.primary,
+              bg: "rgba(255, 107, 0, 0.12)",
+              border: "rgba(255, 107, 0, 0.4)",
+            };
 
   const abrirModalUploadCref = () => {
     const validacao = validarFormatoCref(state.cref || "");
@@ -115,7 +118,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
       </View>
 
       <View style={styles.formGroup}>
-        <Text style={styles.inputLabel}>CREF Profissional *</Text>
+        <Text style={styles.inputLabel}>CREF (opcional)</Text>
         <View
           style={[
             styles.inputBox,
@@ -125,7 +128,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
         >
           <TextInput
             style={[styles.inputPremium, webOutline]}
-            placeholder="000000-G/SP"
+            placeholder="Ex: 123456-G/SP"
             placeholderTextColor="#666"
             autoCapitalize="characters"
             maxLength={11}
@@ -141,6 +144,12 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             <Ionicons name="close-circle" size={20} color="#FF3B30" />
           ) : null}
         </View>
+
+        {!state.cref?.length ? (
+          <Text style={styles.crefOptionalNote}>
+            Opcional. Se preenchido, aparece no seu perfil público no Match.
+          </Text>
+        ) : null}
 
         {state.cref?.length > 0 && checkCref && !checkCref.valido ? (
           <View style={styles.crefFeedbackRow}>
@@ -271,13 +280,13 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
       <View style={styles.formGroup}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <Text style={styles.inputLabel}>Redes Sociais (Opcional)</Text>
-          {!vitrinePro && <ProBadge tier="pro" />}
+          {!vitrineRedes && <ProBadge tier="pro" />}
         </View>
         <TouchableOpacity
-          activeOpacity={vitrinePro ? 1 : 0.75}
-          onPress={!vitrinePro ? () => setProLockVisible(true) : undefined}
+          activeOpacity={vitrineRedes ? 1 : 0.75}
+          onPress={!vitrineRedes ? () => setProLockVisible(true) : undefined}
         >
-          <View style={[styles.inputBox, { marginBottom: 10 }, !vitrinePro && { opacity: 0.5 }]} pointerEvents={vitrinePro ? "auto" : "none"}>
+          <View style={[styles.inputBox, { marginBottom: 10 }, !vitrineRedes && { opacity: 0.5 }]} pointerEvents={vitrineRedes ? "auto" : "none"}>
             <Ionicons name="logo-instagram" size={18} color="#888" style={{ marginRight: 10 }} />
             <TextInput
               style={[styles.inputPremium, webOutline]}
@@ -289,7 +298,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
               keyboardAppearance="dark"
             />
           </View>
-          <View style={[styles.inputBox, !vitrinePro && { opacity: 0.5 }]} pointerEvents={vitrinePro ? "auto" : "none"}>
+          <View style={[styles.inputBox, !vitrineRedes && { opacity: 0.5 }]} pointerEvents={vitrineRedes ? "auto" : "none"}>
             <FontAwesome5 name="tiktok" size={16} color="#888" style={{ marginRight: 10 }} />
             <TextInput
               style={[styles.inputPremium, webOutline]}
@@ -317,6 +326,7 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             onPress={() => actions.setModalUploadCrefVisivel(false)}
           />
           <View style={styles.crefSheetBox}>
+            <ModalScroll>
             <View style={styles.crefSheetHandle} />
             <Text style={styles.crefSheetTitle}>Validar Cédula CREF</Text>
             <Text style={styles.crefSheetSub}>
@@ -364,18 +374,18 @@ export function Identity({ state, actions }: { state: any; actions: any }) {
             >
               <Text style={styles.crefSheetCancelText}>Cancelar</Text>
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </View>
       </Modal>
 
-      <FeedbackModal
+      <UpgradeModal
         visible={proLockVisible}
-        variant="warning"
-        kicker="RECURSO PRO"
+        tier="pro"
         title="Redes Sociais na Vitrine"
-        message="Exiba seu Instagram e TikTok no perfil público com o plano Personal Pro (R$ 49,90/mês). Mais visibilidade, mais alunos no Match."
-        confirmText="ENTENDI"
-        onConfirm={() => setProLockVisible(false)}
+        description="Exiba seu Instagram e TikTok diretamente no perfil público com o plano Personal Pro (R$ 39,90/mês). Mais visibilidade e confiança no Match."
+        origin="vitrine_redes_sociais"
+        onClose={() => setProLockVisible(false)}
       />
     </View>
   );

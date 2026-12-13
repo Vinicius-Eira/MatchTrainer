@@ -1,7 +1,9 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
+import { Text } from "../../../../../../components/ui/text";
 import { theme } from "../../../../../../theme/theme";
+import { fontScale, scale } from "../../../../../../utils/responsive";
 
 export type MuscleZoneId =
   | "shoulders"
@@ -41,6 +43,9 @@ export function MuscleHeatmapSvg({
   onSelectZone,
   zones,
 }: MuscleHeatmapSvgProps) {
+  const { width: windowWidth } = useWindowDimensions();
+  const svgWidth = Math.min(152, Math.max(112, Math.round((windowWidth - scale(16) * 4 - 14) * 0.43)));
+  const svgHeight = Math.round((svgWidth * 248) / 156);
   const getFill = (id: MuscleZoneId) => {
     const z = zones[id];
     const isSelected = selectedZone === id;
@@ -65,9 +70,13 @@ export function MuscleHeatmapSvg({
   return (
     <View style={s.card}>
       <View style={s.topRow}>
-        <View>
-          <Text style={s.kicker}>MAPA DE FORÇA</Text>
-          <Text style={s.title}>Onde você mais evoluiu</Text>
+        <View style={s.topTitleWrap}>
+          <Text style={s.kicker} numberOfLines={1}>
+            MAPA DE FORÇA
+          </Text>
+          <Text style={s.title} numberOfLines={1} adjustsFontSizeToFit>
+            Onde você mais evoluiu
+          </Text>
         </View>
 
         <View style={s.sideToggle}>
@@ -76,14 +85,18 @@ export function MuscleHeatmapSvg({
             onPress={() => onChangeSide("front")}
             activeOpacity={0.8}
           >
-            <Text style={[s.sideBtnText, side === "front" && s.sideBtnTextActive]}>Frente</Text>
+            <Text style={[s.sideBtnText, side === "front" && s.sideBtnTextActive]} numberOfLines={1}>
+              Frente
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[s.sideBtn, side === "back" && s.sideBtnActive]}
             onPress={() => onChangeSide("back")}
             activeOpacity={0.8}
           >
-            <Text style={[s.sideBtnText, side === "back" && s.sideBtnTextActive]}>Costas</Text>
+            <Text style={[s.sideBtnText, side === "back" && s.sideBtnTextActive]} numberOfLines={1}>
+              Costas
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -91,8 +104,8 @@ export function MuscleHeatmapSvg({
       <Text style={s.hint}>Toque em um músculo no corpo ou nos botões para filtrar seus exercícios</Text>
 
       <View style={s.stageRow}>
-        <View style={s.svgWrap}>
-          <Svg width={156} height={248} viewBox="0 0 200 320">
+        <View style={[s.svgWrap, { width: svgWidth }]}>
+          <Svg width={svgWidth} height={svgHeight} viewBox="0 0 200 320">
             <Defs>
               <LinearGradient id="gradZoneIdle" x1="0" y1="0" x2="0" y2="1">
                 <Stop offset="0" stopColor="#232330" stopOpacity="1" />
@@ -256,7 +269,7 @@ export function MuscleHeatmapSvg({
                   </Text>
                 </View>
 
-                <Text style={[s.zoneStatus, { color: z.trained ? z.statusColor : "#71717A" }]} numberOfLines={1}>
+                <Text style={[s.zoneStatus, { color: z.trained ? z.statusColor : "#71717A" }]} numberOfLines={1} adjustsFontSizeToFit>
                   {z.trained ? `${z.seriesCount} séries • ${z.statusLabel}` : "Sem treino recente"}
                 </Text>
               </TouchableOpacity>
@@ -287,7 +300,7 @@ const s = StyleSheet.create({
   card: {
     backgroundColor: "#0B0B11",
     borderRadius: 22,
-    padding: 16,
+    padding: scale(15),
     borderWidth: 1,
     borderColor: "rgba(255, 107, 0, 0.28)",
     marginBottom: 18,
@@ -296,11 +309,16 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 8,
     marginBottom: 6,
   },
+  topTitleWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
   kicker: { color: theme.colors.primary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1 },
-  title: { color: "#FFFFFF", fontSize: 16, fontWeight: "900", marginTop: 2 },
-  hint: { color: "#8E8E93", fontSize: 11.5, marginBottom: 14 },
+  title: { color: "#FFFFFF", fontSize: fontScale(15.5), fontWeight: "900", marginTop: 2 },
+  hint: { color: "#8E8E93", fontSize: fontScale(11.5), marginBottom: 14 },
 
   sideToggle: {
     flexDirection: "row",
@@ -309,10 +327,11 @@ const s = StyleSheet.create({
     padding: 3,
     borderWidth: 1,
     borderColor: "#242434",
+    flexShrink: 0,
   },
-  sideBtn: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 8 },
+  sideBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
   sideBtnActive: { backgroundColor: theme.colors.primary },
-  sideBtnText: { color: "#8E8E93", fontSize: 11, fontWeight: "800" },
+  sideBtnText: { color: "#8E8E93", fontSize: fontScale(11), fontWeight: "800" },
   sideBtnTextActive: { color: "#000000", fontWeight: "900" },
 
   stageRow: {
@@ -321,31 +340,35 @@ const s = StyleSheet.create({
     gap: 10,
   },
   svgWrap: {
-    width: 156,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
   zonesList: {
     flex: 1,
+    minWidth: 0,
     gap: 8,
   },
   zoneChip: {
     backgroundColor: "#11111A",
     borderRadius: 13,
-    paddingHorizontal: 11,
+    paddingHorizontal: 10,
     paddingVertical: 9,
     borderWidth: 1,
     borderColor: "#222232",
+    minWidth: 0,
   },
-  zoneChipTop: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 2 },
-  zoneDot: { width: 7, height: 7, borderRadius: 3.5 },
-  zoneName: { color: "#E4E4E7", fontSize: 12.5, fontWeight: "900", flex: 1 },
+  zoneChipTop: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 2, minWidth: 0 },
+  zoneDot: { width: 7, height: 7, borderRadius: 3.5, flexShrink: 0 },
+  zoneName: { color: "#E4E4E7", fontSize: fontScale(12.5), fontWeight: "900", flex: 1, minWidth: 0 },
   zoneStatus: { fontSize: 10, fontWeight: "800" },
 
   legendRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
-    gap: 14,
+    columnGap: 12,
+    rowGap: 6,
     marginTop: 14,
     paddingTop: 11,
     borderTopWidth: 1,

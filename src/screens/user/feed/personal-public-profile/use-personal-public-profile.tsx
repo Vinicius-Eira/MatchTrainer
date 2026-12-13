@@ -137,7 +137,7 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
       const ehDono = Boolean(user && user.id === personalId);
       setIsOwner(ehDono);
 
-      const [reqPersonal, reqNota, reqAvaliacoes, reqPubs] = await Promise.all([
+      const [reqPersonal, reqNota, reqAvaliacoes, reqPubs, reqRecursos] = await Promise.all([
         supabase.from("personals").select("*").eq("id", personalId).single(),
         supabase.rpc("get_media_avaliacoes", { p_id: personalId }),
         supabase.rpc("get_avaliacoes_publicas_personal", { p_personal_id: personalId }),
@@ -147,10 +147,22 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
           .eq("personal_id", personalId)
           .order("fixado", { ascending: false })
           .order("criado_em", { ascending: false }),
+        supabase.rpc("get_vitrine_recursos", { p_personal_id: personalId }),
       ]);
 
       if (reqPersonal.error) throw reqPersonal.error;
-      const prof = reqPersonal.data;
+      const recursos = (!reqRecursos.error && reqRecursos.data) || {};
+      const libera = (chave: string) => recursos[chave] === true;
+      const configOriginal = reqPersonal.data.vitrine_config || {};
+      const { cor_destaque: corOriginal, ...configSemCor } = configOriginal;
+      const prof = {
+        ...reqPersonal.data,
+        capa_url: libera("personalizacao") ? reqPersonal.data.capa_url : null,
+        vitrine_config: libera("personalizacao") ? configOriginal : { ...configSemCor, cor_destaque: corOriginal ? "#FF6B00" : undefined },
+        instagram: libera("redes_sociais") ? reqPersonal.data.instagram : null,
+        tiktok: libera("redes_sociais") ? reqPersonal.data.tiktok : null,
+        video_pitch: libera("video_pitch") ? reqPersonal.data.video_pitch : null,
+      };
       setPersonal(prof);
       setNotaMedia(Number(reqNota.data || 0));
 
@@ -179,7 +191,8 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
               origemLegada: true,
             }))
         : [];
-      setPublicacoes([...pubsTabela, ...legadas]);
+      const todasPublicacoes = [...pubsTabela, ...legadas];
+      setPublicacoes(libera("fotos_extras") ? todasPublicacoes : todasPublicacoes.slice(0, 1));
 
       const precoDefault = prof.preco_consultoria || prof.preco_presencial || prof.preco_medio || null;
       setPrecoExibido(precoDefault ? String(precoDefault) : "--");
@@ -461,7 +474,7 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
             id: "auto-exp",
             titulo: "Carreira",
             icone: "ribbon",
-            subtitulo: personal?.cref ? `CREF ${personal.cref}` : "Profissional Registrado",
+            subtitulo: personal?.cref ? `CREF ${personal.cref}` : "Personal Trainer",
             conteudo: `${personal?.tempo_experiencia || "Experiência comprovada"} ajudando alunos a alcançarem resultados reais com consistência.`,
           },
         ];

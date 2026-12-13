@@ -1,5 +1,6 @@
 import React from "react";
-import { Platform, Text, TextInput, View } from "react-native";
+import { Platform, View } from "react-native";
+import { Text, TextInput } from "../../../../components/ui/text";
 import Slider from "@react-native-community/slider";
 import { theme } from "../../../../theme/theme";
 import { verticalScale } from "../../../../utils/responsive";

@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { DomainEvent } from "../_shared/types.ts";
 import { createInsight, updateSessionStatus } from "./readModels.ts";
 import { dispatchAiJob } from "./aiJobDispatcher.ts";

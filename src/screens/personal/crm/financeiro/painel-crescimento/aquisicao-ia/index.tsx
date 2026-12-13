@@ -1,7 +1,11 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../../components/ui/text";
 import { FontAwesome5, Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { ProBadge } from "../../../../../../components/ui/pro-badge";
+import { useEntitlements } from "../../../../../../contexts/entitlements-context";
+import { usePlanAccent } from "../../../../../../theme/plan-accent";
 import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
 import { styles } from "./styles";
 
@@ -9,10 +13,25 @@ interface AbaAquisicaoIAProps {
   kpis: BusinessKPIs | null;
   onAbrirInfo: (titulo: string, texto: string, dica: string) => void;
   onAbrirEstrategistaIA: () => void;
+  onNovoConvite?: () => void;
+  limiteAlunosAtingido?: boolean;
+  estrategistaBloqueado?: boolean;
   navigation: any;
 }
 
-export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navigation }: AbaAquisicaoIAProps) {
+export function AbaAquisicaoIA({
+  kpis,
+  onAbrirInfo,
+  onAbrirEstrategistaIA,
+  onNovoConvite,
+  limiteAlunosAtingido = false,
+  estrategistaBloqueado = false,
+  navigation,
+}: AbaAquisicaoIAProps) {
+  const { alunosAtivos, maxAlunos } = useEntitlements();
+  const accent = usePlanAccent();
+  const vagasTexto =
+    maxAlunos !== null && maxAlunos < 999 ? `${alunosAtivos}/${maxAlunos} vagas` : null;
   const funil = kpis?.funil;
   const totalLeads = Number(funil?.leads || 0);
   const totalContatos = Number(funil?.em_contato || 0);
@@ -63,19 +82,40 @@ export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navig
 
   return (
     <View>
-      <TouchableOpacity style={styles.iaCard} onPress={onAbrirEstrategistaIA} activeOpacity={0.85}>
-        <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={StyleSheet.absoluteFill} />
+      <TouchableOpacity
+        style={[styles.iaCard, { borderColor: accent.border }]}
+        onPress={onAbrirEstrategistaIA}
+        activeOpacity={0.85}
+      >
+        <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
         <View style={styles.aiHeaderRow}>
-          <Ionicons name="sparkles" size={15} color="#FF6B00" />
-          <Text style={styles.aiTitle}>ESTRATEGISTA MATCHBUSINESS IA</Text>
+          <View style={styles.aiHeaderLeft}>
+            <Ionicons name="trending-up" size={14} color={accent.primary} />
+            <Text
+              style={[styles.aiTitle, { color: accent.isElite ? accent.primaryStrong : accent.primary }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              ESTRATEGISTA MATCHBUSINESS IA
+            </Text>
+          </View>
+          {estrategistaBloqueado ? <ProBadge tier="elite" compact /> : null}
         </View>
         <Text style={styles.aiHeadline}>Plano de Ação & Scripts de Venda</Text>
         <Text style={styles.aiText}>
           Analise seu funil, ticket e retenção com IA para receber 3 missões práticas da semana e mensagens prontas para fechar alunos no WhatsApp.
         </Text>
-        <View style={styles.estrategistaBtn}>
-          <Text style={styles.estrategistaBtnText}>Gerar Plano da Semana com IA</Text>
-          <Ionicons name="sparkles-outline" size={15} color="#FF6B00" />
+        <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+          <Text
+            style={[styles.estrategistaBtnText, { color: accent.primary }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Gerar Plano da Semana com IA
+          </Text>
+          <Ionicons name="flash-outline" size={15} color={accent.primary} />
         </View>
       </TouchableOpacity>
 
@@ -188,7 +228,9 @@ export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navig
           activeOpacity={0.85}
         >
           <Ionicons name="chatbubbles-outline" size={16} color="#FF6B00" />
-          <Text style={styles.btnPriText}>Abrir Conversas do Match</Text>
+          <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            Abrir Conversas do Match
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -226,15 +268,22 @@ export function AbaAquisicaoIA({ kpis, onAbrirInfo, onAbrirEstrategistaIA, navig
             activeOpacity={0.8}
           >
             <Ionicons name="list-outline" size={16} color="#FFF" />
-            <Text style={styles.btnSecText}>Gerenciar</Text>
+            <Text style={styles.btnSecText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              Gerenciar
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.btnPri}
-            onPress={() => navigation.navigate("AdicionarAluno")}
+            onPress={() => (onNovoConvite ? onNovoConvite() : navigation.navigate("AdicionarAluno"))}
             activeOpacity={0.85}
           >
-            <Ionicons name="person-add-outline" size={16} color="#FF6B00" />
-            <Text style={styles.btnPriText}>Novo Convite</Text>
+            {!limiteAlunosAtingido ? (
+              <Ionicons name="person-add-outline" size={16} color="#FF6B00" />
+            ) : null}
+            <Text style={styles.btnPriText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              {vagasTexto ? `Convite (${vagasTexto})` : "Novo Convite"}
+            </Text>
+            {limiteAlunosAtingido ? <ProBadge tier="pro" compact /> : null}
           </TouchableOpacity>
         </View>
       </View>

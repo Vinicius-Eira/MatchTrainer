@@ -1,8 +1,9 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { LineChart } from "react-native-gifted-charts";
+import { Text } from "../../../../../components/ui/text";
 import {
   EvolucaoGrupoMuscular,
   HistoricoExercicioAnalise,
@@ -49,14 +50,18 @@ export function StrengthOverview({
         <LinearGradient colors={["rgba(255, 107, 0, 0.16)", "transparent"]} style={StyleSheet.absoluteFill} />
 
         <View style={styles.heroTopRow}>
-          <Text style={styles.heroKicker}>SUA FORÇA ACUMULADA</Text>
+          <Text style={styles.heroKicker} numberOfLines={1} adjustsFontSizeToFit>
+            SUA FORÇA ACUMULADA
+          </Text>
           <View style={styles.heroLevelPill}>
             <Ionicons name="flash" size={12} color="#00E676" />
-            <Text style={styles.heroLevelText}>{v.heroStats.levelLabel}</Text>
+            <Text style={styles.heroLevelText} numberOfLines={1}>
+              {v.heroStats.levelLabel}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.heroBigNumber}>
+        <Text style={styles.heroBigNumber} numberOfLines={1} adjustsFontSizeToFit>
           {v.heroStats.totalVolumeKg.toLocaleString("pt-BR")}
           <Text style={styles.heroBigUnit}> kg levantados</Text>
         </Text>
@@ -68,16 +73,28 @@ export function StrengthOverview({
 
         <View style={styles.heroMiniRow}>
           <View style={styles.heroMiniBox}>
-            <Text style={[styles.heroMiniVal, { color: "#00E676" }]}>{v.heroStats.totalPrs}</Text>
-            <Text style={styles.heroMiniLbl}>RECORDES</Text>
+            <Text style={[styles.heroMiniVal, { color: "#00E676" }]} numberOfLines={1} adjustsFontSizeToFit>
+              {v.heroStats.totalPrs}
+            </Text>
+            <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
+              RECORDES
+            </Text>
           </View>
           <View style={styles.heroMiniBox}>
-            <Text style={styles.heroMiniVal}>{v.heroStats.totalSeries}</Text>
-            <Text style={styles.heroMiniLbl}>SÉRIES FEITAS</Text>
+            <Text style={styles.heroMiniVal} numberOfLines={1} adjustsFontSizeToFit>
+              {v.heroStats.totalSeries}
+            </Text>
+            <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
+              SÉRIES FEITAS
+            </Text>
           </View>
           <View style={styles.heroMiniBox}>
-            <Text style={[styles.heroMiniVal, { color: theme.colors.primary }]}>{v.heroStats.totalSessions}</Text>
-            <Text style={styles.heroMiniLbl}>TREINOS</Text>
+            <Text style={[styles.heroMiniVal, { color: theme.colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>
+              {v.heroStats.totalSessions}
+            </Text>
+            <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
+              TREINOS
+            </Text>
           </View>
         </View>
       </View>
@@ -135,9 +152,13 @@ export function StrengthOverview({
         <>
           <View style={styles.exerciseCard}>
             <View style={styles.exHeaderRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.exGroupKicker}>{v.activeExercise.grupoMuscular.toUpperCase()}</Text>
-                <Text style={styles.exNameBig}>{v.activeExercise.nome}</Text>
+              <View style={styles.exHeaderLeft}>
+                <Text style={styles.exGroupKicker} numberOfLines={1}>
+                  {v.activeExercise.grupoMuscular.toUpperCase()}
+                </Text>
+                <Text style={styles.exNameBig} numberOfLines={2}>
+                  {v.activeExercise.nome}
+                </Text>
               </View>
               <View
                 style={[
@@ -148,7 +169,9 @@ export function StrengthOverview({
                   },
                 ]}
               >
-                <Text style={[styles.statusBadgeText, { color: v.activeStatus.color }]}>{v.activeStatus.label}</Text>
+                <Text style={[styles.statusBadgeText, { color: v.activeStatus.color }]} numberOfLines={1}>
+                  {v.activeStatus.label}
+                </Text>
               </View>
             </View>
 
@@ -156,21 +179,29 @@ export function StrengthOverview({
               <View style={styles.recordBox}>
                 <View style={styles.recordTop}>
                   <Ionicons name="trophy" size={14} color="#FFD700" />
-                  <Text style={styles.recordLbl}>SEU RECORDE</Text>
+                  <Text style={styles.recordLbl} numberOfLines={1} adjustsFontSizeToFit>
+                    SEU RECORDE
+                  </Text>
                 </View>
-                <Text style={[styles.recordVal, { color: "#FFD700" }]}>
+                <Text style={[styles.recordVal, { color: "#FFD700" }]} numberOfLines={1} adjustsFontSizeToFit>
                   {formatKg(v.activeExercise.prCargaKg)} kg
                 </Text>
-                <Text style={styles.recordSub}>Maior peso já feito</Text>
+                <Text style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
+                  Maior peso já feito
+                </Text>
               </View>
 
               <View style={styles.recordBox}>
                 <View style={styles.recordTop}>
                   <Ionicons name="time-outline" size={14} color={theme.colors.primary} />
-                  <Text style={styles.recordLbl}>ÚLTIMO TREINO</Text>
+                  <Text style={styles.recordLbl} numberOfLines={1} adjustsFontSizeToFit>
+                    ÚLTIMO TREINO
+                  </Text>
                 </View>
-                <Text style={styles.recordVal}>{formatKg(v.activeExercise.ultimaCargaKg)} kg</Text>
-                <Text style={styles.recordSub}>
+                <Text style={styles.recordVal} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatKg(v.activeExercise.ultimaCargaKg)} kg
+                </Text>
+                <Text style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
                   Total: {formatKg(v.activeExercise.ultimoVolumeKg)} kg
                 </Text>
               </View>
@@ -193,6 +224,8 @@ export function StrengthOverview({
                     styles.chartSwitchText,
                     v.chartMode === "weight" && { color: theme.colors.primary, fontWeight: "900" },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                 >
                   Peso Máximo
                 </Text>
@@ -213,6 +246,8 @@ export function StrengthOverview({
                     styles.chartSwitchText,
                     v.chartMode === "volume" && { color: "#00E676", fontWeight: "900" },
                   ]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                 >
                   Total Levantado
                 </Text>
@@ -221,10 +256,10 @@ export function StrengthOverview({
 
             {v.focusedPoint ? (
               <View style={[styles.focusPill, { borderColor: `${v.chartColor}55` }]}>
-                <Text style={styles.focusDate}>
+                <Text style={styles.focusDate} numberOfLines={1}>
                   {v.focusedPoint.label} • {v.focusedPoint.detail}
                 </Text>
-                <Text style={[styles.focusVal, { color: v.chartColor }]}>
+                <Text style={[styles.focusVal, { color: v.chartColor }]} numberOfLines={1}>
                   {formatKg(v.focusedPoint.value)} kg
                 </Text>
               </View>
@@ -286,7 +321,7 @@ export function StrengthOverview({
           {v.nextSessionCoach ? (
             <View style={styles.coachBox}>
               <View style={styles.coachTop}>
-                <Ionicons name="sparkles" size={16} color="#00E676" />
+                <Ionicons name="trending-up" size={16} color="#00E676" />
                 <Text style={styles.coachKicker}>META DO PRÓXIMO TREINO</Text>
               </View>
               <Text style={styles.coachTitle}>Quanto colocar em {v.activeExercise.nome}?</Text>
@@ -304,8 +339,12 @@ export function StrengthOverview({
                       onPress={() => v.setTargetReps(goal.reps)}
                       activeOpacity={0.8}
                     >
-                      <Text style={[styles.goalChipMain, active && styles.goalChipMainActive]}>{goal.title}</Text>
-                      <Text style={[styles.goalChipSub, active && styles.goalChipSubActive]}>{goal.sub}</Text>
+                      <Text style={[styles.goalChipMain, active && styles.goalChipMainActive]} numberOfLines={1} adjustsFontSizeToFit>
+                        {goal.title}
+                      </Text>
+                      <Text style={[styles.goalChipSub, active && styles.goalChipSubActive]} numberOfLines={1} adjustsFontSizeToFit>
+                        {goal.sub}
+                      </Text>
                     </TouchableOpacity>
                   );
                 })}

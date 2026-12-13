@@ -52,7 +52,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.14,
     shadowRadius: 10,
-    elevation: 4,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -156,7 +155,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.32,
     shadowRadius: 8,
-    elevation: 4,
   },
   inputText: { flex: 1, color: "#FFF", fontSize: moderateScale(15.5), fontWeight: "800" },
   inputUnit: { color: "#71717A", fontSize: moderateScale(11.5), fontWeight: "800", marginLeft: scale(5) },

@@ -1,21 +1,26 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Platform } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text } from '../../../components/ui/text';
 import { Feather, MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { scale, verticalScale } from '../../../utils/responsive';
+import { getSafeBottomPadding, getSafeTopPadding, scale, verticalScale } from '../../../utils/responsive';
 import { supabase } from '../../../services/supabase';
 
 export const Presets = ({ navigation }: any) => {
+  const insets = useSafeAreaInsets();
   const [presets, setPresets] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
+      let active = true;
+
       const fetchPresets = async () => {
         setIsLoading(true);
         try {
           const { data: { session } } = await supabase.auth.getSession();
-          if (!session?.user) return;
+          if (!active || !session?.user) return;
 
           const { data, error } = await supabase
             .from('training_programs')
@@ -30,21 +35,29 @@ export const Presets = ({ navigation }: any) => {
             .is('student_id', null)
             .order('created_at', { ascending: false });
 
+          if (!active) return;
           if (error) throw error;
-          setPresets(data || []);
+          setPresets(Array.isArray(data) ? data : []);
         } catch (error) {
           console.error("Erro ao buscar presets:", error);
         } finally {
-          setIsLoading(false);
+          if (active) {
+            setIsLoading(false);
+          }
         }
       };
 
       fetchPresets();
+      return () => {
+        active = false;
+      };
     }, [])
   );
 
-  const renderPresetCard = ({ item }: { item: any }) => {
-    const qtdDias = item.workout_days ? item.workout_days.length : 0;
+  const renderPresetCard = useCallback(({ item }: { item: any }) => {
+    const qtdDias = Array.isArray(item?.workout_days) ? item.workout_days.length : 0;
+    const parsedDate = item?.created_at ? new Date(item.created_at) : null;
+    const dateText = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toLocaleDateString('pt-BR') : '';
 
     return (
       <TouchableOpacity 
@@ -54,14 +67,14 @@ export const Presets = ({ navigation }: any) => {
       >
         <View style={styles.cardHeader}>
           <View style={styles.iconBg}>
-            <MaterialCommunityIcons name="layers-outline" size={24} color="#FF5100" />
+            <MaterialCommunityIcons name="layers-outline" size={24} color="#FF6B00" />
           </View>
           <View style={styles.cardInfo}>
-            <Text style={styles.cardTitle} numberOfLines={1}>{item.name}</Text>
-            <Text style={styles.cardSubtitle} numberOfLines={1}>{item.objective || 'Nenhum objetivo definido'}</Text>
+            <Text style={styles.cardTitle} numberOfLines={1}>{item?.name || 'Modelo sem nome'}</Text>
+            <Text style={styles.cardSubtitle} numberOfLines={1}>{item?.objective || 'Nenhum objetivo definido'}</Text>
           </View>
           <View style={styles.actionArrow}>
-            <Feather name="arrow-right" size={18} color="#FF5100" />
+            <Feather name="arrow-right" size={18} color="#FF6B00" />
           </View>
         </View>
         
@@ -70,19 +83,17 @@ export const Presets = ({ navigation }: any) => {
             <Ionicons name="calendar-clear-outline" size={14} color="#A0A0A5" />
             <Text style={styles.tagText}>{qtdDias} {qtdDias === 1 ? 'Dia' : 'Dias'} de Treino</Text>
           </View>
-          <Text style={styles.dateText}>
-            {item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : ''}
-          </Text>
+          <Text style={styles.dateText}>{dateText}</Text>
         </View>
       </TouchableOpacity>
     );
-  };
+  }, [navigation]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
       <View style={styles.container}>
         
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
           <TouchableOpacity 
             onPress={() => navigation.goBack()} 
             style={styles.backBtn} 
@@ -91,7 +102,9 @@ export const Presets = ({ navigation }: any) => {
             <Feather name="chevron-left" size={26} color="#FFF" />
           </TouchableOpacity>
           <View style={styles.headerTitleBox}>
-            <Text style={styles.headerTitle}>BIBLIOTECA</Text>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+              BIBLIOTECA
+            </Text>
             <Text style={styles.headerSubtitle}>Modelos e Presets</Text>
           </View>
           <View style={{ width: 40 }} />
@@ -99,23 +112,28 @@ export const Presets = ({ navigation }: any) => {
 
         {isLoading ? (
           <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color="#FF5100" />
+            <ActivityIndicator size="large" color="#FF6B00" />
             <Text style={{ color: '#555', marginTop: 12, fontSize: scale(13) }}>Carregando biblioteca...</Text>
           </View>
         ) : (
           <FlatList
             data={presets}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, idx) => String(item?.id || `preset-${idx}`)}
             renderItem={renderPresetCard}
+            initialNumToRender={10}
+            maxToRenderPerBatch={8}
+            windowSize={5}
+            removeClippedSubviews={Platform.OS === 'android'}
             contentContainerStyle={[
               styles.listContainer,
+              { paddingBottom: getSafeBottomPadding(insets.bottom, 92) },
               presets.length === 0 && styles.emptyListContainer
             ]}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 <View style={styles.emptyIconGlow}>
-                  <MaterialCommunityIcons name="folder-star-multiple-outline" size={56} color="#FF5100" />
+                  <MaterialCommunityIcons name="folder-star-multiple-outline" size={56} color="#FF6B00" />
                 </View>
                 <Text style={styles.emptyTitle}>Seu cofre está vazio</Text>
                 <Text style={styles.emptySubtitle}>
@@ -126,13 +144,13 @@ export const Presets = ({ navigation }: any) => {
           />
         )}
 
-        <View style={styles.fabContainer}>
+        <View style={[styles.fabContainer, { bottom: Math.max(insets.bottom, 20) + 12 }]}>
           <TouchableOpacity 
             style={styles.fabNeon} 
             activeOpacity={0.8}
             onPress={() => navigation.navigate('WorkoutCreator', { isPresetMode: true })}
           >
-            <Feather name="plus" size={20} color="#FF5100" />
+            <Feather name="plus" size={20} color="#FF6B00" />
             <Text style={styles.fabNeonText}>CRIAR MODELO</Text>
           </TouchableOpacity>
         </View>
@@ -151,7 +169,6 @@ const styles = StyleSheet.create({
     alignItems: 'center', 
     justifyContent: 'space-between', 
     paddingHorizontal: scale(16), 
-    paddingTop: Platform.OS === 'android' ? verticalScale(20) : verticalScale(10), 
     paddingBottom: verticalScale(16), 
     borderBottomWidth: 1, 
     borderBottomColor: '#121214' 
@@ -167,7 +184,7 @@ const styles = StyleSheet.create({
   
   presetCard: { backgroundColor: '#0A0A0C', borderRadius: scale(16), padding: scale(16), marginBottom: verticalScale(16), borderWidth: 1, borderColor: '#1A1A20' },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: verticalScale(16) },
-  iconBg: { width: scale(48), height: scale(48), borderRadius: scale(14), backgroundColor: 'rgba(255, 81, 0, 0.05)', borderWidth: 1, borderColor: 'rgba(255, 81, 0, 0.2)', justifyContent: 'center', alignItems: 'center', marginRight: scale(14) },
+  iconBg: { width: scale(48), height: scale(48), borderRadius: scale(14), backgroundColor: 'rgba(255, 107, 0, 0.05)', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.2)', justifyContent: 'center', alignItems: 'center', marginRight: scale(14) },
   cardInfo: { flex: 1, paddingRight: scale(10) },
   cardTitle: { color: '#FFF', fontSize: scale(16), fontWeight: 'bold', marginBottom: verticalScale(4), letterSpacing: 0.5 },
   cardSubtitle: { color: '#888', fontSize: scale(13) },
@@ -179,7 +196,7 @@ const styles = StyleSheet.create({
   dateText: { color: '#555', fontSize: scale(12) },
 
   emptyState: { alignItems: 'center', paddingHorizontal: scale(30), paddingBottom: verticalScale(60) },
-  emptyIconGlow: { width: scale(100), height: scale(100), borderRadius: scale(50), backgroundColor: 'rgba(255, 81, 0, 0.03)', borderWidth: 1, borderColor: 'rgba(255, 81, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: verticalScale(20), shadowColor: '#FF5100', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 20 },
+  emptyIconGlow: { width: scale(100), height: scale(100), borderRadius: scale(50), backgroundColor: 'rgba(255, 107, 0, 0.03)', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.1)', justifyContent: 'center', alignItems: 'center', marginBottom: verticalScale(20), shadowColor: '#FF6B00', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.2, shadowRadius: 20 },
   emptyTitle: { color: '#FFF', fontSize: scale(20), fontWeight: 'bold', marginBottom: verticalScale(10), textAlign: 'center' },
   emptySubtitle: { color: '#777', fontSize: scale(14), textAlign: 'center', lineHeight: 22 },
 
@@ -190,15 +207,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center', 
     backgroundColor: 'rgba(5, 5, 5, 0.6)', 
     borderWidth: 1.5, 
-    borderColor: '#FF5100', 
+    borderColor: '#FF6B00', 
     borderRadius: scale(30), 
     paddingVertical: verticalScale(16), 
     paddingHorizontal: scale(32),
-    shadowColor: '#FF5100', 
+    shadowColor: '#FF6B00', 
     shadowOffset: { width: 0, height: 0 }, 
     shadowOpacity: 0.6, 
     shadowRadius: 15, 
-    elevation: 10 
   },
-  fabNeonText: { color: '#FF5100', fontSize: scale(14), fontWeight: '900', marginLeft: scale(8), letterSpacing: 1 }
+  fabNeonText: { color: '#FF6B00', fontSize: scale(14), fontWeight: '900', marginLeft: scale(8), letterSpacing: 1 }
 });

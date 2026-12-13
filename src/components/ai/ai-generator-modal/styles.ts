@@ -32,7 +32,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -5 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
-    elevation: 15,
   },
 
   header: {
@@ -425,7 +424,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.42,
     shadowRadius: 12,
-    elevation: 5,
   },
   generateBtnDisabled: { opacity: 0.6 },
   generateBtnTextNeon: {

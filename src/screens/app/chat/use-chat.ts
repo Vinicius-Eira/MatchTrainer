@@ -162,7 +162,7 @@ export function useChat(route: any, navigation: any) {
       await enviarMensagem(
         "🚀 Gostei da proposta! Enviei uma solicitação oficial para iniciarmos nossa parceria."
       );
-    } catch (err) {
+    } catch {
       setFeedbackModal({ visible: true, variant: "danger", title: "Erro", message: "Não foi possível enviar a solicitação. Tente novamente." });
     } finally {
       setSolicitandoParceria(false);

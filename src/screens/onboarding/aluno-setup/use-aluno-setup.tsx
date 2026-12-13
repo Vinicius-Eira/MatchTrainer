@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-import * as Location from "expo-location";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { useLocationPicker, type GPSMotivo } from "../../../hooks/use-location-picker";
 import { registrarConsentimentoLGPD, RESUMO_FINALIDADE_SAUDE } from "../../../services/lgpd/lgpd-service";
 import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
@@ -14,12 +14,19 @@ import {
   validarDataNascimentoBr,
 } from "../../../shared/match-schema";
 
-export function useClientSetup(navigation: any) {
+export type AlunoSetupEtapaMode = "basico" | "match" | "completo";
+
+export function useClientSetup(navigation: any, route?: any) {
+  const etapaParam = route?.params?.etapa as AlunoSetupEtapaMode | undefined;
+  const etapaMode: AlunoSetupEtapaMode =
+    etapaParam === "basico" || etapaParam === "match" ? etapaParam : "completo";
+  const minStep = etapaMode === "match" ? 2 : 1;
+
   const [loading, setLoading] = useState(false);
   const [loadingDados, setLoadingDados] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [inputFocado, setInputFocado] = useState<string | null>(null);
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(minStep);
 
   const [feedbackModal, setFeedbackModal] = useState({
     visible: false,
@@ -49,7 +56,7 @@ export function useClientSetup(navigation: any) {
   const [bairro, setBairro] = useState("");
   const [latitude, setLatitude] = useState<number | null>(null);
   const [longitude, setLongitude] = useState<number | null>(null);
-  const [buscandoLocal, setBuscandoLocal] = useState(false);
+  const { buscando: buscandoLocal, buscarPorGPS, resolverCidadeDebounced } = useLocationPicker();
   const [peso, setPeso] = useState("");
   const [altura, setAltura] = useState("");
   const [metaPeso, setMetaPeso] = useState("");
@@ -218,7 +225,13 @@ export function useClientSetup(navigation: any) {
             const draftRaw = await AsyncStorage.getItem(getDraftKey(user.id));
             if (draftRaw) {
               const d = JSON.parse(draftRaw);
-              if (d.currentStep >= 1 && d.currentStep <= 4) setCurrentStep(d.currentStep);
+              if (etapaMode === "basico") {
+                setCurrentStep(1);
+              } else if (etapaMode === "match") {
+                setCurrentStep(d.currentStep >= 2 && d.currentStep <= 4 ? d.currentStep : 2);
+              } else if (d.currentStep >= 1 && d.currentStep <= 4) {
+                setCurrentStep(d.currentStep);
+              }
               if (d.nome) setNome(d.nome);
               if (d.genero) setGenero(d.genero);
               if (d.dataNascimento) setDataNascimento(d.dataNascimento);
@@ -270,7 +283,7 @@ export function useClientSetup(navigation: any) {
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.7,
@@ -281,30 +294,32 @@ export function useClientSetup(navigation: any) {
     }
   };
 
+  const GPS_MSGS: Record<GPSMotivo, string> = {
+    servico_desligado: "Ative os serviços de localização do dispositivo.",
+    permissao_negada: "Você pode digitar sua cidade manualmente.",
+    timeout: "GPS demorou demais. Digite sua cidade manualmente.",
+    erro_gps: "Não foi possível obter o GPS agora. Informe sua cidade manualmente.",
+  };
+
   const buscarLocalizacao = async () => {
-    setBuscandoLocal(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        mostrarFeedback("warning", "Permissão negada", "Você pode digitar sua cidade manualmente.");
-        return;
-      }
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
-      setLatitude(location.coords.latitude);
-      setLongitude(location.coords.longitude);
-      const geocode = await Location.reverseGeocodeAsync({
-        latitude: location.coords.latitude,
-        longitude: location.coords.longitude,
+    const result = await buscarPorGPS();
+    if (!result.ok) {
+      mostrarFeedback("warning", "Localização", GPS_MSGS[result.motivo]);
+      return;
+    }
+    setLatitude(result.data.latitude);
+    setLongitude(result.data.longitude);
+    if (result.data.cidade) setCidade(result.data.cidade);
+    if (result.data.bairro) setBairro(result.data.bairro);
+  };
+
+  const handleCidadeManual = (texto: string) => {
+    setCidade(texto);
+    if (!latitude) {
+      resolverCidadeDebounced(texto, (lat, lon) => {
+        setLatitude(lat);
+        setLongitude(lon);
       });
-      if (geocode.length > 0) {
-        const g = geocode[0];
-        if (g.city || g.subregion) setCidade(g.city || g.subregion || "");
-        if (g.district || g.name) setBairro(g.district || g.name || "");
-      }
-    } catch {
-      mostrarFeedback("info", "Aviso", "Não foi possível obter o GPS agora. Você pode informar sua cidade manualmente.");
-    } finally {
-      setBuscandoLocal(false);
     }
   };
 
@@ -431,19 +446,80 @@ export function useClientSetup(navigation: any) {
   };
 
   const passoAnterior = () => {
-    const ant = Math.max(currentStep - 1, 1);
+    const ant = Math.max(currentStep - 1, minStep);
     setCurrentStep(ant);
     salvarRascunhoLocal(ant);
   };
 
   const irParaPasso = (stepNum: number) => {
+    if (stepNum < minStep) return;
     if (isEditing || stepNum <= currentStep) {
       setCurrentStep(stepNum);
     }
   };
 
+  const handleSalvarBasico = async () => {
+    if (!validarPasso(1)) return;
+
+    setLoading(true);
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error("Usuário não autenticado.");
+
+      const checkData = validarDataNascimentoBr(dataNascimento);
+      if (!checkData.valida || !checkData.iso) {
+        throw new Error(checkData.erro || "Data de nascimento inválida.");
+      }
+
+      let fotoFinalUrl = fotoUri;
+      if (fotoAlterada && fotoUri) {
+        try {
+          fotoFinalUrl = await uploadImageToStorage(fotoUri, user.id, "avatar");
+          setFotoUri(fotoFinalUrl);
+          setFotoAlterada(false);
+        } catch (uploadErr: any) {
+          throw new Error(uploadErr?.message || "Falha ao enviar sua foto de perfil.");
+        }
+      }
+
+      const preferenciasBasicas = {
+        ...preferenciasOriginaisRef.current,
+        meta_peso: metaPeso ? parseFloat(metaPeso) : preferenciasOriginaisRef.current?.meta_peso ?? null,
+      };
+
+      const payload: Record<string, any> = {
+        nome: nome.trim(),
+        genero: generoUiParaDb(genero),
+        telefone: telefone.trim(),
+        cidade: cidade.trim(),
+        bairro: bairro.trim() || null,
+        latitude,
+        longitude,
+        data_nascimento: checkData.iso,
+        peso: peso ? parseFloat(peso) : null,
+        altura: altura ? parseFloat(altura) : null,
+        preferencias: preferenciasBasicas,
+      };
+
+      if (fotoFinalUrl) payload.foto_url = fotoFinalUrl;
+
+      const { error } = await supabase.from("usuarios").update(payload).eq("id", user.id);
+      if (error) throw error;
+
+      await AsyncStorage.removeItem(getDraftKey(user.id));
+      navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
+    } catch (error: any) {
+      mostrarFeedback("danger", "Erro ao Salvar", error?.message || "Não foi possível salvar seus dados agora.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleFinalizar = async () => {
-    for (let step = 1; step <= 4; step++) {
+    const startStep = etapaMode === "match" ? 2 : 1;
+    for (let step = startStep; step <= 4; step++) {
       if (!validarPasso(step)) {
         setCurrentStep(step);
         return;
@@ -457,9 +533,9 @@ export function useClientSetup(navigation: any) {
       } = await supabase.auth.getUser();
       if (!user) throw new Error("Usuário não autenticado.");
 
-      const checkData = validarDataNascimentoBr(dataNascimento);
-      if (!checkData.valida || !checkData.iso) {
-        throw new Error(checkData.erro || "Data de nascimento inválida.");
+      const checkData = etapaMode === "match" ? null : validarDataNascimentoBr(dataNascimento);
+      if (etapaMode !== "match" && (!checkData?.valida || !checkData?.iso)) {
+        throw new Error(checkData?.erro || "Data de nascimento inválida.");
       }
 
       let fotoFinalUrl = fotoUri;
@@ -501,25 +577,37 @@ export function useClientSetup(navigation: any) {
         meta_peso: metaPeso ? parseFloat(metaPeso) : null,
         consentimento_saude: precisaConsentimentoSaude ? consentimentoSaude : false,
         consentimento_saude_em: precisaConsentimentoSaude && consentimentoSaude ? agoraIso : null,
+        aguardando_match: false,
       };
 
-      const payload: Record<string, any> = {
-        nome: nome.trim(),
-        genero: generoUiParaDb(genero),
-        telefone: telefone.trim(),
-        cidade: cidade.trim(),
-        bairro: bairro.trim() || null,
-        latitude,
-        longitude,
-        data_nascimento: checkData.iso,
-        frequencia_treino: frequencia,
-        peso: peso ? parseFloat(peso) : null,
-        altura: altura ? parseFloat(altura) : null,
-        preferencias: preferenciasAtualizadas,
-        setup_completo: true,
-      };
+      const payload: Record<string, any> =
+        etapaMode === "match"
+          ? {
+              frequencia_treino: frequencia,
+              preferencias: preferenciasAtualizadas,
+              setup_completo: true,
+              modo_uso: "match",
+              aguardando_match: false,
+            }
+          : {
+              nome: nome.trim(),
+              genero: generoUiParaDb(genero),
+              telefone: telefone.trim(),
+              cidade: cidade.trim(),
+              bairro: bairro.trim() || null,
+              latitude,
+              longitude,
+              data_nascimento: checkData?.iso,
+              frequencia_treino: frequencia,
+              peso: peso ? parseFloat(peso) : null,
+              altura: altura ? parseFloat(altura) : null,
+              preferencias: preferenciasAtualizadas,
+              setup_completo: true,
+              modo_uso: "match",
+              aguardando_match: false,
+            };
 
-      if (fotoFinalUrl) payload.foto_url = fotoFinalUrl;
+      if (fotoFinalUrl && etapaMode !== "match") payload.foto_url = fotoFinalUrl;
 
       const { error } = await supabase.from("usuarios").update(payload).eq("id", user.id);
       if (error) throw error;
@@ -550,6 +638,7 @@ export function useClientSetup(navigation: any) {
 
   return {
     state: {
+      etapaMode,
       currentStep,
       loading,
       loadingDados,
@@ -598,7 +687,7 @@ export function useClientSetup(navigation: any) {
       setNome,
       setGenero,
       setTelefone,
-      setCidade,
+      setCidade: handleCidadeManual,
       setBairro,
       setPeso,
       setAltura,
@@ -634,6 +723,7 @@ export function useClientSetup(navigation: any) {
       escolherFoto,
       buscarLocalizacao,
       toggleArrayItem,
+      handleSalvarBasico,
       handleFinalizar,
       fecharFeedback,
     },

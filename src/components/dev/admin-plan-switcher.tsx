@@ -1,20 +1,26 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { SimulatedPlan, useEntitlements } from "../../contexts/entitlements-context";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 
-const PLAN_OPTIONS: { label: string; value: SimulatedPlan }[] = [
+const PERSONAL_OPTIONS: { label: string; value: SimulatedPlan }[] = [
   { label: "Admin Livre", value: null },
   { label: "Personal Free", value: "personal_free" },
   { label: "Personal Pro", value: "personal_pro" },
   { label: "Personal Elite", value: "personal_elite" },
+];
+
+const ALUNO_OPTIONS: { label: string; value: SimulatedPlan }[] = [
+  { label: "Admin Livre", value: null },
   { label: "Aluno Free", value: "aluno_free" },
   { label: "Aluno Pro", value: "aluno_pro" },
 ];
 
 export function AdminPlanSwitcher() {
-  const { isRealAdmin, simulatedPlan, setSimulatedPlan } = useEntitlements();
+  const { isRealAdmin, simulatedPlan, setSimulatedPlan, role } = useEntitlements();
+  const options = role === "aluno" ? ALUNO_OPTIONS : PERSONAL_OPTIONS;
 
   if (!isRealAdmin) return null;
 
@@ -25,7 +31,7 @@ export function AdminPlanSwitcher() {
         <Text style={styles.headerText}>Simular Plano</Text>
       </View>
       <View style={styles.chipsRow}>
-        {PLAN_OPTIONS.map((opt) => {
+        {options.map((opt) => {
           const active = simulatedPlan === opt.value;
           return (
             <TouchableOpacity

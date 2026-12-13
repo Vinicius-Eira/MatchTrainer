@@ -1,5 +1,6 @@
 import React from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import {
   OPCOES_ACOMPANHAMENTO_ALUNO,
@@ -71,7 +72,7 @@ export function Match({ state, actions }: { state: any; actions: any }) {
       )}
 
       <View style={styles.summaryBox}>
-        <Ionicons name="sparkles" size={22} color={theme.colors.primary} style={{ marginBottom: 8 }} />
+        <Ionicons name="compass" size={22} color={theme.colors.primary} style={{ marginBottom: 8 }} />
         <Text style={styles.summaryTitle}>Recomendação de Precisão Pronta</Text>
         <Text style={styles.summaryText}>
           Ao finalizar, o MatchTrainer aplica filtros obrigatórios de modalidade, segurança e agenda, e calcula a

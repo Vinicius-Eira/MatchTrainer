@@ -1,6 +1,7 @@
 import { decode } from "base64-arraybuffer";
 import { AnaliseSegmentar, NivelConfiancaCampo, OrigemLeitura } from "../../domain/avaliacao-fisica/types";
 import { supabase } from "../supabase";
+import { parseAiCreditError } from "../../utils/ai-credits";
 
 export const BUCKET_BIOIMPEDANCIA = "bioimpedancia-documentos";
 export const MAX_BIO_BYTES = 8 * 1024 * 1024;
@@ -70,7 +71,7 @@ function lerUriComoArrayBuffer(uri: string): Promise<ArrayBuffer> {
 }
 
 export async function enviarEAnalisarBioimpedanciaIA(params: {
-  conexaoId: string;
+  conexaoId?: string | null;
   uri: string;
   nomeArquivo?: string | null;
   mimeType?: string | null;
@@ -116,7 +117,8 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
   }
 
   onProgresso?.("Enviando documento para armazenamento privado...");
-  const storagePath = `${conexaoId}/bio_${Date.now()}.${ext}`;
+  const folderPrefix = conexaoId || `user_${session.user.id}`;
+  const storagePath = `${folderPrefix}/bio_${Date.now()}.${ext}`;
 
   const { error: upErr } = await comTimeout(
     supabase.storage.from(BUCKET_BIOIMPEDANCIA).upload(storagePath, buffer, {
@@ -134,13 +136,15 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
   console.log("[BioIA] Upload concluído:", storagePath, "| chamando ler-bioimpedancia...");
   onProgresso?.("Lendo indicadores com IA (pode levar alguns segundos)...");
 
+  const invokeBody: Record<string, string> = {
+    storage_path: storagePath,
+    mime_type: mimeFinal,
+  };
+  if (conexaoId) invokeBody.conexao_id = conexaoId;
+
   const { data, error } = await comTimeout(
     supabase.functions.invoke("ler-bioimpedancia", {
-      body: {
-        conexao_id: conexaoId,
-        storage_path: storagePath,
-        mime_type: mimeFinal,
-      },
+      body: invokeBody,
     }),
     65000,
     "Tempo esgotado na análise do exame. Tente uma foto mais nítida ou preencha manualmente."
@@ -148,9 +152,21 @@ export async function enviarEAnalisarBioimpedanciaIA(params: {
 
   console.log("[BioIA] Retorno Edge Function:", { ok: data?.success, erro: data?.error || error?.message });
 
+  let parsedBody: any = data;
+  if (!parsedBody && error?.context && typeof error.context.json === "function") {
+    try { parsedBody = await error.context.json(); } catch {}
+  }
+  const creditErr = parseAiCreditError(parsedBody);
+  if (creditErr) {
+    await removerArquivoBioStorage(storagePath);
+    const err: any = new Error(creditErr.message);
+    err.aiCreditError = creditErr;
+    throw err;
+  }
+
   if (error) {
     await removerArquivoBioStorage(storagePath);
-    throw new Error(error.message || "Erro ao comunicar com o servidor de leitura IA.");
+    throw new Error(parsedBody?.error || error.message || "Erro ao comunicar com o servidor de leitura IA.");
   }
 
   if (!data?.success || !data?.data) {

@@ -6,13 +6,13 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { resolverRotaInicial } from "../../../services/auth/rota-inicial";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
@@ -41,68 +41,18 @@ export function AlunoLogin({ navigation }: any) {
       if (error) throw error;
 
       if (data?.user) {
-        const { data: userData } = await supabase
-          .from("usuarios")
-          .select("nome, cidade, telefone, preferencias, peso, setup_completo, modo_uso")
-          .eq("id", data.user.id)
-          .single();
-
-        const { data: conexoesAtivas } = await supabase
-          .from("conexoes")
-          .select("id, status")
-          .eq("usuario_id", data.user.id)
-          .in("status", ["aguardando_assinatura", "aguardando_aluno", "aluno_ativo", "em_contato"])
-          .order("atualizado_em", { ascending: false })
-          .limit(1);
-
-        if (conexoesAtivas && conexoesAtivas.length > 0) {
-          const conexaoRecente = conexoesAtivas[0];
-
-          if (conexaoRecente.status === "aguardando_assinatura" || conexaoRecente.status === "aguardando_aluno") {
-            if (!userData?.telefone || !userData?.peso) {
-              navigation.reset({ index: 0, routes: [{ name: "MiniOnboarding", params: { conexaoId: conexaoRecente.id } }] });
-              return;
-            } else {
-              navigation.reset({ index: 0, routes: [{ name: "PropostaAluno", params: { conexaoId: conexaoRecente.id } }] });
-              return;
-            }
-          }
-
-          if (conexaoRecente.status === "aluno_ativo" || conexaoRecente.status === "em_contato") {
-            navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { conexaoId: conexaoRecente.id } }] });
-            return;
-          }
+        const rota = await resolverRotaInicial(data.user);
+        if (rota.tipo === "sair") {
+          await supabase.auth.signOut();
+          setFeedback({ visible: true, variant: "warning", title: "Conta não encontrada", message: "Não encontramos o cadastro desta conta. Crie uma conta nova para continuar." });
+          return;
         }
-
-        if (userData) {
-          if (!userData.nome || !userData.cidade || !userData.telefone || !userData.preferencias) {
-            if (userData.preferencias?.setup_completo === true || userData.setup_completo === true) {
-              const modoUso = userData.modo_uso;
-              if (modoUso === "autonomo") {
-                navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-              } else if (!modoUso) {
-                navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
-              } else {
-                navigation.replace("UsuarioTabs");
-              }
-            } else {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoSetup" }] });
-            }
-          } else {
-            const modoUso = userData.modo_uso;
-            if (modoUso === "autonomo") {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
-            } else if (!modoUso) {
-              navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha" }] });
-            } else {
-              navigation.replace("UsuarioTabs");
-            }
-          }
-        } else {
-          navigation.reset({ index: 0, routes: [{ name: "AlunoSetup" }] });
-        }
+        navigation.reset({
+          index: 0,
+          routes: [rota.params ? { name: rota.name, params: rota.params } : { name: rota.name }],
+        });
       }
-    } catch (error) {
+    } catch {
       setFeedback({ visible: true, variant: "danger", title: "Ops!", message: "E-mail ou senha incorretos. Tente novamente." });
     } finally {
       setLoading(false);

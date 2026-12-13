@@ -1,6 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../../../components/ui/text";
 import { ResultadoAnaliseIA } from "../../../../../services/contrato/contrato-documentos";
 import { theme } from "../../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";

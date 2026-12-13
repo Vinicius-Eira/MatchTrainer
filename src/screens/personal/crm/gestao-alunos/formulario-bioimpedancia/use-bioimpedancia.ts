@@ -1,102 +1,40 @@
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
-import { MetadataAvaliacao, NivelConfiancaCampo, OrigemLeitura } from "../../../../../domain/avaliacao-fisica/types";
+import { useCallback, useEffect, useState } from "react";
+import { useEntitlements } from "../../../../../contexts/entitlements-context";
+import { MetadataAvaliacao } from "../../../../../domain/avaliacao-fisica/types";
 import {
-    enviarEAnalisarBioimpedanciaIA,
-    obterUrlAssinadaBio,
-    removerArquivoBioStorage,
+  enviarEAnalisarBioimpedanciaIA,
+  obterUrlAssinadaBio,
+  removerArquivoBioStorage,
 } from "../../../../../services/biopedancia/bioimpedancia-ia";
 import { supabase } from "../../../../../services/supabase";
+import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
+import {
+  BioHistoricoItem,
+  brParaIso,
+  formatarMascaraData,
+  hojeFormatadoBR,
+  isoParaBR,
+  numParaInput,
+  parseNumeroOpcional,
+  REVISAO_INICIAL,
+  RevisaoIAState,
+} from "./bio-helpers";
 import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
 
-function parseNumeroOpcional(valor: string, nomeCampo: string): number | null {
-  const limpo = valor.trim().replace(",", ".");
-  if (!limpo) return null;
-  const numero = Number(limpo);
-  if (Number.isNaN(numero) || numero < 0) {
-    throw new Error(`Valor inválido no campo "${nomeCampo}". Use apenas números.`);
-  }
-  return numero;
-}
-
-function numParaInput(val?: number | null): string {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return "";
-  return String(val).replace(".", ",");
-}
-
-function hojeFormatadoBR(): string {
-  const d = new Date();
-  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-}
-
-function isoParaBR(iso?: string | null): string {
-  if (!iso) return hojeFormatadoBR();
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return hojeFormatadoBR();
-  return `${m[3]}/${m[2]}/${m[1]}`;
-}
-
-function formatarMascaraData(raw: string): string {
-  const d = raw.replace(/\D/g, "").slice(0, 8);
-  if (d.length <= 2) return d;
-  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
-  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
-}
-
-function brParaIso(dataBr: string): string | null {
-  const m = dataBr.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (!m) return null;
-  const dia = Number(m[1]);
-  const mes = Number(m[2]);
-  const ano = Number(m[3]);
-  if (ano < 2015 || ano > 2035 || mes < 1 || mes > 12 || dia < 1 || dia > 31) return null;
-  const dt = new Date(ano, mes - 1, dia);
-  if (dt.getDate() !== dia || dt.getMonth() !== mes - 1 || dt.getFullYear() !== ano) return null;
-  return `${m[3]}-${m[2]}-${m[1]}`;
-}
-
-export interface RevisaoIAState {
-  ativa: boolean;
-  storagePath: string | null;
-  mimeType: string | null;
-  uriLocal: string | null;
-  nomeArquivo: string | null;
-  origemLeitura: OrigemLeitura;
-  fabricante: string | null;
-  confiancaGeral: number;
-  confiancaCampos: Record<string, NivelConfiancaCampo>;
-  valoresOriginais: Record<string, string | number | null>;
-  avisos: string[];
-  camposNaoReconhecidos: string[];
-  extras: {
-    imc?: number | null;
-    rcq?: number | null;
-    proteina_kg?: number | null;
-    minerais_kg?: number | null;
-    pontuacao_equipamento?: number | null;
-  };
-}
-
-const REVISAO_INICIAL: RevisaoIAState = {
-  ativa: false,
-  storagePath: null,
-  mimeType: null,
-  uriLocal: null,
-  nomeArquivo: null,
-  origemLeitura: "manual",
-  fabricante: null,
-  confiancaGeral: 0,
-  confiancaCampos: {},
-  valoresOriginais: {},
-  avisos: [],
-  camposNaoReconhecidos: [],
-  extras: {},
-};
-
 export function useBioimpedancia(route: any, navigation: any) {
-  const { conexaoId } = route.params || {};
+  const { conexaoId, autonomo } = route.params || {};
+  const { hasFeature, refreshEntitlements } = useEntitlements();
+  const iaBloqueada = !hasFeature("bioimpedancia_ia");
+
+  const [modoTela, setModoTela] = useState<"resumo" | "formulario">("resumo");
+  const [modalEscolhaVisivel, setModalEscolhaVisivel] = useState(false);
+  const [upgradeIAVisivel, setUpgradeIAVisivel] = useState(false);
+  const [medicaoSelecionada, setMedicaoSelecionada] = useState<BioHistoricoItem | null>(null);
+  const [historicoBio, setHistoricoBio] = useState<BioHistoricoItem[]>([]);
+  const [carregandoHistorico, setCarregandoHistorico] = useState(true);
 
   const [loading, setLoading] = useState(false);
   const [analisandoIA, setAnalisandoIA] = useState(false);
@@ -130,13 +68,11 @@ export function useBioimpedancia(route: any, navigation: any) {
   const [aguaCorporal, setAguaCorporal] = useState("");
   const [visceral, setVisceral] = useState("");
   const [tmb, setTmb] = useState("");
-
   const [gordBracoEsq, setGordBracoEsq] = useState("");
   const [gordBracoDir, setGordBracoDir] = useState("");
   const [gordTronco, setGordTronco] = useState("");
   const [gordPernaEsq, setGordPernaEsq] = useState("");
   const [gordPernaDir, setGordPernaDir] = useState("");
-
   const [massaBracoEsq, setMassaBracoEsq] = useState("");
   const [massaBracoDir, setMassaBracoDir] = useState("");
   const [massaTronco, setMassaTronco] = useState("");
@@ -146,8 +82,85 @@ export function useBioimpedancia(route: any, navigation: any) {
   const mostrarFeedback = (tipo: BioFeedbackTipo, titulo: string, mensagem: string, kicker?: string) => {
     setFeedback({ visivel: true, tipo, titulo, mensagem, kicker });
   };
-
   const fecharFeedback = () => setFeedback((prev) => ({ ...prev, visivel: false }));
+
+  const carregarHistorico = useCallback(async () => {
+    setCarregandoHistorico(true);
+    try {
+      const query = supabase
+        .from("aluno_evolucao")
+        .select(
+          "id, data_registro, origem_leitura, arquivo_bioimpedancia_url, peso, percentual_gordura, massa_muscular_esqueletica, massa_magra, massa_de_gordura, agua_corporal, gordura_visceral, taxa_metabolica_basal, analise_segmentar, metadata_avaliacao"
+        )
+        .eq("tipo_avaliacao", "bioimpedancia")
+        .order("data_registro", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(25);
+
+      if (conexaoId) {
+        query.eq("conexao_id", conexaoId);
+      } else {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          setHistoricoBio([]);
+          return;
+        }
+        query.eq("user_id", user.id);
+      }
+
+      const { data } = await query;
+      setHistoricoBio((data || []) as BioHistoricoItem[]);
+    } catch {
+      setHistoricoBio([]);
+    } finally {
+      setCarregandoHistorico(false);
+    }
+  }, [conexaoId]);
+
+  useEffect(() => {
+    const run = async () => {
+      await carregarHistorico();
+    };
+    run();
+  }, [carregarHistorico]);
+
+  const limparCamposFormulario = () => {
+    setDataAvaliacao(hojeFormatadoBR());
+    setPeso("");
+    setGorduraPercentual("");
+    setMassaMuscular("");
+    setMassaMagra("");
+    setMassaGordura("");
+    setAguaCorporal("");
+    setVisceral("");
+    setTmb("");
+    setGordBracoEsq("");
+    setGordBracoDir("");
+    setGordTronco("");
+    setGordPernaEsq("");
+    setGordPernaDir("");
+    setMassaBracoEsq("");
+    setMassaBracoDir("");
+    setMassaTronco("");
+    setMassaPernaEsq("");
+    setMassaPernaDir("");
+    setRevisaoIA(REVISAO_INICIAL);
+  };
+
+  const iniciarFluxoIA = () => {
+    setModalEscolhaVisivel(false);
+    if (iaBloqueada) {
+      setUpgradeIAVisivel(true);
+      return;
+    }
+    setTimeout(() => setModalOrigemVisivel(true), 220);
+  };
+
+  const iniciarFluxoManual = () => {
+    setModalEscolhaVisivel(false);
+    limparCamposFormulario();
+    setModoTela("formulario");
+  };
 
   const processarArquivoIA = async (payload: {
     uri: string;
@@ -156,26 +169,24 @@ export function useBioimpedancia(route: any, navigation: any) {
     tamanhoBytes?: number | null;
     base64?: string | null;
   }) => {
-    if (!conexaoId) {
+    if (!conexaoId && !autonomo) {
       mostrarFeedback("error", "Vínculo Ausente", "Volte para a ficha do aluno e abra a avaliação novamente.");
       return;
     }
-
-    if (revisaoIA.storagePath) {
-      removerArquivoBioStorage(revisaoIA.storagePath);
-    }
+    if (revisaoIA.storagePath) removerArquivoBioStorage(revisaoIA.storagePath);
 
     setAnalisandoIA(true);
     setEtapaIATexto("Preparando arquivo...");
 
     try {
       const res = await enviarEAnalisarBioimpedanciaIA({
-        conexaoId,
+        conexaoId: conexaoId || null,
         ...payload,
         onProgresso: (texto) => setEtapaIATexto(texto),
       });
 
       if (!res.eh_bioimpedancia) {
+        refreshEntitlements().catch(() => {});
         mostrarFeedback(
           "error",
           "Documento Não Reconhecido",
@@ -234,13 +245,21 @@ export function useBioimpedancia(route: any, navigation: any) {
           pontuacao_equipamento: ind.pontuacao_equipamento ?? null,
         },
       });
+      setModoTela("formulario");
+      refreshEntitlements().catch(() => {});
     } catch (err: any) {
-      mostrarFeedback(
-        "error",
-        "Falha na Leitura IA",
-        err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
-        "ERRO NA LEITURA"
-      );
+      if (err?.aiCreditError) {
+        refreshEntitlements().catch(() => {});
+        const fb = getAiCreditFeedback(err.aiCreditError);
+        mostrarFeedback("warning", fb.title, fb.message, "CRÉDITOS DE IA");
+      } else {
+        mostrarFeedback(
+          "error",
+          "Falha na Leitura IA",
+          err?.message || "Não foi possível interpretar o laudo agora. Você pode tentar novamente ou preencher manualmente.",
+          "ERRO NA LEITURA"
+        );
+      }
     } finally {
       setAnalisandoIA(false);
       setEtapaIATexto("");
@@ -251,23 +270,15 @@ export function useBioimpedancia(route: any, navigation: any) {
     setModalOrigemVisivel(false);
     setTimeout(async () => {
       try {
-        const res = await DocumentPicker.getDocumentAsync({
-          type: "application/pdf",
-          copyToCacheDirectory: true,
-        });
+        const res = await DocumentPicker.getDocumentAsync({ type: "application/pdf", copyToCacheDirectory: true });
         if (!res.canceled && res.assets?.[0]) {
           const a = res.assets[0];
-          await processarArquivoIA({
-            uri: a.uri,
-            nomeArquivo: a.name,
-            mimeType: a.mimeType || "application/pdf",
-            tamanhoBytes: a.size,
-          });
+          await processarArquivoIA({ uri: a.uri, nomeArquivo: a.name, mimeType: a.mimeType || "application/pdf", tamanhoBytes: a.size });
         }
       } catch {
         mostrarFeedback("error", "Erro ao Selecionar PDF", "Não foi possível abrir o seletor de documentos.");
       }
-    }, 400);
+    }, 350);
   };
 
   const escolherGaleria = async () => {
@@ -278,22 +289,12 @@ export function useBioimpedancia(route: any, navigation: any) {
         mostrarFeedback("warning", "Permissão Necessária", "Libere o acesso à galeria para importar o laudo.");
         return;
       }
-      const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        quality: 0.85,
-        base64: true,
-      });
+      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.85, base64: true });
       if (!res.canceled && res.assets?.[0]) {
         const a = res.assets[0];
-        await processarArquivoIA({
-          uri: a.uri,
-          nomeArquivo: a.fileName || `bio_${Date.now()}.jpg`,
-          mimeType: a.mimeType || "image/jpeg",
-          tamanhoBytes: a.fileSize,
-          base64: a.base64,
-        });
+        await processarArquivoIA({ uri: a.uri, nomeArquivo: a.fileName || `bio_${Date.now()}.jpg`, mimeType: a.mimeType || "image/jpeg", tamanhoBytes: a.fileSize, base64: a.base64 });
       }
-    }, 400);
+    }, 350);
   };
 
   const escolherCamera = async () => {
@@ -304,61 +305,51 @@ export function useBioimpedancia(route: any, navigation: any) {
         mostrarFeedback("warning", "Permissão Necessária", "Libere a câmera para fotografar o exame.");
         return;
       }
-      const res = await ImagePicker.launchCameraAsync({
-        quality: 0.85,
-        base64: true,
-      });
+      const res = await ImagePicker.launchCameraAsync({ quality: 0.85, base64: true });
       if (!res.canceled && res.assets?.[0]) {
         const a = res.assets[0];
-        await processarArquivoIA({
-          uri: a.uri,
-          nomeArquivo: a.fileName || `bio_${Date.now()}.jpg`,
-          mimeType: a.mimeType || "image/jpeg",
-          tamanhoBytes: a.fileSize,
-          base64: a.base64,
-        });
+        await processarArquivoIA({ uri: a.uri, nomeArquivo: a.fileName || `bio_${Date.now()}.jpg`, mimeType: a.mimeType || "image/jpeg", tamanhoBytes: a.fileSize, base64: a.base64 });
       }
-    }, 400);
+    }, 350);
+  };
+
+  const abrirLaudoPorPath = async (storagePath: string) => {
+    const signed = await obterUrlAssinadaBio(storagePath);
+    if (signed) {
+      await WebBrowser.openBrowserAsync(signed);
+      return;
+    }
+    mostrarFeedback("warning", "Visualização Indisponível", "Não foi possível abrir o arquivo original agora.");
   };
 
   const abrirDocumentoOriginal = async () => {
     if (!revisaoIA.ativa) return;
-
     if (revisaoIA.mimeType !== "application/pdf" && revisaoIA.uriLocal) {
       setPreviewImagemUri(revisaoIA.uriLocal);
       return;
     }
-
     if (revisaoIA.storagePath) {
-      const signed = await obterUrlAssinadaBio(revisaoIA.storagePath);
-      if (signed) {
-        await WebBrowser.openBrowserAsync(signed);
-        return;
-      }
+      await abrirLaudoPorPath(revisaoIA.storagePath);
+      return;
     }
-
     mostrarFeedback("warning", "Visualização Indisponível", "Não foi possível abrir o arquivo original agora.");
   };
 
   const limparRevisaoIA = async () => {
-    if (revisaoIA.storagePath) {
-      await removerArquivoBioStorage(revisaoIA.storagePath);
-    }
+    if (revisaoIA.storagePath) await removerArquivoBioStorage(revisaoIA.storagePath);
     setRevisaoIA(REVISAO_INICIAL);
   };
 
   const salvarAvaliacao = async () => {
-    if (!conexaoId) {
+    if (!conexaoId && !autonomo) {
       mostrarFeedback("error", "Vínculo não encontrado", "Volte para a ficha do aluno e tente novamente.");
       return;
     }
-
     const dataIso = brParaIso(dataAvaliacao);
     if (!dataIso) {
       mostrarFeedback("warning", "Data Inválida", "Informe a data da avaliação no formato DD/MM/AAAA.");
       return;
     }
-
     if (!peso.trim() || !gorduraPercentual.trim()) {
       mostrarFeedback("warning", "Campos Obrigatórios", "Preencha pelo menos o Peso Total e o Percentual de Gordura.");
       return;
@@ -406,10 +397,14 @@ export function useBioimpedancia(route: any, navigation: any) {
         campos_nao_reconhecidos: revisaoIA.ativa ? revisaoIA.camposNaoReconhecidos : undefined,
       };
 
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      const insertPayload: Record<string, any> = { data_registro: dataIso };
+      if (conexaoId) insertPayload.conexao_id = conexaoId;
+      else if (currentUser) insertPayload.user_id = currentUser.id;
+
       const { error } = await supabase.from("aluno_evolucao").insert([
         {
-          conexao_id: conexaoId,
-          data_registro: dataIso,
+          ...insertPayload,
           tipo_avaliacao: "bioimpedancia",
           origem_leitura: revisaoIA.ativa ? revisaoIA.origemLeitura : "manual",
           arquivo_bioimpedancia_url: revisaoIA.storagePath || null,
@@ -436,14 +431,9 @@ export function useBioimpedancia(route: any, navigation: any) {
         viaIA: revisaoIA.ativa,
       });
       setModalSucessoVisivel(true);
+      carregarHistorico().catch(() => {});
     } catch (error: any) {
-      console.log("Erro ao salvar bioimpedância:", error);
-      mostrarFeedback(
-        "error",
-        "Erro ao Salvar",
-        error?.message || "Não foi possível salvar a bioimpedância agora.",
-        "FALHA AO SALVAR"
-      );
+      mostrarFeedback("error", "Erro ao Salvar", error?.message || "Não foi possível salvar a bioimpedância agora.", "FALHA AO SALVAR");
     } finally {
       setLoading(false);
     }
@@ -451,17 +441,37 @@ export function useBioimpedancia(route: any, navigation: any) {
 
   const concluirESair = () => {
     setModalSucessoVisivel(false);
-    navigation.goBack();
+    limparCamposFormulario();
+    setModoTela("resumo");
   };
 
-  const cancelar = async () => {
-    if (revisaoIA.storagePath && !modalSucessoVisivel) {
-      await removerArquivoBioStorage(revisaoIA.storagePath);
+  const voltar = async () => {
+    if (modoTela === "formulario") {
+      if (revisaoIA.storagePath && !modalSucessoVisivel) {
+        await removerArquivoBioStorage(revisaoIA.storagePath);
+      }
+      limparCamposFormulario();
+      setModoTela("resumo");
+      return;
     }
     navigation.goBack();
   };
 
   return {
+    modoTela,
+    iaBloqueada,
+    modalEscolhaVisivel,
+    setModalEscolhaVisivel,
+    upgradeIAVisivel,
+    setUpgradeIAVisivel,
+    medicaoSelecionada,
+    setMedicaoSelecionada,
+    historicoBio,
+    ultimaMedicao: historicoBio[0] || null,
+    carregandoHistorico,
+    iniciarFluxoIA,
+    iniciarFluxoManual,
+    abrirLaudoPorPath,
     loading,
     analisandoIA,
     etapaIATexto,
@@ -476,50 +486,31 @@ export function useBioimpedancia(route: any, navigation: any) {
     resumoSalvo,
     concluirESair,
     salvarAvaliacao,
-    cancelar,
+    voltar,
     escolherPdf,
     escolherGaleria,
     escolherCamera,
     abrirDocumentoOriginal,
     limparRevisaoIA,
-
     dataAvaliacao,
     setDataAvaliacao: (txt: string) => setDataAvaliacao(formatarMascaraData(txt)),
-    peso,
-    setPeso,
-    gorduraPercentual,
-    setGorduraPercentual,
-    massaMuscular,
-    setMassaMuscular,
-    massaMagra,
-    setMassaMagra,
-    massaGordura,
-    setMassaGordura,
-    aguaCorporal,
-    setAguaCorporal,
-    visceral,
-    setVisceral,
-    tmb,
-    setTmb,
-    gordBracoEsq,
-    setGordBracoEsq,
-    gordBracoDir,
-    setGordBracoDir,
-    gordTronco,
-    setGordTronco,
-    gordPernaEsq,
-    setGordPernaEsq,
-    gordPernaDir,
-    setGordPernaDir,
-    massaBracoEsq,
-    setMassaBracoEsq,
-    massaBracoDir,
-    setMassaBracoDir,
-    massaTronco,
-    setMassaTronco,
-    massaPernaEsq,
-    setMassaPernaEsq,
-    massaPernaDir,
-    setMassaPernaDir,
+    peso, setPeso,
+    gorduraPercentual, setGorduraPercentual,
+    massaMuscular, setMassaMuscular,
+    massaMagra, setMassaMagra,
+    massaGordura, setMassaGordura,
+    aguaCorporal, setAguaCorporal,
+    visceral, setVisceral,
+    tmb, setTmb,
+    gordBracoEsq, setGordBracoEsq,
+    gordBracoDir, setGordBracoDir,
+    gordTronco, setGordTronco,
+    gordPernaEsq, setGordPernaEsq,
+    gordPernaDir, setGordPernaDir,
+    massaBracoEsq, setMassaBracoEsq,
+    massaBracoDir, setMassaBracoDir,
+    massaTronco, setMassaTronco,
+    massaPernaEsq, setMassaPernaEsq,
+    massaPernaDir, setMassaPernaDir,
   };
 }

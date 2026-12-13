@@ -1,4 +1,4 @@
-import { Platform, StatusBar, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
 export const WC_COLORS = {
@@ -25,7 +25,6 @@ export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: WC_COLORS.bg,
-    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0,
   },
   container: { flex: 1 },
   center: {
@@ -40,7 +39,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(12),
+    paddingBottom: verticalScale(12),
     backgroundColor: WC_COLORS.bg,
     borderBottomWidth: 1,
     borderBottomColor: "#14141E",
@@ -109,7 +108,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
-    elevation: 4,
   },
   publishBtnDisabled: {
     opacity: 0.38,
@@ -495,7 +493,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
-    elevation: 4,
   },
   addExerciseText: {
     color: WC_COLORS.primary,
@@ -646,7 +643,6 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
-    elevation: 14,
   },
   celebrationIconRing: {
     width: 72,
@@ -689,5 +685,42 @@ export const styles = StyleSheet.create({
     fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.6,
+  },
+  videoPreviewOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.88)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+  },
+  videoPreviewCard: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#0C0C12",
+    borderRadius: moderateScale(20),
+    borderWidth: 1,
+    borderColor: WC_COLORS.border,
+    overflow: "hidden",
+  },
+  videoPreviewHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    borderBottomWidth: 1,
+    borderColor: WC_COLORS.border,
+    gap: scale(10),
+  },
+  videoPreviewTitle: {
+    flex: 1,
+    color: WC_COLORS.text,
+    fontSize: moderateScale(15),
+    fontWeight: "900",
+  },
+  videoPreviewPlayerBox: {
+    width: "100%",
+    height: verticalScale(260),
+    backgroundColor: "#050507",
   },
 });

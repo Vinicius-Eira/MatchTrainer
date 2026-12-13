@@ -142,8 +142,11 @@ export function useOnboarding(): UseOnboardingReturn {
     }
   }, []);
 
-  useEffect(() => { 
-    carregarJornada(); 
+  useEffect(() => {
+    const run = async () => {
+      await carregarJornada();
+    };
+    run();
   }, [carregarJornada]);
 
   const completarMissao = async (nomeDaMissao: MissaoChave): Promise<boolean> => {

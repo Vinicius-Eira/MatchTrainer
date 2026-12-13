@@ -41,7 +41,10 @@ export function parseCargaKg(
   if (typeof raw === "number") return converterParaKg(raw, unidade);
   const str = String(raw).trim().toLowerCase();
   const isLb = unidade === "lb" || str.includes("lb");
-  const numLimpo = str.replace(",", ".").replace(/[^0-9.]/g, "");
+  const bruto = str.replace(/,/g, ".").replace(/[^0-9.]/g, "");
+  if (!bruto) return 0;
+  const partes = bruto.split(".");
+  const numLimpo = partes.length > 1 ? `${partes[0]}.${partes.slice(1).join("")}` : partes[0];
   const num = Number(numLimpo);
   if (!Number.isFinite(num) || num < 0) return 0;
   return converterParaKg(num, isLb ? "lb" : "kg");
