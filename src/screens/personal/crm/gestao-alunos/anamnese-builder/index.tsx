@@ -47,7 +47,7 @@ export function AnamneseBuilder({ route, navigation }: any) {
       <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
         <StatusBar style="light" />
 
-        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
+        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 12) }]}>
           <TouchableOpacity
             onPress={b.voltar}
             style={styles.btnVoltar}
@@ -56,9 +56,11 @@ export function AnamneseBuilder({ route, navigation }: any) {
           >
             <Ionicons name="chevron-back" size={24} color="#FFF" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-            Configurar Anamnese
-          </Text>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+              Configurar <Text style={styles.headerTitleAccent}>Anamnese</Text>
+            </Text>
+          </View>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -201,6 +203,7 @@ export function AnamneseBuilder({ route, navigation }: any) {
               <View style={styles.successIconRing}>
                 <Ionicons name="checkmark-done" size={40} color={theme.colors.success} />
               </View>
+              <Text style={styles.successKicker}>ENVIADO COM SUCESSO</Text>
               <Text style={styles.successTitle}>Anamnese Enviada!</Text>
               <Text style={styles.successDesc}>
                 O questionário foi disponibilizado com sucesso na tela inicial do seu aluno.
@@ -211,8 +214,9 @@ export function AnamneseBuilder({ route, navigation }: any) {
                   b.setModalSucessoVisivel(false);
                   navigation.goBack();
                 }}
-                activeOpacity={0.8}
+                activeOpacity={0.82}
               >
+                <Ionicons name="chevron-back" size={16} color={theme.colors.primary} />
                 <Text style={styles.btnVoltarFichaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   Voltar à Ficha
                 </Text>

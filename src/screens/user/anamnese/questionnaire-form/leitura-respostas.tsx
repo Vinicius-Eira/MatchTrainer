@@ -4,6 +4,12 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Text } from "../../../../components/ui/text";
 import { theme } from "../../../../theme/theme";
 import { leituraStyles as styles, COR_SIM, COR_NAO, COR_PENDENTE } from "./leitura-styles";
+import {
+  calcularProgressoAnamnese,
+  obterChavePergunta,
+  obterRespostaPergunta,
+  temRespostaValida,
+} from "./anamnese-progress";
 
 type LeituraRespostasProps = {
   titulo: string;
@@ -35,12 +41,6 @@ const formatarData = (iso: string | null) => {
   return `${doisDigitos(data.getDate())}/${doisDigitos(data.getMonth() + 1)}/${data.getFullYear()}`;
 };
 
-const temResposta = (valor: any) => {
-  if (valor === undefined || valor === null) return false;
-  if (Array.isArray(valor)) return valor.length > 0;
-  return String(valor).trim() !== "";
-};
-
 const normalizarSimNao = (valor: any): "sim" | "nao" | null => {
   const texto = String(valor).trim().toLowerCase();
   if (["sim", "true", "yes"].includes(texto)) return "sim";
@@ -49,7 +49,7 @@ const normalizarSimNao = (valor: any): "sim" | "nao" | null => {
 };
 
 function RespostaFormatada({ pergunta, valor, pendente }: { pergunta: any; valor: any; pendente: boolean }) {
-  if (!temResposta(valor)) {
+  if (!temRespostaValida(valor)) {
     return (
       <View style={styles.semResposta}>
         <Ionicons
@@ -146,13 +146,15 @@ export function LeituraRespostas({
     );
   }
 
-  const total = perguntas.length;
-  const respondidas = perguntas.filter((pergunta) => temResposta(respostas[pergunta.id])).length;
-  const pendente = statusQuestionario !== "respondido";
-  const progresso = total > 0 ? Math.round((respondidas / total) * 100) : 0;
+  const { perguntasAtivas, total, respondidas, progresso, completo } = calcularProgressoAnamnese(
+    perguntas,
+    respostas
+  );
+  const pendente = statusQuestionario !== "respondido" && statusQuestionario !== "concluido";
   const dataEnvio = formatarData(enviadoEm);
   const dataResposta = formatarData(respondidoEm);
   const corStatus = pendente ? COR_PENDENTE : COR_SIM;
+  const corProgresso = completo ? COR_SIM : theme.colors.primary;
 
   return (
     <ScrollView
@@ -200,11 +202,12 @@ export function LeituraRespostas({
         <View style={styles.progressHeader}>
           <Text style={styles.progressLabel}>Perguntas respondidas</Text>
           <Text style={styles.progressValue}>
-            <Text style={styles.progressValueStrong}>{respondidas}</Text> de {total}
+            <Text style={[styles.progressValueStrong, completo && { color: COR_SIM }]}>{respondidas}</Text> de {total} ·{" "}
+            <Text style={[styles.progressPercentText, { color: corProgresso }]}>{progresso}%</Text>
           </Text>
         </View>
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${progresso}%` }]} />
+          <View style={[styles.progressFill, { width: `${progresso}%`, backgroundColor: corProgresso }]} />
         </View>
       </View>
 
@@ -237,12 +240,13 @@ export function LeituraRespostas({
       ) : null}
 
       <View style={styles.lista}>
-        {perguntas.map((pergunta: any, index: number) => {
-          const valor = respostas[pergunta.id];
-          const respondida = temResposta(valor);
+        {perguntasAtivas.map((pergunta: any, index: number) => {
+          const chave = obterChavePergunta(pergunta, index);
+          const valor = obterRespostaPergunta(respostas, pergunta, index);
+          const respondida = temRespostaValida(valor);
           const tipo = TIPO_INFO[pergunta.tipo] || TIPO_INFO.texto;
           return (
-            <View key={pergunta.id ?? index} style={[styles.qCard, !respondida && styles.qCardVazio]}>
+            <View key={chave} style={[styles.qCard, !respondida && styles.qCardVazio]}>
               <View style={styles.qTopRow}>
                 <View style={styles.qIndexBadge}>
                   <Text style={styles.qIndex}>{doisDigitos(index + 1)}</Text>

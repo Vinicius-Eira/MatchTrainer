@@ -316,6 +316,7 @@ export function useAnamneseBuilder(route: any, navigation: any) {
         titulo: tituloFinal,
         descricao: "Seu treinador enviou um questionário. Por favor, responda para alinhar seu planejamento.",
         perguntas: questionsRef.current,
+        respostas: {},
         status: "pendente",
       };
 
