@@ -23,6 +23,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fonts.title,
     fontSize: moderateScale(20),
     color: theme.colors.text,
@@ -215,6 +216,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 107, 0, 0.45)",
   },
   btnConviteAcaoText: {
+    flexShrink: 1,
     fontSize: moderateScale(12),
     fontWeight: "800",
   },

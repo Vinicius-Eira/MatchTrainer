@@ -108,7 +108,7 @@ export function Adipometria({ route, navigation }: any) {
                 onPress={() => v.setSexo("masculino")}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.segmentedText, v.sexo === "masculino" && styles.segmentedTextActive]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.segmentedText, v.sexo === "masculino" && styles.segmentedTextActive]}>
                   Masculino
                 </Text>
               </TouchableOpacity>
@@ -117,7 +117,7 @@ export function Adipometria({ route, navigation }: any) {
                 onPress={() => v.setSexo("feminino")}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.segmentedText, v.sexo === "feminino" && styles.segmentedTextActive]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.segmentedText, v.sexo === "feminino" && styles.segmentedTextActive]}>
                   Feminino
                 </Text>
               </TouchableOpacity>
@@ -176,7 +176,7 @@ export function Adipometria({ route, navigation }: any) {
                 onPress={() => v.setProtocolo("pollock_7")}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.segmentedText, v.protocolo === "pollock_7" && styles.segmentedTextActive]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.segmentedText, v.protocolo === "pollock_7" && styles.segmentedTextActive]}>
                   Pollock 7 Dobras
                 </Text>
               </TouchableOpacity>
@@ -185,7 +185,7 @@ export function Adipometria({ route, navigation }: any) {
                 onPress={() => v.setProtocolo("pollock_3")}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.segmentedText, v.protocolo === "pollock_3" && styles.segmentedTextActive]}>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.segmentedText, v.protocolo === "pollock_3" && styles.segmentedTextActive]}>
                   Pollock 3 Dobras
                 </Text>
               </TouchableOpacity>

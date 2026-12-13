@@ -44,7 +44,7 @@ export function ContratoMatch({ route, navigation }: any) {
         <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="close" size={moderateScale(20)} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Proposta Comercial</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Proposta Comercial</Text>
         <View style={{ width: 40 }} />
       </BlurView>
 
@@ -230,7 +230,7 @@ export function ContratoMatch({ route, navigation }: any) {
                 <View style={anexoStyles.actionsRow}>
                   <TouchableOpacity style={anexoStyles.btnSmall} onPress={actions.handleVisualizarDocumento}>
                     <Ionicons name="eye-outline" size={14} color="#FFF" />
-                    <Text style={anexoStyles.btnSmallText}>Abrir Original</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={anexoStyles.btnSmallText}>Abrir Original</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[anexoStyles.btnSmall, anexoStyles.btnSmallPrimary]}
@@ -238,7 +238,7 @@ export function ContratoMatch({ route, navigation }: any) {
                     disabled={state.isProcessandoTexto}
                   >
                     <FontAwesome5 name="magic" size={12} color={theme.colors.primary} />
-                    <Text style={[anexoStyles.btnSmallText, { color: theme.colors.primary }]}>Ler com IA</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[anexoStyles.btnSmallText, { color: theme.colors.primary }]}>Ler com IA</Text>
                   </TouchableOpacity>
                 </View>
               </View>

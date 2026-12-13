@@ -57,7 +57,7 @@ export function AtivarConvite({ navigation }: any) {
         <TouchableOpacity style={styles.btnVoltar} onPress={() => navigation.goBack()} activeOpacity={0.7}>
           <Ionicons name="chevron-back" size={22} color="#FFF" style={{ marginLeft: -2 }} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ativar Convite</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Ativar Convite</Text>
         <View style={{ width: 44 }} />
       </BlurView>
 
@@ -89,7 +89,7 @@ export function AtivarConvite({ navigation }: any) {
                   onPress={() => setModo("novo")}
                   activeOpacity={0.8}
                 >
-                  <Text style={[extraStyles.modeText, modo === "novo" && extraStyles.modeTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[extraStyles.modeText, modo === "novo" && extraStyles.modeTextActive]}>
                     Sou Novo (Criar Conta)
                   </Text>
                 </TouchableOpacity>
@@ -99,7 +99,7 @@ export function AtivarConvite({ navigation }: any) {
                   onPress={() => setModo("existente")}
                   activeOpacity={0.8}
                 >
-                  <Text style={[extraStyles.modeText, modo === "existente" && extraStyles.modeTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[extraStyles.modeText, modo === "existente" && extraStyles.modeTextActive]}>
                     Já Tenho Conta
                   </Text>
                 </TouchableOpacity>

@@ -40,6 +40,7 @@ export const perfilStyles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.06)",
   },
   headerTitle: {
+    flexShrink: 1,
     color: theme.colors.primary,
     fontSize: moderateScale(13),
     fontWeight: "900",

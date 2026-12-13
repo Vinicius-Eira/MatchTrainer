@@ -312,7 +312,7 @@ export const styles = StyleSheet.create({
   },
   modalHandle: { alignSelf: "center", width: scale(40), height: 4, borderRadius: 2, backgroundColor: theme.colors.borderLight, marginBottom: verticalScale(14) },
   modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(18) },
-  modalTitle: { color: theme.colors.text, fontSize: moderateScale(18), fontWeight: "900" },
+  modalTitle: { flexShrink: 1, color: theme.colors.text, fontSize: moderateScale(18), fontWeight: "900" },
   inputLabel: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "700", marginBottom: verticalScale(8) },
   inputLabelInline: { color: theme.colors.textSecondary, fontSize: moderateScale(13), fontWeight: "700" },
   modalInput: {

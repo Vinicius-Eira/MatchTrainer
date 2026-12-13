@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
   crefText: { color: "#888", fontSize: moderateScale(10), fontWeight: "bold", marginLeft: scale(4) },
   trainerActionsRow: { flexDirection: "row", borderTopWidth: 1, borderTopColor: "#151515" },
   btnTrainerAction: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: verticalScale(14), borderRightWidth: 1, borderRightColor: "#151515" },
-  btnTrainerActionText: { color: "#FFF", fontSize: moderateScale(13), fontWeight: "bold" },
+  btnTrainerActionText: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(13), fontWeight: "bold" },
 
   calendarRow: { flexDirection: "row", justifyContent: "space-between", gap: 4, marginBottom: verticalScale(8), backgroundColor: "#0A0A0A", padding: scale(12), borderRadius: moderateScale(20), borderWidth: 1, borderColor: "#1A1A1A" },
   dayBox: { flex: 1, minWidth: 0, maxWidth: 46, alignItems: "center", paddingVertical: verticalScale(10), paddingHorizontal: 2, borderRadius: moderateScale(12), backgroundColor: "#111", borderWidth: 1, borderColor: "#222" },

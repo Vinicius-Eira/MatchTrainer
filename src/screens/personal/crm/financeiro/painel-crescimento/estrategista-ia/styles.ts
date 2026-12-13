@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     borderBottomColor: "#1A1A22",
   },
   headerSub: { color: "#FF6B00", fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 1.2 },
-  headerTitle: { color: "#FFF", fontSize: moderateScale(18), fontWeight: "900", marginTop: 2 },
+  headerTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(18), fontWeight: "900", marginTop: 2 },
   btnFechar: {
     width: scale(36),
     height: scale(36),
@@ -170,7 +170,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#2C2C38",
   },
-  btnCopiarText: { color: "#FFF", fontSize: moderateScale(11.5), fontWeight: "800" },
+  btnCopiarText: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(11.5), fontWeight: "800" },
   btnEnviar: {
     flex: 1,
     flexDirection: "row",
@@ -183,7 +183,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FF6B00",
   },
-  btnEnviarText: { color: "#FF6B00", fontSize: moderateScale(11.5), fontWeight: "900" },
+  btnEnviarText: { flexShrink: 1, color: "#FF6B00", fontSize: moderateScale(11.5), fontWeight: "900" },
 
   btnRegerar: {
     marginTop: verticalScale(6),

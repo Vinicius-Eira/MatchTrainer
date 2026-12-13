@@ -244,7 +244,7 @@ export function PlanosScreen({ route, navigation }: any) {
                   accessibilityRole="radio"
                   accessibilityState={{ selected: ativo }}
                 >
-                  <Text style={[styles.cicloOpcaoText, ativo && styles.cicloOpcaoTextAtiva]}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.cicloOpcaoText, ativo && styles.cicloOpcaoTextAtiva]}>
                     {ciclo === "mensal" ? "Mensal" : "Anual"}
                   </Text>
                   {ciclo === "anual" ? (

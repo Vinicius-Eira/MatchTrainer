@@ -464,6 +464,7 @@ const screenStyles = StyleSheet.create({
     borderColor: "rgba(0, 230, 118, 0.35)",
   },
   btnActionText: {
+    flexShrink: 1,
     fontWeight: "900",
     fontSize: moderateScale(11.5),
     textTransform: "uppercase",

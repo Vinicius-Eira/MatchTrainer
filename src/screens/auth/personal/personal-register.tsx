@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   modalBox: { maxHeight: "90%", backgroundColor: "#0A0A0A", width: "100%", borderRadius: moderateScale(28), padding: scale(32), alignItems: "center", borderWidth: 1, borderColor: "#1A1A1A", position: "relative", overflow: "hidden" },
   modalGlow: { position: "absolute", top: -50, width: 200, height: 200, backgroundColor: theme.colors.primary, opacity: 0.1, borderRadius: 100},
   modalIconWrapper: { width: scale(70), height: scale(70), borderRadius: scale(35), backgroundColor: "rgba(255, 107, 0, 0.1)", justifyContent: "center", alignItems: "center", marginBottom: verticalScale(20), borderWidth: 1, borderColor: "rgba(255, 107, 0, 0.3)" },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(12) },
   modalText: { color: "#888", fontFamily: theme.fonts.body, fontSize: moderateScale(14), textAlign: "center", lineHeight: moderateScale(22), marginBottom: verticalScale(30) },
   modalEmail: { color: "#FFF", fontWeight: "900" },
   modalBtnOutline: { width: "100%", height: verticalScale(56), borderRadius: moderateScale(16), backgroundColor: "rgba(255, 107, 0, 0.14)", borderWidth: 1.5, borderColor: "#FF6B00", justifyContent: "center", alignItems: "center" },

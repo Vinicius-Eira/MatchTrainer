@@ -193,7 +193,7 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
                       accessibilityState={{ selected: ativo }}
                     >
                       <View style={s.discountPill}>
-                        <Text style={s.discountPillText}>{op.discountPill}</Text>
+                        <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={s.discountPillText}>{op.discountPill}</Text>
                       </View>
                       <Text style={s.optionTitle} numberOfLines={1} adjustsFontSizeToFit>
                         {op.label}

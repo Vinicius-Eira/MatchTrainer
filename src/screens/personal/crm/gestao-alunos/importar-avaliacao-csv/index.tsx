@@ -69,7 +69,7 @@ export function ImportarAvaliacaoCsv({ route, navigation }: any) {
               ) : (
                 <>
                   <Ionicons name="download-outline" size={16} color="#E4E4E7" />
-                  <Text style={styles.btnSecondaryText}>Modelo CSV</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnSecondaryText}>Modelo CSV</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -85,7 +85,7 @@ export function ImportarAvaliacaoCsv({ route, navigation }: any) {
               ) : (
                 <>
                   <MaterialCommunityIcons name="file-delimited-outline" size={17} color={theme.colors.primary} />
-                  <Text style={styles.btnPrimaryOutlineText}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnPrimaryOutlineText}>
                     {v.resultado ? "Trocar CSV" : "Selecionar CSV"}
                   </Text>
                 </>
@@ -132,7 +132,7 @@ export function ImportarAvaliacaoCsv({ route, navigation }: any) {
                   style={[styles.dupBtn, v.modoDuplicadas === "ignorar" && styles.dupBtnActive]}
                   onPress={() => v.setModoDuplicadas("ignorar")}
                 >
-                  <Text style={[styles.dupBtnText, v.modoDuplicadas === "ignorar" && styles.dupBtnTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.dupBtnText, v.modoDuplicadas === "ignorar" && styles.dupBtnTextActive]}>
                     Ignorar Duplicadas
                   </Text>
                 </TouchableOpacity>
@@ -140,7 +140,7 @@ export function ImportarAvaliacaoCsv({ route, navigation }: any) {
                   style={[styles.dupBtn, v.modoDuplicadas === "atualizar" && styles.dupBtnActive]}
                   onPress={() => v.setModoDuplicadas("atualizar")}
                 >
-                  <Text style={[styles.dupBtnText, v.modoDuplicadas === "atualizar" && styles.dupBtnTextActive]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.dupBtnText, v.modoDuplicadas === "atualizar" && styles.dupBtnTextActive]}>
                     Atualizar Existentes
                   </Text>
                 </TouchableOpacity>

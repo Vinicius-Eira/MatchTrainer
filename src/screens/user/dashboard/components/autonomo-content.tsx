@@ -112,7 +112,7 @@ export function AutonomoContent({
           )}
           <View style={{ marginLeft: 12, flex: 1, minWidth: 0 }}>
             <Text style={styles.studentGreeting} numberOfLines={1}>
-              Olá, <Text style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text>
+              Olá, <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: "#FFF" }}>{aluno.nome?.split(" ")[0]}</Text>
             </Text>
             <Text style={styles.studentSub} numberOfLines={1}>
               Treinando por conta própria

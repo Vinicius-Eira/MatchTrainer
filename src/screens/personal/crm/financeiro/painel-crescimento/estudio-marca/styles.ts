@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#1A1A22",
   },
-  headerTitle: { color: "#FFF", fontSize: moderateScale(17), fontWeight: "900" },
+  headerTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(17), fontWeight: "900" },
   headerSub: { color: "#FF6B00", fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 1.2 },
   btnFechar: {
     width: scale(36),

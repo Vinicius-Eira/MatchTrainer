@@ -44,7 +44,7 @@ export function VisaoAluno({ route, navigation }: any) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconButton} activeOpacity={0.7}>
           <Feather name="chevron-left" size={26} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Ficha do Aluno</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Ficha do Aluno</Text>
         <View style={{ width: 44 }} />
       </BlurView>
 
@@ -111,10 +111,10 @@ export function VisaoAluno({ route, navigation }: any) {
             {v.status === "aluno_ativo" && (
               <View style={styles.tabContainer}>
                 <TouchableOpacity style={[styles.tabBtn, v.activeTab === "visao_geral" && styles.tabBtnActive]} onPress={() => v.setActiveTab("visao_geral")}>
-                  <Text style={[styles.tabText, v.activeTab === "visao_geral" && styles.tabTextActive]}>Visão Geral</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, v.activeTab === "visao_geral" && styles.tabTextActive]}>Visão Geral</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.tabBtn, v.activeTab === "treinos" && styles.tabBtnActive]} onPress={() => v.setActiveTab("treinos")}>
-                  <Text style={[styles.tabText, v.activeTab === "treinos" && styles.tabTextActive]}>Treinos & Evolução</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, v.activeTab === "treinos" && styles.tabTextActive]}>Treinos & Evolução</Text>
                 </TouchableOpacity>
               </View>
             )}

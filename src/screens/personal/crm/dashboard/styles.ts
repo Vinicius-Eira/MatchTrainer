@@ -509,7 +509,7 @@ export const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: verticalScale(18),
   },
-  sheetTitle: { color: "#FFF", fontSize: moderateScale(18), fontFamily: theme.fonts.title, marginBottom: verticalScale(10), textAlign: "center" },
+  sheetTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(18), fontFamily: theme.fonts.title, marginBottom: verticalScale(10), textAlign: "center" },
   sheetSectionTitle: {
     color: "#8E8E93",
     fontSize: moderateScale(11),

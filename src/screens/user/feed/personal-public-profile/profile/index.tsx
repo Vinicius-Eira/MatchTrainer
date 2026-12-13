@@ -125,12 +125,12 @@ export function Profile({
 
             <View style={styles.matchReportFooter}>
               <TouchableOpacity style={styles.btnReportClose} onPress={onFecharMatch} activeOpacity={0.75}>
-                <Text style={styles.btnReportCloseText}>Fechar</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnReportCloseText}>Fechar</Text>
               </TouchableOpacity>
               {!isOwner && (
                 <TouchableOpacity style={styles.btnReportAction} onPress={onIniciarChat} activeOpacity={0.85}>
                   <Ionicons name="chatbubbles-outline" size={16} color="#FF6B00" />
-                  <Text style={styles.btnReportActionText}>Conversar</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.btnReportActionText}>Conversar</Text>
                 </TouchableOpacity>
               )}
             </View>

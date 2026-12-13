@@ -553,6 +553,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(18),
   },
   modalTitle: {
+    flexShrink: 1,
     color: WC_COLORS.text,
     fontSize: moderateScale(18),
     fontWeight: "900",

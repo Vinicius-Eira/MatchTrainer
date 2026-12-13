@@ -100,7 +100,7 @@ export function PropostaAluno({ route, navigation }: any) {
         ) : (
           <View style={{ width: scale(40) }} />
         )}
-        <Text style={styles.headerTitle}>Proposta Comercial</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Proposta Comercial</Text>
         <View style={{ width: scale(40) }} />
       </BlurView>
 

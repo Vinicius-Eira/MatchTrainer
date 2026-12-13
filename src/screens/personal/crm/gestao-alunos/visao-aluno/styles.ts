@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
   header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: scale(20), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(60) : verticalScale(50)), paddingBottom: verticalScale(15), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.5)" : "transparent" },
   iconButton: { width: scale(44), height: scale(44), borderRadius: moderateScale(22), backgroundColor: "rgba(255,255,255,0.08)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  headerTitle: { color: theme.colors.text, fontSize: moderateScale(16), fontFamily: theme.fonts.title, textTransform: "uppercase", letterSpacing: 1.5 },
+  headerTitle: { flexShrink: 1, color: theme.colors.text, fontSize: moderateScale(16), fontFamily: theme.fonts.title, textTransform: "uppercase", letterSpacing: 1.5 },
   scrollContent: { paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(120) : verticalScale(100)), paddingBottom: verticalScale(220) },
 
   bannerDesistencia: { flexDirection: "row", alignItems: "center", backgroundColor: theme.colors.warning, padding: scale(20), marginHorizontal: scale(20), marginTop: verticalScale(10), borderRadius: moderateScale(16) },

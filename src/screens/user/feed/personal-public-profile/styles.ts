@@ -348,6 +348,7 @@ export const styles = StyleSheet.create({
     gap: 8,
   },
   btnPrimaryFooterText: {
+    flexShrink: 1,
     fontSize: moderateScale(13.5),
     fontWeight: "900",
     textTransform: "uppercase",

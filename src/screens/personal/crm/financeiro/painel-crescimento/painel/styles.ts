@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     gap: scale(10),
     marginBottom: verticalScale(16),
   },
-  modalTitle: { flex: 1, minWidth: 0, color: "#FFF", fontSize: moderateScale(17.5), fontWeight: "900", letterSpacing: -0.4 },
+  modalTitle: { flexShrink: 1, flex: 1, minWidth: 0, color: "#FFF", fontSize: moderateScale(17.5), fontWeight: "900", letterSpacing: -0.4 },
   modalCloseBtn: {
     width: scale(36),
     height: scale(36),

@@ -122,6 +122,7 @@ export const styles = StyleSheet.create({
     borderColor: "#FF6B00",
   },
   tabLabel: {
+    flexShrink: 1,
     color: "#777",
     fontSize: moderateScale(12),
     fontWeight: "800",

@@ -28,6 +28,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255, 255, 255, 0.1)",
   },
   headerTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(13),
     fontWeight: "900",

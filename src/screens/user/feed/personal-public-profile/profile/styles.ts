@@ -118,7 +118,7 @@ export const styles = StyleSheet.create({
         alignItems: "center",
         gap: 6,
     },
-    btnReportActionText: { color: "#FF6B00", fontSize: moderateScale(13), fontWeight: "900" },
+    btnReportActionText: { flexShrink: 1, color: "#FF6B00", fontSize: moderateScale(13), fontWeight: "900" },
 
     propostaOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "flex-end" },
     propostaCard: {

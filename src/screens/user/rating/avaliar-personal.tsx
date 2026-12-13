@@ -107,7 +107,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
         >
           <Ionicons name="arrow-back" size={26} color={theme.colors.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Avaliar Profissional</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Avaliar Profissional</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -178,6 +178,7 @@ const styles = StyleSheet.create({
   },
   btnVoltar: { width: scale(40), height: scale(40), justifyContent: "center" },
   headerTitle: {
+    flexShrink: 1,
     color: theme.colors.text,
     fontSize: moderateScale(18),
     fontFamily: theme.fonts.title,

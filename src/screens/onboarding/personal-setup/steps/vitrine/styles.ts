@@ -228,7 +228,7 @@ export const vStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
-  subTabText: { color: "#71717A", fontSize: moderateScale(10), fontWeight: "800", textAlign: "center" },
+  subTabText: { flexShrink: 1, color: "#71717A", fontSize: moderateScale(10), fontWeight: "800", textAlign: "center" },
 
 
   cardBlock: {
@@ -582,7 +582,7 @@ export const vStyles = StyleSheet.create({
     backgroundColor: "#07070A",
   },
   modalSub: { fontSize: moderateScale(10), fontWeight: "900", letterSpacing: 1 },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(17), fontWeight: "900", marginTop: 2 },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(17), fontWeight: "900", marginTop: 2 },
   btnFecharModal: {
     width: scale(36),
     height: scale(36),
@@ -831,7 +831,7 @@ export const vStyles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  pubBtnChatText: { fontSize: moderateScale(13.5), fontWeight: "900", textTransform: "uppercase" },
+  pubBtnChatText: { flexShrink: 1, fontSize: moderateScale(13.5), fontWeight: "900", textTransform: "uppercase" },
 
   storyPopupOverlay: {
     flex: 1,

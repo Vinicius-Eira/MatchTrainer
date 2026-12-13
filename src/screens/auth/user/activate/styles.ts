@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
 
   headerGlass: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 100, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(50) : verticalScale(40)), paddingBottom: verticalScale(15), paddingHorizontal: scale(20), borderBottomWidth: 1, borderColor: "rgba(255,255,255,0.05)", backgroundColor: Platform.OS === "android" ? "rgba(0,0,0,0.8)" : "transparent" },
   btnVoltar: { width: scale(40), height: scale(40), borderRadius: scale(12), backgroundColor: "rgba(255,255,255,0.05)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.1)" },
-  headerTitle: { fontFamily: theme.fonts.title, fontSize: moderateScale(15), color: "#FFF", letterSpacing: 1, textTransform: "uppercase" },
+  headerTitle: { flexShrink: 1, fontFamily: theme.fonts.title, fontSize: moderateScale(15), color: "#FFF", letterSpacing: 1, textTransform: "uppercase" },
 
   scrollContent: { flexGrow: 1 },
   innerContent: { flex: 1, paddingHorizontal: scale(24), paddingTop: safeTopSpace(Platform.OS === "ios" ? verticalScale(120) : verticalScale(110)), paddingBottom: verticalScale(40) },
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   modalGlow: { position: "absolute", top: -50, width: 200, height: 200, backgroundColor: theme.colors.primary, opacity: 0.1, borderRadius: 100},
   modalIconContainer: { marginBottom: verticalScale(20), marginTop: verticalScale(10) },
   modalIconRing: { width: scale(80), height: scale(80), borderRadius: scale(40), backgroundColor: "rgba(255,107,0,0.1)", justifyContent: "center", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,107,0,0.3)" },
-  modalTitle: { color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(8), textAlign: "center" },
+  modalTitle: { flexShrink: 1, color: "#FFF", fontSize: moderateScale(24), fontFamily: theme.fonts.title, marginBottom: verticalScale(8), textAlign: "center" },
   modalSubtitle: { color: "#888", fontSize: moderateScale(14), textAlign: "center", marginBottom: verticalScale(20), paddingHorizontal: scale(10) },
   modalHighlightBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 107, 0, 0.05)', padding: scale(16), borderRadius: moderateScale(16), borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.2)', marginBottom: verticalScale(25), width: '100%' },
   modalHighlightText: { flex: 1, color: "#AAA", fontSize: moderateScale(13), lineHeight: moderateScale(18) },

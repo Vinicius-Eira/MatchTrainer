@@ -34,6 +34,7 @@ export const mStyles = StyleSheet.create({
     marginBottom: 4,
   },
   sheetTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(20),
     fontFamily: theme.fonts.title,

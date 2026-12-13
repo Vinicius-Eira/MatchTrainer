@@ -206,7 +206,7 @@ export function PainelCrescimento({ navigation }: any) {
               activeOpacity={0.8}
             >
               <Ionicons name={aba.icon} size={15} color={ativa ? "#FF6B00" : "#777"} />
-              <Text style={[styles.tabLabel, ativa && styles.tabLabelAtiva]}>{aba.label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabLabel, ativa && styles.tabLabelAtiva]}>{aba.label}</Text>
             </TouchableOpacity>
           );
         })}

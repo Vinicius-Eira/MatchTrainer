@@ -151,7 +151,7 @@ export function PerfilAluno({ navigation, route }: any) {
         ) : (
           <View style={{ width: scale(40) }} />
         )}
-        <Text style={s.headerTitle}>MEU PERFIL</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={s.headerTitle}>MEU PERFIL</Text>
         <View style={{ width: scale(40) }} />
       </BlurView>
 

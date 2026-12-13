@@ -219,7 +219,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 14,
   },
-  modalTitle: { color: "#FFFFFF", fontSize: 19, fontWeight: "900", textAlign: "center", marginBottom: 8 },
+  modalTitle: { flexShrink: 1, color: "#FFFFFF", fontSize: 19, fontWeight: "900", textAlign: "center", marginBottom: 8 },
   modalMessage: { color: "#A1A1AA", fontSize: 13, lineHeight: 19, textAlign: "center", marginBottom: 20 },
   modalBtn: {
     width: "100%",

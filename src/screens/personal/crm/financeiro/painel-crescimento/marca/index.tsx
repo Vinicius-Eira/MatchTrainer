@@ -139,7 +139,7 @@ export function Marca({
         <View style={styles.marcaStatsRow}>
           <TouchableOpacity style={styles.marcaStatBox} onPress={handleAbrirAvaliacoes} activeOpacity={0.75}>
             <Ionicons name="star" size={16} color="#FF6B00" />
-            <Text style={styles.marcaStatVal}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
             <Text style={styles.marcaStatLabel}>
               {totalAvaliacoes > 0 ? `Nota (${totalAvaliacoes})` : "Sem avaliações"}
             </Text>
@@ -151,7 +151,7 @@ export function Marca({
               size={16}
               color={crefVerificado ? "#00E676" : "#FF6B00"}
             />
-            <Text style={styles.marcaStatVal}>{crefVerificado ? "Ativo" : "Validar"}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{crefVerificado ? "Ativo" : "Validar"}</Text>
             <Text style={styles.marcaStatLabel}>Selo CREF</Text>
           </TouchableOpacity>
 

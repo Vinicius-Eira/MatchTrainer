@@ -45,7 +45,7 @@ export function AdicionarAluno({ route, navigation }: any) {
 
       <BlurView intensity={Platform.OS === "ios" ? 60 : 100} tint="dark" style={styles.headerGlass}>
         <BotaoVoltar icon="close" onPress={() => navigation.goBack()} accessibilityLabel="Fechar" />
-        <Text style={styles.headerTitle}>{state.planoAtivo ? "Ajuste de Plano" : "Gerar Convite"}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>{state.planoAtivo ? "Ajuste de Plano" : "Gerar Convite"}</Text>
         <View style={{ width: 40 }} />
       </BlurView>
 
@@ -155,7 +155,7 @@ export function AdicionarAluno({ route, navigation }: any) {
                         activeOpacity={0.8}
                       >
                         <Ionicons name={opcao.icon} size={moderateScale(24)} color={iconColor} />
-                        <Text style={[styles.modalityText, isSelected && styles.modalityTextActive]}>{opcao.label}</Text>
+                        <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.modalityText, isSelected && styles.modalityTextActive]}>{opcao.label}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -214,7 +214,7 @@ export function AdicionarAluno({ route, navigation }: any) {
                     onPress={() => actions.handleVencimentoSelect(item)}
                     activeOpacity={0.7}
                   >
-                    <Text style={[styles.pillText, state.vencimento === item && styles.pillTextActive]}>Dia {item}</Text>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, state.vencimento === item && styles.pillTextActive]}>Dia {item}</Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity
@@ -222,7 +222,7 @@ export function AdicionarAluno({ route, navigation }: any) {
                   onPress={() => actions.handleVencimentoSelect("Outro")}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.pillText, state.vencimento === "Outro" && styles.pillTextActive]}>Personalizar</Text>
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.pillText, state.vencimento === "Outro" && styles.pillTextActive]}>Personalizar</Text>
                 </TouchableOpacity>
               </View>
 

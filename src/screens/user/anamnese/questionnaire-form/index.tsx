@@ -103,7 +103,7 @@ export function QuestionnaireForm({ route, navigation }: any) {
                       size={17}
                       color={selecionada ? theme.colors.primary : theme.colors.textSecondary}
                     />
-                    <Text style={[styles.yesNoText, selecionada && styles.yesNoTextSelected]}>
+                    <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.yesNoText, selecionada && styles.yesNoTextSelected]}>
                       {opcao.toUpperCase()}
                     </Text>
                   </TouchableOpacity>

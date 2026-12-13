@@ -67,6 +67,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.08)",
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fonts.title,
     fontSize: moderateScale(13),
     color: "#AAA",
@@ -395,6 +396,7 @@ export const styles = StyleSheet.create({
     marginBottom: verticalScale(24),
   },
   sheetTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(22),
     fontFamily: theme.fonts.title,

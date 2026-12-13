@@ -205,6 +205,7 @@ export const modalStyles = StyleSheet.create({
     marginBottom: verticalScale(16),
   },
   modalTitle: {
+    flexShrink: 1,
     color: "#FFF",
     fontSize: moderateScale(18),
     fontWeight: "900",

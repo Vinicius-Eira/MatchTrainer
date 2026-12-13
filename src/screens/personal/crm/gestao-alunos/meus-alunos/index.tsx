@@ -202,7 +202,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
                 ) : (
                   <>
                     <Ionicons name="close-circle-outline" size={16} color="#FF3B30" />
-                    <Text style={[styles.btnConviteAcaoText, { color: "#FF3B30" }]}>Revogar</Text>
+                    <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnConviteAcaoText, { color: "#FF3B30" }]}>Revogar</Text>
                   </>
                 )}
               </TouchableOpacity>
@@ -219,7 +219,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
               ) : (
                 <>
                   <Ionicons name="refresh-outline" size={16} color={theme.colors.primary} />
-                  <Text style={[styles.btnConviteAcaoText, { color: theme.colors.primary }]}>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.btnConviteAcaoText, { color: theme.colors.primary }]}>
                     {isPendente ? "Gerar Novo Código" : "Reemitir Convite"}
                   </Text>
                 </>
@@ -235,7 +235,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
     <View style={styles.mainContainer}>
       <View style={styles.header}>
         <BotaoVoltar onPress={() => navigation.goBack()} />
-        <Text style={styles.headerTitle}>CRM Alunos</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>CRM Alunos</Text>
         <TouchableOpacity
           style={[
             styles.btnAdd,
@@ -314,7 +314,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           style={[styles.tab, state.abaAtiva === "ativos" && styles.tabActive]}
           onPress={() => actions.setAbaAtiva("ativos")}
         >
-          <Text style={[styles.tabText, state.abaAtiva === "ativos" && styles.tabTextActive]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, state.abaAtiva === "ativos" && styles.tabTextActive]}>
             Ativos ({state.alunosAtivos.length})
           </Text>
         </TouchableOpacity>
@@ -322,7 +322,7 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
           style={[styles.tab, state.abaAtiva === "convites" && styles.tabActive]}
           onPress={() => actions.setAbaAtiva("convites")}
         >
-          <Text style={[styles.tabText, state.abaAtiva === "convites" && styles.tabTextActive]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.tabText, state.abaAtiva === "convites" && styles.tabTextActive]}>
             Convites ({state.totalPendentes})
           </Text>
         </TouchableOpacity>

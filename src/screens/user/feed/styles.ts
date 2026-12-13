@@ -703,6 +703,7 @@ export const styles = StyleSheet.create({
     marginTop: 1,
   },
   modalTitle: {
+    flexShrink: 1,
     fontSize: moderateScale(17),
     fontFamily: theme.fonts.title,
     color: "#FFF",

@@ -378,7 +378,7 @@ export function PersonalDashboard({ navigation }: any) {
             <View style={styles.iconWrapperPrimary}>
               <MaterialCommunityIcons name="star" size={moderateScale(20)} color={theme.colors.primary} />
             </View>
-            <Text style={styles.statValue}>{Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "Novo"}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.statValue}>{Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "Novo"}</Text>
             <Text style={styles.statLabel}>Sua Nota</Text>
           </TouchableOpacity>
 
@@ -518,7 +518,7 @@ export function PersonalDashboard({ navigation }: any) {
             onPress={() => setActiveTab("em_contato")}
             activeOpacity={0.8}
           >
-            <Text
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
               style={[
                 styles.segmentText,
                 activeTab === "em_contato" && styles.segmentTextActive,
@@ -540,7 +540,7 @@ export function PersonalDashboard({ navigation }: any) {
             }}
             activeOpacity={0.8}
           >
-            <Text
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
               style={[
                 styles.segmentText,
                 activeTab === "aluno_ativo" && styles.segmentTextActive,
@@ -559,7 +559,7 @@ export function PersonalDashboard({ navigation }: any) {
             onPress={() => setActiveTab("inativo")}
             activeOpacity={0.8}
           >
-            <Text
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
               style={[
                 styles.segmentText,
                 activeTab === "inativo" && styles.segmentTextActive,
@@ -675,7 +675,7 @@ export function PersonalDashboard({ navigation }: any) {
                     style={[styles.sheetFilterChip, origemFilter === o && styles.sheetFilterChipActive]}
                     onPress={() => setOrigemFilter(o)}
                   >
-                    <Text style={[styles.sheetFilterChipText, origemFilter === o && styles.sheetFilterChipTextActive]}>
+                    <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.sheetFilterChipText, origemFilter === o && styles.sheetFilterChipTextActive]}>
                       {o === "Todos" ? "Qualquer" : o === "match" ? "Via Match" : "Via Convite"}
                     </Text>
                   </TouchableOpacity>
