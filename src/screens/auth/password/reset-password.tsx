@@ -233,7 +233,7 @@ export function RedefinirSenha({ navigation }: any) {
 
               <View style={styles.securityCard}>
                 <View style={[styles.securityIconBox, { backgroundColor: "rgba(0, 191, 255, 0.1)", borderColor: "rgba(0, 191, 255, 0.2)" }]}>
-                  <Ionicons name="flash" size={22} color="#00BFFF" />
+                  <Ionicons name="time-outline" size={22} color="#00BFFF" />
                 </View>
                 <View style={styles.securityTextContent}>
                   <Text style={styles.securityTitle}>Acesso Imediato</Text>

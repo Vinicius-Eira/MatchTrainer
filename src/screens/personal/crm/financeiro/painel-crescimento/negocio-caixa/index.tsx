@@ -274,7 +274,7 @@ export function NegocioCaixa({
       {insightAtual && (
         <View style={styles.aiCardContainer}>
           <View style={styles.aiHeaderRow}>
-            <Ionicons name="flash" size={15} color="#FF6B00" />
+            <Ionicons name="flag-outline" size={15} color="#FF6B00" />
             <Text style={styles.aiTitle}>PRIORIDADE DO DIA</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "flex-start" }}>

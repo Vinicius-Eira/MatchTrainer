@@ -47,7 +47,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         planCode: "personal_pro_anual_oferta",
         label: "Personal Pro",
         annualPrice: "R$ 199,90/ano",
-        monthlyEquivalent: "Cobrança única anual • equivale a R$ 16,66/mês (58% OFF vs. mensal)",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 16,66/mês",
         discountPill: "58% OFF",
         bullets: [
           "Até 20 vagas de alunos + 10 leads/mês no Match",
@@ -60,7 +60,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         planCode: "personal_elite_anual_oferta",
         label: "Personal Elite",
         annualPrice: "R$ 279,90/ano",
-        monthlyEquivalent: "Cobrança única anual • equivale a R$ 23,32/mês (71% OFF vs. mensal)",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 23,32/mês",
         discountPill: "71% OFF",
         bullets: [
           "Vagas de alunos e leads ilimitados no Match",
@@ -80,7 +80,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         planCode: "aluno_pro_anual_oferta",
         label: "Aluno Pro",
         annualPrice: "R$ 59,90/ano",
-        monthlyEquivalent: "Cobrança única anual • equivale a R$ 4,99/mês (66% OFF vs. mensal)",
+        monthlyEquivalent: "Cobrança única anual • equivale a R$ 4,99/mês",
         discountPill: "66% OFF",
         bullets: [
           "Treinos sob medida com Inteligência Artificial",
@@ -209,7 +209,14 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
 
             <View style={s.priceBox}>
               <Text style={s.annualPrice}>{opcao.annualPrice}</Text>
-              <Text style={s.monthlyPrice}>{opcao.monthlyEquivalent}</Text>
+              <Text style={s.monthlyPrice} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {opcao.monthlyEquivalent}
+              </Text>
+              <View style={s.priceDiscountBadge}>
+                <Text style={s.priceDiscountText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {`${opcao.discountPill} vs. mensal`}
+                </Text>
+              </View>
             </View>
 
             <View style={s.bulletsBox}>
@@ -293,9 +300,11 @@ const s = StyleSheet.create({
   discountPillText: { color: "#00E676", fontSize: moderateScale(9), fontWeight: "900" },
   optionTitle: { color: "#D4D4D8", fontSize: moderateScale(12), fontWeight: "800" },
   optionPrice: { color: "#FFFFFF", fontSize: moderateScale(14), fontWeight: "900", marginTop: 2 },
-  priceBox: { width: "100%", backgroundColor: "#12121B", borderRadius: moderateScale(14), borderWidth: 1, borderColor: "rgba(0,230,118,0.35)", paddingVertical: verticalScale(12), alignItems: "center", marginBottom: verticalScale(14) },
-  annualPrice: { color: "#00E676", fontSize: moderateScale(24), fontWeight: "900" },
-  monthlyPrice: { color: "#D4D4D8", fontSize: moderateScale(12), fontWeight: "700", marginTop: 2 },
+  priceBox: { width: "100%", backgroundColor: "#12121B", borderRadius: moderateScale(14), borderWidth: 1, borderColor: "rgba(0,230,118,0.35)", paddingVertical: verticalScale(12), paddingHorizontal: scale(12), alignItems: "center", marginBottom: verticalScale(14) },
+  annualPrice: { color: "#00E676", fontSize: moderateScale(24), fontWeight: "900", textAlign: "center" },
+  monthlyPrice: { alignSelf: "stretch", color: "#D4D4D8", fontSize: moderateScale(11), fontWeight: "700", textAlign: "center", marginTop: 2 },
+  priceDiscountBadge: { alignSelf: "center", maxWidth: "100%", backgroundColor: "rgba(0,230,118,0.16)", borderRadius: 999, paddingHorizontal: scale(10), paddingVertical: verticalScale(3), marginTop: verticalScale(8) },
+  priceDiscountText: { color: "#00E676", fontSize: moderateScale(10), fontWeight: "900", textAlign: "center", letterSpacing: 0.4 },
   bulletsBox: { width: "100%", gap: verticalScale(8), marginBottom: verticalScale(18) },
   bulletRow: { flexDirection: "row", alignItems: "center", gap: scale(8) },
   bulletText: { color: "#E4E4E7", fontSize: moderateScale(12), fontWeight: "600", flex: 1 },

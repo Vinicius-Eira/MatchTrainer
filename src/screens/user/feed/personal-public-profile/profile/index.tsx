@@ -98,7 +98,7 @@ export function Profile({
           <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={onFecharMatch} />
           <View style={styles.matchReportCard}>
             <View style={styles.matchReportHeader}>
-              <Ionicons name="flash" size={28} color="#FF6B00" style={{ marginBottom: 8 }} />
+              <Ionicons name="analytics-outline" size={28} color="#FF6B00" style={{ marginBottom: 8 }} />
               <Text style={styles.matchReportTitle}>Análise de Compatibilidade</Text>
               <Text style={styles.matchReportSubtitle}>
                 Por que <Text style={{ color: "#FFF" }}>{personal?.nome?.split(" ")[0]}</Text> combina com seu objetivo

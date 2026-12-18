@@ -35,8 +35,8 @@ export function MatchEmptyState({
       </Text>
       <Text style={styles.emptyText}>
         {isAlunoConsultoria
-          ? "Só exibimos profissionais com pelo menos 70% de compatibilidade real com seu perfil. Você pode ajustar suas preferências ou treinar por conta própria enquanto buscamos novas opções."
-          : `No raio atual de ${distanciaMaxima} km, nenhum treinador ativo atingiu pelo menos 70% de compatibilidade real com seus requisitos.`}
+          ? "Só exibimos profissionais com pelo menos 75% de compatibilidade real com seu perfil. Você pode ajustar suas preferências ou treinar por conta própria enquanto buscamos novas opções."
+          : `No raio atual de ${distanciaMaxima} km, nenhum treinador ativo atingiu pelo menos 75% de compatibilidade real com seus requisitos.`}
       </Text>
 
       <View style={styles.emptyActions}>

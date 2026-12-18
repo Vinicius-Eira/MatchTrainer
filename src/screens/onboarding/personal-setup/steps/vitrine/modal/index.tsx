@@ -51,7 +51,7 @@ function getEspecialidadeInfoLocal(tag: string) {
   if (t.includes("hipertrofia")) return { icon: "dumbbell", title: "Hipertrofia", desc: "Treinos estruturados para ganho de massa e volume muscular." };
   if (t.includes("emagrecimento")) return { icon: "fire-alt", title: "Emagrecimento", desc: "Metodologia focada em perda de gordura e definição." };
   if (t.includes("saude") || t.includes("saúde")) return { icon: "heartbeat", title: "Saúde & Qualidade", desc: "Foco em condicionamento, energia e bem-estar diário." };
-  if (t.includes("performance")) return { icon: "bolt", title: "Performance", desc: "Treinamento direcionado para força, TAF e esportes." };
+  if (t.includes("performance")) return { icon: "stopwatch", title: "Performance", desc: "Treinamento direcionado para força, TAF e esportes." };
   if (t.includes("gestante")) return { icon: "baby", title: "Gestantes & Pós-parto", desc: "Acompanhamento seguro e adaptado para cada fase." };
   if (t.includes("lesao") || t.includes("lesão")) return { icon: "band-aid", title: "Lesões & Reabilitação", desc: "Cuidado técnico focado em fortalecimento seguro sem dor." };
   if (t.includes("clinica") || t.includes("clínica")) return { icon: "notes-medical", title: "Acompanhamento Clínico", desc: "Prescrição alinhada a condições clínicas específicas." };

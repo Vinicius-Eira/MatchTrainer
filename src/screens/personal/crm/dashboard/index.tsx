@@ -267,7 +267,7 @@ export function PersonalDashboard({ navigation }: any) {
                 : { backgroundColor: "rgba(0, 230, 118, 0.1)", borderColor: "rgba(0, 230, 118, 0.35)" },
             ]}
           >
-            <Ionicons name={isVIP ? "ticket-outline" : "flash"} size={11} color={isVIP ? "#0A84FF" : "#00E676"} />
+            <Ionicons name={isVIP ? "ticket-outline" : "people-outline"} size={11} color={isVIP ? "#0A84FF" : "#00E676"} />
             <Text style={[styles.originIndicatorText, { color: isVIP ? "#0A84FF" : "#00E676" }]}>
               {isVIP ? "CONVITE" : "MATCH"}
             </Text>

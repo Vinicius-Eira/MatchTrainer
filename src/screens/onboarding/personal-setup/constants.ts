@@ -73,7 +73,7 @@ export const OPCOES_GENERO_ATENDIDO: OpcaoGrid[] = [
 ];
 
 export const OPCOES_FAIXA_ETARIA: OpcaoGrid[] = [
-  { id: "jovens", titulo: "Geração Z (16-25)", icon: "flash", desc: "Foco em estética, energia e hipertrofia" },
+  { id: "jovens", titulo: "Geração Z (16-25)", icon: "trending-up", desc: "Foco em estética, energia e hipertrofia" },
   { id: "adultos", titulo: "Profissionais (26-40)", icon: "briefcase", desc: "Treinos otimizados para rotinas corridas" },
   { id: "maturidade", titulo: "Maturidade (41-55)", icon: "shield-checkmark", desc: "Prevenção de dores, tônus e saúde" },
   { id: "longevidade", titulo: "Longevidade (55+)", icon: "leaf", desc: "Mobilidade, qualidade de vida e funcionalidade" },
@@ -111,14 +111,14 @@ export const SUB_CLINICA = ["Cardiopatia", "Asma", "SOP", "Fibromialgia", "Outro
 export const OPCOES_ESTILO_COMUNICACAO: OpcaoGrid[] = [
   { id: "motivador", titulo: "Motivador / Energético", icon: "flame", desc: "Energia, incentivo e push mental" },
   { id: "tecnico", titulo: "Técnico / Analítico", icon: "analytics", desc: "Foco em biomecânica e dados" },
-  { id: "militar", titulo: "Militar / Direto", icon: "flash", desc: "Sem desculpas, disciplina total" },
+  { id: "militar", titulo: "Militar / Direto", icon: "flag-outline", desc: "Sem desculpas, disciplina total" },
   { id: "empatico", titulo: "Acolhedor / Parceiro", icon: "heart", desc: "Escuta ativa e adaptação ao aluno" },
 ];
 
 export const OPCOES_COBRANCA: OpcaoGrid[] = [
   { id: "leve", titulo: "Leve / Constância", icon: "leaf-outline", desc: "Foco no hábito e acolhimento" },
   { id: "moderada", titulo: "Moderada / Equilíbrio", icon: "scale-outline", desc: "Exige resultado com flexibilidade" },
-  { id: "rigorosa", titulo: "Rigorosa / Alta Demanda", icon: "flash-outline", desc: "Metas estritas e cobrança firme" },
+  { id: "rigorosa", titulo: "Rigorosa / Alta Demanda", icon: "speedometer-outline", desc: "Metas estritas e cobrança firme" },
 ];
 
 export const OPCOES_ACOMPANHAMENTO: OpcaoGrid[] = [

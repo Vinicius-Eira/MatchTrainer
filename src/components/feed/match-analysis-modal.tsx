@@ -101,7 +101,7 @@ export function MatchAnalysisModal({ visible, personal, onClose, onVerPerfil }: 
           <View style={styles.modalInner}>
             <View style={styles.modalTopRow}>
               <View style={styles.modalKickerRow}>
-                <Ionicons name="flash" size={14} color={theme.colors.primary} />
+                <Ionicons name="analytics-outline" size={14} color={theme.colors.primary} />
                 <Text style={styles.modalKicker}>Motor MatchTrainer</Text>
               </View>
               <TouchableOpacity style={styles.modalCloseX} onPress={onClose} activeOpacity={0.8}>
@@ -206,7 +206,9 @@ export function MatchAnalysisModal({ visible, personal, onClose, onVerPerfil }: 
 
             <View style={styles.modalFooterRow}>
               <TouchableOpacity style={styles.btnModalClose} onPress={onClose} activeOpacity={0.8}>
-                <Text style={styles.btnModalCloseText}>Fechar</Text>
+                <Text style={styles.btnModalCloseText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                  Fechar
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.btnModalProfile}
@@ -216,7 +218,9 @@ export function MatchAnalysisModal({ visible, personal, onClose, onVerPerfil }: 
                 }}
                 activeOpacity={0.85}
               >
-                <Text style={styles.btnModalProfileText}>Ver Perfil Completo</Text>
+                <Text style={styles.btnModalProfileText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                  Ver Perfil Completo
+                </Text>
                 <Ionicons name="arrow-forward" size={15} color={theme.colors.primary} />
               </TouchableOpacity>
             </View>

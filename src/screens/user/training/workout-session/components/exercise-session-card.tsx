@@ -152,7 +152,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
                   activeOpacity={0.8}
                 >
                   <Ionicons
-                    name={jaAplicouSugestao ? "checkmark" : "flash"}
+                    name={jaAplicouSugestao ? "checkmark" : "trending-up"}
                     size={13}
                     color={jaAplicouSugestao ? "#00E676" : "#FF6B00"}
                   />

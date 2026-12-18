@@ -452,7 +452,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
               <Text style={vStyles.charCount}>{(state.headline || "").length}/110</Text>
             </View>
             <View style={[vStyles.inputShell, getFocusStyle("headline")]}>
-              <Ionicons name="flash-outline" size={17} color={campoFocado === "headline" ? accent : "#666"} />
+              <Ionicons name="create-outline" size={17} color={campoFocado === "headline" ? accent : "#666"} />
               <TextInput
                 style={vStyles.inputField}
                 value={state.headline}

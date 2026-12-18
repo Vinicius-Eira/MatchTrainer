@@ -237,7 +237,7 @@ export function ContratoMatch({ route, navigation }: any) {
                     onPress={actions.handleAnalisarDocumentoAnexo}
                     disabled={state.isProcessandoTexto}
                   >
-                    <FontAwesome5 name="magic" size={12} color={theme.colors.primary} />
+                    <FontAwesome5 name="file-alt" size={12} color={theme.colors.primary} />
                     <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[anexoStyles.btnSmallText, { color: theme.colors.primary }]}>Ler com IA</Text>
                   </TouchableOpacity>
                 </View>
@@ -269,7 +269,7 @@ export function ContratoMatch({ route, navigation }: any) {
 
             {!state.isProcessandoTexto && (
               <TouchableOpacity style={styles.btnMagicIA} onPress={actions.handleMelhorarTextoManual} activeOpacity={0.8}>
-                <FontAwesome5 name="magic" size={14} color={theme.colors.primary} />
+                <FontAwesome5 name="list-ul" size={14} color={theme.colors.primary} />
                 <Text style={styles.btnMagicIAText}>Organizar Termos com I.A.</Text>
               </TouchableOpacity>
             )}

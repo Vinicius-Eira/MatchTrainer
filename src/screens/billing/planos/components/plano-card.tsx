@@ -129,7 +129,7 @@ export function PlanoCardItem({
           title="Assinar Aluno Pro"
           variant="primary"
           onPress={() => onComprar(plano.code)}
-          iconLeft={<Ionicons name="flash" size={15} color="#FF6B00" />}
+          iconLeft={<Ionicons name="ribbon-outline" size={15} color="#FF6B00" />}
         />
       ) : (
         <Botao

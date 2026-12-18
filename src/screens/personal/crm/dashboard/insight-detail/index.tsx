@@ -83,7 +83,7 @@ export function InsightDetailScreen({ navigation, route }: any) {
               Cruze os dados deste relato com o histórico de lesões e a biomecânica do aluno para encontrar a melhor adaptação.
             </Text>
             <TouchableOpacity style={styles.btnPrimary} onPress={handleGenerateSuggestion} activeOpacity={0.8}>
-              <Text style={styles.btnPrimaryText}>✨ Gerar Sugestão de Adaptação</Text>
+              <Text style={styles.btnPrimaryText}>Gerar Sugestão de Adaptação</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -98,7 +98,7 @@ export function InsightDetailScreen({ navigation, route }: any) {
         {copilotState === 'READY' && suggestion && (
           <View style={styles.suggestionCard}>
             <View style={styles.suggestionHeader}>
-              <Text style={styles.suggestionTitle}>✨ Adaptação Sugerida</Text>
+              <Text style={styles.suggestionTitle}>Adaptação Sugerida</Text>
               <View style={styles.confidenceTag}>
                 <Text style={styles.confidenceText}>{suggestion.confidence || 'ALTA'}</Text>
               </View>

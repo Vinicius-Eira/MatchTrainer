@@ -60,7 +60,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
             <View style={styles.header}>
               <View style={styles.headerTitleRow}>
                 <View style={styles.iconGlowBox}>
-                  <MaterialCommunityIcons name="auto-fix" size={22} color={MATCH_COLORS.primary} />
+                  <MaterialCommunityIcons name="dumbbell" size={22} color={MATCH_COLORS.primary} />
                 </View>
                 <View style={styles.headerTextWrap}>
                   <Text style={styles.title} numberOfLines={1}>
@@ -474,7 +474,7 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
                 {isLoading ? (
                   <ActivityIndicator size="small" color={MATCH_COLORS.primary} />
                 ) : (
-                  <Ionicons name="flash" size={18} color={MATCH_COLORS.primary} />
+                  <Ionicons name="barbell-outline" size={18} color={MATCH_COLORS.primary} />
                 )}
                 <Text style={styles.generateBtnTextNeon} numberOfLines={1}>
                   {isLoading

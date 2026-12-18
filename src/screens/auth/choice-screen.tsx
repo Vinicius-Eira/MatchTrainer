@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { BrandLogo } from "../../components/ui/brand-logo";
 import { Text } from "../../components/ui/text";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
@@ -84,9 +83,6 @@ export function ChoiceScreen({ navigation }: any) {
 
       <View style={styles.centralView}>
         <View style={styles.header}>
-          <View style={styles.brandBadge}>
-            <BrandLogo size={scale(54)} />
-          </View>
           <Text style={styles.mainTitle}>
             Sua evolução{"\n"}
             <Text style={styles.highlightTitle}>começa aqui</Text>
@@ -181,17 +177,6 @@ const styles = StyleSheet.create({
   header: {
     alignItems: "center",
     marginBottom: verticalScale(28),
-  },
-  brandBadge: {
-    width: scale(68),
-    height: scale(68),
-    borderRadius: moderateScale(20),
-    backgroundColor: "#0B0B0D",
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.32)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: verticalScale(16),
   },
   mainTitle: {
     fontFamily: theme.fonts.title,

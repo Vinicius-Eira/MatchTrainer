@@ -420,7 +420,7 @@ export function RecebimentosModals({ v }: { v: any }) {
                       <Text style={styles.reciboPremiumTotalValue}>R$ {v.valorInput}</Text>
                     </View>
                     <View style={styles.reciboPremiumBottomBrand}>
-                      <Ionicons name="flash" size={12} color={theme.colors.primary} style={{ marginRight: 4 }} />
+                      <Ionicons name="barbell" size={12} color={theme.colors.primary} style={{ marginRight: 4 }} />
                       <Text style={styles.reciboPremiumBrandText}>Gerado por MatchTrainer</Text>
                     </View>
                   </View>

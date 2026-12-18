@@ -119,7 +119,7 @@ export function PlanosScreen({ route, navigation }: any) {
         {isOnboardingAutonomo ? (
           <View style={styles.onboardingBannerGreen}>
             <LinearGradient colors={["rgba(0, 230, 118, 0.1)", "transparent"]} style={StyleSheet.absoluteFill} />
-            <Ionicons name="flash" size={moderateScale(20)} color="#00E676" />
+            <Ionicons name="trending-up" size={moderateScale(20)} color="#00E676" />
             <Text style={styles.onboardingText}>
               Comece grátis e desbloqueie recursos de IA quando quiser.
             </Text>
@@ -316,7 +316,7 @@ export function PlanosScreen({ route, navigation }: any) {
                   title={boostIncluso ? "Ativar Boost incluso" : "Comprar Boost avulso"}
                   variant="primary"
                   onPress={handleComprarBoost}
-                  iconLeft={<Ionicons name="flash" size={16} color="#FF6B00" />}
+                  iconLeft={<Ionicons name="trending-up" size={16} color="#FF6B00" />}
                 />
               ) : null}
             </View>

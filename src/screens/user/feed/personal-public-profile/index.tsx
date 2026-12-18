@@ -94,7 +94,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             onPress={() => actions.setModalMatchVisivel(true)}
             activeOpacity={0.85}
           >
-            <Ionicons name="flash" size={13} color="#FF6B00" />
+            <Ionicons name="analytics-outline" size={13} color="#FF6B00" />
             <Text style={styles.matchPillTopText}>{matchPreCalculado.matchPercentual}% MATCH</Text>
             <Ionicons name="chevron-forward" size={13} color="#FF6B00" />
           </TouchableOpacity>
