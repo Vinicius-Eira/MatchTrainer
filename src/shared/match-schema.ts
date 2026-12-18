@@ -31,7 +31,7 @@ export const OPCOES_TURNO_TREINO: OpcaoMatch[] = [
 
 export const OPCOES_FREQUENCIA_SEMANAL: OpcaoMatch[] = [
   { id: "1-2", titulo: "1 a 2 dias", icon: "calendar", desc: "Adaptação e rotina apertada" },
-  { id: "3-4", titulo: "3 a 4 dias", icon: "flash", desc: "Constância e evolução equilibrada" },
+  { id: "3-4", titulo: "3 a 4 dias", icon: "calendar-outline", desc: "Constância e evolução equilibrada" },
   { id: "5-6", titulo: "5 a 6 dias", icon: "flame", desc: "Foco alto e disciplina" },
   { id: "7", titulo: "Todo dia", icon: "rocket", desc: "Rotina intensa e diária" },
 ];
@@ -103,14 +103,14 @@ export const SUB_CLINICA = ["Cardiopatia", "Asma", "SOP", "Fibromialgia", "Outro
 export const OPCOES_ESTILO_COMUNICACAO: OpcaoMatch[] = [
   { id: "motivador", titulo: "Motivador", icon: "flame", desc: "Energia alta para me incentivar" },
   { id: "tecnico", titulo: "Técnico / Focado", icon: "analytics", desc: "Foco em biomecânica e dados" },
-  { id: "militar", titulo: "Direto / Firme", icon: "flash", desc: "Objetivo e focado em disciplina" },
+  { id: "militar", titulo: "Direto / Firme", icon: "flag-outline", desc: "Objetivo e focado em disciplina" },
   { id: "empatico", titulo: "Acolhedor", icon: "heart", desc: "Parceiro que respeita meu ritmo" },
 ];
 
 export const OPCOES_COBRANCA_ALUNO: OpcaoMatch[] = [
   { id: "leve", titulo: "Compreensivo(a)", icon: "leaf-outline", desc: "Construir hábito sem pressão" },
   { id: "moderada", titulo: "Equilibrado(a)", icon: "scale-outline", desc: "Exige evolução com flexibilidade" },
-  { id: "rigorosa", titulo: "Alta Demanda", icon: "flash-outline", desc: "Pega no pé e puxa meus limites" },
+  { id: "rigorosa", titulo: "Alta Demanda", icon: "speedometer-outline", desc: "Pega no pé e puxa meus limites" },
 ];
 
 export const OPCOES_ACOMPANHAMENTO_ALUNO: OpcaoMatch[] = [

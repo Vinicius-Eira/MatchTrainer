@@ -115,7 +115,7 @@ export function DraftExerciseExpandedDetails({
 
       <View style={styles.detailGroup}>
         <View style={styles.detailHeader}>
-          <Ionicons name="flash" size={16} color="#FF6B00" />
+          <Ionicons name="repeat-outline" size={16} color="#FF6B00" />
           <Text style={[styles.detailLabel, { color: "#FF6B00" }]}>Técnica (Bi-Set / Drop-Set / Superset)</Text>
         </View>
         <View style={styles.techniqueRow}>

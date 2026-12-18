@@ -51,9 +51,6 @@ export function FeedPersonal({ navigation }: any) {
 
       <View style={styles.headerFeed}>
         <View style={styles.logoWrap}>
-          <View style={styles.logoIconBadge}>
-            <Ionicons name="flash" size={16} color={theme.colors.primary} />
-          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
               MATCH<Text style={{ color: theme.colors.primary }}>TRAINER</Text>
@@ -131,7 +128,6 @@ export function FeedPersonal({ navigation }: any) {
             <View style={styles.topProgressWrap}>
               <View style={styles.topProgressHeader}>
                 <View style={styles.topProgressLeft}>
-                  <Ionicons name="flash" size={13} color={theme.colors.primary} />
                   <Text style={styles.topProgressTitle}>
                     {totalMatches === 1
                       ? "Especialista Recomendado"

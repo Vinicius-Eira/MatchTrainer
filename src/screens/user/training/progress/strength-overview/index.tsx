@@ -54,7 +54,7 @@ export function StrengthOverview({
             SUA FORÇA ACUMULADA
           </Text>
           <View style={styles.heroLevelPill}>
-            <Ionicons name="flash" size={12} color="#00E676" />
+            <Ionicons name="trophy-outline" size={12} color="#00E676" />
             <Text style={styles.heroLevelText} numberOfLines={1}>
               {v.heroStats.levelLabel}
             </Text>

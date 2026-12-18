@@ -123,7 +123,7 @@ export function MeuCorpoAluno({
     <View style={cs.container}>
       <TouchableOpacity style={cs.btnEnviarBio} onPress={onImportarBio} activeOpacity={0.82}>
         <View style={cs.btnEnviarBioIcon}>
-          <Ionicons name="flash-outline" size={18} color={theme.colors.primary} />
+          <Ionicons name="scan-outline" size={18} color={theme.colors.primary} />
         </View>
         <View style={cs.btnEnviarBioTextWrap}>
           <Text style={cs.btnEnviarBioTitle} numberOfLines={2}>

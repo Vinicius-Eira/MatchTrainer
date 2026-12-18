@@ -65,7 +65,7 @@ export const getEspecialidadeInfo = (tag: string) => {
   if (t.includes("hipertrofia")) return { icon: "dumbbell", title: "Hipertrofia", desc: "Treinos estruturados para ganho de massa e volume muscular." };
   if (t.includes("emagrecimento")) return { icon: "fire-alt", title: "Emagrecimento", desc: "Metodologia focada em perda de gordura e definição." };
   if (t.includes("saude") || t.includes("saúde") || t.includes("qualidade")) return { icon: "heartbeat", title: "Saúde & Qualidade", desc: "Foco em condicionamento, energia e bem-estar diário." };
-  if (t.includes("performance") || t.includes("rendimento")) return { icon: "bolt", title: "Performance", desc: "Treinamento direcionado para força, TAF e esportes." };
+  if (t.includes("performance") || t.includes("rendimento")) return { icon: "stopwatch", title: "Performance", desc: "Treinamento direcionado para força, TAF e esportes." };
   if (t.includes("gestante") || t.includes("gravidez")) return { icon: "baby", title: "Gestantes & Pós-parto", desc: "Acompanhamento seguro e adaptado para cada fase." };
   if (t.includes("idoso") || t.includes("longevidade")) return { icon: "walking", title: "Longevidade", desc: "Atenção à mobilidade, autonomia e fortalecimento articular." };
   if (t.includes("lesão") || t.includes("lesao") || t.includes("dor") || t.includes("reabilitação")) return { icon: "band-aid", title: "Lesões & Reabilitação", desc: "Cuidado técnico focado em fortalecimento seguro sem dor." };

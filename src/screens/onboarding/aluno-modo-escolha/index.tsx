@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { BrandLogo } from "../../../components/ui/brand-logo";
 import { Text } from "../../../components/ui/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -104,9 +103,6 @@ export function AlunoModoEscolha({ navigation }: any) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.headerArea}>
-          <View style={styles.brandBadge}>
-            <BrandLogo size={scale(46)} />
-          </View>
           <View style={styles.pill}>
             <Text style={styles.pillText}>ESCOLHA SEU MODO</Text>
           </View>
@@ -224,17 +220,6 @@ const styles = StyleSheet.create({
   headerArea: {
     alignItems: "center",
     marginBottom: verticalScale(20),
-  },
-  brandBadge: {
-    width: scale(58),
-    height: scale(58),
-    borderRadius: moderateScale(17),
-    backgroundColor: "#0B0B0D",
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.3)",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: verticalScale(12),
   },
   pill: {
     backgroundColor: "rgba(255, 107, 0, 0.12)",

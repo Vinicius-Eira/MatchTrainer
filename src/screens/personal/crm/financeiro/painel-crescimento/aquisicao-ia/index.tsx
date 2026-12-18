@@ -115,7 +115,7 @@ export function AbaAquisicaoIA({
           >
             Gerar Plano da Semana com IA
           </Text>
-          <Ionicons name="flash-outline" size={15} color={accent.primary} />
+          <Ionicons name="arrow-forward" size={15} color={accent.primary} />
         </View>
       </TouchableOpacity>
 

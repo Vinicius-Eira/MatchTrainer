@@ -221,7 +221,7 @@ export const OPCOES_FREQUENCIA: IOpcao[] = [
     id: "7",
     titulo: "Todos os dias",
     desc: "Não descanso, quero treino intenso todos os dias.",
-    icon: "flash-outline",
+    icon: "barbell-outline",
   },
 ];
 

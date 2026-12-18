@@ -44,16 +44,6 @@ export const styles = StyleSheet.create({
     zIndex: 20,
   },
   logoWrap: { flexDirection: "row", alignItems: "center", gap: 9, flex: 1, minWidth: 0 },
-  logoIconBadge: {
-    width: scale(30),
-    height: scale(30),
-    borderRadius: moderateScale(10),
-    backgroundColor: "rgba(255, 107, 0, 0.14)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.45)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
   headerTitle: {
     fontSize: moderateScale(17.5),
     fontFamily: theme.fonts.title,
@@ -814,7 +804,8 @@ export const styles = StyleSheet.create({
 
   modalFooterRow: { flexDirection: "row", gap: scale(10), marginTop: verticalScale(12) },
   btnModalClose: {
-    flex: 0.85,
+    flex: 0.8,
+    minWidth: 0,
     height: verticalScale(48),
     borderRadius: moderateScale(14),
     backgroundColor: "#14141D",
@@ -822,10 +813,12 @@ export const styles = StyleSheet.create({
     borderColor: "#262636",
     justifyContent: "center",
     alignItems: "center",
+    paddingHorizontal: scale(10),
   },
-  btnModalCloseText: { color: "#A1A1AA", fontSize: moderateScale(12.5), fontWeight: "800" },
+  btnModalCloseText: { flexShrink: 1, color: "#A1A1AA", fontSize: moderateScale(12), fontWeight: "800", textAlign: "center" },
   btnModalProfile: {
-    flex: 1.45,
+    flex: 1.5,
+    minWidth: 0,
     height: verticalScale(48),
     borderRadius: moderateScale(14),
     backgroundColor: "rgba(255, 107, 0, 0.14)",
@@ -834,14 +827,17 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 7,
+    gap: 6,
+    paddingHorizontal: scale(10),
   },
   btnModalProfileText: {
+    flexShrink: 1,
     color: theme.colors.primary,
-    fontSize: moderateScale(12.5),
+    fontSize: moderateScale(11.5),
     fontWeight: "900",
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
+    textAlign: "center",
   },
 
   propostaCard: {

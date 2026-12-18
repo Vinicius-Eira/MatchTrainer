@@ -340,7 +340,7 @@ export function AdicionarAluno({ route, navigation }: any) {
                     onPress={actions.handleAnalisarDocumentoAnexo}
                     disabled={state.isProcessandoTexto}
                   >
-                    <FontAwesome5 name="magic" size={12} color={theme.colors.primary} />
+                    <FontAwesome5 name="file-alt" size={12} color={theme.colors.primary} />
                     <Text style={{ color: theme.colors.primary, fontSize: 11.5, fontWeight: "700" }}>Ler com IA</Text>
                   </TouchableOpacity>
                 </View>
@@ -372,7 +372,7 @@ export function AdicionarAluno({ route, navigation }: any) {
 
             {!state.isProcessandoTexto && (
               <TouchableOpacity style={styles.btnMagicIA} onPress={actions.handleMelhorarTextoManual} activeOpacity={0.8}>
-                <FontAwesome5 name="magic" size={moderateScale(14)} color={theme.colors.primary} />
+                <FontAwesome5 name="list-ul" size={moderateScale(14)} color={theme.colors.primary} />
                 <Text style={styles.btnMagicIAText}>Estruturar com I.A.</Text>
               </TouchableOpacity>
             )}

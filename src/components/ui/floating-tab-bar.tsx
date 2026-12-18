@@ -86,6 +86,7 @@ export function FloatingTabBar({
             accessibilityLabel={labelFallback}
             testID={options.tabBarButtonTestID}
             hitSlop={{ top: 8, bottom: 8, left: 10, right: 10 }}
+            android_ripple={{ color: "rgba(255, 255, 255, 0.08)", borderless: true, radius: 24 }}
             style={({ pressed }) => [styles.tabItem, pressed && styles.tabItemPressed]}
           >
             <View
@@ -149,11 +150,15 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.94 }],
   },
   iconWrap: {
-    width: 44,
-    height: 38,
-    borderRadius: 19,
+    width: 46,
+    height: 40,
+    borderRadius: 20,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "transparent",
   },
   iconWrapActive: {
     backgroundColor: "rgba(255, 107, 0, 0.16)",

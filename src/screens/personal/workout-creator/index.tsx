@@ -164,7 +164,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                         activeOpacity={0.82}
                       >
                         <View style={styles.shortcutIconAI}>
-                          <Ionicons name="flash" size={18} color={WC_COLORS.primary} />
+                          <Ionicons name="barbell-outline" size={18} color={WC_COLORS.primary} />
                         </View>
                         <View style={styles.shortcutTextWrap}>
                           <Text style={styles.shortcutTitleAI} numberOfLines={1}>
