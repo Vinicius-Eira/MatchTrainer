@@ -26,8 +26,8 @@ export function useWorkoutPreview(navigation: any, route: any) {
     if (!treinoId) throw new Error("ID do dia do treino não fornecido.");
 
     let cid = realConexaoId;
+    const { data: { user } } = await supabase.auth.getUser();
     if (!cid) {
-      const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         const { data: con } = await supabase
           .from("conexoes")
@@ -79,35 +79,39 @@ export function useWorkoutPreview(navigation: any, route: any) {
     }
 
     let historicoExecucoes: any[] = [];
-    let ultimaData: string | null = null;
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    let temExecucaoDesteTreino = false;
 
     if (user?.id) {
-      const { data: execs } = await listarExecucoesDoAluno(resolverEscopoAluno(user.id, cid), {
-        select: "treino_id, dados_execucao, data_inicio",
-        limit: 20,
-      });
+      const escopo = resolverEscopoAluno(user.id, cid);
+      const [{ data: execs }, { data: execDeste }] = await Promise.all([
+        listarExecucoesDoAluno(escopo, {
+          select: "treino_id, dados_execucao, data_inicio",
+          limit: 20,
+        }),
+        listarExecucoesDoAluno(escopo, {
+          select: "id, data_inicio",
+          treinoId,
+          limit: 1,
+        }),
+      ]);
 
       if (execs && execs.length > 0) {
         historicoExecucoes = execs;
-        const execDesteTreino = execs.find((e: any) => String(e.treino_id) === String(treinoId));
-        if (execDesteTreino) {
-          ultimaData = execDesteTreino.data_inicio;
-        }
+      }
+
+      if (execDeste && execDeste.length > 0) {
+        temExecucaoDesteTreino = true;
       }
     }
 
-    return { cid, diaTreino, dicionarioCustom, historicoExecucoes, ultimaData };
+    return { cid, diaTreino, dicionarioCustom, historicoExecucoes, temExecucaoDesteTreino };
   };
 
   const formatarDadosDoTreino = (
     diaSupabase: any,
     dicionarioCustom: any[],
     historicoExecucoes: any[],
-    ultimaData: string | null
+    temExecucaoDesteTreino: boolean
   ) => {
     let totalSeriesGlobais = 0;
     const listaOriginal = Array.isArray(diaSupabase?.planned_exercises)
@@ -215,25 +219,6 @@ export function useWorkoutPreview(navigation: any, route: any) {
       };
     });
 
-    let mensagemHype = "Novo treino! Estabeleça suas primeiras marcas.";
-    if (ultimaData) {
-      const dataUltima = new Date(ultimaData);
-      if (!Number.isNaN(dataUltima.getTime())) {
-        const hoje = new Date();
-        dataUltima.setHours(0, 0, 0, 0);
-        hoje.setHours(0, 0, 0, 0);
-
-        const diffTime = Math.abs(hoje.getTime() - dataUltima.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 0) {
-          mensagemHype = "Você já treinou esta ficha hoje! Modo insano ativado 🔥";
-        } else if (Number.isFinite(diffDays)) {
-          mensagemHype = `Você fez este treino há ${diffDays} dias. Tente bater suas cargas!`;
-        }
-      }
-    }
-
     const programaBase = Array.isArray(diaSupabase?.training_programs)
       ? diaSupabase.training_programs[0]
       : diaSupabase?.training_programs;
@@ -243,8 +228,8 @@ export function useWorkoutPreview(navigation: any, route: any) {
       objetivo: programaBase?.objective || "Treino Personalizado",
       observacao_geral: programaBase?.general_observation || null,
       total_series: totalSeriesGlobais,
-      mensagem_hype: mensagemHype,
-      duracao: `${Math.max(30, exerciciosFormatados.length * 8)} min` 
+      eh_novo_treino: !temExecucaoDesteTreino,
+      duracao: `${Math.max(30, exerciciosFormatados.length * 8)} min`
     };
 
     return { treinoFormatado, exerciciosFormatados };
@@ -254,14 +239,14 @@ export function useWorkoutPreview(navigation: any, route: any) {
     let isMounted = true;
 
     buscarDetalhesDoTreino()
-      .then(({ cid, diaTreino, dicionarioCustom, historicoExecucoes, ultimaData }) => {
+      .then(({ cid, diaTreino, dicionarioCustom, historicoExecucoes, temExecucaoDesteTreino }) => {
         if (!isMounted || !diaTreino) return;
         if (cid) setRealConexaoId(cid);
         const { treinoFormatado, exerciciosFormatados } = formatarDadosDoTreino(
           diaTreino,
           dicionarioCustom,
           historicoExecucoes,
-          ultimaData
+          temExecucaoDesteTreino
         );
         setTreino(treinoFormatado);
         setExercicios(exerciciosFormatados);
@@ -289,14 +274,14 @@ export function useWorkoutPreview(navigation: any, route: any) {
   const onRefresh = async () => {
     try {
       setRefreshing(true);
-      const { cid, diaTreino, dicionarioCustom, historicoExecucoes, ultimaData } = await buscarDetalhesDoTreino();
+      const { cid, diaTreino, dicionarioCustom, historicoExecucoes, temExecucaoDesteTreino } = await buscarDetalhesDoTreino();
       if (cid) setRealConexaoId(cid);
       if (diaTreino) {
         const { treinoFormatado, exerciciosFormatados } = formatarDadosDoTreino(
           diaTreino,
           dicionarioCustom,
           historicoExecucoes,
-          ultimaData
+          temExecucaoDesteTreino
         );
         setTreino(treinoFormatado);
         setExercicios(exerciciosFormatados);

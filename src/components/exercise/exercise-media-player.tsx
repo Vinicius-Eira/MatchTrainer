@@ -4,6 +4,7 @@ import { Text } from "../ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { useIsFocused } from "@react-navigation/native";
 import {
   getCachedVideoThumbnail,
   getVideoThumbnailAsync,
@@ -78,7 +79,9 @@ interface NativeVideoBoxProps {
   onPressExpand?: () => void;
 }
 
-function NativeVideoBox({ url, mode, isPaused, onError, onPressExpand }: NativeVideoBoxProps) {
+function NativeVideoBox({ url, mode, isPaused: isPausedProp, onError, onPressExpand }: NativeVideoBoxProps) {
+  const isFocused = useIsFocused();
+  const isPaused = isPausedProp || !isFocused;
   const isFullscreen = mode === "fullscreen";
   const onErrorRef = useRef(onError);
   const initialPausedRef = useRef(isPaused);
@@ -277,7 +280,9 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
               source={{ uri: resolvedThumbUri }}
               style={styles.fill}
               contentFit="cover"
-              transition={150}
+              cachePolicy="memory-disk"
+              recyclingKey={resolvedThumbUri}
+              transition={120}
               onError={() => {
                 if (resolvedThumbUri === cleanThumb) {
                   setThumbFalhouUrl(cleanThumb);
@@ -302,7 +307,9 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
               source={{ uri: resolvedThumbUri }}
               style={styles.fill}
               contentFit="cover"
-              transition={150}
+              cachePolicy="memory-disk"
+              recyclingKey={resolvedThumbUri}
+              transition={120}
               onError={() => {
                 if (resolvedThumbUri === cleanThumb) {
                   setThumbFalhouUrl(cleanThumb);
@@ -355,7 +362,11 @@ export const ExerciseMediaPlayer = React.memo(function ExerciseMediaPlayer({
         source={{ uri: cleanUrl, headers: { "User-Agent": "Mozilla/5.0" } }}
         style={styles.fill}
         contentFit={isFullscreen ? "contain" : "cover"}
-        transition={200}
+        cachePolicy="memory-disk"
+        recyclingKey={cleanUrl}
+        autoplay={!isThumbnail}
+        priority={isThumbnail ? "low" : "normal"}
+        transition={isThumbnail ? 120 : 200}
         onError={marcarErro}
       />
       {isThumbnail ? (

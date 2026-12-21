@@ -1,10 +1,10 @@
-import React from "react";
-import { View, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
+import React, { useCallback } from "react";
+import { View, FlatList, Platform, TouchableOpacity, ActivityIndicator, RefreshControl } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { ExerciseMediaPlayer } from "../../../../components/exercise/exercise-media-player";
+import { ExerciseOverviewCard, type ExercicioOverview } from "./components/exercise-overview-card";
 import { Text } from "../../../../components/ui/text";
 import {
   BACK_BUTTON_HIT_SLOP,
@@ -17,9 +17,19 @@ import { styles } from "./styles";
 import { useWorkoutPreview } from "./use-workout-preview";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 
+const keyExtractor = (item: ExercicioOverview, index: number) => String(item.id ?? index);
+
+function Separador() {
+  return <View style={styles.listaSeparador} />;
+}
+
 export function WorkoutPreview({ route, navigation }: any) {
   const insets = useSafeAreaInsets();
   const { loading, refreshing, onRefresh, treino, exercicios, iniciarTreino, voltar, feedbackModal } = useWorkoutPreview(navigation, route);
+  const renderItem = useCallback(
+    ({ item }: { item: ExercicioOverview }) => <ExerciseOverviewCard ex={item} />,
+    []
+  );
 
   if (loading && !refreshing) {
     return (
@@ -54,6 +64,77 @@ export function WorkoutPreview({ route, navigation }: any) {
     );
   }
 
+  const listHeader = (
+    <View>
+      <View style={styles.heroSection}>
+        <View style={styles.badgeTreinoHoje}>
+          <Ionicons name="flame" size={12} color="#FF6B00" />
+          <Text style={styles.badgeTreinoHojeText}>PREPARAÇÃO</Text>
+        </View>
+
+        <Text style={styles.treinoTitle}>{treino.nome}</Text>
+
+        <View style={styles.treinoObjetivoBox}>
+          <MaterialCommunityIcons name="target" size={18} color="#FF6B00" />
+          <Text style={styles.treinoObjetivo}>{treino.objetivo}</Text>
+        </View>
+
+        {treino.eh_novo_treino ? (
+          <View style={styles.novoTreinoPill}>
+            <Ionicons name="sparkles-outline" size={14} color="#FF6B00" />
+            <Text style={styles.novoTreinoPillText} numberOfLines={2}>
+              Novo treino: estabeleça suas primeiras marcas
+            </Text>
+          </View>
+        ) : null}
+
+        {treino.observacao_geral ? (
+          <View style={styles.obsGeralBox}>
+            <View style={styles.obsGeralHeader}>
+              <View style={styles.obsGeralIconBox}>
+                <Ionicons name="chatbox-ellipses-outline" size={14} color="#22C55E" />
+              </View>
+              <Text style={styles.obsGeralTitle}>Orientações do Personal</Text>
+            </View>
+            <Text style={styles.obsGeralText}>{treino.observacao_geral}</Text>
+          </View>
+        ) : null}
+      
+        <View style={styles.macroStatsContainer}>
+          <LinearGradient colors={["rgba(255, 107, 0, 0.08)", "transparent"]} style={styles.macroStatsGradient} />
+          <View style={styles.macroStat}>
+            <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+              {exercicios.length}
+            </Text>
+            <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+              Exercícios
+            </Text>
+          </View>
+          <View style={styles.macroStatDivider} />
+          <View style={styles.macroStat}>
+            <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+              {treino.total_series}
+            </Text>
+            <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+              Séries
+            </Text>
+          </View>
+          <View style={styles.macroStatDivider} />
+          <View style={styles.macroStat}>
+            <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+              {treino.duracao}
+            </Text>
+            <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
+              Estimado
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <Text style={styles.sectionTitle}>Plano de Execução</Text>
+    </View>
+  );
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
       <StatusBar style="light" />
@@ -68,164 +149,24 @@ export function WorkoutPreview({ route, navigation }: any) {
         <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
-      <ScrollView
+      <FlatList
+        data={exercicios}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
+        ListHeaderComponent={listHeader}
+        ItemSeparatorComponent={Separador}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: getSafeBottomPadding(insets.bottom, 96) },
         ]}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        updateCellsBatchingPeriod={60}
+        windowSize={5}
+        removeClippedSubviews={Platform.OS === "android"}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
-      >
-        
-        <View style={styles.heroSection}>
-          <View style={styles.badgeTreinoHoje}>
-            <FontAwesome5 name="fire-alt" size={12} color="#FF6B00" />
-            <Text style={styles.badgeTreinoHojeText}>PREPARAÇÃO</Text>
-          </View>
-          
-          <Text style={styles.treinoTitle}>{treino.nome}</Text>
-          
-          <View style={styles.treinoObjetivoBox}>
-            <MaterialCommunityIcons name="target" size={18} color="#FF6B00" />
-            <Text style={styles.treinoObjetivo}>{treino.objetivo}</Text>
-          </View>
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255, 107, 0, 0.1)', padding: 14, borderRadius: 12, marginTop: 8, width: '100%', borderWidth: 1, borderColor: 'rgba(255, 107, 0, 0.3)' }}>
-            <Ionicons name="analytics-outline" size={20} color="#FF6B00" style={{ marginRight: 10 }} />
-            <Text style={{ color: '#FFF', fontSize: 13, flex: 1, lineHeight: 18 }}>{treino.mensagem_hype}</Text>
-          </View>
-
-          {treino.observacao_geral && (
-            <View style={styles.obsGeralBox}>
-              <Text style={styles.obsGeralText}>{treino.observacao_geral}</Text>
-            </View>
-          )}
-          
-          <View style={styles.macroStatsContainer}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.08)", "transparent"]} style={styles.macroStatsGradient} />
-            <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
-                {exercicios.length}
-              </Text>
-              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
-                Exercícios
-              </Text>
-            </View>
-            <View style={styles.macroStatDivider} />
-            <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
-                {treino.total_series}
-              </Text>
-              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
-                Séries
-              </Text>
-            </View>
-            <View style={styles.macroStatDivider} />
-            <View style={styles.macroStat}>
-              <Text style={styles.macroStatValue} numberOfLines={1} adjustsFontSizeToFit>
-                {treino.duracao}
-              </Text>
-              <Text style={styles.macroStatLabel} numberOfLines={1} adjustsFontSizeToFit>
-                Estimado
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>Plano de Execução</Text>
-        
-        <View style={styles.listaContainer}>
-          {exercicios.map((ex: any) => {
-            const temTecnicaEspecial = ex.tecnica && ex.tecnica !== "Normal";
-
-            return (
-              <View key={ex.id} style={styles.exercicioCard}>
-                
-                <View style={styles.exercicioRow}>
-                  <View style={styles.videoContainer}>
-                    <ExerciseMediaPlayer url={ex.imagem_url} thumbnailUrl={ex.thumbnail_url} mode="thumbnail" />
-                  </View>
-
-                  <View style={styles.exercicioMainInfo}>
-                    <View>
-                      <Text style={styles.exercicioNome} numberOfLines={2}>{ex.nome}</Text>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 3 }}>
-                        {ex.grupo_muscular ? (
-                          <Text style={[styles.grupoMuscularText, { marginTop: 0 }]}>{ex.grupo_muscular}</Text>
-                        ) : null}
-
-                        {temTecnicaEspecial && (
-                          <Text style={{ color: '#FF6B00', fontSize: 10.5, fontWeight: '900', textTransform: 'uppercase' }}>
-                            • {ex.tecnica}
-                          </Text>
-                        )}
-                      </View>
-                    </View>
-
-                    <View style={styles.premiumMetricsBlock}>
-                      <View style={styles.premiumMetricRow}>
-                        <Text style={styles.premiumMetricLabel} numberOfLines={1}>
-                          Séries / Reps
-                        </Text>
-                        <Text style={styles.premiumMetricValue} numberOfLines={1} adjustsFontSizeToFit>
-                          {ex.series} <Text style={styles.metricSubText}>×</Text> {ex.reps_alvo}
-                        </Text>
-                      </View>
-
-                      <View style={styles.premiumMetricRowHighlight}>
-                        <Text style={styles.premiumMetricLabelDestaque} numberOfLines={1}>
-                          Carga Alvo
-                        </Text>
-                        <Text style={styles.premiumMetricValueDestaque} numberOfLines={1} adjustsFontSizeToFit>
-                          {ex.carga_alvo || "--"}
-                        </Text>
-                      </View>
-
-                      <View style={styles.premiumMetricRow}>
-                        <Text style={styles.premiumMetricLabel} numberOfLines={1}>
-                          Descanso
-                        </Text>
-                        <Text style={styles.premiumMetricValue} numberOfLines={1} adjustsFontSizeToFit>
-                          {ex.descanso} <Text style={styles.metricSubText}>s</Text>
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                {ex.series_historico && ex.series_historico.length > 0 && (
-                  <View style={styles.seriesHistoryBox}>
-                    <Text style={styles.seriesHistoryLabel}>ÚLTIMAS CARGAS POR SÉRIE:</Text>
-                    <View style={styles.seriesPillsRow}>
-                      {ex.series_historico.map((s: any, idx: number) => (
-                        <View key={idx} style={[styles.serieChip, s.isMax && styles.serieChipMax]}>
-                          <Text style={styles.serieChipNumber}>S{s.numero}:</Text>
-                          <Text style={[styles.serieChipValue, s.isMax && { color: '#FF6B00' }]}>
-                            {s.carga} kg
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                )}
-
-                {ex.observacao ? (
-                  <View style={styles.trainerNoteBox}>
-                    <View style={styles.trainerNoteIcon}>
-                      <Ionicons name="chatbubble-ellipses" size={16} color="#FF6B00" />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.trainerNoteTitle}>Observação do Personal</Text>
-                      <Text style={styles.trainerNoteText}>{ex.observacao}</Text>
-                    </View>
-                  </View>
-                ) : null}
-
-              </View>
-            );
-          })}
-        </View>
-      </ScrollView>
+      />
 
       <View style={[styles.footerFixo, { paddingBottom: Math.max(insets.bottom, 20) + 12 }]}>
         <LinearGradient colors={["transparent", "rgba(5,5,5,0.9)", "#050505"]} style={styles.footerGradient} />

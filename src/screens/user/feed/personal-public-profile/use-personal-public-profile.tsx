@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import * as Linking from "expo-linking";
 import { supabase } from "../../../../services/supabase";
+import { buscarResumoAvaliacoes } from "../../../../services/avaliacoes/avaliacoes-service";
+import { useResumoNotaPersonal } from "../../../../store/use-avaliacoes-store";
 
 export type AbaVitrine = "autoridade" | "resultados" | "depoimentos";
 export type CategoriaPublicacao = "todos" | "resultado" | "treino" | "certificado" | "espaco";
@@ -99,6 +101,17 @@ const MAPA_TURNOS: Record<string, string> = {
   variado: "Horários Variados",
 };
 
+function formatarAvaliacoes(data: any): any[] {
+  if (!Array.isArray(data)) return [];
+  return data.map((a: any) => ({
+    id: a.id,
+    nota: a.nota,
+    comentario: a.comentario,
+    criado_em: a.criado_em,
+    usuarios: { nome: a.primeiro_nome_aluno || "Aluno" },
+  }));
+}
+
 export function usePersonalPublicProfile(route: any, navigation: any) {
   const { personalId: pId, id, matchPreCalculado } = route.params || {};
   const personalId = id || pId;
@@ -108,8 +121,11 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
   const [isOwner, setIsOwner] = useState(false);
   const [abaAtiva, setAbaAtiva] = useState<AbaVitrine>("autoridade");
 
-  const [notaMedia, setNotaMedia] = useState<number>(0);
+  const [notaMediaLocal, setNotaMedia] = useState<number>(0);
   const [avaliacoes, setAvaliacoes] = useState<any[]>([]);
+  const resumoNota = useResumoNotaPersonal(personalId, notaMediaLocal, avaliacoes.length);
+  const notaMedia = resumoNota.total > 0 ? resumoNota.media : 0;
+  const totalAvaliacoes = resumoNota.total;
   const [publicacoes, setPublicacoes] = useState<PublicacaoVitrine[]>([]);
   const [destaqueAberto, setDestaqueAberto] = useState<DestaqueStory | null>(null);
 
@@ -166,16 +182,8 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
       setPersonal(prof);
       setNotaMedia(Number(reqNota.data || 0));
 
-      const avaliacoesFormatadas = Array.isArray(reqAvaliacoes.data)
-        ? reqAvaliacoes.data.map((a: any) => ({
-            id: a.id,
-            nota: a.nota,
-            comentario: a.comentario,
-            criado_em: a.criado_em,
-            usuarios: { nome: a.primeiro_nome_aluno || "Aluno" },
-          }))
-        : [];
-      setAvaliacoes(avaliacoesFormatadas);
+      setAvaliacoes(formatarAvaliacoes(reqAvaliacoes.data));
+      buscarResumoAvaliacoes(personalId);
 
       const pubsTabela: PublicacaoVitrine[] = !reqPubs.error && Array.isArray(reqPubs.data) ? reqPubs.data : [];
       const urlsExistentes = new Set(pubsTabela.map((p) => p.imagem_url));
@@ -484,6 +492,15 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
     ? vitrineConfig.depoimentos_fixados
     : [];
 
+  const recarregarAvaliacoes = useCallback(async () => {
+    if (!personalId) return;
+    const [reqAvaliacoes] = await Promise.all([
+      supabase.rpc("get_avaliacoes_publicas_personal", { p_personal_id: personalId }),
+      buscarResumoAvaliacoes(personalId),
+    ]);
+    if (!reqAvaliacoes.error) setAvaliacoes(formatarAvaliacoes(reqAvaliacoes.data));
+  }, [personalId]);
+
   return {
     state: {
       isOwner,
@@ -492,6 +509,7 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
       corDestaque,
       abaAtiva,
       notaMedia,
+      totalAvaliacoes,
       avaliacoes,
       publicacoes,
       destaquesExibidos,
@@ -526,6 +544,7 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
       abrirRedeSocial,
       assinarContrato,
       recarregar: carregarPerfilCompleto,
+      recarregarAvaliacoes,
     },
   };
 }

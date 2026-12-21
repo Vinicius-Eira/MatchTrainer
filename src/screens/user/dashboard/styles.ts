@@ -472,8 +472,26 @@ export const styles = StyleSheet.create({
   progressLabelRight: { color: "#666", fontSize: moderateScale(11), fontWeight: "bold" },
   
   footerRow: { paddingHorizontal: scale(20), marginBottom: verticalScale(20) },
-  btnDangerOutline: { paddingVertical: verticalScale(14), borderRadius: moderateScale(16), borderWidth: 1, borderColor: "rgba(255,59,48,0.3)", alignItems: "center" },
-  btnDangerText: { color: "#FF3B30", fontSize: moderateScale(13), fontWeight: "bold" },
+  btnDangerOutline: {
+    minHeight: verticalScale(48),
+    paddingVertical: verticalScale(13),
+    paddingHorizontal: scale(14),
+    borderRadius: moderateScale(16),
+    backgroundColor: "rgba(255, 59, 48, 0.10)",
+    borderWidth: 1.2,
+    borderColor: "rgba(255, 59, 48, 0.48)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  btnDangerText: {
+    color: "#FF453A",
+    fontSize: moderateScale(13),
+    fontWeight: "bold",
+    textAlign: "center",
+    flexShrink: 1,
+    letterSpacing: 0.2,
+  },
+  encerramentoSolicitadoText: { color: "#A1A1AA", fontSize: moderateScale(12), lineHeight: moderateScale(17), textAlign: "center" },
 
   autonomoFeatureCard: {
     flexDirection: "row",

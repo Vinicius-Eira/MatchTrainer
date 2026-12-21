@@ -131,7 +131,7 @@ export function useVisaoAluno(route: any, navigation: any) {
           .like("conteudo", "%solicitar o encerramento%"),
         supabase
           .from("conexoes")
-          .select("confirmado_em, atualizado_em, criado_em, status")
+          .select("confirmado_em, atualizado_em, criado_em, status, encerramento_solicitado_em")
           .eq("id", conexaoId)
           .maybeSingle(),
         supabase
@@ -153,6 +153,9 @@ export function useVisaoAluno(route: any, navigation: any) {
           conexaoRes.data.confirmado_em || conexaoRes.data.atualizado_em || conexaoRes.data.criado_em
         );
         if (conexaoRes.data.status !== status) setStatus(conexaoRes.data.status);
+        if (conexaoRes.data.status === "aluno_ativo" && conexaoRes.data.encerramento_solicitado_em) {
+          setAlunoSolicitouSaida(true);
+        }
       }
 
       await calcularMetricasEvolucao();

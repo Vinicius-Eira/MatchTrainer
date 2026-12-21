@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { Text, TextInput } from "../../../components/ui/text";
-import { supabase } from "../../../services/supabase";
+import { enviarAvaliacaoPersonal } from "../../../services/avaliacoes/avaliacoes-service";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
@@ -36,39 +36,24 @@ export function AvaliarPersonal({ route, navigation }: any) {
     setLoading(true);
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const res = await enviarAvaliacaoPersonal(personalId, nota, comentario);
 
-      if (!user) {
-        setLoading(false);
-        Alert.alert("Erro", "Você precisa estar logado para avaliar.");
+      if (!res.ok) {
+        Alert.alert(
+          res.jaAvaliou ? "Avaliação já registrada" : "Erro",
+          res.jaAvaliou ? "Você já avaliou este personal. Cada aluno pode avaliar uma única vez." : res.error,
+          res.jaAvaliou ? [{ text: "Voltar", onPress: () => navigation.goBack() }] : undefined
+        );
         return;
       }
 
-      const { error } = await supabase.from("avaliacoes").upsert(
-        {
-          personal_id: personalId,
-          usuario_id: user.id,
-          nota: nota,
-          comentario: comentario.trim(),
-        },
-        { onConflict: "personal_id, usuario_id" }
-      );
-
-      if (error) throw error;
-
       Alert.alert(
-        "Sucesso!",
-        "Sua avaliação foi enviada. Isso ajuda muito o profissional e a comunidade!",
+        "Avaliação enviada!",
+        "Obrigado! Sua avaliação já aparece no perfil do personal.",
         [{ text: "Voltar", onPress: () => navigation.goBack() }]
       );
-    } catch (error) {
-      console.error("Erro ao avaliar:", error);
-      Alert.alert(
-        "Erro",
-        "Não foi possível enviar a avaliação. Tente novamente."
-      );
+    } catch {
+      Alert.alert("Erro", "Não foi possível enviar a avaliação. Tente novamente.");
     } finally {
       setLoading(false);
     }

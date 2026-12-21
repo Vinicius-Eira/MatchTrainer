@@ -2,6 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { Linking } from "react-native";
 import { limparInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
+import { enviarAvaliacaoPersonal } from "../../../services/avaliacoes/avaliacoes-service";
+import {
+  buscarJanelaEncerramento,
+  solicitarEncerramentoParceria,
+  type JanelaEncerramento,
+} from "../../../services/contrato/janela-encerramento";
 import {
   buscarProgramaAtivoDoAluno,
   listarExecucoesDoAluno,
@@ -46,7 +52,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
 
   const [diasTreino, setDiasTreino] = useState(1);
   const [progressoBarra, setProgressoBarra] = useState(0);
-  const [estaNoPeriodoTeste, setEstaNoPeriodoTeste] = useState(false);
+  const [janelaEncerramento, setJanelaEncerramento] = useState<JanelaEncerramento | null>(null);
   const [modalidade] = useState<Modality>("Consultoria Online");
 
   const [modalAvaliacaoVisible, setModalAvaliacaoVisible] = useState(false);
@@ -199,6 +205,16 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       
       const realConexaoId = conexaoData.id;
 
+      if (conexaoData.status === "inativo" || conexaoData.status === "cancelado" || conexaoData.status === "recusado") {
+        setJanelaEncerramento(null);
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+        return;
+      }
+
+      buscarJanelaEncerramento(realConexaoId)
+        .then((janela) => setJanelaEncerramento(janela))
+        .catch(() => setJanelaEncerramento(null));
+
       setConexao(conexaoData);
       setPersonal(conexaoData.personals);
       setAluno(conexaoData.usuarios);
@@ -221,7 +237,6 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       const diasLimitados = diasCorridos > 60 ? 60 : diasCorridos;
       setDiasTreino(diasLimitados);
       setProgressoBarra((diasLimitados / 60) * 100);
-      setEstaNoPeriodoTeste(diasCorridos <= 7);
 
       const { data: quests } = await supabase
         .from('questionarios')
@@ -504,16 +519,33 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
 
   const handleFeedbackConfirm = async () => {
     const key = feedbackModal.actionKey;
-    if (key === "desfazerVinculo") {
-      setFeedbackModal(prev => ({ ...prev, loading: true }));
-      await supabase.from("conexoes").delete().eq("id", conexao?.id || conexaoId);
-      closeFeedback();
-      navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
-      return;
-    }
     if (key === "solicitarEncerramento") {
+      const alvoId = conexao?.id || conexaoId;
+      setFeedbackModal(prev => ({ ...prev, loading: true }));
+      const res = await solicitarEncerramentoParceria(alvoId);
       closeFeedback();
-      setTimeout(() => showFeedback("success", "Enviado!", "Seu treinador foi notificado."), 300);
+      if (!res.ok) {
+        buscarJanelaEncerramento(alvoId).then(setJanelaEncerramento).catch(() => {});
+        setTimeout(() => showFeedback(res.foraDaJanela ? "warning" : "danger", "Não foi possível enviar", res.error), 300);
+        return;
+      }
+      if (res.encerrada) {
+        setJanelaEncerramento(null);
+        setConexao(null);
+        setPersonal(null);
+        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+        return;
+      }
+      setJanelaEncerramento(res.janela);
+      setTimeout(
+        () =>
+          showFeedback(
+            "success",
+            res.novaSolicitacao ? "Solicitação enviada" : "Solicitação já enviada",
+            "Seu personal foi avisado pelo chat e vai confirmar o encerramento da parceria.",
+          ),
+        300,
+      );
       return;
     }
     if (key === "bloqueio") {
@@ -557,31 +589,45 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   };
 
   const handleAcaoEncerramento = () => {
-    if (estaNoPeriodoTeste) {
-      showFeedback("danger", "Desfazer Vínculo", "Deseja cancelar a parceria e voltar a buscar treinadores?", {
-        confirmText: "SIM, CANCELAR",
-        cancelText: "Não",
-        actionKey: "desfazerVinculo",
-      });
-    } else {
-      showFeedback("danger", "Solicitar Encerramento", "Enviar aviso ao seu professor?", {
+    if (!janelaEncerramento?.podeSolicitar) return;
+    if (janelaEncerramento.acao === "encerrar_imediato") {
+      showFeedback(
+        "danger",
+        "Encerrar Parceria",
+        "Você está nas primeiras 24h da parceria. O encerramento é imediato: o contrato é cancelado, seu personal recebe um aviso no chat e você volta para a busca de personais. Deseja encerrar agora?",
+        {
+          confirmText: "SIM, ENCERRAR",
+          cancelText: "Cancelar",
+          actionKey: "solicitarEncerramento",
+        },
+      );
+      return;
+    }
+    showFeedback(
+      "danger",
+      "Solicitar Encerramento",
+      "Seu personal será avisado pelo chat e confirmará o encerramento da parceria. Deseja enviar a solicitação?",
+      {
         confirmText: "SIM, ENVIAR",
         cancelText: "Cancelar",
         actionKey: "solicitarEncerramento",
-      });
-    }
+      },
+    );
   };
 
   const handleEnviarAvaliacao = async () => {
     if (notaSelecionada === 0) return showFeedback("warning", "Atenção", "Selecione de 1 a 5 estrelas.");
     setSalvandoAvaliacao(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const payload = { personal_id: personal.id, usuario_id: user?.id, nota: notaSelecionada, comentario: comentario.trim() };
-      const { error } = await supabase
-        .from("avaliacoes")
-        .upsert(payload, { onConflict: "usuario_id,personal_id" });
-      if (error) throw error;
+      const res = await enviarAvaliacaoPersonal(personal.id, notaSelecionada, comentario);
+      if (!res.ok) {
+        if (res.jaAvaliou) {
+          setJaAvaliou(true);
+          setModalAvaliacaoVisible(false);
+        }
+        showFeedback(res.jaAvaliou ? "warning" : "danger", res.jaAvaliou ? "Avaliação já registrada" : "Erro", res.error);
+        return;
+      }
       showFeedback("success", "Sucesso!", "Sua avaliação foi enviada.");
       setJaAvaliou(true);
       setModalAvaliacaoVisible(false);
@@ -636,7 +682,8 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   };
 
   return {
-    loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste, modalidade,
+    loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, modalidade,
+    janelaEncerramento,
     isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
     salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta, feedbackModal,
