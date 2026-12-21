@@ -223,9 +223,7 @@ export function MatchCard({
               onPress={() => onAbrirAnalise(item)}
               activeOpacity={0.85}
             >
-              <Ionicons name="sparkles" size={13} color={theme.colors.primary} />
               <Text style={styles.badgeMatchText}>{item.matchPercentual}% MATCH</Text>
-              <Ionicons name="chevron-forward" size={13} color={theme.colors.primary} />
             </TouchableOpacity>
           </View>
 
@@ -337,11 +335,13 @@ export function MatchCard({
         </View>
 
         <View style={styles.cardBody}>
-          <Text style={styles.cardHeadline} numberOfLines={2}>
-            {item.headline ||
-              item.descricao ||
-              "Especialista pronto para montar uma periodização sob medida para o seu objetivo."}
-          </Text>
+          <View style={styles.cardBioBox}>
+            <Text style={styles.cardHeadline} numberOfLines={2}>
+              {item.headline ||
+                item.descricao ||
+                "Especialista pronto para montar uma periodização sob medida para o seu objetivo."}
+            </Text>
+          </View>
 
           {objetivosVisiveis.length > 0 ? (
             <View style={styles.specialtiesSection}>

@@ -79,15 +79,6 @@ export function WorkoutPreview({ route, navigation }: any) {
           <Text style={styles.treinoObjetivo}>{treino.objetivo}</Text>
         </View>
 
-        {treino.eh_novo_treino ? (
-          <View style={styles.novoTreinoPill}>
-            <Ionicons name="sparkles-outline" size={14} color="#FF6B00" />
-            <Text style={styles.novoTreinoPillText} numberOfLines={2}>
-              Novo treino: estabeleça suas primeiras marcas
-            </Text>
-          </View>
-        ) : null}
-
         {treino.observacao_geral ? (
           <View style={styles.obsGeralBox}>
             <View style={styles.obsGeralHeader}>

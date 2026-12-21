@@ -33,9 +33,20 @@ function Estrelas({ valor, accent, onSelect, tamanho = 30 }: { valor: number; ac
 }
 
 export function EnviarAvaliacao({ personalId, accent = "#FF6B00", onEnviada }: EnviarAvaliacaoProps) {
-  const { resumo, nota, setNota, comentario, setComentario, enviando, erro, enviar } = useEnviarAvaliacao(personalId, onEnviada);
+  const { resumo, falhaCarga, carregar, nota, setNota, comentario, setComentario, enviando, erro, enviar } =
+    useEnviarAvaliacao(personalId, onEnviada);
 
-  if (!resumo) return null;
+  if (!resumo) {
+    if (!falhaCarga) return null;
+    return (
+      <View style={styles.card}>
+        <Text style={styles.erro}>Não foi possível verificar se você pode avaliar este personal.</Text>
+        <TouchableOpacity style={[styles.botao, { backgroundColor: accent }]} onPress={carregar} activeOpacity={0.85}>
+          <Text style={styles.botaoTexto}>Tentar novamente</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   if (resumo.minhaAvaliacao) {
     const minha = resumo.minhaAvaliacao;
@@ -76,9 +87,9 @@ export function EnviarAvaliacao({ personalId, accent = "#FF6B00", onEnviada }: E
       </Text>
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
       <TouchableOpacity
-        style={[styles.botao, { backgroundColor: accent, opacity: nota < 1 || enviando ? 0.5 : 1 }]}
+        style={[styles.botao, { backgroundColor: accent, opacity: enviando ? 0.5 : 1 }]}
         onPress={enviar}
-        disabled={nota < 1 || enviando}
+        disabled={enviando}
         activeOpacity={0.85}
       >
         {enviando ? <ActivityIndicator color="#FFF" /> : <Text style={styles.botaoTexto}>Enviar avaliação</Text>}

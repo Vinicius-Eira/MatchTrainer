@@ -111,7 +111,7 @@ export function Testimonials({
                   <Text style={styles.verifiedPillMiniText}>Verificada</Text>
                 </View>
               </View>
-              {av.comentario ? <Text style={styles.comentario}>"{av.comentario}"</Text> : null}
+              {av.comentario ? <Text style={styles.comentario}>{`"${av.comentario}"`}</Text> : null}
             </View>
           );
         })

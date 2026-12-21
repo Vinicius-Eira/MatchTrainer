@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   TouchableOpacity,
@@ -99,9 +100,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             onPress={() => actions.setModalMatchVisivel(true)}
             activeOpacity={0.85}
           >
-            <Ionicons name="sparkles" size={13} color="#FF6B00" />
             <Text style={styles.matchPillTopText}>{matchPreCalculado.matchPercentual}% MATCH</Text>
-            <Ionicons name="chevron-forward" size={13} color="#FF6B00" />
           </TouchableOpacity>
         ) : isOwner ? (
           <View style={styles.previewPillTop}>
@@ -111,7 +110,10 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         ) : null}
       </View>
 
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === "android"}>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.scrollContent,
           { paddingBottom: getSafeBottomPadding(insets.bottom, 118) },
@@ -420,6 +422,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
           />
         ) : null}
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <BlurView
         intensity={Platform.OS === "ios" ? 85 : 100}

@@ -35,7 +35,7 @@ function getIconeDiferencial(texto: string): any {
   if (t.includes("lesão") || t.includes("dor") || t.includes("segur") || t.includes("saúde")) return "shield-checkmark-outline";
   if (t.includes("dieta") || t.includes("nutri") || t.includes("aliment")) return "nutrition-outline";
   if (t.includes("app") || t.includes("planilha") || t.includes("treino")) return "barbell-outline";
-  return "sparkles-outline";
+  return "ribbon-outline";
 }
 
 function getIconeEspecialidade(tag: string): any {
@@ -71,7 +71,7 @@ function getIconeEspecialidade(tag: string): any {
   return "fitness-outline";
 }
 
-function SectionTitle({ title, accent, subtitle }: { title: string; accent: string; subtitle?: string }) {
+function SectionTitle({ title, accent, subtitle }: { title: string; accent: string; subtitle: string }) {
   return (
     <View style={styles.sectionHeaderWrap}>
       <View style={styles.sectionHeader}>
@@ -80,7 +80,7 @@ function SectionTitle({ title, accent, subtitle }: { title: string; accent: stri
           {title}
         </Text>
       </View>
-      {subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}
+      <Text style={styles.sectionSubtitle}>{subtitle}</Text>
     </View>
   );
 }
@@ -98,9 +98,9 @@ export function Authority({
   turnosFormatados,
 }: AuthorityProps) {
   const accent = corDestaque || "#FF6B00";
-  const accentSoft = hexToRgba(accent, 0.13);
-  const accentBorder = hexToRgba(accent, 0.38);
-  const accentCardBorder = hexToRgba(accent, 0.3);
+  const accentSoft = hexToRgba(accent, 0.16);
+  const accentBorder = hexToRgba(accent, 0.48);
+  const accentCardBorder = hexToRgba(accent, 0.42);
 
   const metodoTitulo = vitrineConfig?.metodo_titulo?.trim() || "";
   const metodoDescricao = vitrineConfig?.metodo_descricao?.trim() || "";
@@ -120,8 +120,12 @@ export function Authority({
   return (
     <View style={styles.container}>
       <View style={styles.sectionBlock}>
-        <SectionTitle title="Sobre o Treinador" accent={accent} />
-        <View style={styles.bioCard}>
+        <SectionTitle
+          title="Sobre o Treinador"
+          accent={accent}
+          subtitle="Conheça a trajetória e o foco deste profissional"
+        />
+        <View style={[styles.bioCard, { borderLeftColor: accent }]}>
           <Text style={styles.bodyText}>
             {personal?.descricao?.trim() ||
               "Profissional dedicado a construir treinos inteligentes, seguros e adaptados à rotina real de cada aluno."}
@@ -134,7 +138,7 @@ export function Authority({
           <SectionTitle
             title="Especialidades"
             accent={accent}
-            subtitle="Áreas de foco e domínio técnico"
+            subtitle="Áreas de domínio técnico e objetivos atendidos"
           />
           <View style={styles.modularCard}>
             <View style={styles.chipsWrap}>
@@ -154,8 +158,8 @@ export function Authority({
                   >
                     <Ionicons
                       name={getIconeEspecialidade(tag)}
-                      size={14}
-                      color={destaque ? accent : "#A1A1AA"}
+                      size={15}
+                      color={destaque ? accent : "#D4D4DC"}
                     />
                     <Text
                       style={[styles.specChipText, destaque && styles.specChipTextHighlight]}
@@ -173,10 +177,14 @@ export function Authority({
 
       {temMetodo ? (
         <View style={styles.sectionBlock}>
-          <SectionTitle title="Metodologia" accent={accent} />
+          <SectionTitle
+            title="Metodologia"
+            accent={accent}
+            subtitle="Como o treino e a evolução são estruturados na prática"
+          />
           <View style={[styles.metodoCard, { borderColor: accentCardBorder }]}>
             <LinearGradient
-              colors={[hexToRgba(accent, 0.12), "transparent"]}
+              colors={[hexToRgba(accent, 0.16), "transparent"]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={styles.metodoTopGlow}
@@ -205,38 +213,40 @@ export function Authority({
             accent={accent}
             subtitle="O que está incluso na experiência com este treinador"
           />
-          <View style={styles.modularCard}>
-            <View style={styles.difChipsWrap}>
-              {diferenciaisLista.map((item, idx) => {
-                const destaque = idx < 2;
-                return (
+          <View style={styles.difList}>
+            {diferenciaisLista.map((item, idx) => {
+              const destaque = idx < 2;
+              return (
+                <View
+                  key={`${item}-${idx}`}
+                  style={[
+                    styles.difItemCard,
+                    destaque && {
+                      borderColor: hexToRgba(accent, 0.36),
+                      borderLeftWidth: 3,
+                      borderLeftColor: accent,
+                    },
+                  ]}
+                >
                   <View
-                    key={`${item}-${idx}`}
                     style={[
-                      styles.difPill,
-                      destaque && {
-                        backgroundColor: hexToRgba(accent, 0.1),
-                        borderColor: hexToRgba(accent, 0.34),
-                      },
+                      styles.difItemIconBox,
+                      destaque
+                        ? { backgroundColor: accentSoft, borderColor: accentBorder }
+                        : styles.difItemIconBoxNeutral,
                     ]}
                   >
-                    <View
-                      style={[
-                        styles.difPillIconBox,
-                        destaque && { backgroundColor: accentSoft, borderColor: accentBorder },
-                      ]}
-                    >
-                      <Ionicons
-                        name={getIconeDiferencial(item)}
-                        size={14}
-                        color={destaque ? accent : "#22C55E"}
-                      />
-                    </View>
-                    <Text style={styles.difPillText}>{item}</Text>
+                    <Ionicons
+                      name={getIconeDiferencial(item)}
+                      size={17}
+                      color={destaque ? accent : "#22C55E"}
+                    />
                   </View>
-                );
-              })}
-            </View>
+                  <Text style={styles.difItemText}>{item}</Text>
+                  <Ionicons name="checkmark-circle" size={18} color="#22C55E" style={{ flexShrink: 0 }} />
+                </View>
+              );
+            })}
           </View>
         </View>
       ) : null}

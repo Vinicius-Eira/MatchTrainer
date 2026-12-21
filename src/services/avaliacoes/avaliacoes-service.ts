@@ -45,6 +45,12 @@ export type EnviarAvaliacaoResposta =
   | { ok: true; resumo: ResumoAvaliacoes }
   | { ok: false; jaAvaliou: boolean; error: string };
 
+function mensagemDeErro(mensagem?: string): string {
+  if (!mensagem) return "Não foi possível enviar a avaliação.";
+  if (/network|fetch/i.test(mensagem)) return "Sem conexão. Verifique sua internet e tente novamente.";
+  return mensagem;
+}
+
 export async function enviarAvaliacaoPersonal(
   personalId: string,
   nota: number,
@@ -61,7 +67,7 @@ export async function enviarAvaliacaoPersonal(
     return {
       ok: false,
       jaAvaliou,
-      error: jaAvaliou ? "Você já avaliou este personal." : error.message || "Não foi possível enviar a avaliação.",
+      error: jaAvaliou ? "Você já avaliou este personal." : mensagemDeErro(error.message),
     };
   }
 

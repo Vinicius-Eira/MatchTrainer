@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
+    Alert,
     Animated,
     Image,
     KeyboardAvoidingView,
@@ -14,7 +15,7 @@ import {
 
 import BotaoPrincipal from "../../../components/botao-principal";
 import { Text, TextInput } from "../../../components/ui/text";
-import { supabase } from "../../../services/supabase";
+import { enviarAvaliacaoPersonal } from "../../../services/avaliacoes/avaliacoes-service";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
@@ -22,7 +23,6 @@ import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 export function Avaliar({ route, navigation }: any) {
   const { personalId, personalNome, personalFoto } = route.params;
 
-  const [userId, setUserId] = useState<string | null>(null);
   const [nota, setNota] = useState<number>(0);
   const [comentario, setComentario] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
@@ -39,21 +39,6 @@ export function Avaliar({ route, navigation }: any) {
     5: "Excelente",
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    const obterUsuario = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user && isMounted) {
-        setUserId(session.user.id);
-      }
-    };
-    obterUsuario();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   const handleSelecionarNota = (valor: number) => {
     setNota(valor);
     starScale.setValue(0.8);
@@ -65,29 +50,18 @@ export function Avaliar({ route, navigation }: any) {
   };
 
   const handleEnviar = async () => {
-    if (!userId || nota === 0) return;
+    if (loading) return;
+    if (nota === 0) {
+      Alert.alert("Atenção", "Escolha de 1 a 5 estrelas.");
+      return;
+    }
     setLoading(true);
 
     try {
-      const { data: avaliacaoExistente } = await supabase
-        .from("avaliacoes")
-        .select("id")
-        .eq("usuario_id", userId)
-        .eq("personal_id", personalId)
-        .single();
-
-      if (avaliacaoExistente) {
-        await supabase
-          .from("avaliacoes")
-          .update({ nota, comentario })
-          .eq("id", avaliacaoExistente.id);
-      } else {
-        await supabase.from("avaliacoes").insert([{
-          usuario_id: userId,
-          personal_id: personalId,
-          nota,
-          comentario,
-        }]);
+      const res = await enviarAvaliacaoPersonal(personalId, nota, comentario);
+      if (!res.ok) {
+        Alert.alert(res.jaAvaliou ? "Avaliação já registrada" : "Erro", res.error);
+        return;
       }
 
       setSucesso(true);
@@ -100,8 +74,8 @@ export function Avaliar({ route, navigation }: any) {
       setTimeout(() => {
         navigation.goBack();
       }, 2000);
-    } catch (error) {
-      console.error("Erro ao enviar avaliação:", error);
+    } catch {
+      Alert.alert("Erro", "Não foi possível enviar a avaliação. Tente novamente.");
     } finally {
       setLoading(false);
     }

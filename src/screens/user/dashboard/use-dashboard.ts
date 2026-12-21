@@ -50,9 +50,9 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   const [semanaAtual, setSemanaAtual] = useState<DiaSemana[]>([]);
   const [temTreinosNaSemana, setTemTreinosNaSemana] = useState(false);
 
-  const [diasTreino, setDiasTreino] = useState(1);
-  const [progressoBarra, setProgressoBarra] = useState(0);
   const [janelaEncerramento, setJanelaEncerramento] = useState<JanelaEncerramento | null>(null);
+  const diasParceria = janelaEncerramento?.diasParceria ?? null;
+  const progressoBarra = Math.min(((diasParceria ?? 0) / 60) * 100, 100);
   const [modalidade] = useState<Modality>("Consultoria Online");
 
   const [modalAvaliacaoVisible, setModalAvaliacaoVisible] = useState(false);
@@ -180,8 +180,6 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         }
         setTreinoHoje(proximoAutonomo);
         setStatusTreinoDia(proximoAutonomo ? 'disponivel' : 'sem_programa');
-        setDiasTreino(1);
-        setProgressoBarra(0);
         return;
       }
 
@@ -231,12 +229,6 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       );
 
       const hojeData = new Date();
-      const dataInicio = new Date(conexaoData.confirmado_em || conexaoData.criado_em || Date.now());
-      const diffTime = Math.abs(hojeData.getTime() - dataInicio.getTime());
-      const diasCorridos = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      const diasLimitados = diasCorridos > 60 ? 60 : diasCorridos;
-      setDiasTreino(diasLimitados);
-      setProgressoBarra((diasLimitados / 60) * 100);
 
       const { data: quests } = await supabase
         .from('questionarios')
@@ -682,7 +674,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   };
 
   return {
-    loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, modalidade,
+    loading, refreshing, aluno, personal, conexao, diasParceria, progressoBarra, modalidade,
     janelaEncerramento,
     isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,

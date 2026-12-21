@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
 import { encerrarParceria } from "../../../../../services/contrato/encerrar-parceria";
+import { buscarJanelaEncerramento } from "../../../../../services/contrato/janela-encerramento";
 import { supabase } from "../../../../../services/supabase";
 import { theme } from "../../../../../theme/theme";
 
@@ -68,7 +69,7 @@ export function useVisaoAluno(route: any, navigation: any) {
   const [refreshing, setRefreshing] = useState<boolean>(false);
 
   const [alunoSolicitouSaida, setAlunoSolicitouSaida] = useState<boolean>(false);
-  const [dataInicioParceria, setDataInicioParceria] = useState<string | null>(null);
+  const [diasParceria, setDiasParceria] = useState<number | null>(null);
   const [planoAtivo, setPlanoAtivo] = useState<any>(null);
   const [anamnese, setAnamnese] = useState<any>(null);
 
@@ -108,7 +109,7 @@ export function useVisaoAluno(route: any, navigation: any) {
       } = await supabase.auth.getSession();
       if (!session?.user) return;
 
-      const [planoRes, anamneseRes, msgsRes, conexaoRes, bioRes] = await Promise.all([
+      const [planoRes, anamneseRes, conexaoRes, bioRes, janela] = await Promise.all([
         supabase
           .from("planos")
           .select("*")
@@ -124,14 +125,8 @@ export function useVisaoAluno(route: any, navigation: any) {
           .limit(1)
           .maybeSingle(),
         supabase
-          .from("mensagens")
-          .select("conteudo")
-          .eq("conexao_id", conexaoId)
-          .eq("tipo_remetente", "aluno")
-          .like("conteudo", "%solicitar o encerramento%"),
-        supabase
           .from("conexoes")
-          .select("confirmado_em, atualizado_em, criado_em, status, encerramento_solicitado_em")
+          .select("status, encerramento_solicitado_em")
           .eq("id", conexaoId)
           .maybeSingle(),
         supabase
@@ -141,21 +136,18 @@ export function useVisaoAluno(route: any, navigation: any) {
           .order("data_registro", { ascending: false })
           .limit(1)
           .maybeSingle(),
+        buscarJanelaEncerramento(conexaoId),
       ]);
+
+      setDiasParceria(janela?.diasParceria ?? null);
 
       if (planoRes.data) setPlanoAtivo(planoRes.data);
       if (anamneseRes.data) setAnamnese(anamneseRes.data);
-      if (msgsRes.data && msgsRes.data.length > 0) setAlunoSolicitouSaida(true);
       if (bioRes.data) setDadosBio(bioRes.data);
 
       if (conexaoRes.data) {
-        setDataInicioParceria(
-          conexaoRes.data.confirmado_em || conexaoRes.data.atualizado_em || conexaoRes.data.criado_em
-        );
         if (conexaoRes.data.status !== status) setStatus(conexaoRes.data.status);
-        if (conexaoRes.data.status === "aluno_ativo" && conexaoRes.data.encerramento_solicitado_em) {
-          setAlunoSolicitouSaida(true);
-        }
+        setAlunoSolicitouSaida(Boolean(conexaoRes.data.encerramento_solicitado_em));
       }
 
       await calcularMetricasEvolucao();
@@ -541,14 +533,12 @@ export function useVisaoAluno(route: any, navigation: any) {
   };
 
   const handlePersonalEncerraParceria = () => {
-    const dataInicio = new Date(dataInicioParceria || Date.now());
-    const diffDays = Math.floor(Math.abs(new Date().getTime() - dataInicio.getTime()) / (1000 * 60 * 60 * 24));
     let msg =
       "Tem certeza que deseja encerrar o contrato e pausar as cobranças?\n\nO aluno irá para o seu arquivo de inativos.";
     if (planoAtivo?.status === "congelado") {
       msg =
         "Este plano está congelado no momento. Encerrar a parceria cancelará o congelamento e moverá o aluno para inativos. Deseja continuar?";
-    } else if (diffDays <= 7) {
+    } else if (diasParceria !== null && diasParceria < 7) {
       msg = "Este contrato foi iniciado há menos de 7 dias.\nDeseja realmente encerrar a parceria?";
     }
 

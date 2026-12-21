@@ -7,7 +7,8 @@ import {
 
 export function useEnviarAvaliacao(personalId: string | null | undefined, onEnviada?: () => void) {
   const [resumo, setResumo] = useState<ResumoAvaliacoes | null>(null);
-  const [nota, setNota] = useState(0);
+  const [falhaCarga, setFalhaCarga] = useState(false);
+  const [nota, setNotaState] = useState(0);
   const [comentario, setComentario] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -15,13 +16,30 @@ export function useEnviarAvaliacao(personalId: string | null | undefined, onEnvi
   useEffect(() => {
     let ativo = true;
     if (!personalId) return;
-    buscarResumoAvaliacoes(personalId).then((r) => {
-      if (ativo) setResumo(r);
-    });
+    buscarResumoAvaliacoes(personalId)
+      .catch(() => null)
+      .then((r) => {
+        if (!ativo) return;
+        setResumo(r);
+        setFalhaCarga(!r);
+      });
     return () => {
       ativo = false;
     };
   }, [personalId]);
+
+  const carregar = useCallback(async () => {
+    if (!personalId) return;
+    setFalhaCarga(false);
+    const r = await buscarResumoAvaliacoes(personalId).catch(() => null);
+    setResumo(r);
+    setFalhaCarga(!r);
+  }, [personalId]);
+
+  const setNota = useCallback((valor: number) => {
+    setNotaState(valor);
+    setErro(null);
+  }, []);
 
   const enviar = useCallback(async () => {
     if (!personalId || enviando) return;
@@ -44,10 +62,10 @@ export function useEnviarAvaliacao(personalId: string | null | undefined, onEnvi
     }
 
     setResumo(res.resumo);
-    setNota(0);
+    setNotaState(0);
     setComentario("");
     onEnviada?.();
   }, [personalId, enviando, nota, comentario, onEnviada]);
 
-  return { resumo, nota, setNota, comentario, setComentario, enviando, erro, enviar };
+  return { resumo, falhaCarga, carregar, nota, setNota, comentario, setComentario, enviando, erro, enviar };
 }

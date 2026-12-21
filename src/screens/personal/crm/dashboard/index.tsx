@@ -32,6 +32,7 @@ import { usePlanAccent } from "../../../../theme/plan-accent";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
+import { SinoNotificacoes } from "./components/sino-notificacoes";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -336,6 +337,8 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
 
           <View style={styles.headerActionsRight}>
+            <SinoNotificacoes onPress={() => navigation.navigate("NotificacoesPersonal")} />
+
             <TouchableOpacity style={styles.btnLogout} onPress={handleLogout} activeOpacity={0.75}>
               <Ionicons name="log-out-outline" size={moderateScale(20)} color="#FF3B30" />
             </TouchableOpacity>

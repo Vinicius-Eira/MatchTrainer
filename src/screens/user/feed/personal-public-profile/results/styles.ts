@@ -1,5 +1,4 @@
 import { StyleSheet } from "react-native";
-import { theme } from "../../../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
@@ -19,15 +18,15 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(999),
     backgroundColor: "#141418",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 255, 255, 0.09)",
   },
   filtroChipText: {
-    color: "#8E8E98",
-    fontFamily: theme.fonts.bodySemiBold,
+    color: "#9A9AA6",
     fontSize: moderateScale(11.5),
+    fontWeight: "700",
   },
   filtroChipTextAtivo: {
-    fontFamily: theme.fonts.bodyBold,
+    fontWeight: "900",
   },
 
   casesList: {
@@ -41,10 +40,10 @@ export const styles = StyleSheet.create({
     rowGap: verticalScale(12),
   },
   caseCard: {
-    backgroundColor: "#111116",
+    backgroundColor: "#111118",
     borderRadius: moderateScale(20),
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 255, 255, 0.10)",
     overflow: "hidden",
   },
   caseCardFeatured: {
@@ -97,9 +96,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(10, 10, 14, 0.84)",
+    backgroundColor: "rgba(10, 10, 14, 0.86)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.14)",
+    borderColor: "rgba(255, 255, 255, 0.16)",
     paddingHorizontal: scale(9),
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(999),
@@ -107,14 +106,14 @@ export const styles = StyleSheet.create({
   },
   objectivePillText: {
     color: "#FFFFFF",
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(10),
+    fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.4,
     flexShrink: 1,
   },
   pinBadge: {
-    backgroundColor: "rgba(10, 10, 14, 0.84)",
+    backgroundColor: "rgba(10, 10, 14, 0.86)",
     width: scale(24),
     height: scale(24),
     borderRadius: moderateScale(12),
@@ -134,9 +133,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: "rgba(12, 26, 18, 0.9)",
+    backgroundColor: "rgba(12, 26, 18, 0.92)",
     borderWidth: 1,
-    borderColor: "rgba(34, 197, 94, 0.55)",
+    borderColor: "rgba(34, 197, 94, 0.58)",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
     borderRadius: moderateScale(999),
@@ -144,8 +143,8 @@ export const styles = StyleSheet.create({
   },
   evolutionPillText: {
     color: "#22C55E",
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(10.5),
+    fontWeight: "900",
     flexShrink: 1,
   },
 
@@ -154,21 +153,21 @@ export const styles = StyleSheet.create({
   },
   caseTitleFeatured: {
     color: "#FFFFFF",
-    fontFamily: theme.fonts.bodyBold,
-    fontSize: moderateScale(15),
+    fontSize: moderateScale(15.5),
+    fontWeight: "900",
     lineHeight: moderateScale(20),
     marginBottom: verticalScale(4),
   },
   caseTitleCompact: {
     color: "#FFFFFF",
-    fontFamily: theme.fonts.bodyBold,
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(13.5),
+    fontWeight: "800",
     marginBottom: verticalScale(3),
   },
   caseCaption: {
     color: "#A1A1AA",
-    fontFamily: theme.fonts.body,
     fontSize: moderateScale(12),
+    fontWeight: "500",
     lineHeight: moderateScale(17),
     marginBottom: verticalScale(10),
   },
@@ -178,11 +177,11 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingTop: verticalScale(8),
     borderTopWidth: 1,
-    borderTopColor: "rgba(255, 255, 255, 0.06)",
+    borderTopColor: "rgba(255, 255, 255, 0.08)",
   },
   caseActionText: {
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(11),
+    fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
@@ -190,12 +189,12 @@ export const styles = StyleSheet.create({
   emptyBox: {
     marginHorizontal: scale(18),
     marginTop: verticalScale(12),
-    backgroundColor: "#111116",
+    backgroundColor: "#111118",
     borderRadius: moderateScale(20),
     padding: scale(28),
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
+    borderColor: "rgba(255, 255, 255, 0.10)",
   },
   emptyIconRing: {
     width: scale(58),
@@ -208,15 +207,15 @@ export const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: "#FFFFFF",
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(15.5),
+    fontWeight: "900",
     marginTop: verticalScale(10),
     textAlign: "center",
   },
   emptyDesc: {
-    color: "#8E8E98",
-    fontFamily: theme.fonts.body,
+    color: "#9A9AA6",
     fontSize: moderateScale(12.5),
+    fontWeight: "500",
     textAlign: "center",
     lineHeight: moderateScale(19),
     marginTop: verticalScale(6),
@@ -232,8 +231,8 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   btnPublicarEmptyText: {
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(12),
+    fontWeight: "900",
     textTransform: "uppercase",
   },
 });

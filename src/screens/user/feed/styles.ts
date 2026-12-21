@@ -75,8 +75,8 @@ export const styles = StyleSheet.create({
   },
   btnHeaderPrefsText: {
     color: theme.colors.primary,
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(11.5),
+    fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.6,
   },
@@ -213,18 +213,18 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(10, 10, 14, 0.92)",
     flexDirection: "row",
     alignItems: "center",
-    gap: scale(5),
-    paddingHorizontal: scale(12),
+    justifyContent: "center",
+    paddingHorizontal: scale(13),
     paddingVertical: verticalScale(7),
     borderRadius: moderateScale(20),
-    borderWidth: 1.3,
-    borderColor: "rgba(255, 107, 0, 0.72)",
+    borderWidth: 1.4,
+    borderColor: theme.colors.primary,
   },
   badgeMatchText: {
     color: theme.colors.primary,
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(11.5),
-    letterSpacing: 0.5,
+    fontWeight: "900",
+    letterSpacing: 0.6,
   },
 
   sideArrowBtn: {
@@ -355,11 +355,22 @@ export const styles = StyleSheet.create({
   agendaPillText: { fontSize: moderateScale(9.5), fontWeight: "900", textTransform: "uppercase" },
 
   cardBody: { paddingHorizontal: scale(16), paddingTop: verticalScale(14), paddingBottom: verticalScale(18) },
-  cardHeadline: {
-    color: "#D4D4DC",
-    fontSize: moderateScale(13),
-    lineHeight: moderateScale(19.5),
+  cardBioBox: {
+    backgroundColor: "#13131C",
+    borderRadius: moderateScale(13),
+    paddingVertical: verticalScale(11),
+    paddingHorizontal: scale(13),
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.09)",
+    borderLeftWidth: 3,
+    borderLeftColor: theme.colors.primary,
     marginBottom: verticalScale(16),
+  },
+  cardHeadline: {
+    color: "#F4F4F5",
+    fontSize: moderateScale(13.5),
+    fontWeight: "600",
+    lineHeight: moderateScale(19.5),
   },
 
   specialtiesSection: {

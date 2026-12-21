@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
 import { iosShadow } from "../../../../theme/shadows";
-import { theme } from "../../../../theme/theme";
 import {
   BACK_BUTTON_SIZE,
   CTA_FONT_SIZE,
@@ -102,33 +101,13 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     marginLeft: scale(6),
   },
-  novoTreinoPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: scale(7),
-    backgroundColor: "rgba(255, 107, 0, 0.08)",
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.28)",
-    paddingHorizontal: scale(13),
-    paddingVertical: verticalScale(7),
-    borderRadius: moderateScale(999),
-    marginTop: verticalScale(4),
-    maxWidth: "100%",
-  },
-  novoTreinoPillText: {
-    color: "#E4E4E7",
-    fontFamily: theme.fonts.bodySemiBold,
-    fontSize: moderateScale(11.5),
-    flexShrink: 1,
-  },
   obsGeralBox: {
     width: "100%",
     backgroundColor: "rgba(34, 197, 94, 0.10)",
     padding: scale(15),
     borderRadius: moderateScale(16),
     borderWidth: 1,
-    borderColor: "rgba(34, 197, 94, 0.30)",
+    borderColor: "rgba(34, 197, 94, 0.32)",
     borderLeftWidth: 3.5,
     borderLeftColor: "#22C55E",
     marginTop: verticalScale(12),
@@ -151,15 +130,15 @@ export const styles = StyleSheet.create({
   },
   obsGeralTitle: {
     color: "#22C55E",
-    fontFamily: theme.fonts.bodyBold,
-    fontSize: moderateScale(11),
+    fontSize: moderateScale(11.5),
+    fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
   obsGeralText: {
     color: "#ECFDF5",
-    fontFamily: theme.fonts.body,
     fontSize: moderateScale(13.5),
+    fontWeight: "500",
     lineHeight: moderateScale(20),
     textAlign: "left",
   },

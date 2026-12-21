@@ -40,7 +40,7 @@ function getRotuloPilar(label: string): string {
   return label;
 }
 
-function SectionHeading({ title, accent, subtitle }: { title: string; accent: string; subtitle?: string }) {
+function SectionHeading({ title, accent, subtitle }: { title: string; accent: string; subtitle: string }) {
   return (
     <View style={styles.sectionHeaderWrap}>
       <View style={styles.sectionHeader}>
@@ -49,7 +49,7 @@ function SectionHeading({ title, accent, subtitle }: { title: string; accent: st
           {title}
         </Text>
       </View>
-      {subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}
+      <Text style={styles.sectionSubtitle}>{subtitle}</Text>
     </View>
   );
 }
@@ -63,8 +63,8 @@ export function CredentialsBento({
   formacoes,
   locaisAtendimento,
 }: CredentialsBentoProps) {
-  const accentSoft = hexToRgba(accent, 0.13);
-  const accentBorder = hexToRgba(accent, 0.36);
+  const accentSoft = hexToRgba(accent, 0.16);
+  const accentBorder = hexToRgba(accent, 0.45);
 
   const bentoPilares: BentoPilar[] = dnaAtendimento.map((dna) => ({
     key: dna.label,
@@ -131,7 +131,7 @@ export function CredentialsBento({
           <SectionHeading
             title="Formação e Certificações"
             accent={accent}
-            subtitle="Credenciais profissionais e especializações"
+            subtitle="Registro profissional e qualificação acadêmica"
           />
 
           <View style={styles.credentialsCard}>
@@ -162,19 +162,22 @@ export function CredentialsBento({
             ) : null}
 
             {formacoes.length > 0 ? (
-              <View style={personal?.cref ? styles.timelineListSpaced : undefined}>
-                {formacoes.map((f, idx) => (
-                  <View
-                    key={f.id || `${f.titulo}-${idx}`}
-                    style={[styles.timelineRow, idx === formacoes.length - 1 && { marginBottom: 0 }]}
-                  >
-                    <View style={styles.timelineRail}>
-                      <View style={[styles.timelineDot, { backgroundColor: accent }]} />
-                      {idx < formacoes.length - 1 ? <View style={styles.timelineLine} /> : null}
-                    </View>
+              <View style={personal?.cref ? styles.academicSectionSpaced : undefined}>
+                <View style={styles.academicHeaderRow}>
+                  <Ionicons name="school" size={15} color={accent} />
+                  <Text style={styles.academicHeaderTitle}>Formação Acadêmica & Especializações</Text>
+                </View>
 
-                    <View style={styles.formacaoBox}>
-                      <View style={styles.formacaoTextWrap}>
+                <View style={styles.academicList}>
+                  {formacoes.map((f, idx) => (
+                    <View
+                      key={f.id || `${f.titulo}-${idx}`}
+                      style={[styles.academicCard, { borderLeftColor: accent }]}
+                    >
+                      <View style={[styles.academicIconBox, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
+                        <Ionicons name="school-outline" size={18} color={accent} />
+                      </View>
+                      <View style={styles.academicTextCol}>
                         <Text style={styles.formacaoTitle}>{f.titulo}</Text>
                         <Text style={styles.formacaoInst}>{f.instituicao}</Text>
                       </View>
@@ -183,11 +186,13 @@ export function CredentialsBento({
                           <Text style={[styles.anoPillText, { color: accent }]}>{f.ano}</Text>
                         </View>
                       ) : (
-                        <Ionicons name="ribbon-outline" size={16} color="#22C55E" />
+                        <View style={styles.certBadgeMini}>
+                          <Ionicons name="ribbon" size={13} color="#22C55E" />
+                        </View>
                       )}
                     </View>
-                  </View>
-                ))}
+                  ))}
+                </View>
               </View>
             ) : null}
           </View>
@@ -196,7 +201,11 @@ export function CredentialsBento({
 
       {locaisAtendimento.length > 0 ? (
         <View style={[styles.sectionBlock, { marginBottom: 0 }]}>
-          <SectionHeading title="Locais de Atendimento" accent={accent} />
+          <SectionHeading
+            title="Locais de Atendimento"
+            accent={accent}
+            subtitle="Onde o treinador realiza atendimentos presenciais"
+          />
           <View style={styles.locaisWrap}>
             {locaisAtendimento.map((loc, idx) => (
               <View key={`${loc}-${idx}`} style={styles.localChip}>

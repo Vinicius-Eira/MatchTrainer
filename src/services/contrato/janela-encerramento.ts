@@ -11,6 +11,7 @@ export interface JanelaEncerramento {
   jaSolicitado: boolean;
   solicitadoEm: string | null;
   inicioParceria: string;
+  diasParceria: number | null;
   fimJanelaInicial: string;
   liberaEm: string;
   agoraServidor: string;
@@ -25,6 +26,7 @@ function normalizar(data: any): JanelaEncerramento {
     jaSolicitado: Boolean(data?.ja_solicitado),
     solicitadoEm: data?.solicitado_em ?? null,
     inicioParceria: String(data?.inicio_parceria || ""),
+    diasParceria: typeof data?.dias_parceria === "number" ? data.dias_parceria : null,
     fimJanelaInicial: String(data?.fim_janela_inicial || ""),
     liberaEm: String(data?.libera_em || ""),
     agoraServidor: String(data?.agora_servidor || ""),

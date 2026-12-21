@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../../../../components/ui/text";
-import { theme } from "../../../../../theme/theme";
 import { getSafeBottomPadding, getSafeTopPadding, moderateScale, scale, verticalScale } from "../../../../../utils/responsive";
 import { hexToRgba, type PublicacaoVitrine } from "../use-personal-public-profile";
 import { resolverTagCaso } from "./index";
@@ -99,8 +98,8 @@ const s = StyleSheet.create({
     borderRadius: moderateScale(999),
   },
   catText: {
-    fontFamily: theme.fonts.bodyBold,
     fontSize: moderateScale(10.5),
+    fontWeight: "900",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
@@ -142,7 +141,7 @@ const s = StyleSheet.create({
     borderRadius: moderateScale(999),
     marginBottom: verticalScale(12),
   },
-  metricText: { color: "#22C55E", fontFamily: theme.fonts.bodyBold, fontSize: moderateScale(12) },
-  titulo: { color: "#FFFFFF", fontFamily: theme.fonts.bodyBold, fontSize: moderateScale(18), marginBottom: verticalScale(8) },
-  legenda: { color: "#D4D4DC", fontFamily: theme.fonts.body, fontSize: moderateScale(14), lineHeight: moderateScale(21) },
+  metricText: { color: "#22C55E", fontSize: moderateScale(12), fontWeight: "900" },
+  titulo: { color: "#FFFFFF", fontSize: moderateScale(18.5), fontWeight: "900", marginBottom: verticalScale(8) },
+  legenda: { color: "#D4D4DC", fontSize: moderateScale(14), fontWeight: "500", lineHeight: moderateScale(21) },
 });

@@ -19,7 +19,7 @@ export function AlunoDashboard({ route, navigation }: any) {
   const conexaoId = params.conexaoId || "1";
   const modoAutonomo = params.modoAutonomo === true;
   const {
-    loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra,
+    loading, refreshing, aluno, personal, conexao, diasParceria, progressoBarra,
     janelaEncerramento,
     isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
@@ -656,7 +656,9 @@ export function AlunoDashboard({ route, navigation }: any) {
               <View style={[styles.progressBarFill, { width: `${progressoBarra}%` }]} />
             </View>
             <View style={styles.progressLabels}>
-              <Text style={styles.progressLabelLeft}>Dia {diasTreino}</Text>
+              <Text style={styles.progressLabelLeft}>
+                {diasParceria === null ? "--" : diasParceria === 1 ? "1 dia" : `${diasParceria} dias`}
+              </Text>
               <Text style={styles.progressLabelRight}>Meta: 60 Dias</Text>
             </View>
           </View>
