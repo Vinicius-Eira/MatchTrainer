@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../../../../../components/ui/text";
-import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { useEntitlements } from "../../../../../../contexts/entitlements-context";
@@ -107,13 +107,14 @@ export function AbaAquisicaoIA({
           Analise seu funil, ticket e retenção com IA para receber 3 missões práticas da semana e mensagens prontas para fechar alunos no WhatsApp.
         </Text>
         <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+          {estrategistaBloqueado ? <Ionicons name="lock-closed" size={14} color={accent.primary} /> : null}
           <Text
             style={[styles.estrategistaBtnText, { color: accent.primary }]}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.8}
+            minimumFontScale={0.78}
           >
-            Gerar Plano da Semana com IA
+            {estrategistaBloqueado ? "Desbloquear Plano da Semana (Elite)" : "Gerar Plano da Semana com IA"}
           </Text>
           <Ionicons name="arrow-forward" size={15} color={accent.primary} />
         </View>
@@ -139,7 +140,7 @@ export function AbaAquisicaoIA({
       )}
 
       <View style={styles.sectionTitleRow}>
-        <FontAwesome5 name="filter" size={14} color="#FF6B00" />
+        <Ionicons name="funnel-outline" size={17} color="#FF6B00" />
         <Text style={styles.sectionTitle}>Funil do Match</Text>
         <TouchableOpacity
           style={styles.btnInfo}

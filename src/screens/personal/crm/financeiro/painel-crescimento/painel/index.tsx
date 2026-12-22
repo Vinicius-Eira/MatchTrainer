@@ -11,6 +11,8 @@ import {
 import { Text, TextInput } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getSafeBottomPadding } from "../../../../../../utils/responsive";
 import { InfoModalDados } from "../use-painel-crescimento";
 import { styles } from "./styles";
 import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
@@ -38,12 +40,15 @@ export function Painel({
   salvandoMeta,
   onSalvarMeta,
 }: ModaisPainelProps) {
+  const insets = useSafeAreaInsets();
+  const sheetBottom = getSafeBottomPadding(insets.bottom, 22);
+
   return (
     <>
       <Modal visible={modalInfoVisivel} animationType="fade" transparent onRequestClose={() => setModalInfoVisivel(false)}>
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={styles.modalCard}>
+          <View style={[styles.modalCard, { paddingBottom: sheetBottom }]}>
             <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{infoDados.titulo}</Text>
@@ -83,7 +88,7 @@ export function Painel({
       <Modal visible={modalMetaVisivel} animationType="slide" transparent onRequestClose={() => setModalMetaVisivel(false)}>
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={90} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={styles.modalCard}>
+          <View style={[styles.modalCard, { paddingBottom: sheetBottom }]}>
             <ModalScroll>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Definir Meta de MRR</Text>

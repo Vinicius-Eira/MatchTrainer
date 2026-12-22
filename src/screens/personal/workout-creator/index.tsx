@@ -77,7 +77,7 @@ export function WorkoutCreator({ navigation, route }: any) {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
         <StatusBar barStyle="light-content" />
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
             <TouchableOpacity
               onPress={() => navigation.goBack()}

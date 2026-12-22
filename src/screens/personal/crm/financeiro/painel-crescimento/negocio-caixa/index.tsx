@@ -17,13 +17,14 @@ interface AbaNegocioCaixaProps {
     mrrAnterior: number;
     ticketMedio: number;
     ticketReferencia: number;
-    crescimentoPct: number;
+    crescimentoPct: number | null;
     valorMeta: number | null;
     faltamReais: number;
     alunosParaMeta: number;
     diasParaMeta: number | null;
   };
   insightAtual: InsightBusiness | null;
+  alunosRisco: AlunoRiscoItem[];
   limiteAlunosAtingido?: boolean;
   onExecutarInsight: (rota?: string) => void;
   onAbrirModalMeta: () => void;
@@ -37,6 +38,7 @@ export function NegocioCaixa({
   kpis,
   metricas,
   insightAtual,
+  alunosRisco,
   limiteAlunosAtingido = false,
   onExecutarInsight,
   onAbrirModalMeta,
@@ -60,7 +62,7 @@ export function NegocioCaixa({
   } = metricas;
 
   const progressoPct = valorMeta && valorMeta > 0 ? Math.min((mrrAtual / valorMeta) * 100, 100) : 0;
-  const isPositivo = crescimentoPct >= 0;
+  const isPositivo = (crescimentoPct ?? 0) >= 0;
   const growthColor = isPositivo ? "#00E676" : "#FF3B30";
   const growthBg = isPositivo ? "rgba(0, 230, 118, 0.14)" : "rgba(255, 59, 48, 0.14)";
   const growthIcon = isPositivo ? "trending-up" : "trending-down";
@@ -68,15 +70,17 @@ export function NegocioCaixa({
   const score = kpis?.score || 0;
   let scoreColor = "#FF3B30";
   let scoreText = "Atenção Urgente";
-  let scoreDesc = "Inadimplência ou conversão estão segurando seu crescimento.";
+  const motivosNegativos = (kpis?.score_motivos || []).filter((motivo) => motivo.tipo === "negativo");
+  const scoreDesc =
+    motivosNegativos.length > 0
+      ? `${motivosNegativos.length} ${motivosNegativos.length === 1 ? "ponto pede" : "pontos pedem"} sua atenção na lista abaixo.`
+      : "Nenhum ponto negativo nos seus dados de hoje.";
   if (score >= 80) {
     scoreColor = "#00E676";
     scoreText = "Operação Elite";
-    scoreDesc = "Caixa saudável e base consistente para escalar.";
   } else if (score >= 55) {
     scoreColor = "#FF6B00";
     scoreText = "Em Evolução";
-    scoreDesc = "Boa base, mas existem ajustes rápidos para ganhar margem.";
   }
 
   const qtdConsultoria = kpis?.distribuicao?.consultoria || 0;
@@ -116,7 +120,6 @@ export function NegocioCaixa({
   });
 
   const maxValueY = Math.max(faturamentoMaximo, valorLinhaReferencia, 100) * 1.2;
-  const alunosRisco = kpis?.alunos_risco || [];
 
   const checklistMarca = Array.isArray(kpis?.marca?.checklist) ? kpis.marca.checklist : [];
   const scoreMarca = Number(kpis?.marca?.score_marca || 0);
@@ -172,8 +175,10 @@ export function NegocioCaixa({
   const abrirInfoScore = () =>
     onAbrirInfo(
       "Score Operacional",
-      "Nota de 0 a 100 calculada automaticamente a partir da conversão de Matches, pagamentos em dia, velocidade de resposta e retenção dos últimos 30 dias.",
-      "Exemplo prático: recuperar R$ 500,00 em atraso ou fechar 1 proposta de R$ 300,00 parada no chat melhora seu score e fortalece seu caixa."
+      "Nota de 0 a 100 calculada automaticamente a partir da conversão de Matches, faturas em atraso, cancelamentos dos últimos 30 dias e variação da sua receita fixa.",
+      Number(kpis?.receita_atraso || 0) > 0
+        ? `Você tem ${formatarMoeda(kpis?.receita_atraso)} em atraso neste mês. Receber esse valor é o caminho mais rápido para subir seu score.`
+        : "Suas faturas do mês não têm atraso. Para manter o score alto, evite cancelamentos e responda rápido aos novos Matches."
     );
 
   const getCorPrioridade = (prioridade: AlunoRiscoItem["prioridade"]) => {
@@ -344,8 +349,9 @@ export function NegocioCaixa({
           <View style={[styles.badgeGrowth, { backgroundColor: growthBg, borderColor: `${growthColor}40` }]}>
             <Ionicons name={growthIcon} size={13} color={growthColor} style={{ marginRight: 4 }} />
             <Text style={[styles.badgeGrowthText, { color: growthColor }]}>
-              {isPositivo ? "+" : ""}
-              {crescimentoPct.toFixed(1)}%
+              {crescimentoPct === null
+                ? "Sem mês anterior"
+                : `${isPositivo ? "+" : ""}${crescimentoPct.toFixed(1)}%`}
             </Text>
           </View>
         </View>
@@ -413,11 +419,16 @@ export function NegocioCaixa({
               <View style={styles.insightPredicaoBox}>
                 <Ionicons name="calculator-outline" size={18} color="#FF6B00" />
                 <Text style={styles.insightPredicaoText}>
-                  Faltam <Text style={{ color: "#FFF" }}>{formatarMoeda(faltamReais)}</Text>, ou cerca de{" "}
-                  <Text style={{ color: "#FFF" }}>
-                    {alunosParaMeta} {alunosParaMeta === 1 ? "novo aluno" : "novos alunos"}
-                  </Text>{" "}
-                  a {formatarMoeda(ticketReferencia)}
+                  Faltam <Text style={{ color: "#FFF" }}>{formatarMoeda(faltamReais)}</Text>
+                  {alunosParaMeta > 0 ? (
+                    <>
+                      , ou cerca de{" "}
+                      <Text style={{ color: "#FFF" }}>
+                        {alunosParaMeta} {alunosParaMeta === 1 ? "novo aluno" : "novos alunos"}
+                      </Text>{" "}
+                      a {formatarMoeda(ticketReferencia)}
+                    </>
+                  ) : null}
                   {diasParaMeta !== null ? ` (~${diasParaMeta} dias no ritmo atual).` : "."}
                 </Text>
               </View>
@@ -461,8 +472,18 @@ export function NegocioCaixa({
 
       <View style={styles.scoreCard}>
         <View style={styles.scoreMainRow}>
-          <View style={[styles.scoreCircle, { borderColor: scoreColor, shadowColor: scoreColor }]}>
+          <View
+            style={[
+              styles.scoreCircle,
+              {
+                borderColor: scoreColor,
+                shadowColor: scoreColor,
+                backgroundColor: `${scoreColor}14`,
+              },
+            ]}
+          >
             <Text style={styles.scoreNumber}>{score}</Text>
+            <Text style={styles.scoreMax}>/100</Text>
           </View>
           <View style={styles.scoreTextContainer}>
             <View style={styles.scoreLabelRow}>
@@ -472,26 +493,42 @@ export function NegocioCaixa({
                 onPress={abrirInfoScore}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="information-circle-outline" size={14} color="#888" />
+                <Ionicons name="information-circle-outline" size={14} color="#9A9AA6" />
               </TouchableOpacity>
             </View>
-            <Text style={[styles.scoreStatusTitle, { color: scoreColor }]}>{scoreText}</Text>
+            <View style={[styles.scoreStatusPill, { backgroundColor: `${scoreColor}1A`, borderColor: `${scoreColor}55` }]}>
+              <View style={[styles.scoreStatusDot, { backgroundColor: scoreColor }]} />
+              <Text style={[styles.scoreStatusTitle, { color: scoreColor }]} numberOfLines={1}>
+                {scoreText}
+              </Text>
+            </View>
             <Text style={styles.scoreDesc}>{scoreDesc}</Text>
           </View>
         </View>
 
         {kpis?.score_motivos && kpis.score_motivos.length > 0 && (
           <View style={styles.scoreRaioXContainer}>
-            {kpis.score_motivos.map((motivo, index) => (
-              <View key={index} style={styles.scoreRaioXItem}>
-                <Ionicons
-                  name={motivo.tipo === "positivo" ? "checkmark-circle" : "warning"}
-                  size={14}
-                  color={motivo.tipo === "positivo" ? "#00E676" : "#FF6B00"}
-                />
-                <Text style={styles.scoreRaioXText}>{motivo.texto}</Text>
-              </View>
-            ))}
+            <Text style={styles.scoreRaioXTitle}>ORIENTAÇÕES PRÁTICAS</Text>
+            {kpis.score_motivos.map((motivo, index) => {
+              const positivo = motivo.tipo === "positivo";
+              return (
+                <View
+                  key={index}
+                  style={[
+                    styles.scoreRaioXItem,
+                    positivo ? styles.scoreRaioXItemPos : styles.scoreRaioXItemNeg,
+                    index === kpis.score_motivos.length - 1 && { marginBottom: 0 },
+                  ]}
+                >
+                  <Ionicons
+                    name={positivo ? "checkmark-circle" : "alert-circle"}
+                    size={16}
+                    color={positivo ? "#22C55E" : "#FF6B00"}
+                  />
+                  <Text style={styles.scoreRaioXText}>{motivo.texto}</Text>
+                </View>
+              );
+            })}
           </View>
         )}
       </View>
@@ -688,23 +725,43 @@ export function NegocioCaixa({
         ) : (
           alunosRisco.map((item, idx) => {
             const cor = getCorPrioridade(item.prioridade);
+            const labelPrioridade =
+              item.prioridade === "alta" ? "ALTA" : item.prioridade === "media" ? "MÉDIA" : "ATENÇÃO";
             return (
               <TouchableOpacity
                 key={`${item.conexao_id}-${idx}`}
-                style={[styles.riscoRow, idx === alunosRisco.length - 1 && { borderBottomWidth: 0, paddingBottom: 0 }]}
+                style={[
+                  styles.riscoCard,
+                  { borderLeftColor: cor },
+                  idx === alunosRisco.length - 1 && { marginBottom: 0 },
+                ]}
                 onPress={() => abrirFichaAluno(item)}
-                activeOpacity={0.75}
+                activeOpacity={0.78}
               >
-                <View style={[styles.riscoDot, { backgroundColor: cor }]} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.riscoNome} numberOfLines={1}>
-                    {item.nome}
-                  </Text>
-                  <Text style={[styles.riscoMotivo, { color: cor }]}>{item.motivo}</Text>
-                </View>
-                <View style={{ alignItems: "flex-end", marginLeft: 8 }}>
-                  <Text style={styles.riscoValor}>{formatarMoeda(item.valor_mensal)}</Text>
-                  <Text style={styles.riscoAcaoHint}>Abrir ficha ›</Text>
+                <View style={styles.riscoTopRow}>
+                  <View style={styles.riscoLeftCol}>
+                    <View style={styles.riscoNomeRow}>
+                      <Text style={styles.riscoNome} numberOfLines={1}>
+                        {item.nome}
+                      </Text>
+                      <View style={[styles.riscoPrioridadePill, { backgroundColor: `${cor}1F`, borderColor: `${cor}55` }]}>
+                        <Text style={[styles.riscoPrioridadeText, { color: cor }]}>{labelPrioridade}</Text>
+                      </View>
+                    </View>
+                    <Text style={[styles.riscoMotivo, { color: cor }]} numberOfLines={2}>
+                      {item.motivo}
+                    </Text>
+                  </View>
+
+                  <View style={styles.riscoRightCol}>
+                    <Text style={styles.riscoValor} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                      {formatarMoeda(item.valor_mensal)}
+                    </Text>
+                    <View style={styles.riscoAcaoPill}>
+                      <Text style={styles.riscoAcaoHint}>Abrir ficha</Text>
+                      <Ionicons name="chevron-forward" size={12} color="#FF6B00" />
+                    </View>
+                  </View>
                 </View>
               </TouchableOpacity>
             );

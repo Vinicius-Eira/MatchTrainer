@@ -13,8 +13,9 @@ import {
 import { Text } from "../../../../components/ui/text";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "../../../../services/supabase";
-import { scale, verticalScale, moderateScale, safeTopSpace } from "../../../../utils/responsive";
+import { scale, verticalScale, moderateScale, safeTopSpace, getSafeBottomPadding } from "../../../../utils/responsive";
 
 const MATCH_COLORS = {
   primary: '#FF6B00',
@@ -41,6 +42,7 @@ interface Treino {
 
 export function HistoricoTreinosAluno({ route, navigation }: any) {
   const { alunoId, alunoNome } = route?.params || {};
+  const insets = useSafeAreaInsets();
   const [treinos, setTreinos] = useState<Treino[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -254,7 +256,7 @@ export function HistoricoTreinosAluno({ route, navigation }: any) {
           maxToRenderPerBatch={8}
           windowSize={5}
           removeClippedSubviews={Platform.OS === "android"}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, { paddingBottom: getSafeBottomPadding(insets.bottom) }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl

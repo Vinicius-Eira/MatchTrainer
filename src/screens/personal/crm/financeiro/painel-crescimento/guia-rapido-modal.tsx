@@ -3,8 +3,9 @@ import { Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../../../../components/ui/text";
-import { clamp, MAX_FONT_SCALE, moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
+import { clamp, getSafeBottomPadding, MAX_FONT_SCALE, moderateScale, scale, verticalScale, safeBottomSpace } from "../../../../../utils/responsive";
 
 const STORAGE_PREFIX = "@matchtrainer:matchbusiness_guide_seen:";
 
@@ -78,6 +79,7 @@ interface GuiaRapidoModalProps {
 }
 
 export function GuiaRapidoModal({ visible, onClose }: GuiaRapidoModalProps) {
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const atual = PASSOS[step] || PASSOS[0];
   const isFirst = step === 0;
@@ -107,7 +109,7 @@ export function GuiaRapidoModal({ visible, onClose }: GuiaRapidoModalProps) {
         <BlurView intensity={Platform.OS === "ios" ? 45 : 90} tint="dark" style={StyleSheet.absoluteFill} />
         <TouchableOpacity style={s.backdropTap} activeOpacity={1} onPress={fechar} />
 
-        <View style={s.sheet}>
+        <View style={[s.sheet, { paddingBottom: getSafeBottomPadding(insets.bottom, 20) }]}>
           <View style={s.handle} />
 
           <View style={s.header}>

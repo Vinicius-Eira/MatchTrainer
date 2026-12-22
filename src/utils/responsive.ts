@@ -54,6 +54,8 @@ const androidStatusBarHeight = Platform.OS === "android" ? StatusBar.currentHeig
 export const SAFE_INSET_TOP = Math.max(initialWindowMetrics?.insets.top ?? 0, androidStatusBarHeight);
 export const SAFE_INSET_BOTTOM = initialWindowMetrics?.insets.bottom ?? 0;
 
+export const KEYBOARD_FOOTER_OFFSET = Platform.OS === "android" ? -SAFE_INSET_BOTTOM : 0;
+
 export const safeTopSpace = (value: number, extra: number = 8) => Math.max(value, SAFE_INSET_TOP + extra);
 
 export const safeBottomSpace = (value: number, extra: number = 12) => Math.max(value, SAFE_INSET_BOTTOM + extra);

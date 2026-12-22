@@ -5,7 +5,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -16,6 +15,7 @@ import { BlurView } from "expo-blur";
 import { useChat } from "./use-chat";
 import { styles, parceriaModalStyles } from "./styles";
 import { theme } from "../../../theme/theme";
+import { KEYBOARD_FOOTER_OFFSET } from "../../../utils/responsive";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
 import { ModalScroll } from "../../../components/ui/modal-scroll";
@@ -283,6 +283,7 @@ export function Chat({ route, navigation }: any) {
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           inverted={true}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={() =>
@@ -316,7 +317,7 @@ export function Chat({ route, navigation }: any) {
       )}
 
       {statusConexao !== "recusado" && statusConexao !== "inativo" && (
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={KEYBOARD_FOOTER_OFFSET}>
           <View style={styles.inputArea}>
             <View style={styles.inputWrapper}>
               <TextInput

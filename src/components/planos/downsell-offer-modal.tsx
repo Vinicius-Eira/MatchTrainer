@@ -52,7 +52,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         bullets: [
           "Até 20 vagas de alunos + 10 leads/mês no Match",
           "80 créditos de IA/mês (Treino IA, Importar PDF e Bioimpedância)",
-          "Vitrine Pro completa + Extrato Financeiro PDF",
+          "Vitrine Pro completa, Extrato Financeiro PDF e cards sem assinatura",
         ],
         cta: "Assinar Pro Anual (R$ 199,90)",
       },
@@ -65,7 +65,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         bullets: [
           "Vagas de alunos e leads ilimitados no Match",
           "250 créditos de IA/mês + Estrategista IA",
-          "Estúdio de Autoridade, congelar plano e 2 Boosts de 7 dias/mês",
+          "Cards com a sua marca, congelar plano e 2 Boosts de 7 dias/mês",
         ],
         cta: "Assinar Elite Anual (R$ 279,90)",
       },

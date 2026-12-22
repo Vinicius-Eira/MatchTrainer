@@ -16,7 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
-import { moderateScale, scale, verticalScale, safeTopSpace } from "../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../utils/responsive";
 
 export function TermosDeUso({ navigation, route }: any) {
   const somenteLeitura = route?.params?.somenteLeitura === true;
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   bold: { color: "#FFF", fontWeight: "bold" },
   boldHighlight: { color: theme.colors.primary, fontWeight: "bold" },
 
-  footer: { paddingHorizontal: scale(25), paddingVertical: verticalScale(25), backgroundColor: "#020202", borderTopWidth: 1, borderTopColor: "#111", zIndex: 1 },
+  footer: { paddingHorizontal: scale(25), paddingTop: verticalScale(25), paddingBottom: safeBottomSpace(verticalScale(25)), backgroundColor: "#020202", borderTopWidth: 1, borderTopColor: "#111", zIndex: 1 },
   checkboxContainer: { flexDirection: "row", alignItems: "center", marginBottom: verticalScale(25) },
   checkbox: { width: scale(24), height: scale(24), borderRadius: moderateScale(8), borderWidth: 1.5, borderColor: "#444", justifyContent: "center", alignItems: "center", marginRight: scale(12), backgroundColor: "#0A0A0A" },
   checkboxChecked: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },

@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Image,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -22,6 +21,7 @@ import {
   BACK_ICON_SIZE,
   CTA_FONT_SIZE,
   CTA_HEIGHT,
+  KEYBOARD_FOOTER_OFFSET,
 } from "../../../utils/responsive";
 
 import { useMiniOnboarding } from "./use-mini-onboarding";
@@ -32,7 +32,7 @@ export function MiniOnboarding({ route, navigation }: any) {
   const { state, actions } = useMiniOnboarding(route, navigation);
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding" keyboardVerticalOffset={KEYBOARD_FOOTER_OFFSET}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.glowTop} />

@@ -1,9 +1,11 @@
+import React, { ComponentRef, useRef } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Linking,
   Platform,
   RefreshControl,
@@ -35,6 +37,12 @@ const RadarAlertaBanner = ({ mensagem }: { mensagem: string }) => {
 
 export function VisaoAluno({ route, navigation }: any) {
   const v = useVisaoAluno(route, navigation); 
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const posicaoScroll = useRef(0);
+
+  const rolarConteudo = (distancia: number) => {
+    scrollRef.current?.scrollTo({ y: posicaoScroll.current + distancia, animated: true });
+  };
 
   return (
     <View style={styles.container}>
@@ -48,7 +56,15 @@ export function VisaoAluno({ route, navigation }: any) {
         <View style={{ width: 44 }} />
       </BlurView>
 
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === "android"}>
       <ScrollView 
+        ref={scrollRef}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          posicaoScroll.current = event.nativeEvent.contentOffset.y;
+        }}
         contentContainerStyle={[styles.scrollContent, v.activeTab === "treinos" && { paddingBottom: 60 }]} 
         showsVerticalScrollIndicator={false} 
         refreshControl={<RefreshControl refreshing={v.refreshing} onRefresh={v.onRefresh} tintColor="#FF6B00" />}
@@ -130,11 +146,13 @@ export function VisaoAluno({ route, navigation }: any) {
                 streak={v.streak}
                 adesao={v.adesao}
                 ultimosLogs={v.ultimosLogs}
+                rolarConteudo={rolarConteudo}
               />
             )}
           </>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {v.status !== "inativo" && v.activeTab === "visao_geral" && (
         <View style={styles.floatingActionBar}>

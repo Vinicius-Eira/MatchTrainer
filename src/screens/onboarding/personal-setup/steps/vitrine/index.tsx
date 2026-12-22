@@ -3,7 +3,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   Switch,
   TouchableOpacity,
@@ -853,7 +852,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
       )}
 
       <Modal visible={modalPostAberto} animationType="slide" onRequestClose={() => setModalPostAberto(false)}>
-        <KeyboardAvoidingView style={vStyles.modalOverlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={vStyles.modalOverlay} behavior="padding">
           <View style={vStyles.modalHeader}>
             <View>
               <Text style={[vStyles.modalSub, { color: accent }]}>GRID DA VITRINE</Text>

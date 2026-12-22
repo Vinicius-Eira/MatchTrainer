@@ -13,12 +13,14 @@ import { Text, TextInput } from "../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { NavigationProp } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotaoVoltar } from "../../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { CadeadoNeon } from "../../../../../components/ui/pro-badge";
 import { UpgradeModal } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
 import { theme } from "../../../../../theme/theme";
+import { getSafeBottomPadding } from "../../../../../utils/responsive";
 import { AlunoAtivoItem, ConviteItem, useMeusAlunos } from "./use-meus-alunos";
 import { modalReemissaoStyles, styles } from "./styles";
 
@@ -68,6 +70,7 @@ function formatarDataCurta(iso?: string | null) {
 }
 
 export function MeusAlunos({ navigation }: MeusAlunosProps) {
+  const insets = useSafeAreaInsets();
   const [upgradeLimiteVisivel, setUpgradeLimiteVisivel] = useState(false);
   const { state, actions } = useMeusAlunos(navigation, () => setUpgradeLimiteVisivel(true));
   const { alunosAtivos, maxAlunos, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
@@ -329,7 +332,8 @@ export function MeusAlunos({ navigation }: MeusAlunosProps) {
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: getSafeBottomPadding(insets.bottom) }]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl

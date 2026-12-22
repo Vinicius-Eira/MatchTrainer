@@ -52,7 +52,7 @@ export function QuickWorkoutLog({ route, navigation }: any) {
         </View>
       </View>
 
-      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.container} behavior="padding">
         <ScrollView
           contentContainerStyle={[
             styles.scrollContent,

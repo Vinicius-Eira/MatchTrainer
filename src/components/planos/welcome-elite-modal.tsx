@@ -77,7 +77,7 @@ const SLIDES: EliteSlide[] = [
     kicker: "BENEFÍCIO 3 DE 4",
     title: "2 Boosts + Vitrine Premium",
     description:
-      "2 Boosts de 7 dias inclusos por mês para aparecer no topo do Match, vitrine completa e Estúdio de Cards para autoridade.",
+      "2 Boosts de 7 dias inclusos por mês para aparecer no topo do Match, vitrine completa e cards sem assinatura, com a cor da sua marca.",
     badge: "Destaque no Match",
     icon: "rocket-outline",
   },

@@ -402,6 +402,7 @@ export function PersonalDashboard({ navigation }: any) {
       </View>
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 64 }]}
         refreshControl={
