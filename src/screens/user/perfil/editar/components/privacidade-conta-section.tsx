@@ -104,6 +104,10 @@ export function PrivacidadeContaSection({ navigation }: PrivacidadeContaSectionP
     abrirDocumentoLegal("termos", navigation, "EditarPerfilAluno");
   };
 
+  const abrirPoliticaPrivacidade = () => {
+    abrirDocumentoLegal("privacidade", navigation, "EditarPerfilAluno");
+  };
+
   return (
     <View style={ps.wrapper}>
       <Text style={ps.sectionLabel}>PRIVACIDADE E CONTA</Text>
@@ -123,8 +127,19 @@ export function PrivacidadeContaSection({ navigation }: PrivacidadeContaSectionP
         <TouchableOpacity style={ps.row} onPress={abrirTermos} activeOpacity={0.78}>
           <Ionicons name="document-text-outline" size={18} color="#A1A1AA" />
           <View style={ps.rowTextWrap}>
-            <Text style={ps.rowTitle}>Termos de Uso e Política de Privacidade</Text>
-            <Text style={ps.rowSub}>Consulte seus direitos como titular</Text>
+            <Text style={ps.rowTitle}>Termos de Uso</Text>
+            <Text style={ps.rowSub}>Condições gerais de uso da plataforma</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color="#52525B" />
+        </TouchableOpacity>
+
+        <View style={ps.divider} />
+
+        <TouchableOpacity style={ps.row} onPress={abrirPoliticaPrivacidade} activeOpacity={0.78}>
+          <Ionicons name="lock-closed-outline" size={18} color="#A1A1AA" />
+          <View style={ps.rowTextWrap}>
+            <Text style={ps.rowTitle}>Política de Privacidade</Text>
+            <Text style={ps.rowSub}>Tratamento de dados e seus direitos (LGPD)</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color="#52525B" />
         </TouchableOpacity>
@@ -153,6 +168,10 @@ export function PrivacidadeContaSection({ navigation }: PrivacidadeContaSectionP
         onAbrirTermos={() => {
           setModalPrivacidadeVisivel(false);
           abrirTermos();
+        }}
+        onAbrirPrivacidade={() => {
+          setModalPrivacidadeVisivel(false);
+          abrirPoliticaPrivacidade();
         }}
         onDeleteAccount={() => {
           setModalPrivacidadeVisivel(false);

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   RefreshControl,
   ScrollView,
@@ -220,53 +221,63 @@ export function PainelCrescimento({ navigation }: any) {
         })}
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: getSafeBottomPadding(insets.bottom, 64) },
-        ]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {abaAtiva === "negocio" && (
-          <NegocioCaixa
-            kpis={kpis}
-            metricas={metricas}
-            insightAtual={insightAtual}
-            alunosRisco={alunosEmRisco}
-            limiteAlunosAtingido={limiteAlunosAtingido}
-            onExecutarInsight={executarAcaoInsight}
-            onAbrirModalMeta={abrirModalMeta}
-            onAbrirInfo={abrirInfo}
-            onAbrirAbaMarca={() => setAbaAtiva("marca")}
-            onNovoConvite={handleNovoConvite}
-            navigation={navigation}
-          />
-        )}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 64) },
+          ]}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+        >
+          {abaAtiva === "negocio" && (
+            <NegocioCaixa
+              kpis={kpis}
+              metricas={metricas}
+              insightAtual={insightAtual}
+              alunosRisco={alunosEmRisco}
+              limiteAlunosAtingido={limiteAlunosAtingido}
+              onExecutarInsight={executarAcaoInsight}
+              onAbrirModalMeta={abrirModalMeta}
+              onAbrirInfo={abrirInfo}
+              onAbrirAbaMarca={() => setAbaAtiva("marca")}
+              onNovoConvite={handleNovoConvite}
+              navigation={navigation}
+            />
+          )}
 
-        {abaAtiva === "marca" && (
-          <Marca
-            kpis={kpis}
-            carteira={carteira}
-            alunosQuentes={alunosQuentes}
-            onAcaoChecklist={handleAcaoChecklistMarca}
-            onAbrirEstudio={() => setEstudioVisivel(true)}
-            navigation={navigation}
-          />
-        )}
+          {abaAtiva === "marca" && (
+            <Marca
+              kpis={kpis}
+              carteira={carteira}
+              alunosQuentes={alunosQuentes}
+              onAcaoChecklist={handleAcaoChecklistMarca}
+              onAbrirEstudio={() => setEstudioVisivel(true)}
+              navigation={navigation}
+            />
+          )}
 
-        {abaAtiva === "aquisicao" && (
-          <AbaAquisicaoIA
-            kpis={kpis}
-            onAbrirInfo={abrirInfo}
-            onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
-            onNovoConvite={handleNovoConvite}
-            limiteAlunosAtingido={limiteAlunosAtingido}
-            estrategistaBloqueado={!podeEstrategista}
-            navigation={navigation}
-          />
-        )}
-      </ScrollView>
+          {abaAtiva === "aquisicao" && (
+            <AbaAquisicaoIA
+              kpis={kpis}
+              onAbrirInfo={abrirInfo}
+              onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
+              onNovoConvite={handleNovoConvite}
+              limiteAlunosAtingido={limiteAlunosAtingido}
+              estrategistaBloqueado={!podeEstrategista}
+              carteira={carteira}
+              alunosRisco={alunosEmRisco}
+              navigation={navigation}
+            />
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <Painel
         modalInfoVisivel={modalInfoVisivel}

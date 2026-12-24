@@ -214,7 +214,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             >
               <View style={styles.kpiValueRow}>
                 <Ionicons name="star" size={14} color={accent} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.kpiValue}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55} style={styles.kpiValue}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Não possui nota"}</Text>
               </View>
               <Text style={styles.kpiLabel}>
                 {totalAvaliacoes > 0 ? `${totalAvaliacoes} aval.` : "Avaliação"}

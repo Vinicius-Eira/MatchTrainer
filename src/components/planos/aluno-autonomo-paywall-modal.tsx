@@ -82,8 +82,8 @@ export function AlunoAutonomoPaywallModal({
     }
   };
 
-  const abrirLegal = () => {
-    abrirDocumentoLegal("termos", navigation, "AlunoAutonomoPaywall");
+  const abrirLegal = (documento: "termos" | "privacidade") => {
+    abrirDocumentoLegal(documento, navigation, "AlunoAutonomoPaywall");
   };
 
   return (
@@ -170,11 +170,11 @@ export function AlunoAutonomoPaywallModal({
                     <Text style={s.legalLink}>Restaurar compras</Text>
                   </TouchableOpacity>
                   <Text style={s.legalDot}>•</Text>
-                  <TouchableOpacity onPress={abrirLegal}>
+                  <TouchableOpacity onPress={() => abrirLegal("termos")}>
                     <Text style={s.legalLink}>Termos de Uso</Text>
                   </TouchableOpacity>
                   <Text style={s.legalDot}>•</Text>
-                  <TouchableOpacity onPress={abrirLegal}>
+                  <TouchableOpacity onPress={() => abrirLegal("privacidade")}>
                     <Text style={s.legalLink}>Privacidade</Text>
                   </TouchableOpacity>
                 </View>

@@ -26,7 +26,8 @@ import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
 
 export function useBioimpedancia(route: any, navigation: any) {
   const { conexaoId, autonomo } = route.params || {};
-  const { hasFeature, refreshEntitlements } = useEntitlements();
+  const { role, hasFeature, refreshEntitlements } = useEntitlements();
+  const isAluno = Boolean(autonomo) || role === "aluno";
   const iaBloqueada = !hasFeature("bioimpedancia_ia");
 
   const [modoTela, setModoTela] = useState<"resumo" | "formulario">("resumo");
@@ -459,6 +460,7 @@ export function useBioimpedancia(route: any, navigation: any) {
 
   return {
     modoTela,
+    isAluno,
     iaBloqueada,
     modalEscolhaVisivel,
     setModalEscolhaVisivel,

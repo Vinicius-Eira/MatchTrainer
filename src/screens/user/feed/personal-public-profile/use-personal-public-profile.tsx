@@ -334,14 +334,25 @@ export function usePersonalPublicProfile(route: any, navigation: any) {
       setModalMatchVisivel(false);
 
       if (tipo === "whatsapp") {
+        const numLimpo = String(personal.telefone || "").replace(/\D/g, "");
+        if (!numLimpo) {
+          Alert.alert("Aviso", "Este profissional não possui WhatsApp cadastrado.");
+          return;
+        }
         if (!conexaoExistente) {
           await supabase.from("conexoes").insert([{ usuario_id: user.id, personal_id: personal.id, status: "em_contato" }]);
         } else if (conexaoExistente.status === "inativo" || conexaoExistente.status === "recusado") {
           await supabase.from("conexoes").update({ status: "em_contato" }).eq("id", conexaoExistente.id);
         }
-        const numLimpo = personal.telefone?.replace(/\D/g, "");
-        const url = `whatsapp://send?phone=55${numLimpo}&text=Olá ${personal.nome}! Encontrei seu perfil no MatchTrainer e gostaria de tirar algumas dúvidas.`;
-        Linking.openURL(url).catch(() => Alert.alert("Erro", "WhatsApp não instalado."));
+        const numero = numLimpo.startsWith("55") && numLimpo.length >= 12 ? numLimpo : `55${numLimpo}`;
+        const textoCodificado = encodeURIComponent(
+          `Olá ${personal.nome}! Encontrei seu perfil no MatchTrainer e gostaria de tirar algumas dúvidas.`
+        );
+        const urlApp = `whatsapp://send?phone=${numero}&text=${textoCodificado}`;
+        const urlWeb = `https://wa.me/${numero}?text=${textoCodificado}`;
+        Linking.openURL(urlApp)
+          .catch(() => Linking.openURL(urlWeb))
+          .catch(() => Alert.alert("WhatsApp indisponível", "Não foi possível abrir o WhatsApp neste dispositivo."));
       } else {
         let conexaoIdFinal = conexaoExistente?.id;
         if (!conexaoExistente) {

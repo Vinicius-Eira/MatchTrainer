@@ -27,6 +27,7 @@ export function Avaliar({ route, navigation }: any) {
   const [comentario, setComentario] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [sucesso, setSucesso] = useState<boolean>(false);
+  const [erroFoto, setErroFoto] = useState<boolean>(false);
 
   const [starScale] = useState(() => new Animated.Value(1));
   const [checkScale] = useState(() => new Animated.Value(0));
@@ -99,7 +100,23 @@ export function Avaliar({ route, navigation }: any) {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         
         <View style={styles.header}>
-          <Image source={{ uri: personalFoto || "https://via.placeholder.com/150" }} style={styles.avatar} />
+          {personalFoto && !erroFoto ? (
+            <Image
+              source={{ uri: personalFoto }}
+              style={styles.avatar}
+              onError={() => setErroFoto(true)}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              {personalNome ? (
+                <Text style={styles.avatarInitial}>
+                  {String(personalNome).trim().charAt(0).toUpperCase()}
+                </Text>
+              ) : (
+                <Ionicons name="person" size={scale(34)} color="#71717A" />
+              )}
+            </View>
+          )}
           <Text style={styles.title}>
             Como foi sua experiência com <Text style={styles.titleHighlight}>{personalNome?.split(" ")[0]}</Text>?
           </Text>
@@ -161,6 +178,8 @@ const styles = StyleSheet.create({
   
   header: { alignItems: "center", marginBottom: verticalScale(30) },
   avatar: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), backgroundColor: "#222", marginBottom: verticalScale(20), borderWidth: 2, borderColor: "rgba(255, 107, 0, 0.4)" },
+  avatarFallback: { backgroundColor: "#14141D", justifyContent: "center", alignItems: "center" },
+  avatarInitial: { color: theme.colors.primary, fontSize: moderateScale(30), fontWeight: "900" },
   title: { fontFamily: theme.fonts.title, fontSize: moderateScale(26), color: "#FFF", textAlign: "center", lineHeight: moderateScale(32) },
   titleHighlight: { color: theme.colors.primary },
   

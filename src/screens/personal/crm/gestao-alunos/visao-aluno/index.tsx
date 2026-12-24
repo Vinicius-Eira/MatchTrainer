@@ -44,6 +44,36 @@ export function VisaoAluno({ route, navigation }: any) {
     scrollRef.current?.scrollTo({ y: posicaoScroll.current + distancia, animated: true });
   };
 
+  const abrirWhatsAppAluno = () => {
+    const numLimpo = String(v.aluno?.telefone || "").replace(/\D/g, "");
+    if (!numLimpo) {
+      v.abrirFeedback({
+        variant: "warning",
+        kicker: "WHATSAPP",
+        title: "Número não cadastrado",
+        message: "Este aluno ainda não possui um número de WhatsApp cadastrado.",
+        confirmText: "Entendi",
+      });
+      return;
+    }
+    const numero = numLimpo.startsWith("55") && numLimpo.length >= 12 ? numLimpo : `55${numLimpo}`;
+    const primeiroNome = v.aluno?.nome?.split(" ")[0] || "";
+    const textoCodificado = encodeURIComponent(primeiroNome ? `Olá ${primeiroNome}! Tudo bem?` : "Olá! Tudo bem?");
+    const urlApp = `whatsapp://send?phone=${numero}&text=${textoCodificado}`;
+    const urlWeb = `https://wa.me/${numero}?text=${textoCodificado}`;
+    Linking.openURL(urlApp)
+      .catch(() => Linking.openURL(urlWeb))
+      .catch(() =>
+        v.abrirFeedback({
+          variant: "danger",
+          kicker: "WHATSAPP",
+          title: "WhatsApp indisponível",
+          message: "Não foi possível abrir o WhatsApp neste dispositivo.",
+          confirmText: "Entendi",
+        })
+      );
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" {...({ translucent: true } as any)} />
@@ -111,7 +141,7 @@ export function VisaoAluno({ route, navigation }: any) {
               </Text>
             </View>
 
-            <TouchableOpacity onPress={() => Linking.openURL(`whatsapp://send?phone=55${v.aluno.telefone?.replace(/\D/g, "")}`)} style={[styles.quickInfoPill, { borderColor: theme.colors.whatsapp }]}>
+            <TouchableOpacity onPress={abrirWhatsAppAluno} style={[styles.quickInfoPill, { borderColor: theme.colors.whatsapp }]}>
               <Ionicons name="logo-whatsapp" size={14} color={theme.colors.whatsapp} />
               <Text style={[styles.quickInfoText, { color: theme.colors.whatsapp }]} numberOfLines={1} ellipsizeMode="tail">{v.aluno.telefone || "Sem número"}</Text>
             </TouchableOpacity>

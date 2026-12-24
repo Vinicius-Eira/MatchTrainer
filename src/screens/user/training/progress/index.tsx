@@ -12,6 +12,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
+import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
 import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { Text } from "../../../../components/ui/text";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
@@ -524,6 +525,16 @@ export function Progress({ route, navigation }: any) {
           )}
         </ScrollView>
       )}
+
+      <UpgradeModal
+        visible={v.upgradeBioVisivel}
+        tier="pro"
+        audience="aluno"
+        title="Bioimpedância com IA"
+        description="Envie o PDF ou foto do exame e acompanhe toda a sua evolução corporal automaticamente no plano Aluno Pro (R$ 14,90/mês)."
+        origin="progress_bioimpedancia"
+        onClose={() => v.setUpgradeBioVisivel(false)}
+      />
 
       <FeedbackModal
         visible={v.feedbackModal.visible}

@@ -67,6 +67,19 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     vencimento: '--/--'
   });
 
+  const [feedbackModal, setFeedbackModal] = useState<DashboardFeedbackState>({
+    visible: false, variant: "warning", title: "", message: "",
+  });
+
+  const showFeedback = (
+    variant: FeedbackModalVariant, title: string, message: string,
+    opts?: { confirmText?: string; cancelText?: string; actionKey?: string },
+  ) => {
+    setFeedbackModal({ visible: true, variant, title, message, ...opts });
+  };
+
+  const closeFeedback = () => setFeedbackModal(prev => ({ ...prev, visible: false, loading: false }));
+
   const normalizarDataLocal = (isoDateStr: string) => {
     if (isoDateStr.length === 10 && isoDateStr.includes('-')) {
       const [ano, mes, dia] = isoDateStr.split('-').map(Number);
@@ -451,7 +464,12 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         setJaAvaliou(true);
       }
     } catch (error) {
-      console.log("Erro ao buscar dados do painel:", error);
+      if (__DEV__) console.log("Erro ao buscar dados do painel:", error);
+      showFeedback(
+        "danger",
+        "Erro ao carregar painel",
+        "Não foi possível carregar seus dados agora. Verifique sua conexão e tente novamente."
+      );
     }
   };
 
@@ -495,19 +513,6 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   const fecharModalLogout = () => {
     if (!saindoConta) setModalLogoutVisivel(false);
   };
-
-  const [feedbackModal, setFeedbackModal] = useState<DashboardFeedbackState>({
-    visible: false, variant: "warning", title: "", message: "",
-  });
-
-  const showFeedback = (
-    variant: FeedbackModalVariant, title: string, message: string,
-    opts?: { confirmText?: string; cancelText?: string; actionKey?: string },
-  ) => {
-    setFeedbackModal({ visible: true, variant, title, message, ...opts });
-  };
-
-  const closeFeedback = () => setFeedbackModal(prev => ({ ...prev, visible: false, loading: false }));
 
   const handleFeedbackConfirm = async () => {
     const key = feedbackModal.actionKey;
@@ -554,10 +559,15 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   };
 
   const handleWhatsApp = () => {
-    const numLimpo = personal?.telefone?.replace(/\D/g, "");
+    const numLimpo = String(personal?.telefone || "").replace(/\D/g, "");
     if (!numLimpo) return showFeedback("warning", "Aviso", "Este professor não possui WhatsApp cadastrado.");
-    Linking.openURL(`whatsapp://send?phone=55${numLimpo}&text=Olá Professor ${personal?.nome}! Estou acessando meu painel.`)
-      .catch(() => showFeedback("danger", "Erro", "WhatsApp não instalado."));
+    const numero = numLimpo.startsWith("55") && numLimpo.length >= 12 ? numLimpo : `55${numLimpo}`;
+    const textoCodificado = encodeURIComponent(`Olá Professor ${personal?.nome || ""}! Estou acessando meu painel.`);
+    const urlApp = `whatsapp://send?phone=${numero}&text=${textoCodificado}`;
+    const urlWeb = `https://wa.me/${numero}?text=${textoCodificado}`;
+    Linking.openURL(urlApp)
+      .catch(() => Linking.openURL(urlWeb))
+      .catch(() => showFeedback("danger", "WhatsApp indisponível", "Não foi possível abrir o WhatsApp neste dispositivo."));
   };
 
   const irParaChat = () => {
@@ -651,7 +661,12 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
       }
     } catch (error) {
-      console.log("Erro ao mudar para modo match:", error);
+      if (__DEV__) console.log("Erro ao mudar para modo match:", error);
+      showFeedback(
+        "danger",
+        "Não foi possível abrir o Match",
+        "Ocorreu um erro ao buscar suas preferências. Verifique sua conexão e tente novamente."
+      );
     }
   };
 

@@ -35,7 +35,7 @@ export function Testimonials({
       {totalReal > 0 ? (
         <View style={styles.resumoCard}>
           <View style={styles.notaBox}>
-            <Text style={styles.notaGrande}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
+            <Text style={styles.notaGrande} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.45}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Não possui nota"}</Text>
             <Text style={styles.notaScale}>de 5.0</Text>
           </View>
           <View style={styles.resumoDivider} />

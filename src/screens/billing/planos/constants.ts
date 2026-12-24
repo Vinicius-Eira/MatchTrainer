@@ -75,6 +75,7 @@ export const PLANOS_PERSONAL: PlanoCard[] = [
       "Leads ilimitados no Match",
       "2 Boosts de 7 dias inclusos/mês (exclusivo Elite)",
       "250 créditos IA/mês",
+      "Estrategista IA para planos de crescimento e vendas",
       "Congelar plano do aluno",
       "Selo e ícone exclusivos Elite",
       "Alunos ganham Aluno Pro grátis",
@@ -102,7 +103,13 @@ export const PLANOS_ALUNO: PlanoCard[] = [
     preco: "R$ 14,90",
     periodo: "/mês",
     destaque: true,
-    badge: "OU R$ 99,90/ANO À VISTA (44% OFF)",
+    badge: "MAIS ESCOLHIDO",
+    anual: {
+      code: "aluno_pro_anual",
+      preco: "R$ 99,90",
+      mensalEquivalente: "R$ 8,33/mês",
+      desconto: "44% OFF",
+    },
     features: [
       "Tudo do Grátis +",
       "15 créditos IA/mês",

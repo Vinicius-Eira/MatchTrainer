@@ -377,8 +377,8 @@ export function MatchCard({
               <View style={styles.statIconWrap}>
                 <Ionicons name="star" size={14} color={theme.colors.primary} />
               </View>
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-                {resumoNota.total > 0 ? resumoNota.media.toFixed(1) : "Novo"}
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
+                {resumoNota.total > 0 ? resumoNota.media.toFixed(1) : "Não possui nota"}
               </Text>
               <Text style={styles.statLabel} numberOfLines={1}>
                 Avaliação

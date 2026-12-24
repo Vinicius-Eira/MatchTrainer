@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   LayoutChangeEvent,
   Modal,
   PixelRatio,
@@ -19,7 +20,17 @@ import { Text } from "../../../../../../components/ui/text";
 import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../../utils/responsive";
 import type { DadosCarteira } from "../dados-carteira";
 import type { BusinessKPIs } from "../use-painel-crescimento";
-import { montarLegenda, TipoCard, TIPOS_CARD, VAGAS_MAXIMO, VAGAS_MINIMO } from "./conteudo-cards";
+import {
+  DICA_PADRAO,
+  dicaLimpa,
+  ModalidadeAvaliacao,
+  montarLegenda,
+  TipoCard,
+  TIPOS_CARD,
+  VAGAS_MAXIMO,
+  VAGAS_MINIMO,
+} from "./conteudo-cards";
+import { ControlesExtras } from "./controles-extras";
 import { StoryCard } from "./story-card";
 import { ALTURA_CARD, LARGURA_CARD, styles } from "./styles";
 
@@ -55,6 +66,8 @@ export function ModalEstudioMarca({
   const [depIndex, setDepIndex] = useState(0);
   const [ocultarIdentidade, setOcultarIdentidade] = useState(true);
   const [vagas, setVagas] = useState(VAGAS_MINIMO);
+  const [dica, setDica] = useState(DICA_PADRAO);
+  const [modalidadeAvaliacao, setModalidadeAvaliacao] = useState<ModalidadeAvaliacao>("ambos");
   const [escala, setEscala] = useState(0);
   const [exportando, setExportando] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -70,13 +83,17 @@ export function ModalEstudioMarca({
   const cor = cardSemAssinatura ? carteira?.corMarca || COR_PADRAO : COR_PADRAO;
 
   let motivoVazio: string | null = null;
-  if (tipoCard !== "agenda" && !carteira) {
+  if ((tipoCard === "depoimento" || tipoCard === "marco") && !carteira) {
     motivoVazio = "Não foi possível carregar seus dados agora. Feche o estúdio e puxe a tela para baixo.";
   } else if (tipoCard === "depoimento" && !depoimento) {
     motivoVazio =
       "Você ainda não tem avaliação de 4 ou 5 estrelas com comentário. Assim que um aluno avaliar, o card fica pronto aqui.";
   } else if (tipoCard === "marco" && !carteira?.treinosConcluidosTotal) {
     motivoVazio = "Quando seus alunos concluírem treinos no app, o marco aparece aqui com o número real.";
+  } else if ((tipoCard === "apresentacao" || tipoCard === "avaliacao") && !kpis?.marca?.perfil) {
+    motivoVazio = "Não foi possível carregar seu perfil agora. Feche o estúdio e puxe a tela para baixo.";
+  } else if (tipoCard === "dica" && !dicaLimpa(dica)) {
+    motivoVazio = "Escreva sua dica no campo abaixo para gerar o card.";
   }
 
   const ajustarEscala = (evento: LayoutChangeEvent) => {
@@ -113,6 +130,8 @@ export function ModalEstudioMarca({
           ocultarIdentidade,
           vagas,
           comAssinatura: !cardSemAssinatura,
+          dica,
+          modalidadeAvaliacao,
         })
       );
       await Sharing.shareAsync(uri, {
@@ -136,6 +155,7 @@ export function ModalEstudioMarca({
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <SafeAreaView style={styles.overlay} edges={["left", "right"]}>
         <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
           <View style={styles.headerTextos}>
@@ -158,8 +178,9 @@ export function ModalEstudioMarca({
           </TouchableOpacity>
         </View>
 
-        <View style={styles.templateRow}>
-          {TIPOS_CARD.map((item) => {
+        {[TIPOS_CARD.slice(0, 3), TIPOS_CARD.slice(3)].map((linha, indiceLinha) => (
+        <View key={indiceLinha} style={[styles.templateRow, indiceLinha > 0 && { paddingTop: 0 }]}>
+          {linha.map((item) => {
             const ativo = tipoCard === item.id;
             return (
               <TouchableOpacity
@@ -180,6 +201,7 @@ export function ModalEstudioMarca({
             );
           })}
         </View>
+        ))}
 
         <View style={styles.previewWrapper} onLayout={ajustarEscala}>
           {motivoVazio ? (
@@ -202,6 +224,8 @@ export function ModalEstudioMarca({
                     vagas={vagas}
                     comAssinatura={!cardSemAssinatura}
                     cor={cor}
+                    dica={dica}
+                    modalidadeAvaliacao={modalidadeAvaliacao}
                   />
                 </ViewShot>
               </View>
@@ -288,6 +312,14 @@ export function ModalEstudioMarca({
           </View>
         ) : null}
 
+        <ControlesExtras
+          tipo={tipoCard}
+          dica={dica}
+          onChangeDica={setDica}
+          modalidadeAvaliacao={modalidadeAvaliacao}
+          onChangeModalidade={setModalidadeAvaliacao}
+        />
+
         <View style={[styles.footerActions, { paddingBottom: getSafeBottomPadding(insets.bottom, 16) }]}>
           <TouchableOpacity
             style={[styles.btnCompartilhar, (exportando || Boolean(motivoVazio)) && styles.btnDesabilitado]}
@@ -324,6 +356,7 @@ export function ModalEstudioMarca({
           onConfirm={() => setFeedback((prev) => ({ ...prev, visible: false }))}
         />
       </SafeAreaView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

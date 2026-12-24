@@ -481,7 +481,20 @@ export function useVisaoAluno(route: any, navigation: any) {
     setRefreshing(false);
   };
 
+  const contratoAssinado = ["ativo", "congelado"].includes(planoAtivo?.status);
+
   const irParaNovoContrato = () => {
+    if (contratoAssinado) {
+      abrirFeedback({
+        variant: "info",
+        kicker: "CONTRATO ASSINADO",
+        title: "Contrato já assinado",
+        message:
+          "Depois que o aluno assina, valor, ciclo, vencimento e termos não podem mais ser alterados. Para mudar as condições, encerre a parceria e envie uma nova proposta.",
+        confirmText: "Entendi",
+      });
+      return;
+    }
     navigation.navigate("AdicionarAluno", { leadInjetado: aluno, conexaoId, planoAtivo });
   };
 
@@ -660,6 +673,7 @@ export function useVisaoAluno(route: any, navigation: any) {
     planoAtivo,
     prefs,
     irParaNovoContrato,
+    contratoAssinado,
     atualizarStatusBasico,
     handlePersonalEncerraParceria,
     abrirChat,
@@ -681,6 +695,7 @@ export function useVisaoAluno(route: any, navigation: any) {
     calcularIdade,
     mostrarAjudaAdesao,
     mostrarAguardandoAssinatura,
+    abrirFeedback,
     feedbackModal,
     fecharFeedback,
     handleConfirmarFeedback,

@@ -280,6 +280,15 @@ export function FeedPersonal({ navigation }: any) {
         onConfirm={actions.confirmarLogout}
         onCancel={actions.fecharModalLogout}
       />
+
+      <FeedbackModal
+        visible={state.feedbackModal.visible}
+        variant={state.feedbackModal.variant}
+        title={state.feedbackModal.title}
+        message={state.feedbackModal.message}
+        confirmText="Entendi"
+        onConfirm={actions.fecharFeedback}
+      />
     </SafeAreaView>
   );
 }

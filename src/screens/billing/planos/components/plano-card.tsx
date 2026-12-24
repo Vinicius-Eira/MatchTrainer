@@ -13,7 +13,7 @@ interface PlanoCardItemProps {
   isAtual: boolean;
   isPersonal: boolean;
   isOnboardingAutonomo: boolean;
-  cicloPersonal: "mensal" | "anual";
+  cicloSelecionado: "mensal" | "anual";
   planAccent: PlanAccent;
   onComprar: (code: PlanCode) => void;
   onContinuarGratis: () => void;
@@ -24,12 +24,12 @@ export function PlanoCardItem({
   isAtual,
   isPersonal,
   isOnboardingAutonomo,
-  cicloPersonal,
+  cicloSelecionado,
   planAccent,
   onComprar,
   onContinuarGratis,
 }: PlanoCardItemProps) {
-  const usarAnual = isPersonal && cicloPersonal === "anual" && Boolean(plano.anual);
+  const usarAnual = cicloSelecionado === "anual" && Boolean(plano.anual);
   const precoExibido = usarAnual && plano.anual ? plano.anual.preco : plano.preco;
   const periodoExibido = usarAnual ? "/ano" : plano.periodo;
   const codeCompra: PlanCode = usarAnual && plano.anual ? plano.anual.code : plano.code;
@@ -126,9 +126,9 @@ export function PlanoCardItem({
         />
       ) : isOnboardingAutonomo && isAlunoPro ? (
         <Botao
-          title="Assinar Aluno Pro"
+          title={usarAnual ? "Assinar Aluno Pro Anual" : "Assinar Aluno Pro"}
           variant="primary"
-          onPress={() => onComprar(plano.code)}
+          onPress={() => onComprar(codeCompra)}
           iconLeft={<Ionicons name="ribbon-outline" size={15} color="#FF6B00" />}
         />
       ) : (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
 import { registrarInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
@@ -28,9 +29,23 @@ export function useFeedPersonal(navigation: any) {
 
   const [modalLogoutVisivel, setModalLogoutVisivel] = useState(false);
   const [saindoConta, setSaindoConta] = useState(false);
+  const [feedbackModal, setFeedbackModal] = useState<{
+    visible: boolean;
+    variant: FeedbackModalVariant;
+    title: string;
+    message: string;
+  }>({ visible: false, variant: "danger", title: "", message: "" });
 
   const radarTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const distanciaMaximaRef = useRef(distanciaMaxima);
+
+  const mostrarErro = useCallback((title: string, message: string) => {
+    setFeedbackModal({ visible: true, variant: "danger", title, message });
+  }, []);
+
+  const fecharFeedback = useCallback(() => {
+    setFeedbackModal((prev) => ({ ...prev, visible: false }));
+  }, []);
 
   const executarBuscaMatches = useCallback(async (maxKm: number, silencioso = false) => {
     if (silencioso) setBuscandoRadar(true);
@@ -39,12 +54,16 @@ export function useFeedPersonal(navigation: any) {
       setPersonalsExibidos(top3);
       setCurrentIndex(0);
     } catch (error) {
-      console.log("Erro ao calcular matches no backend:", error);
+      if (__DEV__) console.log("Erro ao calcular matches no backend:", error);
       setPersonalsExibidos([]);
+      mostrarErro(
+        "Erro ao buscar especialistas",
+        "Não foi possível carregar suas recomendações agora. Verifique sua conexão e tente novamente."
+      );
     } finally {
       if (silencioso) setBuscandoRadar(false);
     }
-  }, []);
+  }, [mostrarErro]);
 
   const carregarFeed = useCallback(async () => {
     setLoading(true);
@@ -81,12 +100,16 @@ export function useFeedPersonal(navigation: any) {
 
       await executarBuscaMatches(distanciaMaximaRef.current, false);
     } catch (error) {
-      console.log("Erro no Feed:", error);
+      if (__DEV__) console.log("Erro no Feed:", error);
+      mostrarErro(
+        "Erro ao carregar feed",
+        "Não foi possível carregar o Match agora. Puxe a tela para tentar novamente."
+      );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [navigation, executarBuscaMatches]);
+  }, [navigation, executarBuscaMatches, mostrarErro]);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", carregarFeed);
@@ -162,10 +185,12 @@ export function useFeedPersonal(navigation: any) {
       dadosNovaProposta,
       modalLogoutVisivel,
       saindoConta,
+      feedbackModal,
       proximoRaio,
       sugereExpandirRadar,
     },
     actions: {
+      fecharFeedback,
       onRefresh: () => {
         setRefreshing(true);
         carregarFeed();
@@ -232,10 +257,15 @@ export function useFeedPersonal(navigation: any) {
         try {
           const { data: { user } } = await supabase.auth.getUser();
           if (!user) return;
-          await supabase.from("usuarios").update({ modo_uso: "autonomo" }).eq("id", user.id);
+          const { error } = await supabase.from("usuarios").update({ modo_uso: "autonomo" }).eq("id", user.id);
+          if (error) throw error;
           navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
         } catch (error) {
-          console.log("Erro ao mudar para modo autônomo:", error);
+          if (__DEV__) console.log("Erro ao mudar para modo autônomo:", error);
+          mostrarErro(
+            "Não foi possível alternar o modo",
+            "Ocorreu um erro ao ativar o modo autônomo. Verifique sua conexão e tente novamente."
+          );
         }
       },
       continuarAutonomoEnquantoBusca: async () => {
@@ -243,12 +273,16 @@ export function useFeedPersonal(navigation: any) {
           const res = await registrarInteresseFuturoMatch({
             preferenciasExtras: { raio_km: distanciaMaximaRef.current },
           });
-          if (!res.ok) {
+          if (!res.ok && __DEV__) {
             console.log("Aviso ao registrar interesse futuro no Match:", res.error);
           }
           navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { modoAutonomo: true } }] });
         } catch (error) {
-          console.log("Erro ao continuar por conta própria:", error);
+          if (__DEV__) console.log("Erro ao continuar por conta própria:", error);
+          mostrarErro(
+            "Não foi possível continuar",
+            "Não foi possível salvar sua preferência agora. Tente novamente em instantes."
+          );
         }
       },
     },

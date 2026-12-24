@@ -23,6 +23,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
   const [nota, setNota] = useState<number>(0);
   const [comentario, setComentario] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [erroFoto, setErroFoto] = useState<boolean>(false);
 
   const enviarAvaliacao = async (): Promise<void> => {
     if (nota === 0) {
@@ -98,10 +99,23 @@ export function AvaliarPersonal({ route, navigation }: any) {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.profileSection}>
-          <Image
-            source={{ uri: fotoPersonal || "https://via.placeholder.com/150" }}
-            style={styles.avatar}
-          />
+          {fotoPersonal && !erroFoto ? (
+            <Image
+              source={{ uri: fotoPersonal }}
+              style={styles.avatar}
+              onError={() => setErroFoto(true)}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              {nomePersonal ? (
+                <Text style={styles.avatarInitial}>
+                  {String(nomePersonal).trim().charAt(0).toUpperCase()}
+                </Text>
+              ) : (
+                <Ionicons name="person" size={scale(36)} color="#71717A" />
+              )}
+            </View>
+          )}
           <Text style={styles.questionText}>Como foi sua experiência com</Text>
           <Text style={styles.nameText}>{nomePersonal}?</Text>
         </View>
@@ -184,6 +198,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: theme.colors.primary,
     marginBottom: verticalScale(15),
+  },
+  avatarFallback: {
+    backgroundColor: "#14141D",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarInitial: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(34),
+    fontWeight: "900",
   },
   questionText: {
     color: theme.colors.textSecondary,

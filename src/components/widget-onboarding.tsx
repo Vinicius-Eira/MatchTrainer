@@ -145,7 +145,7 @@ export function WidgetOnboarding({
         </LinearGradient>
       </View>
 
-      <Modal visible={modalSucessoVisivel} transparent animationType="fade">
+      <Modal visible={modalSucessoVisivel} transparent animationType="fade" onRequestClose={finalizarComSucesso}>
         <View style={styles.modalOverlay}>
           <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
           

@@ -191,15 +191,23 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                     style={[styles.scriptCard, accent.isElite && { borderColor: accent.border }]}
                                 >
                                     <View style={styles.scriptHeader}>
-                                        <Text style={styles.scriptTitle}>{s.titulo}</Text>
-                                        <Text
+                                        <Text style={styles.scriptTitle} numberOfLines={2}>{s.titulo}</Text>
+                                        <View
                                             style={[
-                                                styles.scriptCanal,
-                                                { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                                styles.scriptCanalPill,
+                                                { backgroundColor: accent.soft, borderColor: accent.border },
                                             ]}
                                         >
-                                            {s.canal}
-                                        </Text>
+                                            <Text
+                                                style={[
+                                                    styles.scriptCanal,
+                                                    { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                                ]}
+                                                numberOfLines={1}
+                                            >
+                                                {s.canal}
+                                            </Text>
+                                        </View>
                                     </View>
                                     <View style={[styles.scriptMsgBox, { borderLeftColor: accent.primary }]}>
                                         <Text style={styles.scriptMsg}>{s.mensagem}</Text>
@@ -245,7 +253,12 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                             activeOpacity={0.85}
                         >
                             <Ionicons name="refresh" size={16} color={accent.primary} />
-                            <Text style={[styles.btnRegerarText, { color: accent.primary }]}>
+                            <Text
+                                style={[styles.btnRegerarText, { color: accent.primary }]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.82}
+                            >
                                 Atualizar Análise com IA
                             </Text>
                         </TouchableOpacity>

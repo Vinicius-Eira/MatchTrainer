@@ -7,7 +7,8 @@ import type { DadosCarteira, DepoimentoReal } from "../dados-carteira";
 import { JANELA_FREQUENCIA_DIAS } from "../dados-carteira";
 import { normalizarInstagram } from "../indicacao";
 import type { BusinessKPIs } from "../use-painel-crescimento";
-import { extrairEspecialidades, nomeNoCard, textoVagas, TipoCard } from "./conteudo-cards";
+import { extrairEspecialidades, ModalidadeAvaliacao, nomeNoCard, textoVagas, TipoCard } from "./conteudo-cards";
+import { StoryCardExtras } from "./story-card-extras";
 import { styles } from "./styles";
 
 interface StoryCardProps {
@@ -19,12 +20,17 @@ interface StoryCardProps {
   vagas: number;
   comAssinatura: boolean;
   cor: string;
+  dica?: string;
+  modalidadeAvaliacao?: ModalidadeAvaliacao;
 }
 
 const SELOS: Record<TipoCard, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   depoimento: { label: "DEPOIMENTO VERIFICADO", icon: "shield-checkmark" },
   marco: { label: "MARCO DE RESULTADO", icon: "trophy" },
   agenda: { label: "AGENDA ABERTA", icon: "calendar" },
+  apresentacao: { label: "CARTÃO DIGITAL", icon: "id-card" },
+  dica: { label: "DICA DE TREINO", icon: "bulb" },
+  avaliacao: { label: "AVALIAÇÃO FÍSICA", icon: "pulse" },
 };
 
 function hexParaRgba(hex: string, alpha: number): string {
@@ -51,6 +57,8 @@ export function StoryCard({
   vagas,
   comAssinatura,
   cor,
+  dica = "",
+  modalidadeAvaliacao = "ambos",
 }: StoryCardProps) {
   const perfil = kpis?.marca?.perfil;
   const nomePersonal = perfil?.nome || "Personal Trainer";
@@ -259,6 +267,26 @@ export function StoryCard({
             </Text>
           </View>
         ) : null}
+
+        <StoryCardExtras
+          tipo={tipo}
+          nomePersonal={nomePersonal}
+          especialidades={especialidades}
+          cor={cor}
+          corSoft={corSoft}
+          corBorda={corBorda}
+          fotoPersonal={fotoPersonal}
+          fotoUrl={perfil?.foto_url || null}
+          cref={cref}
+          crefTexto={perfil?.cref ? `CREF ${perfil.cref}` : "Personal Trainer"}
+          cidade={perfil?.cidade || null}
+          crefVerificado={Boolean(perfil?.cref_verificado)}
+          dica={dica}
+          modalidadeAvaliacao={modalidadeAvaliacao}
+          tempoExperiencia={perfil?.tempo_experiencia || null}
+          notaMedia={Number(kpis?.marca?.nota_media || 0)}
+          totalAvaliacoes={totalAvaliacoes}
+        />
       </View>
 
       <View style={styles.storyFooter}>

@@ -234,7 +234,7 @@ export function AtivarConvite({ navigation }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => {}}>
+      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={handleProsseguir}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalGlow} />

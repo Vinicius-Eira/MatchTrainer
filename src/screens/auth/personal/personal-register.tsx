@@ -195,7 +195,15 @@ export function PersonalCadastro({ navigation }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal visible={modalSucesso} transparent animationType="fade">
+      <Modal
+        visible={modalSucesso}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setModalSucesso(false);
+          navigation.navigate("PersonalLogin");
+        }}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalGlow} />

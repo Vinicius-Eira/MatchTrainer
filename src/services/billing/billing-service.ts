@@ -47,13 +47,13 @@ const FALLBACK_RESULT: BillingResult = {
 export async function initBilling(userId: string): Promise<void> {
   if (billingReady) return;
   if (!RC_API_KEY) {
-    console.log("[Billing] Sem chave RevenueCat, modo fallback ativo");
+    if (__DEV__) console.log("[Billing] Sem chave RevenueCat, modo fallback ativo");
     return;
   }
 
   const mod = loadPurchasesModule();
   if (!mod) {
-    console.log("[Billing] Modulo nativo indisponivel (Expo Go?), modo fallback");
+    if (__DEV__) console.log("[Billing] Modulo nativo indisponivel (Expo Go?), modo fallback");
     return;
   }
 
@@ -62,9 +62,9 @@ export async function initBilling(userId: string): Promise<void> {
     Purchases.configure({ apiKey: RC_API_KEY });
     await Purchases.logIn(userId);
     billingReady = true;
-    console.log("[Billing] RevenueCat inicializado para", userId);
+    if (__DEV__) console.log("[Billing] RevenueCat inicializado para", userId);
   } catch (err) {
-    console.log("[Billing] Erro ao inicializar RevenueCat:", err);
+    if (__DEV__) console.log("[Billing] Erro ao inicializar RevenueCat:", err);
     Purchases = null;
     billingReady = false;
   }
@@ -75,7 +75,7 @@ export async function logoutBilling(): Promise<void> {
   try {
     await Purchases.logOut();
   } catch (err) {
-    console.log("[Billing] Erro ao deslogar RevenueCat:", err);
+    if (__DEV__) console.log("[Billing] Erro ao deslogar RevenueCat:", err);
   } finally {
     billingReady = false;
   }
@@ -110,7 +110,7 @@ export async function comprarPlano(planCode: PlanCode): Promise<BillingResult> {
     if (err.userCancelled) {
       return { ok: false, canceled: true, mensagem: "Compra cancelada." };
     }
-    console.log("[Billing] Erro na compra:", err);
+    if (__DEV__) console.log("[Billing] Erro na compra:", err);
     return { ok: false, mensagem: err.message || "Erro ao processar compra." };
   }
 }
@@ -138,7 +138,7 @@ export async function comprarBoost7Dias(boostIncluso: boolean): Promise<BillingR
       if (err.userCancelled) {
         return { ok: false, canceled: true, mensagem: "Compra cancelada." };
       }
-      console.log("[Billing] Erro no Boost:", err);
+      if (__DEV__) console.log("[Billing] Erro no Boost:", err);
       return { ok: false, mensagem: err.message || "Erro ao ativar Boost." };
     }
   }
@@ -150,7 +150,7 @@ export async function activateBoostViaRpc(): Promise<BillingResult> {
   try {
     const { data, error } = await supabase.rpc("activate_boost");
     if (error) {
-      console.log("[Billing] Erro RPC activate_boost:", error.message);
+      if (__DEV__) console.log("[Billing] Erro RPC activate_boost:", error.message);
       return { ok: false, mensagem: error.message || "Erro ao ativar Boost." };
     }
     if (!data?.ok) {
@@ -166,7 +166,7 @@ export async function activateBoostViaRpc(): Promise<BillingResult> {
       mensagem: `Boost ativado até ${expLabel}. ${restantes > 0 ? `Ainda restam ${restantes} Boost(s) este mês.` : "Você usou todos os Boosts do mês."}`,
     };
   } catch (err: any) {
-    console.log("[Billing] Erro inesperado no Boost:", err);
+    if (__DEV__) console.log("[Billing] Erro inesperado no Boost:", err);
     return { ok: false, mensagem: "Erro inesperado ao ativar o Boost." };
   }
 }
@@ -184,7 +184,7 @@ export async function restaurarCompras(): Promise<BillingResult> {
         : "Nenhuma compra anterior encontrada nesta conta.",
     };
   } catch (err: any) {
-    console.log("[Billing] Erro ao restaurar:", err);
+    if (__DEV__) console.log("[Billing] Erro ao restaurar:", err);
     return { ok: false, mensagem: err.message || "Erro ao restaurar compras." };
   }
 }

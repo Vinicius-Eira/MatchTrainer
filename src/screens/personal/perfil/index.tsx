@@ -17,7 +17,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { WelcomeEliteModal } from "../../../components/planos/welcome-elite-modal";
-import { useDeleteAccount } from "../../../hooks/use-delete-account";
 import {
   getActiveAppIcon,
   isAlternateAppIconSupported,
@@ -41,7 +40,6 @@ import {
 export function PersonalPerfil({ navigation }: any) {
   const ent = useEntitlements();
   const accent = usePlanAccent();
-  const deleteAccount = useDeleteAccount();
   const [saindo, setSaindo] = useState(false);
   const [modalSairVisivel, setModalSairVisivel] = useState(false);
   const [fotoUri, setFotoUri] = useState<string | null>(null);
@@ -160,21 +158,21 @@ export function PersonalPerfil({ navigation }: any) {
     },
     {
       icon: "document-text-outline" as const,
-      label: "Termos de Uso e Privacidade",
-      sub: "Consulte seus direitos como titular (LGPD)",
+      label: "Termos de Uso",
+      sub: "Condições gerais de uso da plataforma",
       onPress: () => abrirDocumentoLegal("termos", navigation, "PersonalPerfil"),
       color: "#00E676",
       bg: "rgba(0, 230, 118, 0.14)",
       border: "rgba(0, 230, 118, 0.35)",
     },
     {
-      icon: "trash-outline" as const,
-      label: "Excluir Minha Conta",
-      sub: "Ação permanente e irreversível",
-      onPress: deleteAccount.openDeleteModal,
-      color: "#FF3B30",
-      bg: "rgba(255, 59, 48, 0.14)",
-      border: "rgba(255, 59, 48, 0.25)",
+      icon: "shield-checkmark-outline" as const,
+      label: "Política de Privacidade",
+      sub: "Tratamento de dados e seus direitos (LGPD)",
+      onPress: () => abrirDocumentoLegal("privacidade", navigation, "PersonalPerfil"),
+      color: "#00E676",
+      bg: "rgba(0, 230, 118, 0.14)",
+      border: "rgba(0, 230, 118, 0.35)",
     },
   ];
 
@@ -306,25 +304,6 @@ export function PersonalPerfil({ navigation }: any) {
         <View style={{ height: verticalScale(40) }} />
       </ScrollView>
 
-      <FeedbackModal
-        visible={deleteAccount.showDeleteModal}
-        variant="danger"
-        title="Excluir sua conta?"
-        message="Essa ação é permanente. Sua conta de login, perfil, fotos e arquivos, treinos, avaliações físicas, anamneses e mensagens serão apagados definitivamente. Só registros financeiros, comprovantes de consentimento e avaliações públicas ficam guardados sem qualquer identificação, por obrigação legal."
-        confirmText="EXCLUIR CONTA"
-        cancelText="Cancelar"
-        loading={deleteAccount.deletingAccount}
-        onConfirm={() => deleteAccount.confirmDeleteAccount(navigation)}
-        onCancel={deleteAccount.closeDeleteModal}
-      />
-      <FeedbackModal
-        visible={deleteAccount.showError}
-        variant="danger"
-        title="Erro ao excluir conta"
-        message={deleteAccount.errorMessage || "Ocorreu um erro inesperado."}
-        confirmText="Entendi"
-        onConfirm={deleteAccount.closeError}
-      />
       <FeedbackModal
         visible={modalSairVisivel}
         variant="danger"

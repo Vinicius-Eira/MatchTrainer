@@ -6,7 +6,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { usePlanAccent } from "../../../../../../theme/plan-accent";
-import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
+import type { DadosCarteira } from "../dados-carteira";
+import { AlunoRiscoItem, BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
+import { ScriptsWhatsApp } from "./scripts-whatsapp";
 import { styles } from "./styles";
 
 interface AbaAquisicaoIAProps {
@@ -16,6 +18,8 @@ interface AbaAquisicaoIAProps {
   onNovoConvite?: () => void;
   limiteAlunosAtingido?: boolean;
   estrategistaBloqueado?: boolean;
+  carteira?: DadosCarteira | null;
+  alunosRisco?: AlunoRiscoItem[];
   navigation: any;
 }
 
@@ -26,6 +30,8 @@ export function AbaAquisicaoIA({
   onNovoConvite,
   limiteAlunosAtingido = false,
   estrategistaBloqueado = false,
+  carteira = null,
+  alunosRisco = [],
   navigation,
 }: AbaAquisicaoIAProps) {
   const { alunosAtivos, maxAlunos } = useEntitlements();
@@ -234,6 +240,8 @@ export function AbaAquisicaoIA({
           </Text>
         </TouchableOpacity>
       </View>
+
+      <ScriptsWhatsApp nomePersonal={kpis?.marca?.perfil?.nome || null} carteira={carteira} alunosRisco={alunosRisco} />
 
       <View style={styles.sectionTitleRow}>
         <Ionicons name="ticket-outline" size={18} color="#FF6B00" />

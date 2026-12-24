@@ -15,6 +15,7 @@ interface PrivacyModalProps {
   revogandoSaude: boolean;
   onRevogarSaude: () => void;
   onAbrirTermos: () => void;
+  onAbrirPrivacidade?: () => void;
   onDeleteAccount?: () => void;
 }
 
@@ -41,6 +42,7 @@ export function PrivacyModal({
   revogandoSaude,
   onRevogarSaude,
   onAbrirTermos,
+  onAbrirPrivacidade,
   onDeleteAccount,
 }: PrivacyModalProps) {
   const ultimoSaude = (consentimentos || []).find((c) => c.tipo_consentimento === "dados_saude_match");
@@ -161,11 +163,24 @@ export function PrivacyModal({
                 <Ionicons name="document-text-outline" size={20} color="#FF6B00" />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.actionTitle}>Termos de Uso e Política de Privacidade</Text>
-                <Text style={styles.actionDesc}>Consulte as diretrizes de tratamento e seus direitos como titular.</Text>
+                <Text style={styles.actionTitle}>Termos de Uso</Text>
+                <Text style={styles.actionDesc}>Consulte as condições gerais de uso da plataforma.</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#666" />
             </TouchableOpacity>
+
+            {onAbrirPrivacidade ? (
+              <TouchableOpacity style={[styles.actionCard, { marginTop: 10 }]} onPress={onAbrirPrivacidade} activeOpacity={0.8}>
+                <View style={styles.actionIconBox}>
+                  <Ionicons name="shield-checkmark-outline" size={20} color="#00E676" />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={styles.actionTitle}>Política de Privacidade</Text>
+                  <Text style={styles.actionDesc}>Consulte as diretrizes de tratamento e seus direitos como titular.</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#666" />
+              </TouchableOpacity>
+            ) : null}
 
             {onDeleteAccount ? (
               <View style={[styles.lgpdCard, { borderColor: "rgba(255, 59, 48, 0.25)", marginTop: 10 }]}>

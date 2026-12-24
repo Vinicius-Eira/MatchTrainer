@@ -564,7 +564,7 @@ export function AdicionarAluno({ route, navigation }: any) {
       <FeedbackModal
         visible={state.creditFeedbackVisible}
         variant="warning"
-        kicker="CREDITOS DE IA"
+        kicker="CRÉDITOS DE IA"
         title={state.creditFeedbackData.title}
         message={state.creditFeedbackData.message}
         confirmText={state.creditFeedbackData.confirmText}

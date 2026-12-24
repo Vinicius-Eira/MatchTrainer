@@ -440,6 +440,14 @@ export function useAdicionarAluno(route: any, navigation: any) {
       return feedback.mostrar({ variant: "warning", title: "Atenção", message: "Insira um dia de vencimento válido (1 a 31)." });
     }
 
+    if (leadInjetado && planoAtivo && planoAtivo.status !== "aguardando_assinatura") {
+      return feedback.mostrar({
+        variant: "info",
+        title: "Contrato já assinado",
+        message: "Depois que o aluno assina, valor, ciclo, vencimento e termos não podem mais ser alterados. Para mudar as condições, encerre a parceria e envie uma nova proposta.",
+      });
+    }
+
     setLoading(true);
     try {
       if (leadInjetado && planoAtivo) {

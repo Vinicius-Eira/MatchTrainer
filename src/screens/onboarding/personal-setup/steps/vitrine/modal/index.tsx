@@ -173,7 +173,7 @@ export function VitrineLivePreviewModal({ visible, onClose, state }: VitrineLive
                   <Text style={vStyles.previewCounterLabel}>Registros</Text>
                 </View>
                 <View style={vStyles.previewCounterItem}>
-                  <Text style={vStyles.previewCounterVal}>{notaMediaCalc > 0 ? `${notaMediaCalc.toFixed(1)}★` : "Novo"}</Text>
+                  <Text style={vStyles.previewCounterVal} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{notaMediaCalc > 0 ? `${notaMediaCalc.toFixed(1)}★` : "Não possui nota"}</Text>
                   <Text style={vStyles.previewCounterLabel}>Avaliação</Text>
                 </View>
                 <View style={vStyles.previewCounterItem}>

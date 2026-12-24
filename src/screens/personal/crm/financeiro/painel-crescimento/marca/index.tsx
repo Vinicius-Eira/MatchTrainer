@@ -134,28 +134,56 @@ export function Marca({
         </View>
 
         <View style={styles.marcaStatsRow}>
-          <TouchableOpacity style={styles.marcaStatBox} onPress={handleAbrirAvaliacoes} activeOpacity={0.75}>
-            <Ionicons name="star" size={16} color="#FF6B00" />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
-            <Text style={styles.marcaStatLabel}>
-              {totalAvaliacoes > 0 ? `Nota (${totalAvaliacoes})` : "Sem avaliações"}
+          <TouchableOpacity
+            style={styles.marcaStatBox}
+            onPress={handleAbrirAvaliacoes}
+            activeOpacity={0.75}
+          >
+            <View style={styles.marcaStatIconBox}>
+              <Ionicons name="ribbon-outline" size={18} color="#FF6B00" />
+            </View>
+            <Text
+              numberOfLines={1}
+              style={[styles.marcaStatVal, totalAvaliacoes <= 0 && styles.marcaStatValEmpty]}
+            >
+              {totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "—"}
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+              style={[styles.marcaStatLabel, totalAvaliacoes <= 0 && styles.marcaStatLabelEmpty]}
+            >
+              {totalAvaliacoes > 0 ? "Nota" : "Não possui nota"}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.marcaStatBox} onPress={handleToqueSeloCref} activeOpacity={0.75}>
-            <MaterialCommunityIcons
-              name={crefVerificado ? "shield-check" : "shield-alert-outline"}
-              size={16}
-              color={crefVerificado ? "#00E676" : "#FF6B00"}
-            />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{crefVerificado ? "Ativo" : "Validar"}</Text>
-            <Text style={styles.marcaStatLabel}>Selo CREF</Text>
+            <View style={styles.marcaStatIconBox}>
+              <MaterialCommunityIcons
+                name={crefVerificado ? "shield-check" : "shield-alert-outline"}
+                size={18}
+                color={crefVerificado ? "#00E676" : "#FF6B00"}
+              />
+            </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>
+              {crefVerificado ? "Ativo" : "Validar"}
+            </Text>
+            <Text style={styles.marcaStatLabel} numberOfLines={1}>
+              Selo CREF
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.marcaStatBox}>
-            <Ionicons name="people" size={16} color="#FF6B00" />
-            <Text style={styles.marcaStatVal}>{kpis?.alunos_ativos || 0}</Text>
-            <Text style={styles.marcaStatLabel}>Base Ativa</Text>
+            <View style={styles.marcaStatIconBox}>
+              <Ionicons name="people" size={18} color="#FF6B00" />
+            </View>
+            <Text style={styles.marcaStatVal} numberOfLines={1}>
+              {kpis?.alunos_ativos || 0}
+            </Text>
+            <Text style={styles.marcaStatLabel} numberOfLines={1}>
+              Base Ativa
+            </Text>
           </View>
         </View>
       </View>

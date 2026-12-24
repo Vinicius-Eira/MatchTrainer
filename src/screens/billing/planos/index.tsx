@@ -34,8 +34,8 @@ export function PlanosScreen({ route, navigation }: any) {
 
   const [downsellVisivel, setDownsellVisivel] = useState(false);
   const [eliteWelcomeVisivel, setEliteWelcomeVisivel] = useState(false);
-  const [cicloPersonal, setCicloPersonal] = useState<"mensal" | "anual">("mensal");
-  const mostrarSeletorCiclo = isPersonal && planos.some((p) => p.anual);
+  const [cicloSelecionado, setCicloSelecionado] = useState<"mensal" | "anual">("mensal");
+  const mostrarSeletorCiclo = planos.some((p) => p.anual);
   const [downsellExibido, setDownsellExibido] = useState(false);
   const planAccent = usePlanAccent(isPersonal ? undefined : "free");
 
@@ -235,12 +235,12 @@ export function PlanosScreen({ route, navigation }: any) {
         {mostrarSeletorCiclo ? (
           <View style={styles.cicloToggle} accessibilityRole="radiogroup">
             {(["mensal", "anual"] as const).map((ciclo) => {
-              const ativo = cicloPersonal === ciclo;
+              const ativo = cicloSelecionado === ciclo;
               return (
                 <Pressable
                   key={ciclo}
                   style={[styles.cicloOpcao, ativo && styles.cicloOpcaoAtiva]}
-                  onPress={() => setCicloPersonal(ciclo)}
+                  onPress={() => setCicloSelecionado(ciclo)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: ativo }}
                 >
@@ -249,7 +249,7 @@ export function PlanosScreen({ route, navigation }: any) {
                   </Text>
                   {ciclo === "anual" ? (
                     <View style={styles.cicloEconomiaPill}>
-                      <Text style={styles.cicloEconomiaText}>ATÉ 62% OFF</Text>
+                      <Text style={styles.cicloEconomiaText}>{isPersonal ? "ATÉ 62% OFF" : "44% OFF"}</Text>
                     </View>
                   ) : null}
                 </Pressable>
@@ -265,7 +265,7 @@ export function PlanosScreen({ route, navigation }: any) {
             isAtual={ent.planCode === plano.code || (Boolean(plano.anual) && ent.planCode === plano.anual?.code)}
             isPersonal={isPersonal}
             isOnboardingAutonomo={isOnboardingAutonomo}
-            cicloPersonal={cicloPersonal}
+            cicloSelecionado={cicloSelecionado}
             planAccent={planAccent}
             onComprar={handleComprarPlano}
             onContinuarGratis={handleVoltar}
