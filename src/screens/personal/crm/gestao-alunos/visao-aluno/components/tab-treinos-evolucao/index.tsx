@@ -1,5 +1,5 @@
-import React from "react";
-import { ActivityIndicator, Modal, TouchableOpacity, View } from "react-native";
+import React, { ComponentRef, useEffect, useRef } from "react";
+import { ActivityIndicator, Keyboard, Modal, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../../../../../../components/ui/text";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -37,9 +37,36 @@ export function TabTreinosEvolucao({
   streak,
   adesao,
   ultimosLogs,
+  rolarConteudo,
 }: any) {
   const temDados = Array.isArray(adesao) && adesao.length > 0;
   const { state, actions } = useTabTreinosEvolucao({ aluno, conexaoId, navigation });
+  const editorRef = useRef<ComponentRef<typeof View>>(null);
+  const rolarConteudoRef = useRef(rolarConteudo);
+
+  useEffect(() => {
+    rolarConteudoRef.current = rolarConteudo;
+  }, [rolarConteudo]);
+
+  useEffect(() => {
+    if (!state.editorFeedbackAberto) return;
+
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const inscricao = Keyboard.addListener("keyboardDidShow", (evento) => {
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        editorRef.current?.measureInWindow((_x, y, _largura, altura) => {
+          const excedente = y + altura + verticalScale(16) - evento.endCoordinates.screenY;
+          if (excedente > 0) rolarConteudoRef.current?.(excedente);
+        });
+      }, 120);
+    });
+
+    return () => {
+      clearTimeout(espera);
+      inscricao.remove();
+    };
+  }, [state.editorFeedbackAberto]);
 
   return (
     <View style={styles.sectionContainer}>
@@ -130,7 +157,7 @@ export function TabTreinosEvolucao({
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={localStyles.editorContainer}>
+          <View ref={editorRef} collapsable={false} style={localStyles.editorContainer}>
             <Text style={localStyles.editorLabel}>NOVA MENSAGEM DE ACOMPANHAMENTO:</Text>
             <TextInput
               style={localStyles.feedbackInput}

@@ -52,7 +52,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         bullets: [
           "Até 20 vagas de alunos + 10 leads/mês no Match",
           "80 créditos de IA/mês (Treino IA, Importar PDF e Bioimpedância)",
-          "Vitrine Pro completa + Extrato Financeiro PDF",
+          "Vitrine Pro completa, Extrato Financeiro PDF e Estúdio de Cards limpo na cor da sua marca",
         ],
         cta: "Assinar Pro Anual (R$ 199,90)",
       },
@@ -65,7 +65,7 @@ const OFFER_CONFIG: Record<"personal" | "aluno", OfferConfig> = {
         bullets: [
           "Vagas de alunos e leads ilimitados no Match",
           "250 créditos de IA/mês + Estrategista IA",
-          "Estúdio de Autoridade, congelar plano e 2 Boosts de 7 dias/mês",
+          "Estúdio de Cards na sua marca, congelar plano e 2 Boosts de 7 dias/mês",
         ],
         cta: "Assinar Elite Anual (R$ 279,90)",
       },
@@ -154,9 +154,9 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
     }
   };
 
-  const abrirLegal = () => {
+  const abrirLegal = (documento: "termos" | "privacidade") => {
     onDismiss();
-    abrirDocumentoLegal("termos", navigation, "DownsellOfferModal");
+    abrirDocumentoLegal(documento, navigation, "DownsellOfferModal");
   };
 
   return (
@@ -249,11 +249,11 @@ export function DownsellOfferModal({ visible, audience, onDismiss, onSuccess }: 
                 <Text style={s.legalLink}>Restaurar compras</Text>
               </TouchableOpacity>
               <Text style={s.legalDot}>•</Text>
-              <TouchableOpacity onPress={abrirLegal}>
+              <TouchableOpacity onPress={() => abrirLegal("termos")}>
                 <Text style={s.legalLink}>Termos de Uso</Text>
               </TouchableOpacity>
               <Text style={s.legalDot}>•</Text>
-              <TouchableOpacity onPress={abrirLegal}>
+              <TouchableOpacity onPress={() => abrirLegal("privacidade")}>
                 <Text style={s.legalLink}>Privacidade</Text>
               </TouchableOpacity>
             </View>

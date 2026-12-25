@@ -4,19 +4,18 @@ import { Text } from "../../../../../../components/ui/text";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { FeedbackModal } from "../../../../../../components/ui/feedback-modal";
-import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { usePlanAccent } from "../../../../../../theme/plan-accent";
+import type { AlunoQuente, DadosCarteira } from "../dados-carteira";
 import { BusinessKPIs } from "../use-painel-crescimento";
+import { CampanhaIndicacao } from "./campanha-indicacao";
 import { styles } from "./styles";
 
 interface AbaMarcaVitrineProps {
   kpis: BusinessKPIs | null;
-  indicacaoCopiada: boolean;
+  carteira: DadosCarteira | null;
+  alunosQuentes: AlunoQuente[];
   onAcaoChecklist: (chave: string) => void;
-  onCompartilharIndicacao: () => void;
-  onCopiarIndicacao: () => void;
   onAbrirEstudio: () => void;
-  estudioBloqueado?: boolean;
   navigation: any;
 }
 
@@ -44,12 +43,10 @@ function navegarComSeguranca(
 
 export function Marca({
   kpis,
-  indicacaoCopiada,
+  carteira,
+  alunosQuentes,
   onAcaoChecklist,
-  onCompartilharIndicacao,
-  onCopiarIndicacao,
   onAbrirEstudio,
-  estudioBloqueado = false,
   navigation,
 }: AbaMarcaVitrineProps) {
   const accent = usePlanAccent();
@@ -137,36 +134,63 @@ export function Marca({
         </View>
 
         <View style={styles.marcaStatsRow}>
-          <TouchableOpacity style={styles.marcaStatBox} onPress={handleAbrirAvaliacoes} activeOpacity={0.75}>
-            <Ionicons name="star" size={16} color="#FF6B00" />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
-            <Text style={styles.marcaStatLabel}>
-              {totalAvaliacoes > 0 ? `Nota (${totalAvaliacoes})` : "Sem avaliações"}
+          <TouchableOpacity
+            style={styles.marcaStatBox}
+            onPress={handleAbrirAvaliacoes}
+            activeOpacity={0.75}
+          >
+            <View style={styles.marcaStatIconBox}>
+              <Ionicons name="ribbon-outline" size={18} color="#FF6B00" />
+            </View>
+            <Text
+              numberOfLines={1}
+              style={[styles.marcaStatVal, totalAvaliacoes <= 0 && styles.marcaStatValEmpty]}
+            >
+              {totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "—"}
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+              style={[styles.marcaStatLabel, totalAvaliacoes <= 0 && styles.marcaStatLabelEmpty]}
+            >
+              {totalAvaliacoes > 0 ? "Nota" : "Não possui nota"}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.marcaStatBox} onPress={handleToqueSeloCref} activeOpacity={0.75}>
-            <MaterialCommunityIcons
-              name={crefVerificado ? "shield-check" : "shield-alert-outline"}
-              size={16}
-              color={crefVerificado ? "#00E676" : "#FF6B00"}
-            />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>{crefVerificado ? "Ativo" : "Validar"}</Text>
-            <Text style={styles.marcaStatLabel}>Selo CREF</Text>
+            <View style={styles.marcaStatIconBox}>
+              <MaterialCommunityIcons
+                name={crefVerificado ? "shield-check" : "shield-alert-outline"}
+                size={18}
+                color={crefVerificado ? "#00E676" : "#FF6B00"}
+              />
+            </View>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.marcaStatVal}>
+              {crefVerificado ? "Ativo" : "Validar"}
+            </Text>
+            <Text style={styles.marcaStatLabel} numberOfLines={1}>
+              Selo CREF
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.marcaStatBox}>
-            <Ionicons name="people" size={16} color="#FF6B00" />
-            <Text style={styles.marcaStatVal}>{kpis?.alunos_ativos || 0}</Text>
-            <Text style={styles.marcaStatLabel}>Base Ativa</Text>
+            <View style={styles.marcaStatIconBox}>
+              <Ionicons name="people" size={18} color="#FF6B00" />
+            </View>
+            <Text style={styles.marcaStatVal} numberOfLines={1}>
+              {kpis?.alunos_ativos || 0}
+            </Text>
+            <Text style={styles.marcaStatLabel} numberOfLines={1}>
+              Base Ativa
+            </Text>
           </View>
         </View>
       </View>
 
       <View style={styles.sectionTitleRow}>
-        <Ionicons name="color-wand-outline" size={18} color={accent.primary} />
+        <Ionicons name="albums-outline" size={18} color={accent.primary} />
         <Text style={styles.sectionTitle}>Estúdio de Autoridade</Text>
-        {estudioBloqueado ? <ProBadge tier="elite" /> : null}
       </View>
       <TouchableOpacity
         style={[styles.estudioBannerCard, { borderColor: accent.border }]}
@@ -189,7 +213,7 @@ export function Marca({
             </Text>
             <Text style={styles.estudioTitle}>Gerar Cards da Sua Marca</Text>
             <Text style={styles.estudioDesc}>
-              Crie em 1 toque seu Cartão Profissional, Depoimentos 5 estrelas e Marcos de Resultados prontos para postar e atrair novos alunos.
+              Depoimento verificado, marco de resultado e agenda de vagas, preenchidos com os seus dados reais e prontos para postar.
             </Text>
           </View>
         </View>
@@ -242,39 +266,7 @@ export function Marca({
         <Ionicons name="megaphone-outline" size={18} color="#FF6B00" />
         <Text style={styles.sectionTitle}>Campanha de Indicação</Text>
       </View>
-      <View style={styles.cardPadrao}>
-        <Text style={styles.cardSubtitulo}>
-          Transforme seus alunos mais engajados no seu canal mais barato de captação. Envie o convite pronto no WhatsApp:
-        </Text>
-        <View style={styles.indicacaoActionsRow}>
-          <TouchableOpacity style={styles.btnIndicacaoSec} onPress={onCopiarIndicacao} activeOpacity={0.8}>
-            <Ionicons
-              name={indicacaoCopiada ? "checkmark-circle" : "copy-outline"}
-              size={16}
-              color={indicacaoCopiada ? "#00E676" : "#FFF"}
-            />
-            <Text
-              style={[styles.btnIndicacaoSecText, indicacaoCopiada && { color: "#00E676" }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.8}
-            >
-              {indicacaoCopiada ? "Copiado!" : "Copiar Texto"}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.btnIndicacaoPri} onPress={onCompartilharIndicacao} activeOpacity={0.85}>
-            <Ionicons name="share-social-outline" size={16} color="#FF6B00" />
-            <Text
-              style={styles.btnIndicacaoPriText}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.8}
-            >
-              Enviar no WhatsApp
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <CampanhaIndicacao carteira={carteira} alunosQuentes={alunosQuentes} perfil={marca?.perfil} />
 
       <View style={styles.sectionTitleRow}>
         <Ionicons name="star-outline" size={18} color="#FF6B00" />
@@ -301,11 +293,19 @@ export function Marca({
                 style={[styles.depCard, idx === Math.min(depoimentos.length, 3) - 1 && { marginBottom: 0 }]}
               >
                 <View style={styles.depHeader}>
-                  <Text style={styles.depAutor}>{dep.aluno_nome || "Aluno"}</Text>
-                  <View style={{ flexDirection: "row", gap: 2 }}>
-                    {Array.from({ length: qtdEstrelas }).map((_, i) => (
-                      <Ionicons key={i} name="star" size={12} color="#FF6B00" />
-                    ))}
+                  <Text style={styles.depAutor} numberOfLines={1}>
+                    {dep.aluno_nome || "Aluno"}
+                  </Text>
+                  <View style={styles.depHeaderRight}>
+                    <View style={styles.depVerifiedPill}>
+                      <Ionicons name="checkmark-circle" size={11} color="#22C55E" />
+                      <Text style={styles.depVerifiedText}>Verificada</Text>
+                    </View>
+                    <View style={{ flexDirection: "row", gap: 2 }}>
+                      {Array.from({ length: qtdEstrelas }).map((_, i) => (
+                        <Ionicons key={i} name="star" size={12} color="#FF6B00" />
+                      ))}
+                    </View>
                   </View>
                 </View>
                 <Text style={styles.depTexto} numberOfLines={3}>

@@ -1,10 +1,16 @@
-import { useCallback, useState } from "react";
-import { Share } from "react-native";
+import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import * as Clipboard from "expo-clipboard";
 import type { FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
 import { useOnboarding } from "../../../../../hooks/use-onboarding";
 import { supabase } from "../../../../../services/supabase";
+import {
+  calcularAlunosQuentes,
+  carregarDadosCarteira,
+  DadosCarteira,
+  listarAlunosSemTreinar,
+  primeiroNome,
+  unirAlunosEmRisco,
+} from "./dados-carteira";
 
 export type AbaBusiness = "negocio" | "marca" | "aquisicao";
 
@@ -166,6 +172,7 @@ export function usePainelCrescimento(
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [kpis, setKpis] = useState<BusinessKPIs | null>(null);
+  const [carteira, setCarteira] = useState<DadosCarteira | null>(null);
   const [personalUserId, setPersonalUserId] = useState<string | null>(null);
 
   const [modalMetaVisivel, setModalMetaVisivel] = useState(false);
@@ -185,8 +192,6 @@ export function usePainelCrescimento(
     dica: "",
   });
 
-  const [indicacaoCopiada, setIndicacaoCopiada] = useState(false);
-
   const carregarDados = useCallback(async () => {
     try {
       const {
@@ -195,9 +200,15 @@ export function usePainelCrescimento(
       if (!session?.user) return;
       setPersonalUserId(session.user.id);
 
+      const carteiraPromise = carregarDadosCarteira(session.user.id).catch((erro) => {
+        console.error("Erro ao carregar a carteira do MatchBusiness:", erro);
+        return null;
+      });
       const { data, error } = await supabase.rpc("get_business_kpis");
       if (error) throw error;
+      const dadosCarteira = await carteiraPromise;
       setKpis(data as BusinessKPIs);
+      if (dadosCarteira) setCarteira(dadosCarteira);
     } catch (error) {
       console.error("Erro ao puxar métricas do MatchBusiness:", error);
     } finally {
@@ -221,19 +232,17 @@ export function usePainelCrescimento(
   const mrrAnterior = Number(kpis?.mrr_anterior || 0);
   const ticketMedio = Number(kpis?.ticket_medio || 0);
 
-  let crescimentoPct = 0;
+  let crescimentoPct: number | null = null;
   if (mrrAnterior > 0) {
     crescimentoPct = ((mrrAtual - mrrAnterior) / mrrAnterior) * 100;
-  } else if (mrrAtual > 0) {
-    crescimentoPct = 100;
   }
 
   const metaObj = kpis?.metas?.find((m) => m.tipo === "faturamento");
   const valorMeta = metaObj ? Number(metaObj.alvo) : null;
   const faltamReais = valorMeta && valorMeta > mrrAtual ? valorMeta - mrrAtual : 0;
 
-  const ticketReferencia = ticketMedio > 0 ? ticketMedio : 250;
-  const alunosParaMeta = faltamReais > 0 ? Math.ceil(faltamReais / ticketReferencia) : 0;
+  const ticketReferencia = ticketMedio;
+  const alunosParaMeta = faltamReais > 0 && ticketReferencia > 0 ? Math.ceil(faltamReais / ticketReferencia) : 0;
 
   let diasParaMeta: number | null = null;
   if (valorMeta && mrrAtual < valorMeta) {
@@ -302,23 +311,6 @@ export function usePainelCrescimento(
     setModalInfoVisivel(true);
   };
 
-  const montarMensagemIndicacao = () => {
-    const nomePersonal = kpis?.marca?.perfil?.nome?.split(" ")[0] || "seu treinador";
-    return `Fala! Tudo certo? Tenho acompanhado sua evolução nos treinos e estou abrindo 2 vagas novas na minha consultoria pelo MatchTrainer neste mês.\n\nSe você tiver algum amigo ou familiar que queira treinar com acompanhamento personalizado e resultados reais, me passa o contato dele ou compartilha meu perfil! Quem vier por indicação sua já garante uma condição especial comigo.\n\nAbraço, ${nomePersonal}!`;
-  };
-
-  const handleCompartilharIndicacao = async () => {
-    try {
-      await Share.share({ message: montarMensagemIndicacao() });
-    } catch {}
-  };
-
-  const handleCopiarIndicacao = async () => {
-    await Clipboard.setStringAsync(montarMensagemIndicacao());
-    setIndicacaoCopiada(true);
-    setTimeout(() => setIndicacaoCopiada(false), 2500);
-  };
-
   const handleAcaoChecklistMarca = (chave: string) => {
     if (chave === "avaliacoes") {
       navigation.navigate("Avaliacoes");
@@ -326,6 +318,13 @@ export function usePainelCrescimento(
     }
     navigation.navigate("PersonalSetup");
   };
+
+  const alunosSemTreinar = useMemo(() => listarAlunosSemTreinar(carteira?.alunos || []), [carteira]);
+  const alunosEmRisco = useMemo(
+    () => unirAlunosEmRisco(kpis?.alunos_risco || [], alunosSemTreinar),
+    [kpis, alunosSemTreinar]
+  );
+  const alunosQuentes = useMemo(() => calcularAlunosQuentes(carteira?.alunos || []), [carteira]);
 
   const gerarDiagnosticoInteligente = (): InsightBusiness | null => {
     if (!kpis) return null;
@@ -337,6 +336,9 @@ export function usePainelCrescimento(
     const propostasValor = Number(kpis.funil?.propostas_valor || 0);
     const convitesExpirados = Number(kpis.funil_convites?.expirados || 0);
     const scoreMarca = Number(kpis.marca?.score_marca || 0);
+    const itensPendentes = (kpis.marca?.checklist || [])
+      .filter((item) => !item.concluido)
+      .sort((a, b) => b.pontos - a.pontos);
     const leads = Number(kpis.funil?.leads || 0);
     const fechados = Number(kpis.funil?.fechados || 0);
     const taxaConv = leads > 0 ? (fechados / leads) * 100 : 0;
@@ -363,6 +365,23 @@ export function usePainelCrescimento(
       };
     }
 
+    if (alunosSemTreinar.length > 0) {
+      const nomes = alunosSemTreinar.slice(0, 2).map((aluno) => primeiroNome(aluno.nome));
+      const restantes = alunosSemTreinar.length - nomes.length;
+      const listaNomes = restantes > 0 ? `${nomes.join(", ")} e mais ${restantes}` : nomes.join(" e ");
+      const receitaEmRisco = alunosSemTreinar.reduce((soma, aluno) => soma + Number(aluno.valor_mensal || 0), 0);
+      return {
+        icone: "pulse",
+        cor: "#FF6B00",
+        titulo: `${alunosSemTreinar.length} Aluno(s) Sem Treinar`,
+        texto: `${listaNomes}: ${alunosSemTreinar[0].motivo.toLowerCase()} no caso mais longo.${
+          receitaEmRisco > 0 ? ` São ${formatarMoeda(receitaEmRisco)} por mês em risco.` : ""
+        } Chame hoje antes que vire cancelamento.`,
+        ctaLabel: "Ver Meus Alunos",
+        ctaRota: "MeusAlunos",
+      };
+    }
+
     if (convitesExpirados > 0) {
       return {
         icone: "refresh-circle",
@@ -379,7 +398,10 @@ export function usePainelCrescimento(
         icone: "ribbon",
         cor: "#0A84FF",
         titulo: `Sua Vitrine está em ${scoreMarca}%`,
-        texto: "Perfis com CREF verificado, bio completa e avaliações reais convertem muito mais Matches. Complete os itens pendentes na aba Marca & Vitrine.",
+        texto:
+          itensPendentes.length > 0
+            ? `Falta: ${itensPendentes.slice(0, 2).map((item) => `${item.label} (+${item.pontos} pts)`).join("; ")}. Resolva na aba Marca.`
+            : "Revise os dados do seu perfil na aba Marca para ganhar mais confiança dos alunos.",
         ctaLabel: "Melhorar Vitrine",
         ctaRota: "__ABA_MARCA__",
       };
@@ -390,7 +412,7 @@ export function usePainelCrescimento(
         icone: "chatbubbles",
         cor: "#0A84FF",
         titulo: "Gargalo na Conversão de Matches",
-        texto: `Sua conversão está em ${taxaConv.toFixed(0)}%. Responder novos Matches rápido com um áudio ou convite de avaliação inicial acelera o fechamento.`,
+        texto: `Você fechou ${fechados} de ${leads} contatos (${taxaConv.toFixed(0)}%). Responder novos Matches rápido com um áudio ou convite de avaliação inicial acelera o fechamento.`,
         ctaLabel: "Ver Mensagens",
         ctaRota: "Messages",
       };
@@ -402,8 +424,12 @@ export function usePainelCrescimento(
       titulo: "Operação Saudável: Hora de Escalar",
       texto:
         faltamReais > 0
-          ? `Sua base está estável. Com mais ${alunosParaMeta} aluno(s) no seu ticket de ${formatarMoeda(ticketReferencia)}, você bate sua meta mensal.`
-          : "Use o Motor de Indicação na aba Marca & Vitrine para transformar seus alunos satisfeitos no seu melhor canal de vendas.",
+          ? alunosParaMeta > 0
+            ? `Faltam ${formatarMoeda(faltamReais)} para sua meta: ${alunosParaMeta} aluno(s) no seu ticket de ${formatarMoeda(ticketReferencia)}.`
+            : `Faltam ${formatarMoeda(faltamReais)} para sua meta. Feche seu primeiro contrato para calcular quantos alunos faltam.`
+          : alunosQuentes.length > 0
+            ? `${alunosQuentes.slice(0, 2).map((aluno) => primeiroNome(aluno.nome)).join(" e ")} estão entre os alunos com mais chance de indicar você agora. Abra a Campanha de Indicação na aba Marca.`
+            : "Sem pendências no caixa, nas propostas e na vitrine. Bom momento para convidar um novo aluno.",
       ctaLabel: "Convidar Novo Aluno",
       ctaRota: "AdicionarAluno",
     };
@@ -443,9 +469,9 @@ export function usePainelCrescimento(
     abrirInfo,
     feedback,
     fecharFeedback: () => setFeedback((prev) => ({ ...prev, visible: false })),
-    indicacaoCopiada,
-    handleCompartilharIndicacao,
-    handleCopiarIndicacao,
+    carteira,
+    alunosEmRisco,
+    alunosQuentes,
     handleAcaoChecklistMarca,
     executarAcaoInsight,
     insightAtual: gerarDiagnosticoInteligente(),

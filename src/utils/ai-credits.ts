@@ -19,8 +19,8 @@ export function parseAiCreditError(data: any, httpStatus?: number): AiCreditErro
     remaining: typeof data?.remaining === "number" ? data.remaining : 0,
     message:
       code === "LIMITE_DIARIO_ATINGIDO"
-        ? "Voce atingiu o limite diario de uso da IA. Tente novamente amanha ou faca upgrade do seu plano."
-        : "Seus creditos de IA acabaram este mes. Faca upgrade do plano para continuar usando.",
+        ? "Você atingiu o limite diário de uso da IA. Tente novamente amanhã ou faça upgrade do seu plano."
+        : "Seus créditos de IA acabaram este mês. Faça upgrade do plano para continuar usando.",
   };
 }
 
@@ -31,14 +31,14 @@ export function getAiCreditFeedback(err: AiCreditError): {
 } {
   if (err.code === "LIMITE_DIARIO_ATINGIDO") {
     return {
-      title: "Limite diario atingido",
-      message: "Voce ja usou todos os creditos de IA disponiveis hoje. Tente novamente amanha ou faca upgrade para ter mais creditos.",
+      title: "Limite diário atingido",
+      message: "Você já usou todos os créditos de IA disponíveis hoje. Tente novamente amanhã ou faça upgrade para ter mais créditos.",
       confirmText: "Ver planos",
     };
   }
   return {
-    title: "Creditos de IA esgotados",
-    message: "Seus creditos de IA deste mes acabaram. Faca upgrade do seu plano para continuar usando recursos com IA.",
+    title: "Créditos de IA esgotados",
+    message: "Seus créditos de IA deste mês acabaram. Faça upgrade do seu plano para continuar usando recursos com IA.",
     confirmText: "Ver planos",
   };
 }

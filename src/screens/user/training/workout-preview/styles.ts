@@ -103,18 +103,44 @@ export const styles = StyleSheet.create({
   },
   obsGeralBox: {
     width: "100%",
-    backgroundColor: "#111115",
-    padding: scale(14),
-    borderRadius: moderateScale(12),
+    backgroundColor: "rgba(34, 197, 94, 0.10)",
+    padding: scale(15),
+    borderRadius: moderateScale(16),
     borderWidth: 1,
-    borderColor: "#1F1F26",
-    marginTop: verticalScale(10),
+    borderColor: "rgba(34, 197, 94, 0.32)",
+    borderLeftWidth: 3.5,
+    borderLeftColor: "#22C55E",
+    marginTop: verticalScale(12),
+  },
+  obsGeralHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(8),
+    marginBottom: verticalScale(7),
+  },
+  obsGeralIconBox: {
+    width: scale(26),
+    height: scale(26),
+    borderRadius: moderateScale(8),
+    backgroundColor: "rgba(34, 197, 94, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(34, 197, 94, 0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  obsGeralTitle: {
+    color: "#22C55E",
+    fontSize: moderateScale(11.5),
+    fontWeight: "900",
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
   },
   obsGeralText: {
-    color: "#D4D4D8",
-    fontSize: moderateScale(13),
-    lineHeight: moderateScale(19),
-    textAlign: "center",
+    color: "#ECFDF5",
+    fontSize: moderateScale(13.5),
+    fontWeight: "500",
+    lineHeight: moderateScale(20),
+    textAlign: "left",
   },
 
   macroStatsContainer: {
@@ -171,6 +197,9 @@ export const styles = StyleSheet.create({
   },
   listaContainer: {
     gap: verticalScale(16),
+  },
+  listaSeparador: {
+    height: verticalScale(16),
   },
   exercicioCard: {
     backgroundColor: "#0D0D10",

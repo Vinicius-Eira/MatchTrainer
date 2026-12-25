@@ -64,7 +64,7 @@ export function Routes() {
           navegarComSeguranca("Splash", false);
         }
       } catch (erro) {
-        console.log("Erro ao processar tokens da URL:", erro);
+        if (__DEV__) console.log("Erro ao processar tokens da URL:", erro);
       }
     };
 
@@ -90,8 +90,13 @@ export function Routes() {
     };
   }, []);
 
+  const prefixes = ["matchtrainer://"];
+  if (__DEV__) {
+    prefixes.push(Linking.createURL("/"));
+  }
+
   const linking = {
-    prefixes: ["matchtrainer://", "exp://192.168.15.26:8081/--/"],
+    prefixes,
     config: {
       screens: { RedefinirSenha: "redefinir-senha" },
     },

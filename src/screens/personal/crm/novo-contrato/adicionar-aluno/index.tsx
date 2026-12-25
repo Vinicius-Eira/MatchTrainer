@@ -51,7 +51,7 @@ export function AdicionarAluno({ route, navigation }: any) {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
         keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
       >
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -564,7 +564,7 @@ export function AdicionarAluno({ route, navigation }: any) {
       <FeedbackModal
         visible={state.creditFeedbackVisible}
         variant="warning"
-        kicker="CREDITOS DE IA"
+        kicker="CRÉDITOS DE IA"
         title={state.creditFeedbackData.title}
         message={state.creditFeedbackData.message}
         confirmText={state.creditFeedbackData.confirmText}

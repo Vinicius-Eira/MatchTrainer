@@ -28,13 +28,13 @@ export function TrialExpiredModal({
   const highlights = freeGrantBlocked
     ? [
         `Sua conta segue ativa no Plano Grátis com ${vagasFreeTexto} e recursos essenciais liberados`,
-        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa e relatórios em PDF",
-        "Personal Elite: vagas ilimitadas, Estúdio de Autoridade e Estrategista IA",
+        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa, relatórios em PDF e cards sem assinatura",
+        "Personal Elite: vagas ilimitadas, Estrategista IA e 2 Boosts por mês",
       ]
     : [
         "Todos os seus alunos, treinos e histórico continuam salvos com segurança",
-        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa e PDF ilimitado",
-        "Personal Elite: vagas ilimitadas, Estúdio de Autoridade e Estrategista IA",
+        "Personal Pro: mais vagas de alunos, IA ampliada, Vitrine completa, PDF ilimitado e cards sem assinatura",
+        "Personal Elite: vagas ilimitadas, Estrategista IA e 2 Boosts por mês",
       ];
 
   return (

@@ -308,7 +308,18 @@ export function PropostaAluno({ route, navigation }: any) {
         )}
       </BlurView>
 
-      <Modal visible={state.modalSucessoVisivel} transparent animationType="fade">
+      <Modal
+        visible={state.modalSucessoVisivel}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          actions.setModalSucessoVisivel(false);
+          navigation.reset({
+            index: 0,
+            routes: [{ name: "AlunoDashboard", params: { conexaoId: state.conexaoId } }],
+          });
+        }}
+      >
         <View style={styles.modalOverlay}>
           <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
 

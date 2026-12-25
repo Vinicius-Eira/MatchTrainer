@@ -61,7 +61,7 @@ export function AtivarConvite({ navigation }: any) {
         <View style={{ width: 44 }} />
       </BlurView>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.innerContent}>
             <View style={styles.headerTextContainer}>
@@ -234,7 +234,7 @@ export function AtivarConvite({ navigation }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={() => {}}>
+      <Modal visible={modalVisible} transparent animationType="fade" onRequestClose={handleProsseguir}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalGlow} />

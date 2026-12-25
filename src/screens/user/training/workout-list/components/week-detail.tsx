@@ -1,10 +1,11 @@
 import React from "react";
-import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { ScrollView, TouchableOpacity, View } from "react-native";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Botao } from "../../../../../components/ui/botao";
 import { Text } from "../../../../../components/ui/text";
 import { MATCH_COLORS } from "../styles";
 import type { MappedWeek } from "../use-workout-list";
+import { ws } from "./week-detail-styles";
 
 interface WeekDetailViewProps {
   semanas: MappedWeek[];
@@ -25,12 +26,18 @@ export function WeekDetailView({
   onSelectWeek,
   onOpenWorkout,
 }: WeekDetailViewProps) {
+  const weekPct =
+    activeWeek.qtd_treinos > 0
+      ? Math.min(100, Math.round((activeWeek.qtd_concluidos / activeWeek.qtd_treinos) * 100))
+      : 0;
+  const weekComplete = activeWeek.qtd_treinos > 0 && activeWeek.qtd_concluidos === activeWeek.qtd_treinos;
+
   return (
     <View>
       {semanas.length > 1 ? (
-        <View style={{ marginBottom: 18 }}>
+        <View style={ws.filterSection}>
           <Text style={ws.filterLabel}>Filtrar por Semana</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 16 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ws.filterScrollContent}>
             {semanas.map((semana) => {
               const isSelected = semana.id === selectedWeekId;
               const isWeekDone = semana.qtd_treinos > 0 && semana.qtd_concluidos === semana.qtd_treinos;
@@ -48,7 +55,7 @@ export function WeekDetailView({
                   ]}
                 >
                   {isWeekDone ? (
-                    <Ionicons name="checkmark-circle" size={15} color={MATCH_COLORS.success} />
+                    <Ionicons name="checkmark-circle" size={15} color="#22C55E" />
                   ) : isCurrentAuto ? (
                     <View style={ws.autoDot} />
                   ) : null}
@@ -65,10 +72,10 @@ export function WeekDetailView({
       <View style={ws.weekSummaryCard}>
         <View style={ws.weekSummaryHeader}>
           <View style={ws.weekIconBox}>
-            <Ionicons name="calendar" size={20} color={MATCH_COLORS.primary} />
+            <Ionicons name="calendar-outline" size={20} color={MATCH_COLORS.primary} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={ws.weekSummaryTitle} numberOfLines={1} adjustsFontSizeToFit>
+            <Text style={ws.weekSummaryTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
               {activeWeek.nome}
             </Text>
             <Text style={ws.weekSummaryDate} numberOfLines={2}>
@@ -76,21 +83,50 @@ export function WeekDetailView({
             </Text>
           </View>
         </View>
+
+        <View style={ws.weekProgressTrack}>
+          <View
+            style={[
+              ws.weekProgressFill,
+              {
+                width: `${weekPct}%`,
+                backgroundColor: weekComplete ? "#22C55E" : MATCH_COLORS.primary,
+              },
+            ]}
+          />
+        </View>
+
         <View style={ws.weekSummaryFooter}>
-          <Ionicons name="checkmark-done-circle" size={16} color={MATCH_COLORS.success} />
-          <Text style={ws.weekSummaryFooterText}>
-            {activeWeek.qtd_concluidos} de {activeWeek.qtd_treinos} treinos concluídos nesta semana
-          </Text>
+          <View style={ws.weekSummaryFooterLeft}>
+            <Ionicons
+              name={weekComplete ? "checkmark-done-circle" : "fitness-outline"}
+              size={16}
+              color={weekComplete ? "#22C55E" : MATCH_COLORS.primary}
+            />
+            <Text style={ws.weekSummaryFooterText} numberOfLines={1}>
+              {activeWeek.qtd_concluidos} de {activeWeek.qtd_treinos} treinos concluídos
+            </Text>
+          </View>
+          <Text style={[ws.weekSummaryPct, weekComplete && { color: "#22C55E" }]}>{weekPct}%</Text>
         </View>
       </View>
 
       {activeWeek.general_notes ? (
         <View style={ws.notesCard}>
           <View style={ws.notesHeader}>
-            <Ionicons name="chatbubbles" size={18} color={MATCH_COLORS.primary} style={{ marginRight: 8 }} />
-            <Text style={ws.notesTitle}>
-              {isAutonomo ? "Anotações da Semana" : "Orientações do Personal"}
-            </Text>
+            <View style={ws.notesHeaderLeft}>
+              <View style={ws.notesIconBox}>
+                <Ionicons name="chatbox-ellipses-outline" size={16} color="#22C55E" />
+              </View>
+              <Text style={ws.notesTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                {isAutonomo ? "Anotações da Semana" : "Orientações do Personal"}
+              </Text>
+            </View>
+            {!isAutonomo ? (
+              <View style={ws.notesHintPill}>
+                <Text style={ws.notesHintText}>Leia antes</Text>
+              </View>
+            ) : null}
           </View>
           <Text style={ws.notesBody}>{activeWeek.general_notes}</Text>
         </View>
@@ -98,37 +134,118 @@ export function WeekDetailView({
 
       {(activeWeek?.dias || []).map((treino) => {
         const isCompleted = treino.is_completed;
+        const isNext = treino.is_next;
+        const gruposVisiveis = (treino.grupos_musculares || []).slice(0, 3);
+        const gruposExtras = Math.max(0, (treino.grupos_musculares || []).length - 3);
+
         return (
-          <View key={treino.id} style={[ws.dayCard, isCompleted && ws.dayCardDone]}>
+          <View
+            key={treino.id}
+            style={[
+              ws.dayCard,
+              isCompleted && ws.dayCardDone,
+              !isCompleted && isNext && ws.dayCardNext,
+            ]}
+          >
             <View style={ws.dayTopRow}>
               <View style={ws.dayBadge}>
                 <Text style={ws.dayBadgeText}>{treino.dia_semana}</Text>
               </View>
+
               {isCompleted ? (
                 <View style={ws.doneBadge}>
-                  <Ionicons name="checkmark-done" size={14} color={MATCH_COLORS.success} />
-                  <Text style={ws.doneBadgeText}>FEITO</Text>
+                  <Ionicons name="checkmark-done" size={13} color="#22C55E" />
+                  <Text style={ws.doneBadgeText} numberOfLines={1}>
+                    {treino.ultima_execucao_texto || "Feito"}
+                  </Text>
+                </View>
+              ) : isNext ? (
+                <View style={ws.nextBadge}>
+                  <View style={ws.nextDot} />
+                  <Text style={ws.nextBadgeText}>Próximo</Text>
                 </View>
               ) : null}
             </View>
 
-            <Text style={ws.dayTitle}>{treino.nome}</Text>
-            <Text style={ws.dayObjective}>{treino.objetivo}</Text>
+            <Text style={ws.dayTitle} numberOfLines={2}>
+              {treino.nome}
+            </Text>
+            <Text style={ws.dayObjective} numberOfLines={1}>
+              {treino.objetivo}
+            </Text>
 
-            <View style={ws.dayMetaRow}>
-              <View style={ws.dayMetaItem}>
-                <Ionicons name="barbell" size={16} color={MATCH_COLORS.textDim} />
-                <Text style={ws.dayMetaText}>{treino.qtd_exercicios} exercícios</Text>
+            {gruposVisiveis.length > 0 ? (
+              <View style={ws.musclesRow}>
+                {gruposVisiveis.map((grupo) => (
+                  <View key={grupo} style={ws.muscleChip}>
+                    <View
+                      style={[
+                        ws.muscleChipDot,
+                        isCompleted && { backgroundColor: "#22C55E" },
+                      ]}
+                    />
+                    <Text style={ws.muscleChipText} numberOfLines={1}>
+                      {grupo}
+                    </Text>
+                  </View>
+                ))}
+                {gruposExtras > 0 ? (
+                  <View style={ws.muscleChip}>
+                    <Text style={ws.muscleChipText}>+{gruposExtras}</Text>
+                  </View>
+                ) : null}
               </View>
-              <View style={ws.dayMetaItem}>
-                <Ionicons name="time" size={16} color={MATCH_COLORS.textDim} />
-                <Text style={ws.dayMetaText}>{treino.duracao_estimada}</Text>
+            ) : null}
+
+            <View style={ws.dayMetricsStrip}>
+              <View style={ws.dayMetricCell}>
+                <Ionicons name="barbell-outline" size={14} color={MATCH_COLORS.primary} />
+                <Text style={ws.dayMetaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                  {treino.qtd_exercicios} exerc.
+                </Text>
               </View>
+
+              <View style={ws.dayMetricDivider} />
+
+              <View style={ws.dayMetricCell}>
+                <MaterialCommunityIcons name="layers-triple-outline" size={14} color={MATCH_COLORS.primary} />
+                <Text style={ws.dayMetaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                  {treino.qtd_series} séries
+                </Text>
+              </View>
+
+              <View style={ws.dayMetricDivider} />
+
+              <View style={ws.dayMetricCell}>
+                <Ionicons name="time-outline" size={14} color={MATCH_COLORS.primary} />
+                <Text style={ws.dayMetaText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                  {treino.duracao_estimada}
+                </Text>
+              </View>
+            </View>
+
+            <View style={ws.cardStatusLineTrack}>
+              <View
+                style={[
+                  ws.cardStatusLineFill,
+                  {
+                    width: isCompleted ? "100%" : isNext ? "22%" : "0%",
+                    backgroundColor: isCompleted ? "#22C55E" : MATCH_COLORS.primary,
+                  },
+                ]}
+              />
             </View>
 
             <Botao
               title={isCompleted ? "Refazer Treino" : "Iniciar Treino"}
               variant={isCompleted ? "secondary" : "primary"}
+              iconRight={
+                <Ionicons
+                  name={isCompleted ? "refresh-outline" : "arrow-forward"}
+                  size={16}
+                  color={isCompleted ? "#E4E4E7" : MATCH_COLORS.primary}
+                />
+              }
               onPress={() => onOpenWorkout(treino.id)}
             />
           </View>
@@ -137,97 +254,3 @@ export function WeekDetailView({
     </View>
   );
 }
-
-const ws = StyleSheet.create({
-  filterLabel: {
-    color: "#8E8E9E",
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    marginBottom: 10,
-  },
-  weekChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "#121216",
-    borderWidth: 1.2,
-    borderColor: "#242430",
-    gap: 6,
-  },
-  weekChipActive: { backgroundColor: "rgba(255, 107, 0, 0.16)", borderColor: MATCH_COLORS.primary },
-  weekChipDone: { borderColor: "rgba(0, 230, 118, 0.35)" },
-  autoDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: MATCH_COLORS.primary },
-  weekChipText: { color: "#D4D4D8", fontSize: 13, fontWeight: "700" },
-  weekChipTextActive: { color: MATCH_COLORS.primary, fontWeight: "900" },
-  weekSummaryCard: {
-    backgroundColor: "#121214",
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "rgba(255, 107, 0, 0.35)",
-  },
-  weekSummaryHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10 },
-  weekIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "rgba(255, 107, 0, 0.12)",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  weekSummaryTitle: { color: "#FFF", fontSize: 18, fontWeight: "900", textTransform: "uppercase", letterSpacing: 0.5 },
-  weekSummaryDate: { color: "#A1A1AA", fontSize: 12.5, fontWeight: "600", marginTop: 2 },
-  weekSummaryFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.06)",
-  },
-  weekSummaryFooterText: { color: "#CCC", fontSize: 12.5, marginLeft: 6, fontWeight: "600", flex: 1, minWidth: 0 },
-  notesCard: {
-    backgroundColor: "#121214",
-    padding: 18,
-    borderRadius: 16,
-    marginBottom: 22,
-    borderWidth: 1,
-    borderColor: "#2A2A2D",
-  },
-  notesHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10 },
-  notesTitle: { color: MATCH_COLORS.primary, fontSize: 12, fontWeight: "900", textTransform: "uppercase", letterSpacing: 1 },
-  notesBody: { color: "#DDD", fontSize: 14, lineHeight: 22, fontWeight: "500" },
-  dayCard: {
-    backgroundColor: "#0D0D0F",
-    borderRadius: 20,
-    padding: 18,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.1)",
-  },
-  dayCardDone: { borderColor: "rgba(0, 230, 118, 0.4)" },
-  dayTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
-  dayBadge: { backgroundColor: "#1A1A1D", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  dayBadgeText: { color: MATCH_COLORS.primary, fontSize: 11, fontWeight: "900", textTransform: "uppercase", letterSpacing: 1 },
-  doneBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 230, 118, 0.15)",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "rgba(0, 230, 118, 0.3)",
-  },
-  doneBadgeText: { color: MATCH_COLORS.success, fontSize: 10, fontWeight: "900", marginLeft: 4, letterSpacing: 0.5 },
-  dayTitle: { color: "#FFF", fontSize: 22, fontWeight: "900", marginBottom: 4, letterSpacing: 0.5 },
-  dayObjective: { color: "#888", fontSize: 14, marginBottom: 18, fontWeight: "600" },
-  dayMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginBottom: 20 },
-  dayMetaItem: { flexDirection: "row", alignItems: "center" },
-  dayMetaText: { color: "#CCC", fontSize: 12, marginLeft: 6, fontWeight: "700" },
-});

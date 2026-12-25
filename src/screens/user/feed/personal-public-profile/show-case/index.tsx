@@ -5,7 +5,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   TouchableOpacity,
   View,
@@ -210,7 +209,7 @@ function ConteudoEditorVitrine({
   };
 
   return (
-    <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.overlay} behavior="padding">
       <View style={styles.header}>
         <View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
           <Text style={styles.headerSub} numberOfLines={1}>

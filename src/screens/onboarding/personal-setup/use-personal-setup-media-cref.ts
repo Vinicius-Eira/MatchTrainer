@@ -136,7 +136,7 @@ export function usePersonalCref(
     } catch (err: any) {
       if (err?.aiCreditError) {
         const fb = getAiCreditFeedback(err.aiCreditError);
-        onFeedback("warning", fb.title, fb.message, "CREDITOS DE IA");
+        onFeedback("warning", fb.title, fb.message, "CRÉDITOS DE IA");
       } else {
         onFeedback(
           "error",

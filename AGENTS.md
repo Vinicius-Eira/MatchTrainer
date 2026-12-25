@@ -75,6 +75,7 @@ Nunca pule etapas. Toda tarefa técnica neste repositório segue esta ordem fixa
 ## 5. Proteção de Escopo (MVP) e Armadilhas do Repositório
 
 - **Anti-perfeccionismo:** não refatorar telas ou fluxos fora do escopo pedido. Melhorias não essenciais para lançar o MVP devem ser sugeridas para o backlog (`backlog-pos-lancamento.md` no cofre), nunca implementadas de surpresa.
+- **Git é responsabilidade exclusiva do Claude (regra permanente, 2026-12-21):** todas as operações de Git (`git add`, `git commit`, `git push` e revisão de `git diff`) são feitas somente pelo Claude. Outros agentes (como o Antigravity) não devem commitar: entregam as mudanças na árvore de trabalho e avisam o Vinícius.
 - **Segurança e Git:** nunca commitar `.env`, chaves de API (Supabase/Gemini) ou arquivos temporários. Sempre revisar `git status` e `git diff` antes de commitar.
 - **Armadilhas conhecidas deste repositório:**
   - `nativewind` **não está instalado** (apesar de existir `tailwind.config.js` legado): qualquer `className` em JSX do React Native é ignorado.

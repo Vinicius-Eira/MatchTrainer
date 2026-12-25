@@ -1,12 +1,14 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "../../../../../../components/ui/text";
-import { FontAwesome5, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ProBadge } from "../../../../../../components/ui/pro-badge";
 import { useEntitlements } from "../../../../../../contexts/entitlements-context";
 import { usePlanAccent } from "../../../../../../theme/plan-accent";
-import { BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
+import type { DadosCarteira } from "../dados-carteira";
+import { AlunoRiscoItem, BusinessKPIs, formatarMoeda } from "../use-painel-crescimento";
+import { ScriptsWhatsApp } from "./scripts-whatsapp";
 import { styles } from "./styles";
 
 interface AbaAquisicaoIAProps {
@@ -16,6 +18,8 @@ interface AbaAquisicaoIAProps {
   onNovoConvite?: () => void;
   limiteAlunosAtingido?: boolean;
   estrategistaBloqueado?: boolean;
+  carteira?: DadosCarteira | null;
+  alunosRisco?: AlunoRiscoItem[];
   navigation: any;
 }
 
@@ -26,6 +30,8 @@ export function AbaAquisicaoIA({
   onNovoConvite,
   limiteAlunosAtingido = false,
   estrategistaBloqueado = false,
+  carteira = null,
+  alunosRisco = [],
   navigation,
 }: AbaAquisicaoIAProps) {
   const { alunosAtivos, maxAlunos } = useEntitlements();
@@ -107,13 +113,14 @@ export function AbaAquisicaoIA({
           Analise seu funil, ticket e retenção com IA para receber 3 missões práticas da semana e mensagens prontas para fechar alunos no WhatsApp.
         </Text>
         <View style={[styles.estrategistaBtn, { backgroundColor: accent.soft, borderColor: accent.primary }]}>
+          {estrategistaBloqueado ? <Ionicons name="lock-closed" size={14} color={accent.primary} /> : null}
           <Text
             style={[styles.estrategistaBtnText, { color: accent.primary }]}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.8}
+            minimumFontScale={0.78}
           >
-            Gerar Plano da Semana com IA
+            {estrategistaBloqueado ? "Desbloquear Plano da Semana (Elite)" : "Gerar Plano da Semana com IA"}
           </Text>
           <Ionicons name="arrow-forward" size={15} color={accent.primary} />
         </View>
@@ -139,7 +146,7 @@ export function AbaAquisicaoIA({
       )}
 
       <View style={styles.sectionTitleRow}>
-        <FontAwesome5 name="filter" size={14} color="#FF6B00" />
+        <Ionicons name="funnel-outline" size={17} color="#FF6B00" />
         <Text style={styles.sectionTitle}>Funil do Match</Text>
         <TouchableOpacity
           style={styles.btnInfo}
@@ -233,6 +240,8 @@ export function AbaAquisicaoIA({
           </Text>
         </TouchableOpacity>
       </View>
+
+      <ScriptsWhatsApp nomePersonal={kpis?.marca?.perfil?.nome || null} carteira={carteira} alunosRisco={alunosRisco} />
 
       <View style={styles.sectionTitleRow}>
         <Ionicons name="ticket-outline" size={18} color="#FF6B00" />

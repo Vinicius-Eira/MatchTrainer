@@ -32,6 +32,7 @@ import { usePlanAccent } from "../../../../theme/plan-accent";
 import { theme } from "../../../../theme/theme";
 import { moderateScale, scale } from "../../../../utils/responsive";
 import { AdminPlanSwitcher } from "../../../../components/dev/admin-plan-switcher";
+import { SinoNotificacoes } from "./components/sino-notificacoes";
 import { styles } from "./styles";
 import { useDashboard } from "./use-personal-dashboard";
 
@@ -336,6 +337,8 @@ export function PersonalDashboard({ navigation }: any) {
           </View>
 
           <View style={styles.headerActionsRight}>
+            <SinoNotificacoes onPress={() => navigation.navigate("NotificacoesPersonal")} />
+
             <TouchableOpacity style={styles.btnLogout} onPress={handleLogout} activeOpacity={0.75}>
               <Ionicons name="log-out-outline" size={moderateScale(20)} color="#FF3B30" />
             </TouchableOpacity>
@@ -366,20 +369,38 @@ export function PersonalDashboard({ navigation }: any) {
         <View style={styles.statsContainer}>
           <View style={styles.statItem}>
             <View style={styles.iconWrapperNeutral}>
-              <MaterialCommunityIcons name="account-group" size={moderateScale(20)} color="#A1A1AA" />
+              <MaterialCommunityIcons name="account-group" size={moderateScale(18)} color="#A1A1AA" />
             </View>
             <Text style={styles.statValue}>{ativos.length}</Text>
-            <Text style={styles.statLabel}>Ativos</Text>
+            <Text style={styles.statLabel} numberOfLines={1}>
+              Ativos
+            </Text>
           </View>
 
           <View style={styles.statDivider} />
 
-          <TouchableOpacity style={styles.statItem} onPress={() => navigation.navigate("Avaliacoes")} activeOpacity={0.75}>
+          <TouchableOpacity
+            style={styles.statItem}
+            onPress={() => navigation.navigate("Avaliacoes")}
+            activeOpacity={0.75}
+          >
             <View style={styles.iconWrapperPrimary}>
-              <MaterialCommunityIcons name="star" size={moderateScale(20)} color={theme.colors.primary} />
+              <Ionicons name="ribbon-outline" size={moderateScale(18)} color="#FF6B00" />
             </View>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.statValue}>{Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "Novo"}</Text>
-            <Text style={styles.statLabel}>Sua Nota</Text>
+            <Text
+              numberOfLines={1}
+              style={[styles.statValue, !(Number(notaMedia) > 0) && styles.statValueEmpty]}
+            >
+              {Number(notaMedia) > 0 ? Number(notaMedia).toFixed(1) : "—"}
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.78}
+              style={[styles.statLabel, !(Number(notaMedia) > 0) && styles.statLabelEmpty]}
+            >
+              {Number(notaMedia) > 0 ? "Nota" : "Não possui nota"}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.statDivider} />
@@ -388,17 +409,20 @@ export function PersonalDashboard({ navigation }: any) {
             <View style={emContato.length > 0 ? styles.iconWrapperAlert : styles.iconWrapperNeutral}>
               <MaterialCommunityIcons
                 name="bell-ring"
-                size={moderateScale(20)}
+                size={moderateScale(18)}
                 color={emContato.length > 0 ? theme.colors.primary : "#A1A1AA"}
               />
             </View>
             <Text style={styles.statValue}>{emContato.length}</Text>
-            <Text style={styles.statLabel}>Novos</Text>
+            <Text style={styles.statLabel} numberOfLines={1}>
+              Novos
+            </Text>
           </View>
         </View>
       </View>
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 64 }]}
         refreshControl={

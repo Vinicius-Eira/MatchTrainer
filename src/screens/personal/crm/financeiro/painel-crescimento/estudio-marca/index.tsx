@@ -1,93 +1,74 @@
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
+  LayoutChangeEvent,
   Modal,
+  PixelRatio,
   Platform,
-  ScrollView,
+  Switch,
   TouchableOpacity,
   View,
 } from "react-native";
-import { Text, TextInput } from "../../../../../../components/ui/text";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 import * as Sharing from "expo-sharing";
 import ViewShot from "react-native-view-shot";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../../../../components/ui/feedback-modal";
-import { BusinessKPIs } from "../use-painel-crescimento";
-import { styles } from "./styles";
-
-import { ModalScroll } from "../../../../../../components/ui/modal-scroll";
-type TipoCard = "autoridade" | "depoimento" | "marco";
+import { Text } from "../../../../../../components/ui/text";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../../utils/responsive";
+import type { DadosCarteira } from "../dados-carteira";
+import type { BusinessKPIs } from "../use-painel-crescimento";
+import {
+  DICA_PADRAO,
+  dicaLimpa,
+  ModalidadeAvaliacao,
+  montarLegenda,
+  TipoCard,
+  TIPOS_CARD,
+  VAGAS_MAXIMO,
+  VAGAS_MINIMO,
+} from "./conteudo-cards";
+import { ControlesExtras } from "./controles-extras";
+import { StoryCard } from "./story-card";
+import { ALTURA_CARD, LARGURA_CARD, styles } from "./styles";
 
 interface ModalEstudioMarcaProps {
   visible: boolean;
   onClose: () => void;
   kpis: BusinessKPIs | null;
+  carteira: DadosCarteira | null;
+  cardSemAssinatura: boolean;
+  onRemoverAssinatura: () => void;
 }
 
-const PRESETS: Record<TipoCard, { label: string; badge: string; frase: string }[]> = {
-  autoridade: [
-    {
-      label: "Vagas Abertas",
-      badge: "VAGAS ABERTAS • CONSULTORIA",
-      frase: "Treino sob medida para o seu objetivo, rotina e evolução real.",
-    },
-    {
-      label: "Últimas Vagas",
-      badge: "ÚLTIMAS 3 VAGAS DO MÊS",
-      frase: "Acompanhamento de perto com método, bioimpedância e constância.",
-    },
-    {
-      label: "Consultoria Online",
-      badge: "CONSULTORIA ONLINE & PRESENCIAL",
-      frase: "Seu treino na palma da mão com ajuste semanal de cargas.",
-    },
-  ],
-  depoimento: [
-    {
-      label: "Feedback Real",
-      badge: "FEEDBACK REAL DE ALUNO",
-      frase: "Acompanhamento individualizado, treinos claros e evolução real semana após semana.",
-    },
-    {
-      label: "Resultado na Prática",
-      badge: "QUEM TREINA COMIGO APROVA",
-      frase: "Nunca tive tanta constância nos treinos. O método faz toda a diferença.",
-    },
-  ],
-  marco: [
-    {
-      label: "Constância",
-      badge: "MARCO DE PERFORMANCE",
-      frase: "Transformando rotinas com método, ciência e acompanhamento próximo.",
-    },
-    {
-      label: "Time em Evolução",
-      badge: "TIME EM ALTA PERFORMANCE",
-      frase: "Cada treino registrado é um passo a mais para o seu melhor físico.",
-    },
-  ],
+const COR_PADRAO = "#FF6B00";
+const DIVISOR_EXPORTACAO = Platform.OS === "ios" ? PixelRatio.get() : 1;
+const OPCOES_CAPTURA = {
+  format: "png" as const,
+  quality: 1,
+  width: 1080 / DIVISOR_EXPORTACAO,
+  height: 1920 / DIVISOR_EXPORTACAO,
 };
 
-function extrairEspecialidades(raw: any): string[] {
-  if (!raw) return ["Treino Personalizado", "Consultoria Online"];
-  if (Array.isArray(raw)) return raw.filter(Boolean).slice(0, 3);
-  if (typeof raw === "string") {
-    return raw
-      .replace(/[{}[\]"]/g, "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .slice(0, 3);
-  }
-  return ["Treino Personalizado", "Consultoria Online"];
-}
-
-export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaProps) {
+export function ModalEstudioMarca({
+  visible,
+  onClose,
+  kpis,
+  carteira,
+  cardSemAssinatura,
+  onRemoverAssinatura,
+}: ModalEstudioMarcaProps) {
+  const insets = useSafeAreaInsets();
   const viewShotRef = useRef<any>(null);
-  const [tipoCard, setTipoCard] = useState<TipoCard>("autoridade");
+  const [tipoCard, setTipoCard] = useState<TipoCard>("agenda");
   const [depIndex, setDepIndex] = useState(0);
+  const [ocultarIdentidade, setOcultarIdentidade] = useState(true);
+  const [vagas, setVagas] = useState(VAGAS_MINIMO);
+  const [dica, setDica] = useState(DICA_PADRAO);
+  const [modalidadeAvaliacao, setModalidadeAvaliacao] = useState<ModalidadeAvaliacao>("ambos");
+  const [escala, setEscala] = useState(0);
   const [exportando, setExportando] = useState(false);
   const [feedback, setFeedback] = useState<{
     visible: boolean;
@@ -96,316 +77,277 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
     message: string;
   }>({ visible: false, variant: "warning", title: "", message: "" });
 
-  const perfil = kpis?.marca?.perfil;
-  const depoimentos = kpis?.marca?.depoimentos || [];
-  const depoimentoAtual = depoimentos[depIndex] || null;
-  const especialidades = extrairEspecialidades(perfil?.especialidades);
-  const nomePersonal = perfil?.nome || "Personal Trainer";
-  const handlePadrao = perfil?.instagram ? `@${perfil.instagram.replace(/^@/, "")}` : "Me chame no Direct";
+  const depoimentos = carteira?.depoimentos || [];
+  const depoimento = depoimentos[depIndex] || depoimentos[0] || null;
+  const indiceAtual = depoimento ? depoimentos.indexOf(depoimento) : 0;
+  const cor = cardSemAssinatura ? carteira?.corMarca || COR_PADRAO : COR_PADRAO;
 
-  const [badgeTexto, setBadgeTexto] = useState(PRESETS.autoridade[0].badge);
-  const [frasePrincipal, setFrasePrincipal] = useState(PRESETS.autoridade[0].frase);
-  const [rodapeCustomizado, setRodapeCustomizado] = useState<string | null>(null);
-  const [editorAberto, setEditorAberto] = useState(false);
+  let motivoVazio: string | null = null;
+  if ((tipoCard === "depoimento" || tipoCard === "marco") && !carteira) {
+    motivoVazio = "Não foi possível carregar seus dados agora. Feche o estúdio e puxe a tela para baixo.";
+  } else if (tipoCard === "depoimento" && !depoimento) {
+    motivoVazio =
+      "Você ainda não tem avaliação de 4 ou 5 estrelas com comentário. Assim que um aluno avaliar, o card fica pronto aqui.";
+  } else if (tipoCard === "marco" && !carteira?.treinosConcluidosTotal) {
+    motivoVazio = "Quando seus alunos concluírem treinos no app, o marco aparece aqui com o número real.";
+  } else if ((tipoCard === "apresentacao" || tipoCard === "avaliacao") && !kpis?.marca?.perfil) {
+    motivoVazio = "Não foi possível carregar seu perfil agora. Feche o estúdio e puxe a tela para baixo.";
+  } else if (tipoCard === "dica" && !dicaLimpa(dica)) {
+    motivoVazio = "Escreva sua dica no campo abaixo para gerar o card.";
+  }
 
-  const rodapeCta = rodapeCustomizado ?? handlePadrao;
-
-  const trocarTemplate = (novoTipo: TipoCard) => {
-    setTipoCard(novoTipo);
-    setBadgeTexto(PRESETS[novoTipo][0].badge);
-    if (novoTipo === "depoimento" && depoimentos[depIndex]?.comentario) {
-      setFrasePrincipal(depoimentos[depIndex].comentario);
-    } else {
-      setFrasePrincipal(PRESETS[novoTipo][0].frase);
-    }
+  const ajustarEscala = (evento: LayoutChangeEvent) => {
+    const { width, height } = evento.nativeEvent.layout;
+    const larguraUtil = Math.max(width - 8, 120);
+    const alturaUtil = Math.max(height - 8, 180);
+    setEscala(Math.min(larguraUtil / LARGURA_CARD, alturaUtil / ALTURA_CARD, 1));
   };
 
-  const aplicarPreset = (preset: { badge: string; frase: string }) => {
-    setBadgeTexto(preset.badge);
-    setFrasePrincipal(preset.frase);
-  };
+  const mostrarFeedback = (variant: FeedbackModalVariant, title: string, message: string) =>
+    setFeedback({ visible: true, variant, title, message });
 
-  const trocarDepoimento = (novoIdx: number) => {
-    setDepIndex(novoIdx);
-    if (depoimentos[novoIdx]?.comentario) {
-      setFrasePrincipal(depoimentos[novoIdx].comentario);
-    }
-  };
-
-  const handleCompartilharImagem = async () => {
+  const compartilhar = async () => {
     setExportando(true);
     try {
       const uri = await viewShotRef.current?.capture?.();
       if (!uri) throw new Error("Não foi possível gerar a imagem.");
 
-      const disponivel = await Sharing.isAvailableAsync();
-      if (!disponivel) {
-        setFeedback({
-          visible: true,
-          variant: "warning",
-          title: "Indisponível",
-          message: "O compartilhamento nativo não está disponível neste dispositivo.",
-        });
+      if (!(await Sharing.isAvailableAsync())) {
+        mostrarFeedback(
+          "warning",
+          "Indisponível",
+          "O compartilhamento nativo não está disponível neste dispositivo."
+        );
         return;
       }
 
+      await Clipboard.setStringAsync(
+        montarLegenda({
+          tipo: tipoCard,
+          perfil: kpis?.marca?.perfil,
+          carteira,
+          depoimento,
+          ocultarIdentidade,
+          vagas,
+          comAssinatura: !cardSemAssinatura,
+          dica,
+          modalidadeAvaliacao,
+        })
+      );
       await Sharing.shareAsync(uri, {
         mimeType: "image/png",
-        dialogTitle: "Compartilhar Card da Sua Marca",
+        UTI: "public.png",
+        dialogTitle: "Compartilhar card",
       });
     } catch (error: any) {
-      setFeedback({
-        visible: true,
-        variant: "danger",
-        title: "Erro",
-        message: error?.message || "Não foi possível exportar o card.",
-      });
+      mostrarFeedback("danger", "Erro", error?.message || "Não foi possível exportar o card.");
     } finally {
       setExportando(false);
     }
   };
 
+  const trocarDepoimento = (passo: number) =>
+    setDepIndex((indiceAtual + passo + depoimentos.length) % depoimentos.length);
+
+  const larguraPreview = Math.round(LARGURA_CARD * escala);
+  const alturaPreview = Math.round(ALTURA_CARD * escala);
+  const alturaGuiaStories = Math.max(32, Math.round(alturaPreview * 0.145));
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.headerSub}>ESTÚDIO MATCHTRAINER</Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Cards para Stories & WhatsApp</Text>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+      <SafeAreaView style={styles.overlay} edges={["left", "right"]}>
+        <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
+          <View style={styles.headerTextos}>
+            <Text style={styles.headerSub} numberOfLines={1}>
+              ESTÚDIO MATCHTRAINER • 9:16
+            </Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.headerTitle}>
+              Cards para Stories & WhatsApp
+            </Text>
           </View>
-          <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
+          <TouchableOpacity
+            style={styles.btnFechar}
+            onPress={onClose}
+            activeOpacity={0.75}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar estúdio"
+          >
             <Ionicons name="close" size={20} color="#FFF" />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.templateRow}>
-          {[
-            { id: "autoridade" as TipoCard, label: "Autoridade" },
-            { id: "depoimento" as TipoCard, label: "Depoimento" },
-            { id: "marco" as TipoCard, label: "Resultados" },
-          ].map((item) => {
+        {[TIPOS_CARD.slice(0, 3), TIPOS_CARD.slice(3)].map((linha, indiceLinha) => (
+        <View key={indiceLinha} style={[styles.templateRow, indiceLinha > 0 && { paddingTop: 0 }]}>
+          {linha.map((item) => {
             const ativo = tipoCard === item.id;
             return (
               <TouchableOpacity
                 key={item.id}
                 style={[styles.templatePill, ativo && styles.templatePillActive]}
-                onPress={() => trocarTemplate(item.id)}
+                onPress={() => setTipoCard(item.id)}
                 activeOpacity={0.8}
               >
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.templatePillText, ativo && styles.templatePillTextActive]}>{item.label}</Text>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                  style={[styles.templatePillText, ativo && styles.templatePillTextActive]}
+                >
+                  {item.label}
+                </Text>
               </TouchableOpacity>
             );
           })}
         </View>
+        ))}
 
-        
-        <View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.presetsScroll}>
-            {PRESETS[tipoCard].map((p, idx) => (
-              <TouchableOpacity
-                key={idx}
-                style={styles.presetChip}
-                onPress={() => aplicarPreset(p)}
-                activeOpacity={0.75}
-              >
-                <Text style={styles.presetChipText}>{p.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        <View style={styles.previewWrapper}>
-          <ViewShot ref={viewShotRef} options={{ format: "png", quality: 1 }} style={{ width: "100%" }}>
-            <View style={styles.storyCard}>
-              <View style={styles.storyGlowTop} />
-              <View style={styles.storyGlowBottom} />
-
-              <View style={styles.storyTopBadge}>
-                <Ionicons name="flame" size={13} color="#FF6B00" />
-                <Text style={styles.storyTopBadgeText} numberOfLines={1}>
-                  {badgeTexto.toUpperCase()}
-                </Text>
+        <View style={styles.previewWrapper} onLayout={ajustarEscala}>
+          {motivoVazio ? (
+            <View style={styles.vazioBox}>
+              <View style={styles.vazioIconBox}>
+                <Ionicons name="images-outline" size={26} color="#FF6B00" />
+              </View>
+              <Text style={styles.vazioTexto}>{motivoVazio}</Text>
+            </View>
+          ) : escala > 0 ? (
+            <View style={[styles.previewMoldura, { width: larguraPreview, height: alturaPreview }]}>
+              <View style={[styles.previewEscala, { transform: [{ scale: escala }] }]}>
+                <ViewShot ref={viewShotRef} options={OPCOES_CAPTURA} style={styles.areaCaptura}>
+                  <StoryCard
+                    tipo={tipoCard}
+                    kpis={kpis}
+                    carteira={carteira}
+                    depoimento={depoimento}
+                    ocultarIdentidade={ocultarIdentidade}
+                    vagas={vagas}
+                    comAssinatura={!cardSemAssinatura}
+                    cor={cor}
+                    dica={dica}
+                    modalidadeAvaliacao={modalidadeAvaliacao}
+                  />
+                </ViewShot>
               </View>
 
-              {tipoCard === "autoridade" && (
-                <View style={{ alignItems: "center" }}>
-                  <View style={styles.avatarRing}>
-                    {perfil?.foto_url ? (
-                      <Image source={{ uri: perfil.foto_url }} style={styles.avatarImg} />
-                    ) : (
-                      <Text style={styles.avatarInitial}>{nomePersonal.charAt(0).toUpperCase()}</Text>
-                    )}
-                  </View>
-                  <Text style={styles.nomePersonal}>{nomePersonal}</Text>
-                  <View style={styles.crefRow}>
-                    {perfil?.cref_verificado && <MaterialCommunityIcons name="check-decagram" size={16} color="#00E676" />}
-                    <Text style={styles.crefText}>
-                      {perfil?.cref ? `CREF ${perfil.cref}` : "Personal Trainer"}
-                      {perfil?.cidade ? ` • ${perfil.cidade}` : ""}
-                    </Text>
-                  </View>
-
-                  {frasePrincipal ? <Text style={styles.subFraseCard}>{frasePrincipal}</Text> : null}
-
-                  <View style={styles.pillsCenter}>
-                    {especialidades.map((esp, i) => (
-                      <View key={i} style={styles.specPill}>
-                        <Text style={styles.specPillText}>{esp}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              )}
-
-              {tipoCard === "depoimento" && (
-                <View>
-                  <View style={styles.quoteBox}>
-                    <View style={{ flexDirection: "row", justifyContent: "center", gap: 4 }}>
-                      {Array.from({ length: depoimentoAtual?.nota || 5 }).map((_, i) => (
-                        <Ionicons key={i} name="star" size={18} color="#FF6B00" />
-                      ))}
-                    </View>
-                    <Text style={styles.quoteText}>{frasePrincipal}</Text>
-                    <Text style={styles.quoteAuthor}>
-                      — {depoimentoAtual ? depoimentoAtual.aluno_nome.toUpperCase() : "ALUNO MATCHTRAINER"}
-                    </Text>
-                  </View>
-                  <Text style={[styles.crefText, { textAlign: "center", marginTop: 14 }]}>
-                    Treinado por <Text style={{ color: "#FFF", fontWeight: "900" }}>{nomePersonal}</Text>
+              <View
+                pointerEvents="none"
+                style={[styles.storiesSafeGuide, { height: alturaGuiaStories }]}
+              >
+                <View style={styles.storiesSafePill}>
+                  <Ionicons name="link-outline" size={11} color="#A1A1AA" />
+                  <Text
+                    style={styles.storiesSafeText}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.75}
+                  >
+                    Espaço livre para figurinha de Link / Enquete
                   </Text>
                 </View>
-              )}
-
-              {tipoCard === "marco" && (
-                <View style={{ alignItems: "center" }}>
-                  <Text style={styles.nomePersonal}>{nomePersonal}</Text>
-                  <Text style={styles.subFraseCard}>{frasePrincipal}</Text>
-                  <View style={styles.marcoGrid}>
-                    <View style={styles.marcoBox}>
-                      <Text style={styles.marcoVal}>{kpis?.alunos_ativos || 0}+</Text>
-                      <Text style={styles.marcoLabel}>Alunos Ativos</Text>
-                    </View>
-                    <View style={styles.marcoBox}>
-                      <Text style={styles.marcoVal}>
-                        {(kpis?.marca?.total_avaliacoes || 0) > 0
-                          ? `${Number(kpis?.marca?.nota_media || 0).toFixed(1)}★`
-                          : "Novo"}
-                      </Text>
-                      <Text style={styles.marcoLabel}>Avaliação</Text>
-                    </View>
-                  </View>
-                </View>
-              )}
-
-              <View style={styles.storyFooter}>
-                <Text style={styles.footerBrand}>MATCHTRAINER</Text>
-                <Text style={styles.footerHandle} numberOfLines={1}>
-                  {rodapeCta}
-                </Text>
               </View>
             </View>
-          </ViewShot>
-
-          {tipoCard === "depoimento" && depoimentos.length > 1 && (
-            <View style={styles.depSwitcher}>
-              <TouchableOpacity
-                onPress={() => trocarDepoimento(depIndex === 0 ? depoimentos.length - 1 : depIndex - 1)}
-              >
-                <Ionicons name="chevron-back-circle" size={26} color="#FF6B00" />
-              </TouchableOpacity>
-              <Text style={styles.depSwitchText}>
-                Depoimento {depIndex + 1} de {depoimentos.length}
-              </Text>
-              <TouchableOpacity onPress={() => trocarDepoimento((depIndex + 1) % depoimentos.length)}>
-                <Ionicons name="chevron-forward-circle" size={26} color="#FF6B00" />
-              </TouchableOpacity>
-            </View>
-          )}
+          ) : null}
         </View>
 
-        <View style={styles.footerActions}>
-          <TouchableOpacity
-            style={styles.btnEditarCard}
-            onPress={() => setEditorAberto(true)}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="create-outline" size={16} color="#FFF" />
-            <Text style={styles.btnEditarCardText}>Editar Texto</Text>
-          </TouchableOpacity>
+        {!motivoVazio && tipoCard === "depoimento" ? (
+          <View style={styles.controles}>
+            {depoimentos.length > 1 ? (
+              <View style={styles.depSwitcher}>
+                <TouchableOpacity onPress={() => trocarDepoimento(-1)} hitSlop={10} accessibilityLabel="Anterior">
+                  <Ionicons name="chevron-back-circle" size={28} color="#FF6B00" />
+                </TouchableOpacity>
+                <Text style={styles.depSwitchText}>
+                  Depoimento {indiceAtual + 1} de {depoimentos.length}
+                </Text>
+                <TouchableOpacity onPress={() => trocarDepoimento(1)} hitSlop={10} accessibilityLabel="Próximo">
+                  <Ionicons name="chevron-forward-circle" size={28} color="#FF6B00" />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            <View style={styles.controleRow}>
+              <Text style={styles.controleTexto} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                Ocultar sobrenome e foto do aluno
+              </Text>
+              <Switch
+                value={ocultarIdentidade}
+                onValueChange={setOcultarIdentidade}
+                trackColor={{ false: "#2A2A36", true: "rgba(255, 107, 0, 0.5)" }}
+                thumbColor={ocultarIdentidade ? "#FF6B00" : "#888"}
+              />
+            </View>
+          </View>
+        ) : null}
 
+        {tipoCard === "agenda" ? (
+          <View style={styles.controles}>
+            <View style={styles.controleRow}>
+              <Text style={styles.controleTexto} numberOfLines={1}>
+                Quantidade de vagas
+              </Text>
+              <View style={styles.stepper}>
+                <TouchableOpacity
+                  onPress={() => setVagas((atual) => Math.max(VAGAS_MINIMO, atual - 1))}
+                  disabled={vagas <= VAGAS_MINIMO}
+                  hitSlop={10}
+                  accessibilityLabel="Diminuir vagas"
+                >
+                  <Ionicons
+                    name="remove-circle-outline"
+                    size={28}
+                    color={vagas <= VAGAS_MINIMO ? "#444" : "#FF6B00"}
+                  />
+                </TouchableOpacity>
+                <Text style={styles.stepperValor}>{vagas}</Text>
+                <TouchableOpacity
+                  onPress={() => setVagas((atual) => Math.min(VAGAS_MAXIMO, atual + 1))}
+                  disabled={vagas >= VAGAS_MAXIMO}
+                  hitSlop={10}
+                  accessibilityLabel="Aumentar vagas"
+                >
+                  <Ionicons name="add-circle-outline" size={28} color={vagas >= VAGAS_MAXIMO ? "#444" : "#FF6B00"} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        <ControlesExtras
+          tipo={tipoCard}
+          dica={dica}
+          onChangeDica={setDica}
+          modalidadeAvaliacao={modalidadeAvaliacao}
+          onChangeModalidade={setModalidadeAvaliacao}
+        />
+
+        <View style={[styles.footerActions, { paddingBottom: getSafeBottomPadding(insets.bottom, 16) }]}>
           <TouchableOpacity
-            style={[styles.btnCompartilhar, exportando && { opacity: 0.65 }]}
-            onPress={handleCompartilharImagem}
-            disabled={exportando}
+            style={[styles.btnCompartilhar, (exportando || Boolean(motivoVazio)) && styles.btnDesabilitado]}
+            onPress={compartilhar}
+            disabled={exportando || Boolean(motivoVazio)}
             activeOpacity={0.85}
           >
             {exportando ? (
               <ActivityIndicator size="small" color="#FF6B00" />
             ) : (
               <>
-                <Ionicons name="share-social-outline" size={16} color="#FF6B00" />
-                <Text style={styles.btnCompartilharText}>Compartilhar</Text>
+                <Ionicons name="share-social-outline" size={17} color="#FF6B00" />
+                <Text style={styles.btnCompartilharText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  Compartilhar Card + Legenda
+                </Text>
               </>
             )}
           </TouchableOpacity>
+          {motivoVazio ? null : (
+            <Text style={styles.legendaAviso}>A legenda pronta é copiada junto. Cole no post ou na conversa.</Text>
+          )}
+          {cardSemAssinatura ? null : (
+            <TouchableOpacity onPress={onRemoverAssinatura} hitSlop={8} activeOpacity={0.75}>
+              <Text style={styles.linkAssinatura}>Remover assinatura do MatchTrainer (Pro/Elite)</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
-        <Modal visible={editorAberto} animationType="slide" transparent onRequestClose={() => setEditorAberto(false)}>
-          <KeyboardAvoidingView
-            style={styles.editorOverlay}
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-          >
-            <View style={styles.editorCard}>
-              <ModalScroll>
-                <View style={styles.editorHeader}>
-                  <Text style={styles.editorTitle}>Personalizar Card</Text>
-                  <TouchableOpacity onPress={() => setEditorAberto(false)} style={styles.btnFechar}>
-                    <Ionicons name="close" size={18} color="#888" />
-                  </TouchableOpacity>
-                </View>
-
-                <Text style={styles.editorLabel}>CHAMADA DO TOPO (SELO)</Text>
-                <TextInput
-                  style={styles.editorInput}
-                  value={badgeTexto}
-                  onChangeText={setBadgeTexto}
-                  placeholder="Ex: ÚLTIMAS 3 VAGAS DO MÊS"
-                  placeholderTextColor="#555"
-                  maxLength={42}
-                />
-
-                <Text style={styles.editorLabel}>FRASE PRINCIPAL</Text>
-                <TextInput
-                  style={[styles.editorInput, { minHeight: 80, textAlignVertical: "top" }]}
-                  value={frasePrincipal}
-                  onChangeText={setFrasePrincipal}
-                  placeholder="Escreva sua frase de destaque..."
-                  placeholderTextColor="#555"
-                  multiline
-                  maxLength={160}
-                />
-
-                <Text style={styles.editorLabel}>RODAPÉ / INSTAGRAM OU CHAMADA</Text>
-                <TextInput
-                  style={styles.editorInput}
-                  value={rodapeCta}
-                  onChangeText={setRodapeCustomizado}
-                  placeholder="Ex: @seuinstagram ou Me chame no Direct"
-                  placeholderTextColor="#555"
-                  maxLength={36}
-                />
-
-                <TouchableOpacity
-                  style={styles.btnSalvarEdicao}
-                  onPress={() => setEditorAberto(false)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.btnSalvarEdicaoText}>Aplicar no Card</Text>
-                </TouchableOpacity>
-              </ModalScroll>
-            </View>
-          </KeyboardAvoidingView>
-        </Modal>
         <FeedbackModal
           visible={feedback.visible}
           variant={feedback.variant}
@@ -413,7 +355,8 @@ export function ModalEstudioMarca({ visible, onClose, kpis }: ModalEstudioMarcaP
           message={feedback.message}
           onConfirm={() => setFeedback((prev) => ({ ...prev, visible: false }))}
         />
-      </View>
+      </SafeAreaView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

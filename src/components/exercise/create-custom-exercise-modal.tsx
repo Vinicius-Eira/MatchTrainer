@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { Text, TextInput } from '../ui/text';
 import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -181,7 +181,7 @@ export const CreateCustomExerciseModal = ({ visible, onClose, onSuccess, initial
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={handleRequestClose}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={s.overlay}>
           <TouchableOpacity style={s.backdrop} activeOpacity={1} onPress={handleRequestClose} />
 

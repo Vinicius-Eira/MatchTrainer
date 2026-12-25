@@ -25,6 +25,7 @@ async function buscarConversasAluno() {
 export function Messages({ navigation }: any) {
   const [conversas, setConversas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let ativo = true;
@@ -58,34 +59,55 @@ export function Messages({ navigation }: any) {
     return "🟠 Em negociação";
   };
 
-  const renderItem = ({ item }: any) => (
-    <TouchableOpacity
-      style={styles.card}
-      activeOpacity={0.8}
-      onPress={() =>
-        navigation.navigate("Chat", {
-          conexaoId: item.id,
-          nomeOutro: item.personals?.nome || "Treinador",
-          fotoOutro: item.personals?.foto_url,
-          tipoUsuarioLogado: "aluno",
-        })
-      }
-    >
-      <Image source={{ uri: item.personals?.foto_url || "https://via.placeholder.com/150" }} style={styles.avatar} />
-      <View style={styles.info}>
-        <Text style={styles.nome}>{item.personals?.nome || "Treinador"}</Text>
-        <Text
-          style={[
-            styles.status,
-            (item.status === "aguardando_assinatura" || item.status === "aguardando_aluno") && { color: "#00E676" },
-          ]}
-        >
-          {getStatusLabel(item.status)}
-        </Text>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color="#555" />
-    </TouchableOpacity>
-  );
+  const renderItem = ({ item }: any) => {
+    const fotoUrl = item.personals?.foto_url;
+    const nomePersonal = item.personals?.nome || "Treinador";
+    const mostrarImagem = Boolean(fotoUrl) && !failedAvatars[item.id];
+    const inicial = String(nomePersonal).trim().charAt(0).toUpperCase();
+
+    return (
+      <TouchableOpacity
+        style={styles.card}
+        activeOpacity={0.8}
+        onPress={() =>
+          navigation.navigate("Chat", {
+            conexaoId: item.id,
+            nomeOutro: nomePersonal,
+            fotoOutro: fotoUrl,
+            tipoUsuarioLogado: "aluno",
+          })
+        }
+      >
+        {mostrarImagem ? (
+          <Image
+            source={{ uri: fotoUrl }}
+            style={styles.avatar}
+            onError={() => setFailedAvatars((prev) => ({ ...prev, [item.id]: true }))}
+          />
+        ) : (
+          <View style={[styles.avatar, styles.avatarFallback]}>
+            {inicial ? (
+              <Text style={styles.avatarInitial}>{inicial}</Text>
+            ) : (
+              <Ionicons name="person" size={22} color="#71717A" />
+            )}
+          </View>
+        )}
+        <View style={styles.info}>
+          <Text style={styles.nome}>{nomePersonal}</Text>
+          <Text
+            style={[
+              styles.status,
+              (item.status === "aguardando_assinatura" || item.status === "aguardando_aluno") && { color: "#00E676" },
+            ]}
+          >
+            {getStatusLabel(item.status)}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color="#555" />
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -143,6 +165,8 @@ const styles = StyleSheet.create({
     borderColor: "#222",
   },
   avatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 1, borderColor: "rgba(255,107,0,0.3)" },
+  avatarFallback: { backgroundColor: "#1A1A22", justifyContent: "center", alignItems: "center" },
+  avatarInitial: { color: "#FF6B00", fontSize: 20, fontWeight: "900" },
   info: { flex: 1, marginLeft: 16 },
   nome: { color: "#FFF", fontSize: 16, fontWeight: "bold", marginBottom: 4, letterSpacing: 0.3 },
   status: { color: "#888", fontSize: 13, fontWeight: "600" },

@@ -152,7 +152,7 @@ export function AlertaDorAluno({ alunoId, onResolvido }: AlertaDorAlunoProps) {
         <Ionicons name="chevron-forward" size={20} color="#EF4444" />
       </TouchableOpacity>
 
-      <Modal visible={modalVisivel} transparent animationType="slide">
+      <Modal visible={modalVisivel} transparent animationType="slide" onRequestClose={() => setModalVisivel(false)}>
         <View style={localStyles.modalOverlay}>
           <View style={localStyles.modalContainer}>
             

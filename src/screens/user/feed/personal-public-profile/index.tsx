@@ -2,22 +2,26 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
   TouchableOpacity,
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { Text } from "../../../../components/ui/text";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
 import { Authority } from "./authority";
 import { Profile } from "./profile";
 import { Results } from "./results";
 import { ResultViewerModal } from "./results/result-viewer-modal";
 import { styles } from "./styles";
 import { Testimonials } from "./testimonials";
+import { EnviarAvaliacao } from "./testimonials/enviar-avaliacao";
 import {
   AbaVitrine,
   formatarLocalizacaoPremium,
@@ -27,6 +31,7 @@ import {
 } from "./use-personal-public-profile";
 
 export function PersonalPublicProfile({ route, navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { state, actions } = usePersonalPublicProfile(route, navigation);
   const [publicacaoSelecionada, setPublicacaoSelecionada] = useState<PublicacaoVitrine | null>(null);
 
@@ -37,6 +42,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
     corDestaque,
     abaAtiva,
     notaMedia,
+    totalAvaliacoes,
     avaliacoes,
     publicacoes,
     formacoes,
@@ -80,10 +86,10 @@ export function PersonalPublicProfile({ route, navigation }: any) {
   const expCurta = personal.tempo_experiencia ? personal.tempo_experiencia.split(" ")[0] : "Pro";
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
 
-      <View style={styles.topBarAbsolute}>
+      <View style={[styles.topBarAbsolute, { top: getSafeTopPadding(insets.top, 8) }]}>
         <TouchableOpacity style={styles.btnHeaderIcon} onPress={() => navigation.goBack()} activeOpacity={0.8}>
           <Ionicons name="arrow-back" size={20} color="#FFF" />
         </TouchableOpacity>
@@ -94,9 +100,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             onPress={() => actions.setModalMatchVisivel(true)}
             activeOpacity={0.85}
           >
-            <Ionicons name="analytics-outline" size={13} color="#FF6B00" />
             <Text style={styles.matchPillTopText}>{matchPreCalculado.matchPercentual}% MATCH</Text>
-            <Ionicons name="chevron-forward" size={13} color="#FF6B00" />
           </TouchableOpacity>
         ) : isOwner ? (
           <View style={styles.previewPillTop}>
@@ -106,7 +110,16 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         ) : null}
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === "android"}>
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: getSafeBottomPadding(insets.bottom, 118) },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.coverBox}>
           {capaUrl ? (
             <Image source={{ uri: capaUrl }} style={styles.coverImage} resizeMode="cover" />
@@ -201,10 +214,10 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             >
               <View style={styles.kpiValueRow}>
                 <Ionicons name="star" size={14} color={accent} />
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.kpiValue}>{notaMedia > 0 ? notaMedia.toFixed(1) : "Novo"}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55} style={styles.kpiValue}>{totalAvaliacoes > 0 ? notaMedia.toFixed(1) : "Não possui nota"}</Text>
               </View>
               <Text style={styles.kpiLabel}>
-                {avaliacoes.length > 0 ? `${avaliacoes.length} aval.` : "Avaliação"}
+                {totalAvaliacoes > 0 ? `${totalAvaliacoes} aval.` : "Avaliação"}
               </Text>
             </TouchableOpacity>
 
@@ -292,10 +305,23 @@ export function PersonalPublicProfile({ route, navigation }: any) {
                   </View>
                 </>
               ) : (
-                <View style={styles.priceTile}>
-                  <Text style={styles.priceTileLabel}>{labelPrecoExibido}</Text>
+                <View
+                  style={[
+                    styles.priceTile,
+                    styles.priceTileAccent,
+                    { borderColor: hexToRgba(accent, 0.32) },
+                  ]}
+                >
+                  <Text style={styles.priceTileLabel} numberOfLines={1}>
+                    {labelPrecoExibido}
+                  </Text>
                   <View style={styles.priceTileValRow}>
-                    <Text style={[styles.priceTileVal, { color: accent }]}>
+                    <Text
+                      style={[styles.priceTileVal, { color: accent }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.8}
+                    >
                       {precoExibido === "--" ? "Sob consulta" : `R$ ${precoExibido}`}
                     </Text>
                   </View>
@@ -333,7 +359,7 @@ export function PersonalPublicProfile({ route, navigation }: any) {
           {[
             { id: "autoridade" as AbaVitrine, label: "Perfil", icon: "person-outline" },
             { id: "resultados" as AbaVitrine, label: "Resultados", icon: "grid-outline" },
-            { id: "depoimentos" as AbaVitrine, label: `Avaliações (${avaliacoes.length})`, icon: "star-outline" },
+            { id: "depoimentos" as AbaVitrine, label: `Avaliações (${totalAvaliacoes})`, icon: "star-outline" },
           ].map((tab) => {
             const ativa = abaAtiva === tab.id;
             return (
@@ -345,9 +371,10 @@ export function PersonalPublicProfile({ route, navigation }: any) {
               >
                 <Ionicons name={tab.icon as any} size={15} color={ativa ? accent : "#71717A"} />
                 <Text
-                  style={[styles.tabText, ativa && { color: accent, fontWeight: "900" }]}
+                  style={[styles.tabText, ativa && [styles.tabTextActive, { color: accent }]]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
+                  minimumFontScale={0.78}
                 >
                   {tab.label}
                 </Text>
@@ -366,6 +393,8 @@ export function PersonalPublicProfile({ route, navigation }: any) {
             locaisAtendimento={locaisAtendimento}
             dnaAtendimento={dnaAtendimento}
             diferenciaisLegacy={especialidades?.diferenciais}
+            modalidadesAtendidas={modalidadesAtendidas}
+            turnosFormatados={turnosFormatados}
           />
         ) : null}
 
@@ -373,25 +402,33 @@ export function PersonalPublicProfile({ route, navigation }: any) {
           <Results
             publicacoes={publicacoes}
             isOwner={false}
+            accent={accent}
             onPublicarNovo={() => {}}
             onSelectPublicacao={(pub) => setPublicacaoSelecionada(pub)}
           />
         ) : null}
 
+        {abaAtiva === "depoimentos" && !isOwner ? (
+          <EnviarAvaliacao personalId={personal?.id} accent={accent} onEnviada={actions.recarregarAvaliacoes} />
+        ) : null}
+
         {abaAtiva === "depoimentos" ? (
           <Testimonials
             notaMedia={notaMedia}
+            totalAvaliacoes={totalAvaliacoes}
             avaliacoes={avaliacoes}
             depoimentosFixadosIds={depoimentosFixadosIds}
+            accent={accent}
           />
         ) : null}
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <BlurView
         intensity={Platform.OS === "ios" ? 85 : 100}
         tint="dark"
         experimentalBlurMethod="dimezisBlurView"
-        style={styles.footerBlur}
+        style={[styles.footerBlur, { paddingBottom: getSafeBottomPadding(insets.bottom, 14) }]}
       >
         {isOwner ? (
           <View style={styles.ownerViewFooter}>
@@ -460,6 +497,6 @@ export function PersonalPublicProfile({ route, navigation }: any) {
         accent={accent}
         onClose={() => setPublicacaoSelecionada(null)}
       />
-    </View>
+    </SafeAreaView>
   );
 }

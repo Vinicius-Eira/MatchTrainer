@@ -39,6 +39,7 @@ import { PropostaAluno } from "../screens/personal/crm/novo-contrato/proposta-al
 import { ExerciseLibraryScreen } from "../screens/personal/exercise-library";
 import { Avaliacoes } from "../screens/personal/feedback";
 import { FeedbackPersonal } from "../screens/personal/feedback/personal";
+import { NotificacoesPersonal } from "../screens/personal/notificacoes";
 import { Presets } from "../screens/personal/presets/presets";
 import { WorkoutCreator } from "../screens/personal/workout-creator";
 import { Anamnese } from "../screens/user/anamnese";
@@ -215,6 +216,7 @@ export function AppRoutes() {
       <RootStack.Screen name="ListaTreinosAluno" component={ListaTreinosAluno} />
       <RootStack.Screen name="HistoricoTreinosAluno" component={HistoricoTreinosAluno} />
       <RootStack.Screen name="PersonalDashboard" component={PersonalDashboard} />
+      <RootStack.Screen name="NotificacoesPersonal" component={NotificacoesPersonal} />
       <RootStack.Screen name="InsightDetailScreen" component={InsightDetailScreen} />
       <RootStack.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} />
       <RootStack.Screen name="Presets" component={Presets} />

@@ -123,8 +123,6 @@ export function useChat(route: any, navigation: any) {
     const conteudo = textoDesejado || texto.trim();
     if (!conteudo || !myUserId) return;
 
-    if (!textoDesejado) setTexto("");
-
     try {
       const { data, error } = await supabase
         .from("mensagens")
@@ -134,12 +132,20 @@ export function useChat(route: any, navigation: any) {
 
       if (error) throw error;
 
+      if (!textoDesejado) setTexto("");
+
       setMensagens((prev) => {
         if (prev.some((m) => m.id === data.id)) return prev;
         return [data, ...prev];
       });
     } catch (error) {
-      console.error("Erro ao enviar:", error);
+      if (__DEV__) console.error("Erro ao enviar:", error);
+      setFeedbackModal({
+        visible: true,
+        variant: "danger",
+        title: "Erro ao enviar",
+        message: "Não foi possível enviar sua mensagem. Verifique sua conexão e tente novamente.",
+      });
     }
   };
 

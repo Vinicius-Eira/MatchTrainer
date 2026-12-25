@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Modal, ScrollView, Share, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../../../../../components/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
@@ -11,6 +12,7 @@ import { useEntitlements } from "../../../../../../contexts/entitlements-context
 import { supabase } from "../../../../../../services/supabase";
 import { usePlanAccent } from "../../../../../../theme/plan-accent";
 import { getAiCreditFeedback, parseAiCreditError } from "../../../../../../utils/ai-credits";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../../../../utils/responsive";
 import { styles } from "./styles";
 
 interface ModalEstrategistaIAProps {
@@ -19,6 +21,7 @@ interface ModalEstrategistaIAProps {
 }
 
 export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAProps) {
+    const insets = useSafeAreaInsets();
     const navigation = useNavigation<any>();
     const { refreshEntitlements } = useEntitlements();
     const accent = usePlanAccent();
@@ -93,20 +96,23 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
     return (
         <>
         <Modal visible={visible} animationType="slide" onShow={handleModalShow} onRequestClose={onClose}>
-            <View style={styles.overlay}>
-                <View style={styles.header}>
-                    <View>
+            <SafeAreaView style={styles.overlay} edges={["left", "right"]}>
+                <View style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}>
+                    <View style={styles.headerTextos}>
                         <Text
                             style={[
                                 styles.headerSub,
                                 { color: accent.isElite ? accent.primaryStrong : accent.primary },
                             ]}
+                            numberOfLines={1}
                         >
                             CONSULTOR MATCH BUSINESS
                         </Text>
-                        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={styles.headerTitle}>Plano Estratégico da Semana</Text>
+                        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.headerTitle}>
+                            Plano Estratégico da Semana
+                        </Text>
                     </View>
-                    <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75}>
+                    <TouchableOpacity style={styles.btnFechar} onPress={onClose} activeOpacity={0.75} hitSlop={8}>
                         <Ionicons name="close" size={20} color="#FFF" />
                     </TouchableOpacity>
                 </View>
@@ -120,7 +126,13 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                         </Text>
                     </View>
                 ) : plano ? (
-                    <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+                    <ScrollView
+                        contentContainerStyle={[
+                            styles.scrollContent,
+                            { paddingBottom: getSafeBottomPadding(insets.bottom, 32) },
+                        ]}
+                        showsVerticalScrollIndicator={false}
+                    >
                         <View style={[styles.diagCard, { borderColor: accent.border }]}>
                             <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
                             <Text
@@ -179,15 +191,23 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                                     style={[styles.scriptCard, accent.isElite && { borderColor: accent.border }]}
                                 >
                                     <View style={styles.scriptHeader}>
-                                        <Text style={styles.scriptTitle}>{s.titulo}</Text>
-                                        <Text
+                                        <Text style={styles.scriptTitle} numberOfLines={2}>{s.titulo}</Text>
+                                        <View
                                             style={[
-                                                styles.scriptCanal,
-                                                { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                                styles.scriptCanalPill,
+                                                { backgroundColor: accent.soft, borderColor: accent.border },
                                             ]}
                                         >
-                                            {s.canal}
-                                        </Text>
+                                            <Text
+                                                style={[
+                                                    styles.scriptCanal,
+                                                    { color: accent.isElite ? accent.primaryStrong : accent.primary },
+                                                ]}
+                                                numberOfLines={1}
+                                            >
+                                                {s.canal}
+                                            </Text>
+                                        </View>
                                     </View>
                                     <View style={[styles.scriptMsgBox, { borderLeftColor: accent.primary }]}>
                                         <Text style={styles.scriptMsg}>{s.mensagem}</Text>
@@ -233,7 +253,12 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                             activeOpacity={0.85}
                         >
                             <Ionicons name="refresh" size={16} color={accent.primary} />
-                            <Text style={[styles.btnRegerarText, { color: accent.primary }]}>
+                            <Text
+                                style={[styles.btnRegerarText, { color: accent.primary }]}
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.82}
+                            >
                                 Atualizar Análise com IA
                             </Text>
                         </TouchableOpacity>
@@ -250,7 +275,7 @@ export function ModalEstrategistaIA({ visible, onClose }: ModalEstrategistaIAPro
                         </TouchableOpacity>
                     </View>
                 )}
-            </View>
+            </SafeAreaView>
         </Modal>
 
         <FeedbackModal

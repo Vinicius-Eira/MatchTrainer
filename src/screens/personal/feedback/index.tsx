@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Text } from "../../../components/ui/text";
 import { theme } from "../../../theme/theme";
+import { safeTopSpace } from "../../../utils/responsive";
 import { styles } from "./styles";
 import { Avaliacao, useAvaliacoes } from "./use-avaliacoes";
 
@@ -142,7 +143,7 @@ export function Avaliacoes({ navigation }: AvaliacoesProps) {
     <View style={styles.container}>
       <View
         style={{
-          paddingTop: 60,
+          paddingTop: safeTopSpace(60),
           paddingHorizontal: 20,
           paddingBottom: 10,
           zIndex: 10,

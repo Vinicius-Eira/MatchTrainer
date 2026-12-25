@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   RefreshControl,
   ScrollView,
@@ -11,11 +12,16 @@ import { Text } from "../../../../../components/ui/text";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlementsView } from "../../../../../components/planos/entitlements-view";
-import { BACK_BUTTON_HIT_SLOP, BACK_ICON_SIZE } from "../../../../../utils/responsive";
+import {
+  BACK_BUTTON_HIT_SLOP,
+  BACK_ICON_SIZE,
+  getSafeBottomPadding,
+  getSafeTopPadding,
+} from "../../../../../utils/responsive";
 import { AbaAquisicaoIA } from "./aquisicao-ia";
 import { ModalEstudioMarca } from "./estudio-marca";
 import {
@@ -38,7 +44,7 @@ const ABAS: { id: AbaBusiness; label: string; icon: any }[] = [
 
 export function PainelCrescimento({ navigation }: any) {
   const insets = useSafeAreaInsets();
-  const { hasFeature, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
+  const { hasFeature, isPaidPlan, planState, limiteAlunosAtingido, mensagemLimiteAlunos } = useEntitlementsView();
   const [estudioVisivel, setEstudioVisivel] = useState(false);
   const [estrategistaVisivel, setEstrategistaVisivel] = useState(false);
   const [guiaVisivel, setGuiaVisivel] = useState(false);
@@ -51,7 +57,7 @@ export function PainelCrescimento({ navigation }: any) {
     origin: string;
   }>({ visible: false, tier: "elite", title: "", description: "", origin: "matchbusiness" });
 
-  const podeEstudio = hasFeature("estudio_cards");
+  const cardSemAssinatura = isPaidPlan || planState === "admin_livre";
   const podeEstrategista = hasFeature("estrategista_ia");
 
   const handleNovoConvite = () => {
@@ -89,9 +95,9 @@ export function PainelCrescimento({ navigation }: any) {
     abrirInfo,
     feedback,
     fecharFeedback,
-    indicacaoCopiada,
-    handleCompartilharIndicacao,
-    handleCopiarIndicacao,
+    carteira,
+    alunosEmRisco,
+    alunosQuentes,
     handleAcaoChecklistMarca,
     executarAcaoInsight,
     insightAtual,
@@ -113,19 +119,18 @@ export function PainelCrescimento({ navigation }: any) {
     void markMatchBusinessGuideSeen(personalUserId);
   };
 
-  const handleAbrirEstudio = () => {
-    if (!podeEstudio) {
+  const handleRemoverAssinaturaCard = () => {
+    setEstudioVisivel(false);
+    setTimeout(() => {
       setUpgradeModal({
         visible: true,
-        tier: "elite",
-        title: "Estúdio de Autoridade",
+        tier: "pro",
+        title: "Card 100% com a Sua Marca",
         description:
-          "Crie cards profissionais da sua marca, depoimentos 5 estrelas e marcos de resultados prontos para Stories e WhatsApp no plano Personal Elite (R$ 79,90/mês).",
+          "No plano Personal Pro ou Elite o card sai sem a assinatura do MatchTrainer e com a cor da sua vitrine.",
         origin: "matchbusiness_estudio",
       });
-      return;
-    }
-    setEstudioVisivel(true);
+    }, 350);
   };
 
   const handleAbrirEstrategistaIA = () => {
@@ -153,12 +158,16 @@ export function PainelCrescimento({ navigation }: any) {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 
-      <BlurView intensity={Platform.OS === "ios" ? 80 : 100} tint="dark" style={styles.header}>
+      <BlurView
+        intensity={Platform.OS === "ios" ? 80 : 100}
+        tint="dark"
+        style={[styles.header, { paddingTop: getSafeTopPadding(insets.top, 10) }]}
+      >
         <View style={{ flexDirection: "row", alignItems: "center", flex: 1, minWidth: 0 }}>
           <TouchableOpacity
             style={styles.btnVoltar}
@@ -212,51 +221,63 @@ export function PainelCrescimento({ navigation }: any) {
         })}
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: Math.max(insets.bottom, 16) + 72 }]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        {abaAtiva === "negocio" && (
-          <NegocioCaixa
-            kpis={kpis}
-            metricas={metricas}
-            insightAtual={insightAtual}
-            limiteAlunosAtingido={limiteAlunosAtingido}
-            onExecutarInsight={executarAcaoInsight}
-            onAbrirModalMeta={abrirModalMeta}
-            onAbrirInfo={abrirInfo}
-            onAbrirAbaMarca={() => setAbaAtiva("marca")}
-            onNovoConvite={handleNovoConvite}
-            navigation={navigation}
-          />
-        )}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: getSafeBottomPadding(insets.bottom, 64) },
+          ]}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}
+        >
+          {abaAtiva === "negocio" && (
+            <NegocioCaixa
+              kpis={kpis}
+              metricas={metricas}
+              insightAtual={insightAtual}
+              alunosRisco={alunosEmRisco}
+              limiteAlunosAtingido={limiteAlunosAtingido}
+              onExecutarInsight={executarAcaoInsight}
+              onAbrirModalMeta={abrirModalMeta}
+              onAbrirInfo={abrirInfo}
+              onAbrirAbaMarca={() => setAbaAtiva("marca")}
+              onNovoConvite={handleNovoConvite}
+              navigation={navigation}
+            />
+          )}
 
-        {abaAtiva === "marca" && (
-          <Marca
-            kpis={kpis}
-            indicacaoCopiada={indicacaoCopiada}
-            onAcaoChecklist={handleAcaoChecklistMarca}
-            onCompartilharIndicacao={handleCompartilharIndicacao}
-            onCopiarIndicacao={handleCopiarIndicacao}
-            onAbrirEstudio={handleAbrirEstudio}
-            estudioBloqueado={!podeEstudio}
-            navigation={navigation}
-          />
-        )}
+          {abaAtiva === "marca" && (
+            <Marca
+              kpis={kpis}
+              carteira={carteira}
+              alunosQuentes={alunosQuentes}
+              onAcaoChecklist={handleAcaoChecklistMarca}
+              onAbrirEstudio={() => setEstudioVisivel(true)}
+              navigation={navigation}
+            />
+          )}
 
-        {abaAtiva === "aquisicao" && (
-          <AbaAquisicaoIA
-            kpis={kpis}
-            onAbrirInfo={abrirInfo}
-            onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
-            onNovoConvite={handleNovoConvite}
-            limiteAlunosAtingido={limiteAlunosAtingido}
-            estrategistaBloqueado={!podeEstrategista}
-            navigation={navigation}
-          />
-        )}
-      </ScrollView>
+          {abaAtiva === "aquisicao" && (
+            <AbaAquisicaoIA
+              kpis={kpis}
+              onAbrirInfo={abrirInfo}
+              onAbrirEstrategistaIA={handleAbrirEstrategistaIA}
+              onNovoConvite={handleNovoConvite}
+              limiteAlunosAtingido={limiteAlunosAtingido}
+              estrategistaBloqueado={!podeEstrategista}
+              carteira={carteira}
+              alunosRisco={alunosEmRisco}
+              navigation={navigation}
+            />
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <Painel
         modalInfoVisivel={modalInfoVisivel}
@@ -274,6 +295,9 @@ export function PainelCrescimento({ navigation }: any) {
         visible={estudioVisivel}
         onClose={() => setEstudioVisivel(false)}
         kpis={kpis}
+        carteira={carteira}
+        cardSemAssinatura={cardSemAssinatura}
+        onRemoverAssinatura={handleRemoverAssinaturaCard}
       />
       <ModalEstrategistaIA
         visible={estrategistaVisivel}
@@ -298,6 +322,6 @@ export function PainelCrescimento({ navigation }: any) {
       />
 
       <GuiaRapidoModal visible={guiaVisivel} onClose={fecharGuia} />
-    </View>
+    </SafeAreaView>
   );
 }

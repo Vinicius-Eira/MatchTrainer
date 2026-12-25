@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
+    Alert,
     Animated,
     Image,
     KeyboardAvoidingView,
@@ -14,7 +15,7 @@ import {
 
 import BotaoPrincipal from "../../../components/botao-principal";
 import { Text, TextInput } from "../../../components/ui/text";
-import { supabase } from "../../../services/supabase";
+import { enviarAvaliacaoPersonal } from "../../../services/avaliacoes/avaliacoes-service";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 
@@ -22,11 +23,11 @@ import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 export function Avaliar({ route, navigation }: any) {
   const { personalId, personalNome, personalFoto } = route.params;
 
-  const [userId, setUserId] = useState<string | null>(null);
   const [nota, setNota] = useState<number>(0);
   const [comentario, setComentario] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [sucesso, setSucesso] = useState<boolean>(false);
+  const [erroFoto, setErroFoto] = useState<boolean>(false);
 
   const [starScale] = useState(() => new Animated.Value(1));
   const [checkScale] = useState(() => new Animated.Value(0));
@@ -39,21 +40,6 @@ export function Avaliar({ route, navigation }: any) {
     5: "Excelente",
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    const obterUsuario = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user && isMounted) {
-        setUserId(session.user.id);
-      }
-    };
-    obterUsuario();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   const handleSelecionarNota = (valor: number) => {
     setNota(valor);
     starScale.setValue(0.8);
@@ -65,29 +51,18 @@ export function Avaliar({ route, navigation }: any) {
   };
 
   const handleEnviar = async () => {
-    if (!userId || nota === 0) return;
+    if (loading) return;
+    if (nota === 0) {
+      Alert.alert("Atenção", "Escolha de 1 a 5 estrelas.");
+      return;
+    }
     setLoading(true);
 
     try {
-      const { data: avaliacaoExistente } = await supabase
-        .from("avaliacoes")
-        .select("id")
-        .eq("usuario_id", userId)
-        .eq("personal_id", personalId)
-        .single();
-
-      if (avaliacaoExistente) {
-        await supabase
-          .from("avaliacoes")
-          .update({ nota, comentario })
-          .eq("id", avaliacaoExistente.id);
-      } else {
-        await supabase.from("avaliacoes").insert([{
-          usuario_id: userId,
-          personal_id: personalId,
-          nota,
-          comentario,
-        }]);
+      const res = await enviarAvaliacaoPersonal(personalId, nota, comentario);
+      if (!res.ok) {
+        Alert.alert(res.jaAvaliou ? "Avaliação já registrada" : "Erro", res.error);
+        return;
       }
 
       setSucesso(true);
@@ -100,8 +75,8 @@ export function Avaliar({ route, navigation }: any) {
       setTimeout(() => {
         navigation.goBack();
       }, 2000);
-    } catch (error) {
-      console.error("Erro ao enviar avaliação:", error);
+    } catch {
+      Alert.alert("Erro", "Não foi possível enviar a avaliação. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -125,7 +100,23 @@ export function Avaliar({ route, navigation }: any) {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         
         <View style={styles.header}>
-          <Image source={{ uri: personalFoto || "https://via.placeholder.com/150" }} style={styles.avatar} />
+          {personalFoto && !erroFoto ? (
+            <Image
+              source={{ uri: personalFoto }}
+              style={styles.avatar}
+              onError={() => setErroFoto(true)}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              {personalNome ? (
+                <Text style={styles.avatarInitial}>
+                  {String(personalNome).trim().charAt(0).toUpperCase()}
+                </Text>
+              ) : (
+                <Ionicons name="person" size={scale(34)} color="#71717A" />
+              )}
+            </View>
+          )}
           <Text style={styles.title}>
             Como foi sua experiência com <Text style={styles.titleHighlight}>{personalNome?.split(" ")[0]}</Text>?
           </Text>
@@ -187,6 +178,8 @@ const styles = StyleSheet.create({
   
   header: { alignItems: "center", marginBottom: verticalScale(30) },
   avatar: { width: scale(80), height: scale(80), borderRadius: moderateScale(40), backgroundColor: "#222", marginBottom: verticalScale(20), borderWidth: 2, borderColor: "rgba(255, 107, 0, 0.4)" },
+  avatarFallback: { backgroundColor: "#14141D", justifyContent: "center", alignItems: "center" },
+  avatarInitial: { color: theme.colors.primary, fontSize: moderateScale(30), fontWeight: "900" },
   title: { fontFamily: theme.fonts.title, fontSize: moderateScale(26), color: "#FFF", textAlign: "center", lineHeight: moderateScale(32) },
   titleHighlight: { color: theme.colors.primary },
   

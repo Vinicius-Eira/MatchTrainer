@@ -21,7 +21,7 @@ const MAP_PERFIL: Record<string, string> = {
 };
 
 export function TabVisaoGeral({
-  status, conexaoId, planoAtivo, isFetchingData, irParaNovoContrato, objetivoFinal, prefs, displayHistorico, displayFrequencia,
+  status, conexaoId, planoAtivo, isFetchingData, irParaNovoContrato, contratoAssinado, objetivoFinal, prefs, displayHistorico, displayFrequencia,
   aluno, calcularIdade, metaDePeso, dadosIMC, isRestrito, descRestricao, handlePersonalEncerraParceria, navigation
 }: any) {
   const conexaoIdEfetivo = conexaoId || planoAtivo?.conexao_id;
@@ -51,8 +51,8 @@ export function TabVisaoGeral({
             </View>
             {planoAtivo.observacoes ? <Text style={styles.contratoObsText}>Obs: {planoAtivo.observacoes}</Text> : null}
             <TouchableOpacity style={styles.btnEditarContrato} onPress={irParaNovoContrato}>
-              <Text style={styles.btnEditarContratoText}>Ajustar Contrato</Text>
-              <Ionicons name="chevron-forward" size={14} color="#888" />
+              <Text style={styles.btnEditarContratoText}>{contratoAssinado ? "Contrato Assinado" : "Ajustar Contrato"}</Text>
+              <Ionicons name={contratoAssinado ? "lock-closed-outline" : "chevron-forward"} size={14} color="#888" />
             </TouchableOpacity>
           </View>
         </View>

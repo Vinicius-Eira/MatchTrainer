@@ -12,6 +12,7 @@ import {
   estornarCreditoIA,
   creditoInsuficienteResponse,
 } from "../_shared/ai-credits.ts";
+import { detectarMimeType } from "../_shared/validar-arquivo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,12 +25,6 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const BUCKET_CONTRATOS = "contratos-documentos";
 const MAX_FILE_BYTES = 10 * 1024 * 1024; 
-const ALLOWED_MIME_TYPES = new Set([
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -40,18 +35,6 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
     binary += String.fromCharCode.apply(null, Array.from(chunk));
   }
   return btoa(binary);
-}
-
-function inferMimeType(path: string, headerType?: string | null): string {
-  const cleanHeader = (headerType || "").split(";")[0].trim().toLowerCase();
-  if (ALLOWED_MIME_TYPES.has(cleanHeader)) return cleanHeader;
-
-  const lower = path.toLowerCase();
-  if (lower.endsWith(".pdf")) return "application/pdf";
-  if (lower.endsWith(".png")) return "image/png";
-  if (lower.endsWith(".webp")) return "image/webp";
-  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
-  return "";
 }
 
 const SYSTEM_PROMPT = `
@@ -143,14 +126,6 @@ serve(async (req) => {
       );
     }
 
-    const requestId = crypto.randomUUID();
-    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
-      userId: user.id, role: "personal", operation: "analisar-contrato-ia", cost: 1, requestId,
-    });
-    if (!creditCheck.allowed) {
-      return creditoInsuficienteResponse(creditCheck, corsHeaders);
-    }
-
     const body = await req.json();
     const modo = body?.modo === "texto" ? "texto" : "documento";
     const parts: any[] = [];
@@ -191,10 +166,10 @@ serve(async (req) => {
         );
       }
 
-      const mimeType = inferMimeType(storagePath, body?.mime_type || fileBlob.type);
-      if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+      const mimeType = detectarMimeType(new Uint8Array(arrayBuffer));
+      if (!mimeType) {
         return new Response(
-          JSON.stringify({ error: "Formato não suportado. Envie PDF, JPG, PNG ou WEBP." }),
+          JSON.stringify({ error: "O arquivo está corrompido ou não é um PDF, JPG, PNG ou WEBP válido." }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -230,6 +205,14 @@ serve(async (req) => {
       });
     }
 
+    const requestId = crypto.randomUUID();
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role: "personal", operation: "analisar-contrato-ia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
     let aiResult;
     try {
       aiResult = await callGeminiWithFallback({
@@ -248,6 +231,12 @@ serve(async (req) => {
     }
 
     const parsed: any = aiResult.parsedJson;
+
+    if (!String(parsed?.texto_organizado || "").trim()) {
+      await estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role: "personal", operation: "analisar-contrato-ia", cost: 1, requestId,
+      });
+    }
 
     const resultado = {
       texto_organizado: String(parsed?.texto_organizado || "").trim(),

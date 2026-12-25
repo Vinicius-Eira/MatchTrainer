@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
@@ -48,7 +47,7 @@ export function ContratoMatch({ route, navigation }: any) {
         <View style={{ width: 40 }} />
       </BlurView>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -448,7 +447,7 @@ export function ContratoMatch({ route, navigation }: any) {
       <FeedbackModal
         visible={state.creditFeedbackVisible}
         variant="warning"
-        kicker="CREDITOS DE IA"
+        kicker="CRÉDITOS DE IA"
         title={state.creditFeedbackData.title}
         message={state.creditFeedbackData.message}
         confirmText={state.creditFeedbackData.confirmText}

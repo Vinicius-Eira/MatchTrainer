@@ -7,6 +7,7 @@ import {
   estornarCreditoIA,
   creditoInsuficienteResponse,
 } from "../_shared/ai-credits.ts";
+import { detectarMimeType } from "../_shared/validar-arquivo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -253,7 +254,7 @@ serve(async (req) => {
     const body = await req.json();
     const conexaoId = String(body?.conexao_id || "").trim() || null;
     const storagePath = String(body?.storage_path || "").trim();
-    const mimeType = String(body?.mime_type || "application/pdf").trim().toLowerCase();
+    const mimeInformado = String(body?.mime_type || "application/pdf").trim().toLowerCase();
 
     if (!storagePath) {
       return jsonResponse({ success: false, passo: step, error: "Informe storage_path." }, 400);
@@ -264,7 +265,7 @@ serve(async (req) => {
     }
 
     const mimesPermitidos = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
-    if (!mimesPermitidos.includes(mimeType)) {
+    if (!mimesPermitidos.includes(mimeInformado)) {
       return jsonResponse({ success: false, passo: step, error: "Formato de arquivo não suportado." }, 400);
     }
 
@@ -315,15 +316,6 @@ serve(async (req) => {
       }, 403);
     }
 
-    const requestId = crypto.randomUUID();
-    step = "VALIDANDO_CREDITOS";
-    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
-      userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
-    });
-    if (!creditCheck.allowed) {
-      return creditoInsuficienteResponse(creditCheck, corsHeaders);
-    }
-
     step = "BAIXANDO_STORAGE";
     const { data: blob, error: downErr } = await supabaseAdmin.storage.from(BUCKET_BIO).download(storagePath);
     if (downErr || !blob) {
@@ -339,6 +331,24 @@ serve(async (req) => {
     if (bytes.byteLength > 8 * 1024 * 1024) {
       throw new Error("O arquivo excede o limite máximo de 8 MB.");
     }
+    const mimeType = detectarMimeType(bytes);
+    if (!mimeType) {
+      throw new Error("O arquivo está corrompido ou não é um PDF, JPG, PNG ou WEBP válido.");
+    }
+
+    const requestId = crypto.randomUUID();
+    step = "VALIDANDO_CREDITOS";
+    const creditCheck = await consumirCreditoIA(supabaseAdmin, {
+      userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
+    });
+    if (!creditCheck.allowed) {
+      return creditoInsuficienteResponse(creditCheck, corsHeaders);
+    }
+
+    const estornar = () =>
+      estornarCreditoIA(supabaseAdmin, {
+        userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
+      });
 
     step = "CONVERTENDO_BASE64";
     const base64Data = encodeBase64(bytes);
@@ -353,21 +363,22 @@ serve(async (req) => {
       modelo = geminiResult.modelo;
       duracaoMs = geminiResult.duracaoMs;
     } catch (geminiErr) {
-      await estornarCreditoIA(supabaseAdmin, {
-        userId: user.id, role, operation: "ler-bioimpedancia", cost: 1, requestId,
-      });
+      await estornar();
       throw geminiErr;
     }
 
     step = "PARSEANDO_JSON";
-    const jsonMatch = texto.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
+    let raw: any;
+    try {
+      raw = JSON.parse(texto.match(/\{[\s\S]*\}/)?.[0] || "");
+    } catch {
+      await estornar();
       throw new Error("A IA não retornou uma estrutura JSON válida.");
     }
-    const raw = JSON.parse(jsonMatch[0]);
 
     const ehBio = Boolean(raw?.eh_bioimpedancia);
     if (!ehBio) {
+      await estornar();
       return jsonResponse({
         success: true,
         data: {

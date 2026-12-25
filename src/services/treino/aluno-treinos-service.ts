@@ -25,11 +25,14 @@ const SELECT_PROGRAMA_LISTA = `
   *,
   training_weeks (
     id, name, general_notes, start_date, end_date,
-    workout_days ( id, name, order_index, planned_exercises ( id, public_note ) )
+    workout_days (
+      id, name, order_index,
+      planned_exercises ( id, public_note, sets, group_code, global_exercises ( muscle_group ) )
+    )
   ),
   workout_days (
     id, name, order_index,
-    planned_exercises ( id, public_note )
+    planned_exercises ( id, public_note, sets, group_code, global_exercises ( muscle_group ) )
   )
 `;
 

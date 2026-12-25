@@ -16,7 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../components/ui/feedback-modal";
 import { supabase } from "../../services/supabase";
 import { theme } from "../../theme/theme";
-import { moderateScale, scale, verticalScale, safeTopSpace } from "../../utils/responsive";
+import { moderateScale, scale, verticalScale, safeBottomSpace, safeTopSpace } from "../../utils/responsive";
 
 export function TermosDeUso({ navigation, route }: any) {
   const somenteLeitura = route?.params?.somenteLeitura === true;
@@ -101,13 +101,13 @@ export function TermosDeUso({ navigation, route }: any) {
           {"\n\n"}
           <Text style={styles.bold}>3. RESPONSABILIDADE DOS PROFISSIONAIS:</Text> Todos os Personal Trainers devem possuir registro ativo e regular no Conselho Regional de Educação Física (CREF). A falsificação de credenciais resultará no banimento imediato e notificação às autoridades.
           {"\n\n"}
-          <Text style={styles.bold}>4. PAGAMENTOS E ASSINATURAS:</Text> A relação financeira, contratos de consultoria e pagamentos são acordados diretamente entre o Aluno e o Personal Trainer. O Match Trainer atua apenas como facilitador tecnológico dessas conexões.
+          <Text style={styles.bold}>4. PAGAMENTOS E ASSINATURAS:</Text> A relação financeira, contratos de consultoria e mensalidades de treinamento são acordados diretamente entre o Aluno e o Personal Trainer, atuando o Match Trainer apenas como facilitador tecnológico dessas conexões. Além disso, o aplicativo oferece assinaturas digitais auto-renováveis e recursos avulsos dentro da plataforma (Personal Pro, Personal Elite, Aluno Pro e Boost), processados exclusivamente via Google Play ou App Store. As assinaturas são renovadas automaticamente ao final de cada ciclo contratado, salvo cancelamento realizado diretamente nas configurações da sua conta na Google Play ou App Store com pelo menos 24 horas de antecedência da renovação.
           {"\n\n"}
           <Text style={styles.bold}>5. PRIVACIDADE E DADOS:</Text> Suas informações corporais, de saúde (anamnese/bioimpedância) e dados de contato são criptografados e compartilhados exclusivamente com o treinador que você autorizar. Jamais venderemos seus dados para terceiros.
           {"\n\n"}
           <Text style={styles.bold}>6. CONDUTA E RESPEITO:</Text> O Match Trainer mantém tolerância zero para assédio, discriminação, linguagem abusiva ou uso da plataforma para fins ilegais. Violações resultarão na exclusão permanente da conta.
           {"\n\n"}
-          <Text style={{ fontStyle: 'italic', color: '#555' }}>Última atualização: Setembro de 2026 — Versão 1.1</Text>
+          <Text style={{ fontStyle: 'italic', color: '#555' }}>Última atualização: Dezembro de 2026 • Versão 1.1</Text>
           {"\n\n\n"}
         </Text>
       </ScrollView>
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   bold: { color: "#FFF", fontWeight: "bold" },
   boldHighlight: { color: theme.colors.primary, fontWeight: "bold" },
 
-  footer: { paddingHorizontal: scale(25), paddingVertical: verticalScale(25), backgroundColor: "#020202", borderTopWidth: 1, borderTopColor: "#111", zIndex: 1 },
+  footer: { paddingHorizontal: scale(25), paddingTop: verticalScale(25), paddingBottom: safeBottomSpace(verticalScale(25)), backgroundColor: "#020202", borderTopWidth: 1, borderTopColor: "#111", zIndex: 1 },
   checkboxContainer: { flexDirection: "row", alignItems: "center", marginBottom: verticalScale(25) },
   checkbox: { width: scale(24), height: scale(24), borderRadius: moderateScale(8), borderWidth: 1.5, borderColor: "#444", justifyContent: "center", alignItems: "center", marginRight: scale(12), backgroundColor: "#0A0A0A" },
   checkboxChecked: { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary },

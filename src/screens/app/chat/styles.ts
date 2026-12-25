@@ -184,7 +184,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#333",
   },
-  input: { flex: 1, color: "#FFF", fontSize: moderateScale(15), paddingTop: verticalScale(12), paddingBottom: verticalScale(12) },
+  input: { flex: 1, maxHeight: verticalScale(120), color: "#FFF", fontSize: moderateScale(15), paddingTop: verticalScale(12), paddingBottom: verticalScale(12) },
   btnSend: {
     width: scale(44),
     height: scale(44),

@@ -14,6 +14,9 @@ export interface MappedDay {
   qtd_series: number;
   duracao_estimada: string;
   is_completed: boolean;
+  is_next: boolean;
+  grupos_musculares: string[];
+  ultima_execucao_texto: string | null;
   week_id: string;
   dia_semana: string;
   feedback_treino: string;
@@ -141,7 +144,7 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
     const escopo = resolverEscopoAluno(user.id, cid);
     const [{ data: listaProgramas, error: errTreinos }, execRes] = await Promise.all([
       listarProgramasDoAluno(user.id),
-      listarExecucoesDoAluno(escopo, { select: "treino_id, origem" }),
+      listarExecucoesDoAluno(escopo, { select: "treino_id, origem, data_inicio" }),
     ]);
 
     if (errTreinos && errTreinos.code !== "PGRST116") throw errTreinos;
@@ -223,12 +226,51 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
       safeExecucoes.filter((exec) => Boolean(exec?.treino_id)).map((exec) => String(exec.treino_id))
     );
 
+    const ultimaExecucaoPorTreino = new Map<string, string>();
+    for (const exec of safeExecucoes) {
+      if (!exec?.treino_id || !exec?.data_inicio) continue;
+      const key = String(exec.treino_id);
+      const atual = ultimaExecucaoPorTreino.get(key);
+      if (!atual || new Date(exec.data_inicio).getTime() > new Date(atual).getTime()) {
+        ultimaExecucaoPorTreino.set(key, String(exec.data_inicio));
+      }
+    }
+
+    const formatarUltimaExecucao = (iso?: string | null): string | null => {
+      if (!iso) return null;
+      const dataExec = new Date(iso);
+      if (Number.isNaN(dataExec.getTime())) return null;
+      const execLocal = new Date(dataExec.getFullYear(), dataExec.getMonth(), dataExec.getDate());
+      const diffMs = dataHoje.getTime() - execLocal.getTime();
+      const diffDias = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+      if (diffDias === 0) return "Feito hoje";
+      if (diffDias === 1) return "Feito ontem";
+      return `Feito há ${diffDias} dias`;
+    };
+
+    const extrairGruposMusculares = (plannedList: any[]): string[] => {
+      const vistos = new Set<string>();
+      const grupos: string[] = [];
+      for (const ex of plannedList) {
+        const raw = ex?.global_exercises?.muscle_group || ex?.group_code || "";
+        if (typeof raw !== "string") continue;
+        const limpo = raw.trim();
+        if (!limpo) continue;
+        const chave = limpo.toLowerCase();
+        if (vistos.has(chave)) continue;
+        vistos.add(chave);
+        grupos.push(limpo.charAt(0).toUpperCase() + limpo.slice(1));
+      }
+      return grupos;
+    };
+
     const semanasMapeadas: MappedWeek[] = sortedWeeks.map((week: any, index: number) => {
       const rawDays = Array.isArray(week?.workout_days) ? week.workout_days.filter(Boolean) : [];
       const sortedDays = [...rawDays].sort(
         (a: any, b: any) => (Number(a?.order_index) || 0) - (Number(b?.order_index) || 0)
       );
       let concluidosNaSemana = 0;
+      let marcouProximo = false;
       const weekId = String(week?.id ?? `week-${index}`);
       const weekName = typeof week?.name === "string" && week.name.trim() ? week.name.trim() : `Semana ${index + 1}`;
 
@@ -240,7 +282,18 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
           sumConcluidosGeral++;
         }
 
+        const isNext = !completed && !marcouProximo;
+        if (isNext) marcouProximo = true;
+
         const plannedList = Array.isArray(dia?.planned_exercises) ? dia.planned_exercises.filter(Boolean) : [];
+        const somaSeriesReais = plannedList.reduce((acc: number, ex: any) => {
+          const val = Number(ex?.sets);
+          return acc + (Number.isFinite(val) && val > 0 ? Math.floor(val) : 0);
+        }, 0);
+        const totalSeries = somaSeriesReais > 0 ? somaSeriesReais : plannedList.length * 3;
+        const gruposMusculares = extrairGruposMusculares(plannedList);
+        const ultimaExecucaoTexto = completed ? formatarUltimaExecucao(ultimaExecucaoPorTreino.get(diaId)) : null;
+
         const diaSemana = DIAS_SEMANA[idx % 7];
         const feedbackDoTreino =
           plannedList.find((ex: any) => typeof ex?.public_note === "string" && ex.public_note.trim().length > 0)
@@ -251,9 +304,12 @@ export function useWorkoutList(navigation: any, routeConexaoId?: string) {
           nome: typeof dia?.name === "string" && dia.name.trim() ? dia.name.trim() : `Treino ${idx + 1}`,
           objetivo: typeof programa?.objective === "string" && programa.objective.trim() ? programa.objective : "Treinamento",
           qtd_exercicios: plannedList.length,
-          qtd_series: plannedList.length * 3,
+          qtd_series: totalSeries,
           duracao_estimada: `${Math.max(30, plannedList.length * 8)} min`,
           is_completed: completed,
+          is_next: isNext,
+          grupos_musculares: gruposMusculares,
+          ultima_execucao_texto: ultimaExecucaoTexto,
           week_id: weekId,
           dia_semana: diaSemana,
           feedback_treino: feedbackDoTreino,

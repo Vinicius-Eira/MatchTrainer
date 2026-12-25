@@ -8,10 +8,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { theme } from "../../../theme/theme";
+import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsive";
 import { MatchAnalysisModal } from "@/src/components/feed/match-analysis-modal";
 import { MatchCard } from "@/src/components/feed/match-card";
 import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
@@ -24,6 +26,7 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 const FALLBACK_AVATAR = "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600";
 
 export function FeedPersonal({ navigation }: any) {
+  const insets = useSafeAreaInsets();
   const { state, actions } = useFeedPersonal(navigation);
 
   const abrirRaioX = () => navigation.navigate("RaioXTreino");
@@ -44,31 +47,36 @@ export function FeedPersonal({ navigation }: any) {
   const nomeProposta = state.dadosNovaProposta?.personals?.nome?.split(" ")[0] || "O treinador";
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
 
-      <View style={styles.headerFeed}>
+      <View style={[styles.headerFeed, { paddingTop: getSafeTopPadding(insets.top, 12) }]}>
         <View style={styles.logoWrap}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit>
-              MATCH<Text style={{ color: theme.colors.primary }}>TRAINER</Text>
-            </Text>
-            <Text style={styles.headerSubTag} numberOfLines={1}>
-              Seleção Inteligente
-            </Text>
-          </View>
+          <Text
+            style={styles.headerTitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.78}
+          >
+            MATCH<Text style={styles.headerTitleAccent}>TRAINER</Text>
+          </Text>
         </View>
 
         <TouchableOpacity style={styles.btnHeaderPrefs} onPress={abrirRaioX} activeOpacity={0.8}>
           <Ionicons name="options-outline" size={15} color={theme.colors.primary} />
-          <Text style={styles.btnHeaderPrefsText}>Raio-X</Text>
+          <Text style={styles.btnHeaderPrefsText} numberOfLines={1}>
+            Raio-X
+          </Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: getSafeBottomPadding(insets.bottom, 34) },
+        ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -272,6 +280,15 @@ export function FeedPersonal({ navigation }: any) {
         onConfirm={actions.confirmarLogout}
         onCancel={actions.fecharModalLogout}
       />
-    </View>
+
+      <FeedbackModal
+        visible={state.feedbackModal.visible}
+        variant={state.feedbackModal.variant}
+        title={state.feedbackModal.title}
+        message={state.feedbackModal.message}
+        confirmText="Entendi"
+        onConfirm={actions.fecharFeedback}
+      />
+    </SafeAreaView>
   );
 }

@@ -9,6 +9,7 @@ import {
   hexToRgba,
   VitrineConfig,
 } from "../use-personal-public-profile";
+import { CredentialsBento } from "./credentials-bento";
 import { styles } from "./styles";
 
 interface AuthorityProps {
@@ -20,6 +21,8 @@ interface AuthorityProps {
   locaisAtendimento: string[];
   dnaAtendimento: { label: string; valor: string; icon: string }[];
   diferenciaisLegacy?: string;
+  modalidadesAtendidas?: string[];
+  turnosFormatados?: string[];
 }
 
 function getIconeDiferencial(texto: string): any {
@@ -68,19 +71,16 @@ function getIconeEspecialidade(tag: string): any {
   return "fitness-outline";
 }
 
-function getIconeDna(label: string, fallbackIcon?: string): any {
-  const l = label.toLowerCase();
-  if (l.includes("comunica")) return "chatbubbles-outline";
-  if (l.includes("cobran")) return "flame-outline";
-  if (l.includes("contato") || l.includes("acompanh")) return "calendar-outline";
-  return fallbackIcon || "pulse-outline";
-}
-
-function SectionTitle({ title, accent }: { title: string; accent: string }) {
+function SectionTitle({ title, accent, subtitle }: { title: string; accent: string; subtitle: string }) {
   return (
-    <View style={styles.sectionHeader}>
-      <View style={[styles.sectionBar, { backgroundColor: accent }]} />
-      <Text style={styles.sectionTitle}>{title}</Text>
+    <View style={styles.sectionHeaderWrap}>
+      <View style={styles.sectionHeader}>
+        <View style={[styles.sectionBar, { backgroundColor: accent }]} />
+        <Text style={styles.sectionTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+          {title}
+        </Text>
+      </View>
+      <Text style={styles.sectionSubtitle}>{subtitle}</Text>
     </View>
   );
 }
@@ -94,11 +94,13 @@ export function Authority({
   locaisAtendimento,
   dnaAtendimento,
   diferenciaisLegacy,
+  modalidadesAtendidas,
+  turnosFormatados,
 }: AuthorityProps) {
   const accent = corDestaque || "#FF6B00";
-  const accentSoft = hexToRgba(accent, 0.13);
-  const accentBorder = hexToRgba(accent, 0.4);
-  const accentCardBorder = hexToRgba(accent, 0.28);
+  const accentSoft = hexToRgba(accent, 0.16);
+  const accentBorder = hexToRgba(accent, 0.48);
+  const accentCardBorder = hexToRgba(accent, 0.42);
 
   const metodoTitulo = vitrineConfig?.metodo_titulo?.trim() || "";
   const metodoDescricao = vitrineConfig?.metodo_descricao?.trim() || "";
@@ -118,8 +120,12 @@ export function Authority({
   return (
     <View style={styles.container}>
       <View style={styles.sectionBlock}>
-        <SectionTitle title="Sobre o Treinador" accent={accent} />
-        <View style={styles.bioCard}>
+        <SectionTitle
+          title="Sobre o Treinador"
+          accent={accent}
+          subtitle="Conheça a trajetória e o foco deste profissional"
+        />
+        <View style={[styles.bioCard, { borderLeftColor: accent }]}>
           <Text style={styles.bodyText}>
             {personal?.descricao?.trim() ||
               "Profissional dedicado a construir treinos inteligentes, seguros e adaptados à rotina real de cada aluno."}
@@ -129,35 +135,56 @@ export function Authority({
 
       {todasAsTags.length > 0 ? (
         <View style={styles.sectionBlock}>
-          <SectionTitle title="Especialidades" accent={accent} />
-          <View style={styles.specsGrid}>
-            {todasAsTags.map((tag, idx) => {
-              const info = getEspecialidadeInfo(tag);
-              const isLastOdd = idx === todasAsTags.length - 1 && todasAsTags.length % 2 !== 0;
-              return (
-                <View key={`${tag}-${idx}`} style={[styles.specTile, isLastOdd && styles.specTileFull]}>
-                  <View style={[styles.specTileIcon, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                    <Ionicons name={getIconeEspecialidade(tag)} size={18} color={accent} />
+          <SectionTitle
+            title="Especialidades"
+            accent={accent}
+            subtitle="Áreas de domínio técnico e objetivos atendidos"
+          />
+          <View style={styles.modularCard}>
+            <View style={styles.chipsWrap}>
+              {todasAsTags.map((tag, idx) => {
+                const info = getEspecialidadeInfo(tag);
+                const destaque = idx < 3;
+                return (
+                  <View
+                    key={`${tag}-${idx}`}
+                    style={[
+                      styles.specChip,
+                      destaque && {
+                        backgroundColor: accentSoft,
+                        borderColor: accentBorder,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={getIconeEspecialidade(tag)}
+                      size={15}
+                      color={destaque ? accent : "#D4D4DC"}
+                    />
+                    <Text
+                      style={[styles.specChipText, destaque && styles.specChipTextHighlight]}
+                      numberOfLines={1}
+                    >
+                      {info.title}
+                    </Text>
                   </View>
-                  <Text style={styles.specTileTitle} numberOfLines={2}>
-                    {info.title}
-                  </Text>
-                  <Text style={styles.specTileDesc} numberOfLines={3}>
-                    {info.desc}
-                  </Text>
-                </View>
-              );
-            })}
+                );
+              })}
+            </View>
           </View>
         </View>
       ) : null}
 
       {temMetodo ? (
         <View style={styles.sectionBlock}>
-          <SectionTitle title="Metodologia" accent={accent} />
+          <SectionTitle
+            title="Metodologia"
+            accent={accent}
+            subtitle="Como o treino e a evolução são estruturados na prática"
+          />
           <View style={[styles.metodoCard, { borderColor: accentCardBorder }]}>
             <LinearGradient
-              colors={[hexToRgba(accent, 0.09), "transparent"]}
+              colors={[hexToRgba(accent, 0.16), "transparent"]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={styles.metodoTopGlow}
@@ -181,20 +208,42 @@ export function Authority({
 
       {diferenciaisLista.length > 0 ? (
         <View style={styles.sectionBlock}>
-          <SectionTitle title="Diferenciais" accent={accent} />
-          <View style={styles.difGrid}>
+          <SectionTitle
+            title="Diferenciais"
+            accent={accent}
+            subtitle="O que está incluso na experiência com este treinador"
+          />
+          <View style={styles.difList}>
             {diferenciaisLista.map((item, idx) => {
-              const isLastOdd = idx === diferenciaisLista.length - 1 && diferenciaisLista.length % 2 !== 0;
+              const destaque = idx < 2;
               return (
-                <View key={`${item}-${idx}`} style={[styles.difCard, isLastOdd && styles.difCardFull]}>
-                  <View style={styles.difCardTop}>
-                    <View style={[styles.difIconBox, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                      <Ionicons name={getIconeDiferencial(item)} size={17} color={accent} />
-                    </View>
-                    <Ionicons name="checkmark-circle-outline" size={16} color={accent} style={{ opacity: 0.85 }} />
+                <View
+                  key={`${item}-${idx}`}
+                  style={[
+                    styles.difItemCard,
+                    destaque && {
+                      borderColor: hexToRgba(accent, 0.36),
+                      borderLeftWidth: 3,
+                      borderLeftColor: accent,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.difItemIconBox,
+                      destaque
+                        ? { backgroundColor: accentSoft, borderColor: accentBorder }
+                        : styles.difItemIconBoxNeutral,
+                    ]}
+                  >
+                    <Ionicons
+                      name={getIconeDiferencial(item)}
+                      size={17}
+                      color={destaque ? accent : "#22C55E"}
+                    />
                   </View>
-
-                  <Text style={styles.difText}>{item}</Text>
+                  <Text style={styles.difItemText}>{item}</Text>
+                  <Ionicons name="checkmark-circle" size={18} color="#22C55E" style={{ flexShrink: 0 }} />
                 </View>
               );
             })}
@@ -202,79 +251,15 @@ export function Authority({
         </View>
       ) : null}
 
-      {dnaAtendimento.length > 0 ? (
-        <View style={styles.sectionBlock}>
-          <SectionTitle title="Estilo de Acompanhamento" accent={accent} />
-          <View style={styles.editorialPanel}>
-            {dnaAtendimento.map((dna, idx) => (
-              <View key={dna.label}>
-                <View style={styles.dnaItem}>
-                  <View style={[styles.dnaIconBox, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                    <Ionicons name={getIconeDna(dna.label, dna.icon)} size={18} color={accent} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.dnaLabel}>{dna.label}</Text>
-                    <Text style={styles.dnaValue}>{dna.valor}</Text>
-                  </View>
-                </View>
-                {idx < dnaAtendimento.length - 1 ? <View style={styles.hairline} /> : null}
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-      {formacoes.length > 0 ? (
-        <View style={styles.formacaoOuterCard}>
-          <View style={styles.cardHeader}>
-            <View style={[styles.headerIconBox, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-              <Ionicons name="school-outline" size={17} color={accent} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>Formação & Certificações</Text>
-              <Text style={styles.cardSubtitle}>Qualificação acadêmica e especializações</Text>
-            </View>
-          </View>
-
-          {formacoes.map((f, idx) => (
-            <View
-              key={f.id || `${f.titulo}-${idx}`}
-              style={[styles.timelineRow, idx === formacoes.length - 1 && { marginBottom: 0 }]}
-            >
-              <View style={styles.timelineRail}>
-                <View style={[styles.timelineDot, { backgroundColor: accent }]} />
-                {idx < formacoes.length - 1 ? <View style={styles.timelineLine} /> : null}
-              </View>
-
-              <View style={styles.formacaoBox}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.formacaoTitle}>{f.titulo}</Text>
-                  <Text style={styles.formacaoInst}>{f.instituicao}</Text>
-                </View>
-                {f.ano ? (
-                  <View style={[styles.anoPill, { backgroundColor: accentSoft, borderColor: accentBorder }]}>
-                    <Text style={[styles.anoPillText, { color: accent }]}>{f.ano}</Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {locaisAtendimento.length > 0 ? (
-        <View style={[styles.sectionBlock, { marginBottom: 0 }]}>
-          <SectionTitle title="Locais de Atendimento" accent={accent} />
-          <View style={styles.locaisWrap}>
-            {locaisAtendimento.map((loc, idx) => (
-              <View key={`${loc}-${idx}`} style={styles.localChip}>
-                <Ionicons name="business-outline" size={14} color={accent} />
-                <Text style={styles.localChipText}>{loc}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
+      <CredentialsBento
+        personal={personal}
+        accent={accent}
+        dnaAtendimento={dnaAtendimento}
+        modalidadesAtendidas={modalidadesAtendidas}
+        turnosFormatados={turnosFormatados}
+        formacoes={formacoes}
+        locaisAtendimento={locaisAtendimento}
+      />
     </View>
   );
 }

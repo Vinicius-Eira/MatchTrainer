@@ -75,7 +75,7 @@ export function AlunoCadastro({ navigation }: any) {
         </TouchableOpacity>
       </BlurView>
 
-      <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}>
+      <KeyboardAvoidingView style={styles.keyboardView} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           
           <View style={styles.headerTextContainer}>
@@ -205,7 +205,15 @@ export function AlunoCadastro({ navigation }: any) {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Modal visible={modalSucesso} transparent animationType="fade">
+      <Modal
+        visible={modalSucesso}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setModalSucesso(false);
+          navigation.navigate("AlunoLogin");
+        }}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <View style={styles.modalGlow} />

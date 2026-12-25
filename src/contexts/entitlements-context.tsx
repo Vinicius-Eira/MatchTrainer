@@ -86,6 +86,7 @@ interface EntitlementsContext extends EntitlementsData {
 
 const FEATURES_TRIAL: FeatureKey[] = [
   "treino_livre_manual",
+  "estudio_cards",
   "treino_ia",
   "importar_pdf_ia",
   "bioimpedancia_ia",
@@ -106,7 +107,6 @@ const FEATURES_ELITE: FeatureKey[] = [
   ...FEATURES_PRO,
   "congelar_plano",
   "estrategista_ia",
-  "estudio_cards",
   "match_boost",
   "video_pitch_vitrine",
   "vitrine_video_pitch",
@@ -138,7 +138,7 @@ const PLAN_MATRIX: Record<
     maxLeadsMes: 2,
     aiCreditsMonthly: 3,
     pdfExportsMax: 0,
-    features: ["treino_livre_manual"],
+    features: ["treino_livre_manual", "estudio_cards"],
   },
   personal_trial: {
     planCode: "personal_pro",

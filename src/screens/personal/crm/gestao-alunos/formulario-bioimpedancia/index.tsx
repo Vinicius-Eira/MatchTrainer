@@ -2,7 +2,6 @@ import React from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -53,7 +52,7 @@ export function Bioimpedancia({ route, navigation }: any) {
         <View style={{ width: BACK_BUTTON_SIZE }} />
       </View>
 
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           contentContainerStyle={[styles.scrollContent, { flexGrow: 1 }]}
           showsVerticalScrollIndicator={false}
@@ -228,8 +227,13 @@ export function Bioimpedancia({ route, navigation }: any) {
       <UpgradeModal
         visible={v.upgradeIAVisivel}
         tier="pro"
+        audience={v.isAluno ? "aluno" : "personal"}
         title="Leitura de Bioimpedância com IA"
-        description="Envie o PDF ou foto do exame e deixe a IA extrair todos os indicadores automaticamente no plano Pro."
+        description={
+          v.isAluno
+            ? "Envie o PDF ou foto do exame e deixe a IA extrair todos os indicadores automaticamente no plano Aluno Pro (R$ 14,90/mês)."
+            : "Envie o PDF ou foto do exame e deixe a IA extrair todos os indicadores automaticamente no plano Personal Pro (R$ 39,90/mês)."
+        }
         origin="bioimpedancia_ia"
         onClose={() => v.setUpgradeIAVisivel(false)}
       />

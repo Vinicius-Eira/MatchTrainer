@@ -1,9 +1,11 @@
+import React, { ComponentRef, useRef } from "react";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
   Image,
+  KeyboardAvoidingView,
   Linking,
   Platform,
   RefreshControl,
@@ -35,6 +37,42 @@ const RadarAlertaBanner = ({ mensagem }: { mensagem: string }) => {
 
 export function VisaoAluno({ route, navigation }: any) {
   const v = useVisaoAluno(route, navigation); 
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const posicaoScroll = useRef(0);
+
+  const rolarConteudo = (distancia: number) => {
+    scrollRef.current?.scrollTo({ y: posicaoScroll.current + distancia, animated: true });
+  };
+
+  const abrirWhatsAppAluno = () => {
+    const numLimpo = String(v.aluno?.telefone || "").replace(/\D/g, "");
+    if (!numLimpo) {
+      v.abrirFeedback({
+        variant: "warning",
+        kicker: "WHATSAPP",
+        title: "Número não cadastrado",
+        message: "Este aluno ainda não possui um número de WhatsApp cadastrado.",
+        confirmText: "Entendi",
+      });
+      return;
+    }
+    const numero = numLimpo.startsWith("55") && numLimpo.length >= 12 ? numLimpo : `55${numLimpo}`;
+    const primeiroNome = v.aluno?.nome?.split(" ")[0] || "";
+    const textoCodificado = encodeURIComponent(primeiroNome ? `Olá ${primeiroNome}! Tudo bem?` : "Olá! Tudo bem?");
+    const urlApp = `whatsapp://send?phone=${numero}&text=${textoCodificado}`;
+    const urlWeb = `https://wa.me/${numero}?text=${textoCodificado}`;
+    Linking.openURL(urlApp)
+      .catch(() => Linking.openURL(urlWeb))
+      .catch(() =>
+        v.abrirFeedback({
+          variant: "danger",
+          kicker: "WHATSAPP",
+          title: "WhatsApp indisponível",
+          message: "Não foi possível abrir o WhatsApp neste dispositivo.",
+          confirmText: "Entendi",
+        })
+      );
+  };
 
   return (
     <View style={styles.container}>
@@ -48,7 +86,15 @@ export function VisaoAluno({ route, navigation }: any) {
         <View style={{ width: 44 }} />
       </BlurView>
 
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === "android"}>
       <ScrollView 
+        ref={scrollRef}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          posicaoScroll.current = event.nativeEvent.contentOffset.y;
+        }}
         contentContainerStyle={[styles.scrollContent, v.activeTab === "treinos" && { paddingBottom: 60 }]} 
         showsVerticalScrollIndicator={false} 
         refreshControl={<RefreshControl refreshing={v.refreshing} onRefresh={v.onRefresh} tintColor="#FF6B00" />}
@@ -95,7 +141,7 @@ export function VisaoAluno({ route, navigation }: any) {
               </Text>
             </View>
 
-            <TouchableOpacity onPress={() => Linking.openURL(`whatsapp://send?phone=55${v.aluno.telefone?.replace(/\D/g, "")}`)} style={[styles.quickInfoPill, { borderColor: theme.colors.whatsapp }]}>
+            <TouchableOpacity onPress={abrirWhatsAppAluno} style={[styles.quickInfoPill, { borderColor: theme.colors.whatsapp }]}>
               <Ionicons name="logo-whatsapp" size={14} color={theme.colors.whatsapp} />
               <Text style={[styles.quickInfoText, { color: theme.colors.whatsapp }]} numberOfLines={1} ellipsizeMode="tail">{v.aluno.telefone || "Sem número"}</Text>
             </TouchableOpacity>
@@ -130,11 +176,13 @@ export function VisaoAluno({ route, navigation }: any) {
                 streak={v.streak}
                 adesao={v.adesao}
                 ultimosLogs={v.ultimosLogs}
+                rolarConteudo={rolarConteudo}
               />
             )}
           </>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
 
       {v.status !== "inativo" && v.activeTab === "visao_geral" && (
         <View style={styles.floatingActionBar}>

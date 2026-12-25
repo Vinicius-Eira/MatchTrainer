@@ -19,6 +19,7 @@ import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
+import { ExcluirContaPersonal } from "./components/excluir-conta-personal";
 import { SetupModals } from "./components/setup-modals";
 import { STEP_TITLES } from "./constants";
 import { Identity } from "./steps/identity";
@@ -72,7 +73,7 @@ export function PersonalSetup({ navigation }: any) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <StatusBar style="light" />
       <View style={styles.glowTopLeft} />
       <View style={styles.glowBottomRight} />
@@ -132,6 +133,7 @@ export function PersonalSetup({ navigation }: any) {
         {state.currentStep === 3 && <Public state={state} actions={actions} />}
         {state.currentStep === 4 && <Match state={state} actions={actions} />}
         {state.currentStep === 5 && <Vitrine state={state} actions={actions} />}
+        {state.isEditing ? <ExcluirContaPersonal navigation={navigation} /> : null}
       </ScrollView>
 
       <BlurView

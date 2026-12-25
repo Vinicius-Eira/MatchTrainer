@@ -35,7 +35,7 @@ export function EditarPerfilAluno({ navigation }: any) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <StatusBar style="light" />
 
       <View style={styles.header}>

@@ -133,7 +133,12 @@ export function RecebimentosModals({ v }: { v: any }) {
 
   return (
     <>
-      <Modal visible={v.modalDataVisivel} animationType="fade" transparent>
+      <Modal
+        visible={v.modalDataVisivel}
+        animationType="fade"
+        transparent
+        onRequestClose={() => v.setModalDataVisivel(false)}
+      >
         <View style={styles.modalDataOverlay}>
           <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalDataCard}>
@@ -302,7 +307,12 @@ export function RecebimentosModals({ v }: { v: any }) {
         </View>
       </Modal>
 
-      <Modal visible={v.modalBaixaVisivel} animationType="slide" transparent>
+      <Modal
+        visible={v.modalBaixaVisivel}
+        animationType="slide"
+        transparent
+        onRequestClose={() => !v.processando && v.setModalBaixaVisivel(false)}
+      >
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
@@ -444,7 +454,12 @@ export function RecebimentosModals({ v }: { v: any }) {
         </KeyboardAvoidingView>
       </Modal>
 
-      <Modal visible={v.modalCongelarVisivel} animationType="slide" transparent>
+      <Modal
+        visible={v.modalCongelarVisivel}
+        animationType="slide"
+        transparent
+        onRequestClose={() => !v.processando && v.setModalCongelarVisivel(false)}
+      >
         <KeyboardAvoidingView style={styles.modalContainer} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <BlurView intensity={100} tint="dark" style={StyleSheet.absoluteFill} />
           <View style={styles.modalCard}>
@@ -455,6 +470,7 @@ export function RecebimentosModals({ v }: { v: any }) {
               </TouchableOpacity>
             </View>
 
+            <ModalScroll>
             <Text style={styles.inputLabel}>Buscar Aluno</Text>
             <View style={styles.searchBarBox}>
               <Ionicons name="search" size={18} color="#666" style={{ marginRight: 8 }} />
@@ -466,7 +482,7 @@ export function RecebimentosModals({ v }: { v: any }) {
                 onChangeText={v.setBuscaAlunoCongelar}
               />
             </View>
-            <ScrollView style={styles.listAlunosScroll} nestedScrollEnabled>
+            <ScrollView style={styles.listAlunosScroll} nestedScrollEnabled keyboardShouldPersistTaps="handled">
               {v.alunosCongelarFiltrados.length === 0 ? (
                 <Text style={{ color: "#666", textAlign: "center", marginTop: 20 }}>Nenhum aluno ativo encontrado.</Text>
               ) : (
@@ -568,6 +584,7 @@ export function RecebimentosModals({ v }: { v: any }) {
                 </>
               )}
             </TouchableOpacity>
+            </ModalScroll>
           </View>
         </KeyboardAvoidingView>
       </Modal>

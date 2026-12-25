@@ -198,7 +198,15 @@ export function AnamneseBuilder({ route, navigation }: any) {
           </TouchableOpacity>
         </View>
 
-        <Modal visible={b.modalSucessoVisivel} transparent animationType="fade">
+        <Modal
+          visible={b.modalSucessoVisivel}
+          transparent
+          animationType="fade"
+          onRequestClose={() => {
+            b.setModalSucessoVisivel(false);
+            navigation.goBack();
+          }}
+        >
           <View style={styles.successOverlay}>
             <View style={styles.successCard}>
               <ModalScroll centered>

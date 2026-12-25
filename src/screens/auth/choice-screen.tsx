@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { Text } from "../../components/ui/text";
+import { abrirDocumentoLegal } from "../../services/legal/links-legais";
 import { theme } from "../../theme/theme";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { LinearGradient } from "expo-linear-gradient";
@@ -131,9 +132,26 @@ export function ChoiceScreen({ navigation }: any) {
         </View>
       </View>
 
-      <Text style={styles.footerText}>
-        Ao continuar você aceita nossos Termos de Uso e Privacidade
-      </Text>
+      <View style={styles.footerRow}>
+        <Text style={styles.footerText}>Ao continuar você aceita nossos </Text>
+        <TouchableOpacity
+          onPress={() => abrirDocumentoLegal("termos", navigation, "ChoiceScreen")}
+          activeOpacity={0.7}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+          accessibilityRole="link"
+        >
+          <Text style={styles.footerLink}>Termos de Uso</Text>
+        </TouchableOpacity>
+        <Text style={styles.footerText}> e </Text>
+        <TouchableOpacity
+          onPress={() => abrirDocumentoLegal("privacidade", navigation, "ChoiceScreen")}
+          activeOpacity={0.7}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+          accessibilityRole="link"
+        >
+          <Text style={styles.footerLink}>Privacidade</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -288,11 +306,24 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  footerRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: Platform.OS === "ios" ? verticalScale(20) : verticalScale(10),
+  },
   footerText: {
     fontFamily: theme.fonts.body,
     fontSize: moderateScale(12),
     color: theme.colors.textMuted,
     textAlign: "center",
-    marginBottom: Platform.OS === "ios" ? verticalScale(20) : verticalScale(10),
+  },
+  footerLink: {
+    fontFamily: theme.fonts.body,
+    fontSize: moderateScale(12),
+    color: theme.colors.primary,
+    fontWeight: "700",
+    textDecorationLine: "underline",
   },
 });

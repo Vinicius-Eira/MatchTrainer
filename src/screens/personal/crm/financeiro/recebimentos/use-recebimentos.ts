@@ -552,8 +552,11 @@ export function useRecebimentos(navigation: any) {
 
       await supabase.from("historico_financeiro_logs").insert([
         {
+          personal_id: faturaSelecionada.personal_id,
+          aluno_id: faturaSelecionada.aluno_id,
           referencia_id: faturaSelecionada.plano_id,
           tipo_evento: "PAGAMENTO_CONFIRMADO",
+          descricao: `Pagamento de R$ ${valorFloat.toFixed(2).replace(".", ",")} confirmado pelo personal.`,
           metadados: { valor: valorFloat, forma_pagamento: formaPgto, observacao },
         },
       ]);

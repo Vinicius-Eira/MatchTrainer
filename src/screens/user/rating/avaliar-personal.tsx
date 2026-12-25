@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { Text, TextInput } from "../../../components/ui/text";
-import { supabase } from "../../../services/supabase";
+import { enviarAvaliacaoPersonal } from "../../../services/avaliacoes/avaliacoes-service";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
 
@@ -23,6 +23,7 @@ export function AvaliarPersonal({ route, navigation }: any) {
   const [nota, setNota] = useState<number>(0);
   const [comentario, setComentario] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [erroFoto, setErroFoto] = useState<boolean>(false);
 
   const enviarAvaliacao = async (): Promise<void> => {
     if (nota === 0) {
@@ -36,39 +37,24 @@ export function AvaliarPersonal({ route, navigation }: any) {
     setLoading(true);
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const res = await enviarAvaliacaoPersonal(personalId, nota, comentario);
 
-      if (!user) {
-        setLoading(false);
-        Alert.alert("Erro", "Você precisa estar logado para avaliar.");
+      if (!res.ok) {
+        Alert.alert(
+          res.jaAvaliou ? "Avaliação já registrada" : "Erro",
+          res.jaAvaliou ? "Você já avaliou este personal. Cada aluno pode avaliar uma única vez." : res.error,
+          res.jaAvaliou ? [{ text: "Voltar", onPress: () => navigation.goBack() }] : undefined
+        );
         return;
       }
 
-      const { error } = await supabase.from("avaliacoes").upsert(
-        {
-          personal_id: personalId,
-          usuario_id: user.id,
-          nota: nota,
-          comentario: comentario.trim(),
-        },
-        { onConflict: "personal_id, usuario_id" }
-      );
-
-      if (error) throw error;
-
       Alert.alert(
-        "Sucesso!",
-        "Sua avaliação foi enviada. Isso ajuda muito o profissional e a comunidade!",
+        "Avaliação enviada!",
+        "Obrigado! Sua avaliação já aparece no perfil do personal.",
         [{ text: "Voltar", onPress: () => navigation.goBack() }]
       );
-    } catch (error) {
-      console.error("Erro ao avaliar:", error);
-      Alert.alert(
-        "Erro",
-        "Não foi possível enviar a avaliação. Tente novamente."
-      );
+    } catch {
+      Alert.alert("Erro", "Não foi possível enviar a avaliação. Tente novamente.");
     } finally {
       setLoading(false);
     }
@@ -113,10 +99,23 @@ export function AvaliarPersonal({ route, navigation }: any) {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.profileSection}>
-          <Image
-            source={{ uri: fotoPersonal || "https://via.placeholder.com/150" }}
-            style={styles.avatar}
-          />
+          {fotoPersonal && !erroFoto ? (
+            <Image
+              source={{ uri: fotoPersonal }}
+              style={styles.avatar}
+              onError={() => setErroFoto(true)}
+            />
+          ) : (
+            <View style={[styles.avatar, styles.avatarFallback]}>
+              {nomePersonal ? (
+                <Text style={styles.avatarInitial}>
+                  {String(nomePersonal).trim().charAt(0).toUpperCase()}
+                </Text>
+              ) : (
+                <Ionicons name="person" size={scale(36)} color="#71717A" />
+              )}
+            </View>
+          )}
           <Text style={styles.questionText}>Como foi sua experiência com</Text>
           <Text style={styles.nameText}>{nomePersonal}?</Text>
         </View>
@@ -199,6 +198,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: theme.colors.primary,
     marginBottom: verticalScale(15),
+  },
+  avatarFallback: {
+    backgroundColor: "#14141D",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarInitial: {
+    color: theme.colors.primary,
+    fontSize: moderateScale(34),
+    fontWeight: "900",
   },
   questionText: {
     color: theme.colors.textSecondary,

@@ -29,7 +29,7 @@ O MatchTrainer é uma plataforma mobile (Android e iOS) e um marketplace de duas
 |---|---|
 | Nome do app | MatchTrainer |
 | Versão | 1.0.0 |
-| Pacote Android / Bundle iOS | `com.vsantzz.matchtrainer` |
+| Pacote Android / Bundle iOS | `com.matchtrainer.app` |
 | Scheme de deep link | `matchtrainer://` |
 | Expo SDK | 58 |
 
@@ -126,14 +126,12 @@ MatchTrainer/
 ├── supabase/
 │   ├── functions/
 │   │   ├── _shared/                código compartilhado entre funções
-│   │   ├── ai-dor/                 análise de relatos de dor
 │   │   ├── ai-orchestrator/        orquestração de chamadas de IA
 │   │   ├── AI-Treino/              geração de treinos com IA
 │   │   ├── analisar-contrato-ia/   análise de contratos
 │   │   ├── consultor-business-ia/  consultor de negócio do personal
 │   │   ├── delete-user-account/    exclusão definitiva de conta (LGPD)
 │   │   ├── event-consumer/         consumidor de eventos
-│   │   ├── ia-consultoria/         consultoria com IA
 │   │   ├── ler-bioimpedancia/      leitura de bioimpedância por IA
 │   │   ├── llm-orchestrator/       orquestração de LLMs
 │   │   ├── revenuecat-webhook/     sincronização de assinaturas

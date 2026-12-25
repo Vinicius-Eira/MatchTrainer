@@ -1,11 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -16,6 +15,7 @@ import { BlurView } from "expo-blur";
 import { useChat } from "./use-chat";
 import { styles, parceriaModalStyles } from "./styles";
 import { theme } from "../../../theme/theme";
+import { KEYBOARD_FOOTER_OFFSET } from "../../../utils/responsive";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
 
 import { ModalScroll } from "../../../components/ui/modal-scroll";
@@ -35,6 +35,7 @@ const formatarData = (dataString: string, hoje: Date) => {
 
 export function Chat({ route, navigation }: any) {
   const hoje = useMemo(() => new Date(), []);
+  const [erroFotoOutro, setErroFotoOutro] = useState(false);
   const { state, actions } = useChat(route, navigation);
   const {
     mensagens,
@@ -238,7 +239,23 @@ export function Chat({ route, navigation }: any) {
             </TouchableOpacity>
           )}
           <View style={[styles.headerProfile, !podeVoltar && { flex: 1 }]}>
-            <Image source={{ uri: fotoOutro || "https://via.placeholder.com/150" }} style={styles.avatar} />
+            {fotoOutro && !erroFotoOutro ? (
+              <Image
+                source={{ uri: fotoOutro }}
+                style={styles.avatar}
+                onError={() => setErroFotoOutro(true)}
+              />
+            ) : (
+              <View style={[styles.avatar, { backgroundColor: "#1A1A22", justifyContent: "center", alignItems: "center" }]}>
+                {nomeOutro ? (
+                  <Text style={{ color: "#FF6B00", fontSize: 16, fontWeight: "900" }}>
+                    {String(nomeOutro).trim().charAt(0).toUpperCase()}
+                  </Text>
+                ) : (
+                  <Ionicons name="person" size={20} color="#71717A" />
+                )}
+              </View>
+            )}
             <View style={{ flex: 1 }}>
               <Text style={styles.headerName} numberOfLines={1}>
                 {nomeOutro}
@@ -283,6 +300,7 @@ export function Chat({ route, navigation }: any) {
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           inverted={true}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={() =>
@@ -316,7 +334,7 @@ export function Chat({ route, navigation }: any) {
       )}
 
       {statusConexao !== "recusado" && statusConexao !== "inativo" && (
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={KEYBOARD_FOOTER_OFFSET}>
           <View style={styles.inputArea}>
             <View style={styles.inputWrapper}>
               <TextInput

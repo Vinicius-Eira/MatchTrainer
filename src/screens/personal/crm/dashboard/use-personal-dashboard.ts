@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../../services/supabase";
 import { useDeleteAccount } from "../../../../hooks/use-delete-account";
 import { useOnboarding } from "../../../../hooks/use-onboarding";
+import { useSincronizarNotificacoesPersonal } from "../../../../hooks/use-sincronizar-notificacoes-personal";
 
 export function useDashboard(navigation: any) {
   const onboarding = useOnboarding();
@@ -300,6 +301,8 @@ export function useDashboard(navigation: any) {
     });
     return unsubscribe;
   }, [navigation, onboarding.recarregarJornada]);
+
+  useSincronizarNotificacoesPersonal(navigation, personal?.id, carregarDados);
 
   const onRefresh = async () => {
     setRefreshing(true);

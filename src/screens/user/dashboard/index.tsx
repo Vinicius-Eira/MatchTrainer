@@ -19,7 +19,8 @@ export function AlunoDashboard({ route, navigation }: any) {
   const conexaoId = params.conexaoId || "1";
   const modoAutonomo = params.modoAutonomo === true;
   const {
-    loading, refreshing, aluno, personal, conexao, diasTreino, progressoBarra, estaNoPeriodoTeste,
+    loading, refreshing, aluno, personal, conexao, diasParceria, progressoBarra,
+    janelaEncerramento,
     isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
     modalLogoutVisivel, saindoConta, feedbackModal,
@@ -655,17 +656,39 @@ export function AlunoDashboard({ route, navigation }: any) {
               <View style={[styles.progressBarFill, { width: `${progressoBarra}%` }]} />
             </View>
             <View style={styles.progressLabels}>
-              <Text style={styles.progressLabelLeft}>Dia {diasTreino}</Text>
+              <Text style={styles.progressLabelLeft}>
+                {diasParceria === null ? "--" : diasParceria === 1 ? "1 dia" : `${diasParceria} dias`}
+              </Text>
               <Text style={styles.progressLabelRight}>Meta: 60 Dias</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.footerRow}>
-          <TouchableOpacity style={styles.btnDangerOutline} onPress={handleAcaoEncerramento}>
-            <Text style={styles.btnDangerText}>{estaNoPeriodoTeste ? "Desfazer Vínculo (Teste)" : "Solicitar Encerramento da Parceria"}</Text>
-          </TouchableOpacity>
-        </View>
+        {janelaEncerramento?.podeSolicitar ? (
+          <View style={styles.footerRow}>
+            <TouchableOpacity
+              style={styles.btnDangerOutline}
+              onPress={handleAcaoEncerramento}
+              activeOpacity={0.82}
+            >
+              <Text style={styles.btnDangerText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                {janelaEncerramento.acao === "encerrar_imediato"
+                  ? "Encerrar Parceria (primeiras 24h)"
+                  : "Solicitar Encerramento da Parceria"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : janelaEncerramento?.jaSolicitado ? (
+          <View style={styles.footerRow}>
+            <Text style={styles.encerramentoSolicitadoText}>
+              Solicitação de encerramento enviada
+              {janelaEncerramento.solicitadoEm
+                ? ` em ${new Date(janelaEncerramento.solicitadoEm).toLocaleDateString("pt-BR")}`
+                : ""}
+              . Aguardando a confirmação do seu personal.
+            </Text>
+          </View>
+        ) : null}
       </ScrollView>
 
       <Modal visible={modalRecadoVisivel} transparent animationType="fade" onRequestClose={() => setModalRecadoVisivel(false)}>

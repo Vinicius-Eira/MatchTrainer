@@ -10,11 +10,12 @@ import {
   View,
 } from "react-native";
 import { Text } from "../ui/text";
-import { FontAwesome5, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { PersonalMatchItem } from "../../services/match/match-service";
 import { theme } from "../../theme/theme";
 import { styles } from "../../screens/user/feed/styles";
+import { useResumoNotaPersonal } from "../../store/use-avaliacoes-store";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.24;
@@ -93,6 +94,7 @@ export function MatchCard({
   onAbrirAnalise,
   onVerPerfil,
 }: MatchCardProps) {
+  const resumoNota = useResumoNotaPersonal(item.id, item.nota_media, item.total_avaliacoes);
   const translateX = useAnimatedValue(0);
   const enterOpacity = useAnimatedValue(1);
 
@@ -221,9 +223,7 @@ export function MatchCard({
               onPress={() => onAbrirAnalise(item)}
               activeOpacity={0.85}
             >
-              <Ionicons name="flash" size={13} color={theme.colors.primary} />
               <Text style={styles.badgeMatchText}>{item.matchPercentual}% MATCH</Text>
-              <Ionicons name="chevron-forward" size={13} color={theme.colors.primary} />
             </TouchableOpacity>
           </View>
 
@@ -335,11 +335,13 @@ export function MatchCard({
         </View>
 
         <View style={styles.cardBody}>
-          <Text style={styles.cardHeadline} numberOfLines={2}>
-            {item.headline ||
-              item.descricao ||
-              "Especialista pronto para montar uma periodização sob medida para o seu objetivo."}
-          </Text>
+          <View style={styles.cardBioBox}>
+            <Text style={styles.cardHeadline} numberOfLines={2}>
+              {item.headline ||
+                item.descricao ||
+                "Especialista pronto para montar uma periodização sob medida para o seu objetivo."}
+            </Text>
+          </View>
 
           {objetivosVisiveis.length > 0 ? (
             <View style={styles.specialtiesSection}>
@@ -375,15 +377,15 @@ export function MatchCard({
               <View style={styles.statIconWrap}>
                 <Ionicons name="star" size={14} color={theme.colors.primary} />
               </View>
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-                {item.nota_media > 0 ? `${item.nota_media.toFixed(1)}` : "Novo"}
+              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
+                {resumoNota.total > 0 ? resumoNota.media.toFixed(1) : "Não possui nota"}
               </Text>
               <Text style={styles.statLabel} numberOfLines={1}>
                 Avaliação
               </Text>
-              {item.total_avaliacoes > 0 ? (
+              {resumoNota.total > 0 ? (
                 <Text style={styles.statSubLabel} numberOfLines={1}>
-                  {item.total_avaliacoes} aval.
+                  {resumoNota.total} aval.
                 </Text>
               ) : null}
             </View>
@@ -392,7 +394,7 @@ export function MatchCard({
 
             <View style={styles.statBox}>
               <View style={styles.statIconWrap}>
-                <FontAwesome5 name="dumbbell" size={12} color={theme.colors.primary} />
+                <MaterialCommunityIcons name="dumbbell" size={14} color={theme.colors.primary} />
               </View>
               <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
                 {expCurta}

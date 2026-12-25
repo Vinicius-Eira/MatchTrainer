@@ -4,6 +4,7 @@ import { Text } from "./text";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
+import { useEntitlements } from "../../contexts/entitlements-context";
 import { moderateScale, scale, verticalScale } from "../../utils/responsive";
 import { Botao } from "./botao";
 import { CadeadoNeon } from "./pro-badge";
@@ -13,6 +14,7 @@ export type UpgradeTier = "pro" | "elite";
 export interface UpgradeModalProps {
   visible: boolean;
   tier?: UpgradeTier;
+  audience?: "personal" | "aluno";
   title: string;
   description: string;
   origin?: string;
@@ -45,6 +47,7 @@ const TIER_VISUAL: Record<
 export function UpgradeModal({
   visible,
   tier = "pro",
+  audience,
   title,
   description,
   origin = "upgrade_modal",
@@ -54,7 +57,17 @@ export function UpgradeModal({
   onConfirm,
 }: UpgradeModalProps) {
   const navigation = useNavigation<any>();
-  const cfg = TIER_VISUAL[tier];
+  const { role } = useEntitlements();
+  const isAluno = audience ? audience === "aluno" : role === "aluno";
+  const baseCfg = TIER_VISUAL[tier];
+  const cfg =
+    isAluno && tier === "pro"
+      ? {
+          ...baseCfg,
+          badge: "Aluno Pro",
+          priceHint: "Aluno Pro por R$ 14,90/mês (ou R$ 99,90/ano)",
+        }
+      : baseCfg;
 
   const handleVerPlanos = () => {
     onClose();

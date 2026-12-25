@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as WebBrowser from "expo-web-browser";
 import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
+import { useEntitlements } from "../../../../contexts/entitlements-context";
 import {
   calcularIMC,
   calcularRCQ,
@@ -65,7 +66,9 @@ const calcularStreak = (execucoes: any[]) => {
 };
 
 export function useProgress(navigation: any, routeConexaoId?: string) {
+  const { role, hasFeature } = useEntitlements();
   const [loading, setLoading] = useState(true);
+  const [upgradeBioVisivel, setUpgradeBioVisivel] = useState(false);
   const [conexaoIdReal, setConexaoIdReal] = useState<string | null>(
     routeConexaoId && routeConexaoId !== "1" ? routeConexaoId : null
   );
@@ -321,6 +324,10 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
   );
 
   const abrirImportarBio = () => {
+    if (role !== "personal" && !hasFeature("bioimpedancia_ia")) {
+      setUpgradeBioVisivel(true);
+      return;
+    }
     if (conexaoIdReal) {
       navigation.navigate("Bioimpedancia", { conexaoId: conexaoIdReal });
     } else {
@@ -395,6 +402,8 @@ export function useProgress(navigation: any, routeConexaoId?: string) {
     pesoInicialFormatado: pesoInicialResumo > 0 ? formatarNumeroBR(pesoInicialResumo) : "--",
     abrirImportarBio,
     abrirLaudoOriginal,
+    upgradeBioVisivel,
+    setUpgradeBioVisivel,
     feedbackModal,
     fecharFeedback,
     voltar,
