@@ -29,7 +29,7 @@ O MatchTrainer é uma plataforma mobile (Android e iOS) e um marketplace de duas
 |---|---|
 | Nome do app | MatchTrainer |
 | Versão | 1.0.0 |
-| Pacote Android / Bundle iOS | `com.vsantzz.matchtrainer` |
+| Pacote Android / Bundle iOS | `com.matchtrainer.app` |
 | Scheme de deep link | `matchtrainer://` |
 | Expo SDK | 58 |
 
