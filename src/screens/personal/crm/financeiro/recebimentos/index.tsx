@@ -423,7 +423,7 @@ export function Recebimentos({ navigation }: any) {
                                 styles.btnAction,
                                 isAtrasado ? styles.btnActionWhatsAppOutline : styles.btnActionWarningOutline,
                               ]}
-                              onPress={() => v.abrirWhatsApp(item.telefone, item.nome, item.valor, item.status)}
+                              onPress={() => v.abrirWhatsApp(item.telefone, item.nome, item.valor, item.status, item)}
                               activeOpacity={0.78}
                             >
                               <MaterialCommunityIcons

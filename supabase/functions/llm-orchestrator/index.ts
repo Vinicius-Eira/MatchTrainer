@@ -4,8 +4,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { JobService } from "./services/job-service.ts";
 import { GeminiProvider } from "./providers/gemini-provider.ts";
 import { GeminiCallError } from "../_shared/gemini.ts";
-
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+import { autorizacaoDeServico } from "../_shared/chaves.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -13,7 +12,7 @@ serve(async (req) => {
   }
 
   const authHeader = req.headers.get("authorization") ?? "";
-  if (!SUPABASE_SERVICE_ROLE_KEY || authHeader !== `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`) {
+  if (!autorizacaoDeServico(authHeader)) {
     return new Response("Unauthorized", { status: 401 });
   }
 

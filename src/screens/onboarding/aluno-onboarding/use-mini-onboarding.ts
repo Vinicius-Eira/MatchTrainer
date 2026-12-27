@@ -4,6 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
+import { abrirGaleria } from "../../../utils/abrir-galeria";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -100,13 +101,7 @@ export function useMiniOnboarding(route: any, navigation: any) {
 
   const handlePickImage = async () => {
     try {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== "granted") {
-        mostrarFeedback("warning", "Permissão Negada", "Precisamos de acesso à galeria para selecionar a foto.");
-        return;
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
+      const result = await abrirGaleria({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         aspect: [1, 1],

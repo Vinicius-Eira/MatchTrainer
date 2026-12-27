@@ -23,6 +23,7 @@ import {
   RevisaoIAState,
 } from "./bio-helpers";
 import { BioFeedbackState, BioFeedbackTipo } from "./components/modal";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 export function useBioimpedancia(route: any, navigation: any) {
   const { conexaoId, autonomo } = route.params || {};
@@ -285,12 +286,7 @@ export function useBioimpedancia(route: any, navigation: any) {
   const escolherGaleria = async () => {
     setModalOrigemVisivel(false);
     setTimeout(async () => {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        mostrarFeedback("warning", "Permissão Necessária", "Libere o acesso à galeria para importar o laudo.");
-        return;
-      }
-      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 0.85, base64: true });
+      const res = await abrirGaleria({ mediaTypes: ["images"], quality: 0.85, base64: true });
       if (!res.canceled && res.assets?.[0]) {
         const a = res.assets[0];
         await processarArquivoIA({ uri: a.uri, nomeArquivo: a.fileName || `bio_${Date.now()}.jpg`, mimeType: a.mimeType || "image/jpeg", tamanhoBytes: a.fileSize, base64: a.base64 });

@@ -14,13 +14,13 @@ import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
 import { UpgradeModal, type UpgradeTier } from "../../../../../components/ui/upgrade-modal";
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
-import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
 import { CATEGORIAS_PUBLICACAO, hexToRgba, PALETAS_VITRINE } from "../../constants";
 import { styles } from "../../styles";
 import { FormacaoSetupItem, PublicacaoSetupItem } from "../../use-personal-setup";
 import { vStyles } from "./styles";
 import { VitrineLivePreviewModal } from "./modal";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 type SubAbaVitrine = "visual" | "formacao" | "resultados";
 
@@ -169,12 +169,7 @@ export function Vitrine({ state, actions }: { state: any; actions: any }) {
   };
 
   const escolherFotoPost = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      actions.mostrarFeedback("warning", "Permissão necessária", "Libere o acesso à galeria para adicionar fotos de resultados.");
-      return;
-    }
-    const res = await ImagePicker.launchImageLibraryAsync({
+    const res = await abrirGaleria({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [4, 5],

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { useFocusEffect } from "@react-navigation/native";
 import { supabase } from "../../../services/supabase";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 async function buscarStatusConexao(conexaoId: string) {
   const { data } = await supabase.from("conexoes").select("status").eq("id", conexaoId).maybeSingle();
@@ -188,7 +189,7 @@ export function useChat(route: any, navigation: any) {
 
   const confirmarLogout = async () => {
     setSaindoConta(true);
-    await supabase.auth.signOut();
+    await sairDaConta();
   };
 
   const fecharModalLogout = () => {

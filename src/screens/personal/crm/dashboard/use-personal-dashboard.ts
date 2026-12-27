@@ -4,6 +4,7 @@ import { supabase } from "../../../../services/supabase";
 import { useDeleteAccount } from "../../../../hooks/use-delete-account";
 import { useOnboarding } from "../../../../hooks/use-onboarding";
 import { useSincronizarNotificacoesPersonal } from "../../../../hooks/use-sincronizar-notificacoes-personal";
+import { sairDaConta } from "../../../../services/auth/sair-da-conta";
 
 export function useDashboard(navigation: any) {
   const onboarding = useOnboarding();
@@ -318,7 +319,7 @@ export function useDashboard(navigation: any) {
   const confirmarLogout = async () => {
     setSaindo(true);
     try {
-      await supabase.auth.signOut();
+      await sairDaConta();
       setModalSairVisivel(false);
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {

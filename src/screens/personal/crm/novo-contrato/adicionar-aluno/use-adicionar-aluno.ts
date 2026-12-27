@@ -16,6 +16,7 @@ import {
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -281,11 +282,7 @@ export function useAdicionarAluno(route: any, navigation: any) {
     setModalUploadVisivel(false);
     setTimeout(async () => {
       try {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-          return feedback.mostrar({ variant: "warning", title: "Permissão Bloqueada", message: "Precisamos de acesso à Galeria." });
-        }
-        const result = await ImagePicker.launchImageLibraryAsync({
+        const result = await abrirGaleria({
           mediaTypes: ImagePicker.MediaTypeOptions.Images,
           quality: 0.75,
           base64: true,

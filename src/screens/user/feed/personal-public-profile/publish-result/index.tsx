@@ -10,12 +10,12 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../../../components/ui/feedback-modal";
 import { Text, TextInput } from "../../../../../components/ui/text";
 import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "../show-case/showcase-upload";
 import { styles } from "./styles";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 type CategoriaItem = "resultado" | "treino" | "certificado" | "espaco";
 
@@ -61,18 +61,7 @@ export function PublishResult({ visible, onClose, onPublicado }: ModalPublicarRe
   };
 
   const escolherFoto = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      setFeedback({
-        visible: true,
-        variant: "warning",
-        title: "Permissão necessária",
-        message: "Libere o acesso à galeria para publicar fotos na sua vitrine.",
-      });
-      return;
-    }
-
-    const res = await ImagePicker.launchImageLibraryAsync({
+    const res = await abrirGaleria({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [4, 5],

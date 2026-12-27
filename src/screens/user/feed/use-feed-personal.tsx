@@ -4,6 +4,7 @@ import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal
 import { buscarMatchesTop3, PersonalMatchItem } from "../../../services/match/match-service";
 import { registrarInteresseFuturoMatch } from "../../../services/match/interesse-match";
 import { supabase } from "../../../services/supabase";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export const RAIO_PRESETS = [10, 25, 50, 100, 150] as const;
 
@@ -212,7 +213,7 @@ export function useFeedPersonal(navigation: any) {
       handleLogout: () => setModalLogoutVisivel(true),
       confirmarLogout: async () => {
         setSaindoConta(true);
-        await supabase.auth.signOut();
+        await sairDaConta();
         setModalLogoutVisivel(false);
         navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
       },

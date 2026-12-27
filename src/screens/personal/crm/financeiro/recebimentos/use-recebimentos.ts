@@ -9,6 +9,7 @@ import {
   MENSAGEM_BLOQUEIO_PDF,
   type MotivoBloqueioPdf,
 } from "../../../../../services/pdf/exportar-pdf-guard";
+import { enviarLembreteRecebimento } from "../../../../../services/notificacoes/push";
 import { supabase } from "../../../../../services/supabase";
 import { MESES_NOME, PdfPreset, StatusFiltro } from "./constants";
 import {
@@ -636,10 +637,13 @@ export function useRecebimentos(navigation: any) {
     }
   };
 
-  const abrirWhatsApp = async (telefone: string, nome: string, valor: number, status: string) => {
+  const abrirWhatsApp = async (telefone: string, nome: string, valor: number, status: string, fatura?: Fatura) => {
     if (planState === "free") {
       setWhatsappUpgradeVisivel(true);
       return;
+    }
+    if (fatura) {
+      enviarLembreteRecebimento(fatura.isVirtual ? { planoId: fatura.plano_id } : { mensalidadeId: fatura.id }).catch(() => {});
     }
     if (!telefone) {
       mostrarFeedback("warning", "Sem Telefone", "Este aluno ainda não possui WhatsApp cadastrado.");

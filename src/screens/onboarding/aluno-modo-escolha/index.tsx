@@ -18,6 +18,7 @@ import { FeedbackModal } from "../../../components/ui/feedback-modal";
 import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { hasPreferenciasMatchAluno } from "../aluno-setup/aluno-onboarding-routing";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function AlunoModoEscolha({ navigation }: any) {
   const [salvando, setSalvando] = useState(false);
@@ -47,7 +48,7 @@ export function AlunoModoEscolha({ navigation }: any) {
   const voltarAoInicio = async () => {
     setSalvando(true);
     try {
-      await supabase.auth.signOut().catch(() => {});
+      await sairDaConta().catch(() => {});
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {
       setSalvando(false);

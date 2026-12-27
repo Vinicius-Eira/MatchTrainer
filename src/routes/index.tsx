@@ -7,10 +7,47 @@ import {
   isUrlDeRecuperacaoSenha,
   marcarRecuperacaoAtiva,
 } from "../services/auth/recuperacao-senha";
+import { buscarConexaoDaNotificacao } from "../services/notificacoes/notificacoes-personal-service";
+import {
+  configurarNotificacoes,
+  ouvirToquesEmNotificacoes,
+  registrarPushDoDispositivo,
+  type DestinoPush,
+} from "../services/notificacoes/push";
 import { supabase } from "../services/supabase";
 import { AppRoutes } from "./app-routes";
 
 export const navigationRef = createNavigationContainerRef<any>();
+
+configurarNotificacoes();
+
+const TELAS_DE_ENTRADA = new Set([
+  "Splash",
+  "ChoiceScreen",
+  "Login",
+  "Cadastro",
+  "PersonalLogin",
+  "PersonalCadastro",
+  "AlunoLogin",
+  "AlunoCadastro",
+  "TermosDeUso",
+  "EsqueciSenha",
+  "RedefinirSenha",
+  "AtivarConvite",
+]);
+
+const TELAS_PERMITIDAS_PUSH = new Set([
+  "VisaoAluno",
+  "Chat",
+  "WorkoutList",
+  "AlunoDashboard",
+  "AvaliarPersonal",
+  "Avaliacoes",
+  "NotificacoesPersonal",
+]);
+
+const LIMITE_ESPERA_PUSH_MS = 20000;
+const INTERVALO_ESPERA_PUSH_MS = 300;
 
 export function Routes() {
   const [contaAtivada, setContaAtivada] = useState(false);
@@ -68,11 +105,50 @@ export function Routes() {
       }
     };
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         marcarRecuperacaoAtiva(true);
         navegarComSeguranca("RedefinirSenha", true);
       }
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session) {
+        registrarPushDoDispositivo().catch(() => {});
+      }
+    });
+
+    const rotaAtualLiberada = () => {
+      if (!navigationRef.isReady()) return false;
+      const nome = navigationRef.getCurrentRoute()?.name;
+      return Boolean(nome) && !TELAS_DE_ENTRADA.has(String(nome));
+    };
+
+    const abrirDestinoPush = async (destino: DestinoPush) => {
+      if (!TELAS_PERMITIDAS_PUSH.has(destino.screen)) return;
+      const inicio = Date.now();
+      while (ativo && !rotaAtualLiberada() && Date.now() - inicio < LIMITE_ESPERA_PUSH_MS) {
+        await new Promise((resolve) => setTimeout(resolve, INTERVALO_ESPERA_PUSH_MS));
+      }
+      if (!ativo || !rotaAtualLiberada()) return;
+      const { data } = await supabase.auth.getSession();
+      if (!ativo || !data.session) return;
+
+      if (destino.screen === "VisaoAluno") {
+        const conexaoId = typeof destino.params.conexaoId === "string" ? destino.params.conexaoId : "";
+        if (!conexaoId) return;
+        const conexao = await buscarConexaoDaNotificacao(conexaoId).catch(() => null);
+        if (!ativo || !conexao) return;
+        navigationRef.navigate("VisaoAluno", {
+          conexaoId: conexao.conexaoId,
+          aluno: conexao.aluno,
+          statusAtual: conexao.status,
+        });
+        return;
+      }
+
+      navigationRef.navigate(destino.screen, destino.params);
+    };
+
+    const pararToques = ouvirToquesEmNotificacoes((destino) => {
+      abrirDestinoPush(destino).catch(() => {});
     });
 
     const handleDeepLink = (event: { url: string }) => {
@@ -87,6 +163,7 @@ export function Routes() {
       timers.clear();
       if (authListener && authListener.subscription) authListener.subscription.unsubscribe();
       subscription.remove();
+      pararToques();
     };
   }, []);
 

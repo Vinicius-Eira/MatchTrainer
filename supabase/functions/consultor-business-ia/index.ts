@@ -11,6 +11,7 @@ import {
   estornarCreditoIA,
   creditoInsuficienteResponse,
 } from "../_shared/ai-credits.ts";
+import { CHAVE_SECRETA, CHAVE_PUBLICA } from "../_shared/chaves.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -262,7 +263,7 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const supabaseAnonKey = CHAVE_PUBLICA;
     const geminiApiKey = getCleanGeminiApiKey();
 
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -281,7 +282,7 @@ serve(async (req) => {
       });
     }
 
-    const supabaseAdmin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const supabaseAdmin = createClient(supabaseUrl, CHAVE_SECRETA);
 
     const { data: personalRow } = await supabaseAdmin
       .from("personals")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../services/supabase";
 import type { FeedbackModalVariant } from "../../../../components/ui/feedback-modal";
+import { sairDaConta } from "../../../../services/auth/sair-da-conta";
 
 export type ModoAtivacao = "novo" | "existente";
 
@@ -52,7 +53,7 @@ export function useAtivarConta(navigation: any) {
   }, []);
 
   const handleTrocarConta = async () => {
-    await supabase.auth.signOut();
+    await sairDaConta();
     setEmailLogado(null);
     setEmail("");
     setSenha("");

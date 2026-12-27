@@ -4,6 +4,7 @@ import {
   normalizarDuracaoSegundos,
   type ExerciseMediaUploadOptions,
 } from "../../services/storage/exercise-media-upload";
+import { abrirGaleria } from "../../utils/abrir-galeria";
 
 const MAX_DURATION_TOLERANCE_SEC = EXERCISE_VIDEO_MAX_SECONDS + 0.5;
 
@@ -46,16 +47,7 @@ export function validarDuracaoVideoExercicio(duration?: number | null): string |
 
 export async function pickExerciseVideoFromGallery(): Promise<PickExerciseVideoResult> {
   try {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
-      return {
-        status: "error",
-        title: "Permissão Necessária",
-        message: "Precisamos de permissão para acessar a galeria do celular.",
-      };
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await abrirGaleria({
       mediaTypes: ["videos"],
       allowsEditing: true,
       quality: 0.5,

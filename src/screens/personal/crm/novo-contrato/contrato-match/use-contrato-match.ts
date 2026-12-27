@@ -14,6 +14,7 @@ import {
 import { useEntitlements } from "../../../../../contexts/entitlements-context";
 import { supabase } from "../../../../../services/supabase";
 import { getAiCreditFeedback } from "../../../../../utils/ai-credits";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -216,11 +217,7 @@ export function useCriarContratoMatch(route: any, navigation: any) {
     setModalUploadVisivel(false);
     setTimeout(async () => {
       try {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) {
-          return Alert.alert("Permissão Bloqueada", "Precisamos de acesso à Galeria.");
-        }
-        const result = await ImagePicker.launchImageLibraryAsync({
+        const result = await abrirGaleria({
           mediaTypes: ImagePicker.MediaTypeOptions.Images,
           quality: 0.75,
           base64: true,
