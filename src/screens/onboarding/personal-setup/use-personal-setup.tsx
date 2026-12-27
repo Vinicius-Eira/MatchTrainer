@@ -17,6 +17,7 @@ import {
     usePersonalCref,
     usePersonalVitrine,
 } from "./use-personal-setup-media-cref";
+import { abrirGaleria } from "../../../utils/abrir-galeria";
 
 export type { DestaqueStoryItem, FormacaoSetupItem, PublicacaoSetupItem };
 
@@ -391,13 +392,7 @@ export function usePersonalSetup(navigation: any) {
   };
 
   const selecionarFotoPrincipal = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      mostrarFeedback("warning", "Permissão Necessária", "Libere o acesso à galeria para escolher sua foto.");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await abrirGaleria({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],

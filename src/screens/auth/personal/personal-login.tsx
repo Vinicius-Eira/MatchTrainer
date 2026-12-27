@@ -16,6 +16,7 @@ import { resolverRotaInicial } from "../../../services/auth/rota-inicial";
 import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { moderateScale, scale, verticalScale, safeTopSpace } from "../../../utils/responsive";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PersonalLogin({ navigation }: any) {
   const [email, setEmail] = useState("");
@@ -47,7 +48,7 @@ export function PersonalLogin({ navigation }: any) {
       if (authData?.user) {
         const rota = await resolverRotaInicial(authData.user);
         if (rota.tipo === "sair") {
-          await supabase.auth.signOut();
+          await sairDaConta();
           setFeedback({ visible: true, variant: "warning", title: "Conta não encontrada", message: "Não encontramos o cadastro desta conta. Crie uma conta nova para continuar." });
           return;
         }

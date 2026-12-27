@@ -7,6 +7,7 @@ import {
   GeminiCallError,
   getCleanGeminiApiKey,
 } from "../_shared/gemini.ts";
+import { CHAVE_SECRETA, CHAVE_PUBLICA } from "../_shared/chaves.ts";
 
 const LIMITE_DIARIO_CREF = 5;
 
@@ -63,8 +64,8 @@ serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = CHAVE_PUBLICA;
+    const serviceRoleKey = CHAVE_SECRETA;
     const geminiApiKey = getCleanGeminiApiKey();
     const autoApprove = (Deno.env.get("CREF_AUTO_APPROVE") ?? "true").toLowerCase() === "true";
 

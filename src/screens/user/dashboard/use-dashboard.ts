@@ -19,6 +19,7 @@ import {
 } from "../../onboarding/aluno-setup/aluno-onboarding-routing";
 import { DiaSemana, Modality } from "./constants";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export interface DashboardFeedbackState {
   visible: boolean;
@@ -505,7 +506,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
 
   const confirmarLogout = async () => {
     setSaindoConta(true);
-    await supabase.auth.signOut();
+    await sairDaConta();
     setModalLogoutVisivel(false);
     navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
   };

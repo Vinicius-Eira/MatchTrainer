@@ -12,6 +12,7 @@ import { uploadImageToStorage } from "../../../services/storage/media-service";
 import { supabase } from "../../../services/supabase";
 import { getAiCreditFeedback } from "../../../utils/ai-credits";
 import { FeedbackModalTipo } from "./components/setup-modals";
+import { abrirGaleria } from "../../../utils/abrir-galeria";
 
 export interface DestaqueStoryItem {
   id: string;
@@ -175,12 +176,7 @@ export function usePersonalCref(
   const handleCrefGaleria = async () => {
     setModalUploadCrefVisivel(false);
     setTimeout(async () => {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        onFeedback("warning", "Permissão Necessária", "Libere o acesso à galeria para selecionar sua cédula.");
-        return;
-      }
-      const res = await ImagePicker.launchImageLibraryAsync({
+      const res = await abrirGaleria({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         quality: 0.78,
         base64: true,
@@ -249,13 +245,7 @@ export function usePersonalVitrine(
   const [publicacoesRemoverIds, setPublicacoesRemoverIds] = useState<string[]>([]);
 
   const selecionarFotoCapa = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      onFeedback("warning", "Permissão Necessária", "Libere o acesso à galeria para escolher sua foto de capa.");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await abrirGaleria({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [16, 9],

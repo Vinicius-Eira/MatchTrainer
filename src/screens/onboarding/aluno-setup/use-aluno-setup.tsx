@@ -13,6 +13,7 @@ import {
   SUB_SAUDE_SENSIVEIS,
   validarDataNascimentoBr,
 } from "../../../shared/match-schema";
+import { abrirGaleria } from "../../../utils/abrir-galeria";
 
 export type AlunoSetupEtapaMode = "basico" | "match" | "completo";
 
@@ -277,12 +278,7 @@ export function useClientSetup(navigation: any, route?: any) {
   }, []);
 
   const escolherFoto = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      mostrarFeedback("warning", "Acesso Negado", "Libere o acesso à galeria para escolher sua foto.");
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await abrirGaleria({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],

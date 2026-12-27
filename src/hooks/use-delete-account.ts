@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "../services/supabase";
+import { sairDaConta } from "../services/auth/sair-da-conta";
 
 const MENSAGEM_PADRAO_EXCLUSAO =
   "Não foi possível excluir sua conta agora. Seus dados continuam intactos e você segue conectado. Tente novamente em instantes.";
@@ -60,7 +61,7 @@ export function useDeleteAccount() {
         return;
       }
       setShowDeleteModal(false);
-      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      await sairDaConta({ scope: "local" }).catch(() => {});
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {
       setDeletingAccount(false);

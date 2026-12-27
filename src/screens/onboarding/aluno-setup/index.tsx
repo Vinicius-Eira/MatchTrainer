@@ -25,6 +25,7 @@ import { Health } from "./steps/health";
 import { Match } from "./steps/match";
 import { styles } from "./styles";
 import { useClientSetup } from "./use-aluno-setup";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function AlunoSetup({ navigation, route }: any) {
   const insets = useSafeAreaInsets();
@@ -34,7 +35,7 @@ export function AlunoSetup({ navigation, route }: any) {
 
   const sairETrocarConta = async () => {
     setConfirmarSaida(false);
-    await supabase.auth.signOut().catch(() => {});
+    await sairDaConta().catch(() => {});
     navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
   };
 

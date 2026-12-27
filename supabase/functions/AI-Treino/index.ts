@@ -12,6 +12,7 @@ import {
   catalogoParaPrompt,
   vincularAoCatalogo,
 } from "../_shared/exercise-catalog.ts";
+import { CHAVE_SECRETA, CHAVE_PUBLICA } from "../_shared/chaves.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -268,7 +269,7 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const anonKey = CHAVE_PUBLICA;
     const geminiKey = Deno.env.get("GEMINI_API_KEY")?.trim() || "";
 
     if (!supabaseUrl || !anonKey) {
@@ -312,7 +313,7 @@ serve(async (req) => {
       });
     }
 
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const serviceKey = CHAVE_SECRETA;
     const supabaseAdmin = createClient(supabaseUrl, serviceKey);
 
     const { data: perfilPersonal } = await supabaseAdmin

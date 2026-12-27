@@ -18,6 +18,7 @@ import {
   hasPreferenciasMatchAluno,
 } from "../../onboarding/aluno-setup/aluno-onboarding-routing";
 import { perfilStyles as s } from "./perfil-styles";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PerfilAluno({ navigation, route }: any) {
   const emAba = Boolean(route?.params?.emAba);
@@ -64,7 +65,7 @@ export function PerfilAluno({ navigation, route }: any) {
   const confirmarLogout = async () => {
     setSaindo(true);
     try {
-      await supabase.auth.signOut();
+      await sairDaConta();
       setModalSairVisivel(false);
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {

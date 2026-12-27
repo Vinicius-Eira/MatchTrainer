@@ -36,6 +36,7 @@ import {
   verticalScale,
   safeTopSpace,
 } from "../../../utils/responsive";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PersonalPerfil({ navigation }: any) {
   const ent = useEntitlements();
@@ -129,7 +130,7 @@ export function PersonalPerfil({ navigation }: any) {
   const confirmarLogout = async () => {
     setSaindo(true);
     try {
-      await supabase.auth.signOut();
+      await sairDaConta();
       setModalSairVisivel(false);
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {

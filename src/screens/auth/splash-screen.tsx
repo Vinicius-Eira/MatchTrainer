@@ -11,6 +11,7 @@ import {
 import { supabase } from "../../services/supabase";
 import { isErroDeSessaoInvalida, resolverRotaInicial } from "../../services/auth/rota-inicial";
 import { scale, verticalScale } from "../../utils/responsive";
+import { sairDaConta } from "../../services/auth/sair-da-conta";
 
 const TEMPO_MINIMO_MS = 4000;
 
@@ -72,7 +73,7 @@ export function SplashScreen({ navigation }: any) {
     const irParaEscolha = () => irPara({ name: "ChoiceScreen" });
 
     const sairEIrParaEscolha = async () => {
-      await supabase.auth.signOut().catch(() => {});
+      await sairDaConta().catch(() => {});
       await irParaEscolha();
     };
 

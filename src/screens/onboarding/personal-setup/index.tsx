@@ -17,7 +17,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WelcomeTrialModal } from "../../../components/planos/welcome-trial-modal";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../components/ui/feedback-modal";
-import { supabase } from "../../../services/supabase";
 import { theme } from "../../../theme/theme";
 import { ExcluirContaPersonal } from "./components/excluir-conta-personal";
 import { SetupModals } from "./components/setup-modals";
@@ -29,6 +28,7 @@ import { Services } from "./steps/services";
 import { Vitrine } from "./steps/vitrine";
 import { styles } from "./styles";
 import { usePersonalSetup } from "./use-personal-setup";
+import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PersonalSetup({ navigation }: any) {
   const insets = useSafeAreaInsets();
@@ -56,7 +56,7 @@ export function PersonalSetup({ navigation }: any) {
   const confirmarSairParaInicio = async () => {
     setSaindoConta(true);
     try {
-      await supabase.auth.signOut().catch(() => {});
+      await sairDaConta().catch(() => {});
       setConfirmarSaida(false);
       navigation.reset({ index: 0, routes: [{ name: "ChoiceScreen" }] });
     } finally {

@@ -4,6 +4,7 @@ import type { FeedbackModalVariant } from "../../../../components/ui/feedback-mo
 import { useLocationPicker, type GPSMotivo } from "../../../../hooks/use-location-picker";
 import { supabase } from "../../../../services/supabase";
 import { uploadImageToStorage } from "../../../../services/storage/media-service";
+import { abrirGaleria } from "../../../../utils/abrir-galeria";
 
 function validarDataBr(dataStr: string): string | null {
   if (!dataStr || dataStr.length !== 10) return null;
@@ -103,11 +104,7 @@ export function useEditarPerfil(navigation: any) {
   }, []);
 
   const escolherFoto = async () => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      return showFeedback("warning", "Acesso Negado", "Precisamos de permissão para acessar suas fotos.");
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await abrirGaleria({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
       aspect: [1, 1],

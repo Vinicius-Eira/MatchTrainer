@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "676069113894",
+    "project_id": "matchtrainer-ed066",
+    "storage_bucket": "matchtrainer-ed066.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:676069113894:android:93b7d801acd5725e1826e7",
+        "android_client_info": {
+          "package_name": "com.matchtrainer.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA96yN7zeX9Oa1kKpKWwTp_NtuyjF3e79o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

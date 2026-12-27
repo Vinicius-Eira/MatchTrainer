@@ -2,7 +2,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import { Platform } from "react-native";
 import "react-native-get-random-values";
 import { v4 as uuidv4 } from "uuid";
-import { supabase } from "../supabase";
+import { supabase, supabasePublishableKey } from "../supabase";
 
 
 export const EXERCISE_MEDIA_BUCKET = "exercise-media";
@@ -205,7 +205,7 @@ export async function uploadExerciseMediaFile(
         "content-type": tipo.contentType,
         "cache-control": "max-age=3600",
         "x-upsert": "false",
-        apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY as string,
+        apikey: supabasePublishableKey,
         authorization: `Bearer ${session.access_token}`,
       },
     });

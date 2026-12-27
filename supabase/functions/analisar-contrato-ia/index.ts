@@ -13,6 +13,7 @@ import {
   creditoInsuficienteResponse,
 } from "../_shared/ai-credits.ts";
 import { detectarMimeType } from "../_shared/validar-arquivo.ts";
+import { CHAVE_SECRETA, CHAVE_PUBLICA } from "../_shared/chaves.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,8 +21,8 @@ const corsHeaders = {
 };
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const SUPABASE_ANON_KEY = CHAVE_PUBLICA;
+const SUPABASE_SERVICE_ROLE_KEY = CHAVE_SECRETA;
 
 const BUCKET_CONTRATOS = "contratos-documentos";
 const MAX_FILE_BYTES = 10 * 1024 * 1024; 

@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { FeedbackModal } from "../../../../../components/ui/feedback-modal";
 import { useFeedbackModal } from "../../../../../hooks/use-feedback-modal";
 import { ProBadge } from "../../../../../components/ui/pro-badge";
@@ -21,6 +20,7 @@ import { supabase } from "../../../../../services/supabase";
 import { uploadImagemVitrine } from "./showcase-upload";
 import { DestaqueStory, FormacaoItem, VitrineConfig } from "../use-personal-public-profile";
 import { styles } from "./styles";
+import { abrirGaleria } from "../../../../../utils/abrir-galeria";
 
 type AbaEditor = "identidade" | "destaques" | "formacoes" | "avaliacoes";
 
@@ -92,13 +92,7 @@ function ConteudoEditorVitrine({
   );
 
   const selecionarImagem = async (tipo: "capa" | "avatar") => {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== "granted") {
-      feedback.mostrar({ variant: "warning", title: "Permissão necessária", message: "Libere o acesso à galeria para trocar sua foto." });
-      return;
-    }
-
-    const res = await ImagePicker.launchImageLibraryAsync({
+    const res = await abrirGaleria({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: tipo === "capa" ? [16, 9] : [1, 1],

@@ -8,6 +8,7 @@ import {
   creditoInsuficienteResponse,
 } from "../_shared/ai-credits.ts";
 import { detectarMimeType } from "../_shared/validar-arquivo.ts";
+import { CHAVE_SECRETA, CHAVE_PUBLICA } from "../_shared/chaves.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -227,8 +228,8 @@ serve(async (req) => {
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    const anonKey = CHAVE_PUBLICA;
+    const serviceKey = CHAVE_SECRETA;
     const geminiKey = Deno.env.get("GEMINI_API_KEY")?.trim() || "";
 
     if (!supabaseUrl || !anonKey || !serviceKey) {

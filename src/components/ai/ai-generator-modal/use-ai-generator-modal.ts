@@ -4,6 +4,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import type { FeedbackModalVariant } from "../../ui/feedback-modal";
+import { abrirGaleria } from "../../../utils/abrir-galeria";
 
 export interface AITrainingParams {
   isImport: boolean;
@@ -182,16 +183,7 @@ export function useAIGeneratorModal({
         }
         result = await ImagePicker.launchCameraAsync(options);
       } else {
-        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (status !== "granted") {
-          openLocalFeedback(
-            "warning",
-            "Permissão da Galeria",
-            "Autorize o acesso às fotos nas configurações para importar uma imagem."
-          );
-          return;
-        }
-        result = await ImagePicker.launchImageLibraryAsync(options);
+        result = await abrirGaleria(options);
       }
 
       if (!isMountedRef.current) return;
