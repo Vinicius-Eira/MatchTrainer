@@ -4,11 +4,11 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
-import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { ProBadge } from "../../../../components/ui/pro-badge";
 import { Text } from "../../../../components/ui/text";
 import { useEntitlements, type FeatureKey } from "../../../../contexts/entitlements-context";
 import { iosShadow } from "../../../../theme/shadows";
+import { useTabBarClearance } from "../../../../utils/responsive";
 import { parsePreferenciasAluno } from "../../../onboarding/aluno-setup/aluno-onboarding-routing";
 import type { DiaSemana } from "../constants";
 import { styles } from "../styles";
@@ -46,6 +46,7 @@ export function AutonomoContent({
 }: AutonomoContentProps) {
   const [imgErroAluno, setImgErroAluno] = useState(false);
   const ent = useEntitlements();
+  const tabClearance = useTabBarClearance(emAba);
   const prefsAluno = parsePreferenciasAluno(aluno?.preferencias);
   const aguardandoMatch = Boolean(aluno?.aguardando_match || prefsAluno.aguardando_match);
   const bioBloqueada = !hasFeature("bioimpedancia_ia");
@@ -141,7 +142,7 @@ export function AutonomoContent({
         contentContainerStyle={[
           styles.scrollContent,
           { flexGrow: 1 },
-          emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING },
+          emAba && { paddingBottom: tabClearance.contentPaddingBottom },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FF6B00" />}

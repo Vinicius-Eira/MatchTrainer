@@ -13,7 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { theme } from "../../../theme/theme";
-import { getSafeBottomPadding, getSafeTopPadding } from "../../../utils/responsive";
+import { getSafeTopPadding, useTabBarClearance } from "../../../utils/responsive";
 import { MatchAnalysisModal } from "@/src/components/feed/match-analysis-modal";
 import { MatchCard } from "@/src/components/feed/match-card";
 import { MatchEmptyState } from "@/src/components/feed/match-empty-state";
@@ -27,6 +27,7 @@ const FALLBACK_AVATAR = "https://images.unsplash.com/photo-1571019614242-c5c5dee
 
 export function FeedPersonal({ navigation }: any) {
   const insets = useSafeAreaInsets();
+  const tabClearance = useTabBarClearance(true);
   const { state, actions } = useFeedPersonal(navigation);
 
   const abrirRaioX = () => navigation.navigate("RaioXTreino");
@@ -75,7 +76,7 @@ export function FeedPersonal({ navigation }: any) {
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: getSafeBottomPadding(insets.bottom, 34) },
+          { paddingBottom: tabClearance.contentPaddingBottom },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={

@@ -7,11 +7,10 @@ import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
-import { FLOATING_TAB_BAR_PADDING } from "../../../components/ui/floating-tab-bar";
 import { Text } from "../../../components/ui/text";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
-import { moderateScale, scale } from "../../../utils/responsive";
+import { moderateScale, scale, useTabBarClearance } from "../../../utils/responsive";
 import {
   AlunoOnboardingSnapshot,
   hasDadosBasicosAluno,
@@ -22,6 +21,7 @@ import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PerfilAluno({ navigation, route }: any) {
   const emAba = Boolean(route?.params?.emAba);
+  const tabClearance = useTabBarClearance(emAba);
   const ent = useEntitlements();
   const [saindo, setSaindo] = useState(false);
   const [modalSairVisivel, setModalSairVisivel] = useState(false);
@@ -160,7 +160,7 @@ export function PerfilAluno({ navigation, route }: any) {
         contentContainerStyle={[
           s.scroll,
           { flexGrow: 1 },
-          emAba && { paddingBottom: FLOATING_TAB_BAR_PADDING },
+          emAba && { paddingBottom: tabClearance.contentPaddingBottom },
         ]}
         showsVerticalScrollIndicator={false}
       >

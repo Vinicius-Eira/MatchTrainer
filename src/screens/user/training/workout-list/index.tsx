@@ -11,9 +11,8 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Botao } from "../../../../components/ui/botao";
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
-import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { Text } from "../../../../components/ui/text";
-import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
+import { getSafeBottomPadding, getSafeTopPadding, useTabBarClearance } from "../../../../utils/responsive";
 import { FichaAtivaCard } from "./components/ficha-ativa-card";
 import { HistoricoProgramasModal } from "./components/historico-modal";
 import { WeekDetailView } from "./components/week-detail";
@@ -26,6 +25,7 @@ export function WorkoutList({ route, navigation }: any) {
   const conexaoId = params.conexaoId || "1";
   const emAba = Boolean(params.emAba);
   const modoAutonomoParam = params.modoAutonomo === true;
+  const tabClearance = useTabBarClearance(emAba);
 
   const {
     loading, refreshing, onRefresh, isAutonomo: hookIsAutonomo,
@@ -187,7 +187,7 @@ export function WorkoutList({ route, navigation }: any) {
   }
 
   const scrollPaddingBottom = emAba
-    ? Math.max(FLOATING_TAB_BAR_PADDING + insets.bottom, getSafeBottomPadding(insets.bottom, 28))
+    ? tabClearance.contentPaddingBottom
     : getSafeBottomPadding(insets.bottom, 28);
 
   return (

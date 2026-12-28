@@ -1,116 +1,19 @@
 import { StyleSheet, type StyleProp, type TextStyle } from "react-native";
 import { tokens, type TextTone } from "./tokens";
 
-export type FontPresetId = "fitfolio" | "strava" | "hevy" | "sora" | "sistema";
-
-export interface FontFamilySet {
-  id: FontPresetId;
-  code: string;
-  label: string;
-  subtitle: string;
-  recommended?: boolean;
+export const APP_FONTS = {
   display: {
-    semiBold?: string;
-    bold?: string;
-    extraBold?: string;
-  };
+    semiBold: "Outfit_600SemiBold",
+    bold: "Outfit_700Bold",
+    extraBold: "Outfit_800ExtraBold",
+  },
   body: {
-    regular?: string;
-    medium?: string;
-    semiBold?: string;
-    bold?: string;
-  };
-}
-
-export const FONT_PRESETS: Record<FontPresetId, FontFamilySet> = {
-  fitfolio: {
-    id: "fitfolio",
-    code: "Combo A",
-    label: "Outfit + Plus Jakarta Sans",
-    subtitle: "Geométrica moderna estilo FitFolio",
-    recommended: true,
-    display: {
-      semiBold: "Outfit_600SemiBold",
-      bold: "Outfit_700Bold",
-      extraBold: "Outfit_800ExtraBold",
-    },
-    body: {
-      regular: "PlusJakartaSans_400Regular",
-      medium: "PlusJakartaSans_500Medium",
-      semiBold: "PlusJakartaSans_600SemiBold",
-      bold: "PlusJakartaSans_700Bold",
-    },
+    regular: "PlusJakartaSans_400Regular",
+    medium: "PlusJakartaSans_500Medium",
+    semiBold: "PlusJakartaSans_600SemiBold",
+    bold: "PlusJakartaSans_700Bold",
   },
-  strava: {
-    id: "strava",
-    code: "Combo B",
-    label: "Barlow Condensed + DM Sans",
-    subtitle: "Atlética e veloz estilo Strava",
-    display: {
-      semiBold: "BarlowCondensed_600SemiBold",
-      bold: "BarlowCondensed_700Bold",
-      extraBold: "BarlowCondensed_800ExtraBold",
-    },
-    body: {
-      regular: "DMSans_400Regular",
-      medium: "DMSans_500Medium",
-      semiBold: "DMSans_600SemiBold",
-      bold: "DMSans_700Bold",
-    },
-  },
-  hevy: {
-    id: "hevy",
-    code: "Combo C",
-    label: "Space Grotesk + Inter",
-    subtitle: "Precisão técnica e tabelas densas",
-    display: {
-      semiBold: "SpaceGrotesk_600SemiBold",
-      bold: "SpaceGrotesk_700Bold",
-      extraBold: "SpaceGrotesk_700Bold",
-    },
-    body: {
-      regular: "Inter_400Regular",
-      medium: "Inter_500Medium",
-      semiBold: "Inter_600SemiBold",
-      bold: "Inter_700Bold",
-    },
-  },
-  sora: {
-    id: "sora",
-    code: "Combo D",
-    label: "Sora + DM Sans",
-    subtitle: "Neo-premium geométrica compacta",
-    display: {
-      semiBold: "Sora_600SemiBold",
-      bold: "Sora_700Bold",
-      extraBold: "Sora_800ExtraBold",
-    },
-    body: {
-      regular: "DMSans_400Regular",
-      medium: "DMSans_500Medium",
-      semiBold: "DMSans_600SemiBold",
-      bold: "DMSans_700Bold",
-    },
-  },
-  sistema: {
-    id: "sistema",
-    code: "Base",
-    label: "Padrão do Sistema",
-    subtitle: "Comparação A/B com fonte nativa",
-    display: {},
-    body: {},
-  },
-};
-
-export const FONT_PRESET_LIST: FontFamilySet[] = [
-  FONT_PRESETS.fitfolio,
-  FONT_PRESETS.strava,
-  FONT_PRESETS.hevy,
-  FONT_PRESETS.sora,
-  FONT_PRESETS.sistema,
-];
-
-export const DEFAULT_FONT_PRESET: FontPresetId = "fitfolio";
+} as const;
 
 export type TypographyVariant =
   | "display"
@@ -292,30 +195,14 @@ export const TONE_COLORS: Record<TextTone, string> = {
   destrutivo: tokens.semantic.destrutivo.color,
 };
 
-const WEIGHT_SLOT_TO_NATIVE: Record<WeightSlot, TextStyle["fontWeight"]> = {
-  regular: "400",
-  medium: "500",
-  semiBold: "600",
-  bold: "700",
-  extraBold: "800",
-};
-
-const LEGACY_DISPLAY_FAMILIES = new Set([
+const DISPLAY_FAMILIES = new Set([
   "BebasNeue_400Regular",
   "Outfit_600SemiBold",
   "Outfit_700Bold",
   "Outfit_800ExtraBold",
-  "BarlowCondensed_600SemiBold",
-  "BarlowCondensed_700Bold",
-  "BarlowCondensed_800ExtraBold",
-  "SpaceGrotesk_600SemiBold",
-  "SpaceGrotesk_700Bold",
-  "Sora_600SemiBold",
-  "Sora_700Bold",
-  "Sora_800ExtraBold",
 ]);
 
-const LEGACY_BODY_WEIGHTS: Record<string, WeightSlot> = {
+const BODY_FAMILY_WEIGHTS: Record<string, WeightSlot> = {
   DMSans_400Regular: "regular",
   DMSans_500Medium: "medium",
   DMSans_600SemiBold: "semiBold",
@@ -324,10 +211,6 @@ const LEGACY_BODY_WEIGHTS: Record<string, WeightSlot> = {
   PlusJakartaSans_500Medium: "medium",
   PlusJakartaSans_600SemiBold: "semiBold",
   PlusJakartaSans_700Bold: "bold",
-  Inter_400Regular: "regular",
-  Inter_500Medium: "medium",
-  Inter_600SemiBold: "semiBold",
-  Inter_700Bold: "bold",
 };
 
 function parseWeightSlot(fontWeight?: TextStyle["fontWeight"]): WeightSlot | null {
@@ -341,16 +224,15 @@ function parseWeightSlot(fontWeight?: TextStyle["fontWeight"]): WeightSlot | nul
   return null;
 }
 
-function pickFontFamily(preset: FontFamilySet, role: "display" | "body", slot: WeightSlot): string | undefined {
-  if (preset.id === "sistema") return undefined;
+function pickFontFamily(role: "display" | "body", slot: WeightSlot): string {
   if (role === "display") {
-    if (slot === "extraBold") return preset.display.extraBold ?? preset.display.bold ?? preset.body.bold;
-    if (slot === "bold") return preset.display.bold ?? preset.display.semiBold ?? preset.body.bold;
-    if (slot === "semiBold") return preset.display.semiBold ?? preset.display.bold ?? preset.body.semiBold;
-    return preset.body[slot] ?? preset.body.regular;
+    if (slot === "extraBold") return APP_FONTS.display.extraBold;
+    if (slot === "bold") return APP_FONTS.display.bold;
+    if (slot === "semiBold") return APP_FONTS.display.semiBold;
+    return APP_FONTS.body[slot];
   }
-  if (slot === "extraBold") return preset.body.bold ?? preset.body.semiBold ?? preset.body.regular;
-  return preset.body[slot] ?? preset.body.regular;
+  if (slot === "extraBold") return APP_FONTS.body.bold;
+  return APP_FONTS.body[slot];
 }
 
 export function getFontScaleLimit(variant?: TypographyVariant, fixedScale?: boolean): number {
@@ -361,12 +243,10 @@ export function getFontScaleLimit(variant?: TypographyVariant, fixedScale?: bool
 
 export function resolveTypographyStyle(
   style: StyleProp<TextStyle>,
-  presetId: FontPresetId,
   variant?: TypographyVariant,
   tabular?: boolean,
   tone?: TextTone
 ): TextStyle {
-  const preset = FONT_PRESETS[presetId] ?? FONT_PRESETS[DEFAULT_FONT_PRESET];
   const spec = variant ? TYPOGRAPHY_VARIANTS[variant] : undefined;
   const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
 
@@ -390,7 +270,7 @@ export function resolveTypographyStyle(
   let weightSlot: WeightSlot = callerWeightSlot ?? spec?.weight ?? "regular";
 
   if (callerFamily) {
-    if (LEGACY_DISPLAY_FAMILIES.has(callerFamily)) {
+    if (DISPLAY_FAMILIES.has(callerFamily)) {
       role = "display";
       if (!callerWeightSlot) {
         weightSlot = callerFamily.includes("ExtraBold")
@@ -399,10 +279,10 @@ export function resolveTypographyStyle(
             ? "semiBold"
             : "bold";
       }
-    } else if (LEGACY_BODY_WEIGHTS[callerFamily]) {
+    } else if (BODY_FAMILY_WEIGHTS[callerFamily]) {
       role = "body";
       if (!callerWeightSlot) {
-        weightSlot = LEGACY_BODY_WEIGHTS[callerFamily];
+        weightSlot = BODY_FAMILY_WEIGHTS[callerFamily];
       }
     }
   } else if (!spec) {
@@ -412,16 +292,7 @@ export function resolveTypographyStyle(
     }
   }
 
-  const resolvedFamily = pickFontFamily(preset, role, weightSlot);
-  const fontPatch: TextStyle = resolvedFamily
-    ? { fontFamily: resolvedFamily, fontWeight: undefined }
-    : preset.id === "sistema"
-      ? {
-          fontFamily: undefined,
-          ...(!merged.fontWeight && spec ? { fontWeight: WEIGHT_SLOT_TO_NATIVE[spec.weight] } : null),
-        }
-      : {};
-
+  const resolvedFamily = pickFontFamily(role, weightSlot);
   const shouldTabular = tabular === true || (tabular !== false && Boolean(spec?.tabular));
   const existingVariants = Array.isArray(merged.fontVariant) ? merged.fontVariant : [];
   const variantPatch: TextStyle =
@@ -431,7 +302,8 @@ export function resolveTypographyStyle(
 
   return {
     ...merged,
-    ...fontPatch,
+    fontFamily: resolvedFamily,
+    fontWeight: undefined,
     ...variantPatch,
   };
 }

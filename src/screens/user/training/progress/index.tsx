@@ -13,11 +13,10 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { BotaoVoltar } from "../../../../components/ui/botao-voltar";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { UpgradeModal } from "../../../../components/ui/upgrade-modal";
-import { FLOATING_TAB_BAR_PADDING } from "../../../../components/ui/floating-tab-bar";
 import { Text } from "../../../../components/ui/text";
 import { EvolucaoCorporalChart } from "../../../../components/physical-assessment/body-progress-chart";
 import { formatarNumeroBR, getAnaliseEsforcoRpe } from "../../../../domain/avaliacao-fisica/calculations";
-import { BACK_BUTTON_SIZE, getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
+import { BACK_BUTTON_SIZE, getSafeBottomPadding, getSafeTopPadding, useTabBarClearance } from "../../../../utils/responsive";
 import { MeuCorpoAluno } from "./body";
 import { StrengthOverview } from "./strength-overview";
 import { styles } from "./styles";
@@ -46,10 +45,11 @@ export function Progress({ route, navigation }: any) {
   const { conexaoId, emAba } = route?.params || {};
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const tabClearance = useTabBarClearance(Boolean(emAba));
   const v = useProgress(navigation, conexaoId);
   const larguraDescontoGrafico = Math.max(104, Math.min(116, Math.round(windowWidth * 0.29)));
   const scrollPaddingBottom = emAba
-    ? Math.max(FLOATING_TAB_BAR_PADDING + insets.bottom, getSafeBottomPadding(insets.bottom, 28))
+    ? tabClearance.contentPaddingBottom
     : getSafeBottomPadding(insets.bottom, 28);
 
   const temHistorico = v.avaliacoes.length > 0;

@@ -1,6 +1,12 @@
 export { Botao, type BotaoProps, type BotaoTamanho, type BotaoVariante } from "./botao";
 export { BotaoVoltar } from "./botao-voltar";
 export { Chip, type ChipProps, type ChipSize, type ChipTone } from "./chip";
+export {
+  FLOATING_TAB_BAR_PADDING,
+  FloatingTabBar,
+  useTabBarClearance,
+  type FloatingTabBarProps,
+} from "./floating-tab-bar";
 export { ModalScroll } from "./modal-scroll";
 export { CadeadoNeon, ProBadge, type Tier } from "./pro-badge";
 export {

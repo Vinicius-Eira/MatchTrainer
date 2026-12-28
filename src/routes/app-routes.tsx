@@ -60,7 +60,6 @@ import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
 import { PlanosScreen } from "../screens/billing/planos";
-import { FontLabScreen } from "../screens/dev/font-lab";
 import { PersonalPerfil } from "../screens/personal/perfil";
 
 const Stack = createNativeStackNavigator();
@@ -92,23 +91,42 @@ function FeedStackNavigator() {
 function UsuarioTabNavigator() {
   return (
     <Tab.Navigator
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
-        headerTitleAlign: "center",
+        headerShown: false,
         tabBarActiveTintColor: "#FF6B00",
-        tabBarStyle: { backgroundColor: "#121212", borderTopColor: "#333" },
-        headerStyle: { backgroundColor: "#000" },
-        headerTintColor: "#FFF",
+        tabBarInactiveTintColor: "#8E8E9A",
+        tabBarStyle: {
+          position: "absolute",
+          backgroundColor: "transparent",
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
       }}
     >
       <Tab.Screen
         name="Início"
         component={FeedStackNavigator}
-        options={{ headerShown: false, tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} /> }}
+        options={{
+          headerShown: false,
+          tabBarLabel: "Início",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
+          ),
+        }}
       />
       <Tab.Screen
         name="Meu Perfil"
         component={PerfilAluno}
-        options={{ headerShown: false, tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} /> }}
+        initialParams={{ emAba: true }}
+        options={{
+          headerShown: false,
+          tabBarLabel: "Perfil",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />
+          ),
+        }}
       />
     </Tab.Navigator>
   );
@@ -147,9 +165,8 @@ function AlunoAutonomoTabs() {
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarShowLabel: false,
         tabBarActiveTintColor: "#FF6B00",
-        tabBarInactiveTintColor: "#71717A",
+        tabBarInactiveTintColor: "#8E8E9A",
         tabBarStyle: {
           position: "absolute",
           backgroundColor: "transparent",
@@ -163,25 +180,45 @@ function AlunoAutonomoTabs() {
         name="AutonomoInicio"
         component={AutonomoInicioTela}
         initialParams={{ modoAutonomo: true, emAba: true }}
-        options={{ tabBarLabel: "Início", tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} /> }}
+        options={{
+          tabBarLabel: "Hoje",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "flame" : "flame-outline"} size={size} color={color} />
+          ),
+        }}
       />
       <AutonomoTab.Screen
         name="AutonomoTreinos"
         component={AutonomoTreinosTela}
         initialParams={{ modoAutonomo: true, emAba: true }}
-        options={{ tabBarLabel: "Treinos", tabBarIcon: ({ color, size }) => <Ionicons name="barbell" size={size} color={color} /> }}
+        options={{
+          tabBarLabel: "Rotinas",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "barbell" : "barbell-outline"} size={size} color={color} />
+          ),
+        }}
       />
       <AutonomoTab.Screen
         name="AutonomoEvolucao"
         component={AutonomoEvolucaoTela}
         initialParams={{ modoAutonomo: true, emAba: true }}
-        options={{ tabBarLabel: "Evolução", tabBarIcon: ({ color, size }) => <Ionicons name="trending-up" size={size} color={color} /> }}
+        options={{
+          tabBarLabel: "Evolução",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "trending-up" : "trending-up-outline"} size={size} color={color} />
+          ),
+        }}
       />
       <AutonomoTab.Screen
         name="AutonomoPerfil"
         component={AutonomoPerfilTela}
         initialParams={{ emAba: true }}
-        options={{ tabBarLabel: "Perfil", tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} /> }}
+        options={{
+          tabBarLabel: "Perfil",
+          tabBarIcon: ({ focused, color, size }) => (
+            <Ionicons name={focused ? "person" : "person-outline"} size={size} color={color} />
+          ),
+        }}
       />
     </AutonomoTab.Navigator>
   );
@@ -255,7 +292,6 @@ export function AppRoutes() {
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
       <RootStack.Screen name="PersonalPerfil" component={PersonalPerfil} />
       <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
-      <RootStack.Screen name="FontLab" component={FontLabScreen} />
     </RootStack.Navigator>
   );
 }
