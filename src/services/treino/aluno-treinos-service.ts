@@ -52,11 +52,12 @@ export async function listarProgramasDoAluno(
   return { data: (data as any[]) || [], error };
 }
 
-export async function buscarProgramaAtivoDoAluno(userId: string, select?: string) {
-  const { data, error } = await supabase
-    .from("training_programs")
-    .select(select || SELECT_PROGRAMA_LISTA)
-    .or(filtroProgramasDoAluno(userId))
+export async function buscarProgramaAtivoDoAluno(userId: string, select?: string, opcoes: { apenasProprios?: boolean } = {}) {
+  let query = supabase.from("training_programs").select(select || SELECT_PROGRAMA_LISTA);
+  query = opcoes.apenasProprios
+    ? query.eq("user_id", userId).is("personal_id", null).or("is_template.is.null,is_template.eq.false")
+    : query.or(filtroProgramasDoAluno(userId));
+  const { data, error } = await query
     .eq("is_active", true)
     .order("created_at", { ascending: false })
     .limit(1)

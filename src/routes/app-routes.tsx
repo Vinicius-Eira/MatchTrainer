@@ -56,6 +56,8 @@ import { RaioXTreino } from "../screens/user/perfil/raio-x-treino";
 import { Avaliar } from "../screens/user/rating/avaliar";
 import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
 import { Progress } from "../screens/user/training/progress";
+import { RotinasScreen } from "../screens/user/rotinas";
+import { RotinaEditor } from "../screens/user/rotinas/rotina-editor";
 import { WorkoutCompletion } from "../screens/user/training/workout-completion";
 import { WorkoutList } from "../screens/user/training/workout-list";
 import { WorkoutPreview } from "../screens/user/training/workout-preview";
@@ -155,7 +157,7 @@ function comNavegacaoRaiz(Tela: React.ComponentType<any>) {
 }
 
 const AutonomoInicioTela = comNavegacaoRaiz(AlunoDashboard);
-const AutonomoTreinosTela = comNavegacaoRaiz(WorkoutList);
+const AutonomoTreinosTela = comNavegacaoRaiz(RotinasScreen);
 const AutonomoEvolucaoTela = comNavegacaoRaiz(Progress);
 const AutonomoPerfilTela = comNavegacaoRaiz(PerfilAluno);
 
@@ -280,6 +282,7 @@ export function AppRoutes() {
       <RootStack.Screen name="ExerciseLibrary" component={ExerciseLibraryScreen} />
       <RootStack.Screen name="Presets" component={Presets} />
       <RootStack.Screen name="WorkoutCreator" component={WorkoutCreator} />
+      <RootStack.Screen name="RotinaEditor" component={RotinaEditor} />
       <RootStack.Screen name="FeedbackPersonal" component={FeedbackPersonal} />
       <RootStack.Screen name="Avaliacoes" component={Avaliacoes} />
 

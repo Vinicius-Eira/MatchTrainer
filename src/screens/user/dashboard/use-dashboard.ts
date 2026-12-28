@@ -114,7 +114,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
             select: "treino_id, treino_nome, data_inicio, criado_em, tempo_total_segundos, volume_total_kg",
             limit: 60,
           }),
-          buscarProgramaAtivoDoAluno(user.id),
+          buscarProgramaAtivoDoAluno(user.id, undefined, { apenasProprios: true }),
         ]);
         const execucoesAutonomo = execResAutonomo.data;
 
