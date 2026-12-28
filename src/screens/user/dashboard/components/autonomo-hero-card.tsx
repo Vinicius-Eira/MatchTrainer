@@ -193,13 +193,14 @@ const s = StyleSheet.create({
     borderRadius: 3.5,
   },
   heroTitle: {
-    marginTop: 6,
+    marginTop: 7,
+    letterSpacing: 0.7,
   },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    marginTop: 4,
+    gap: 6,
+    marginTop: 5,
   },
   metaText: {
     flex: 1,

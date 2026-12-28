@@ -3,16 +3,16 @@ import { tokens, type TextTone } from "./tokens";
 
 export const APP_FONTS = {
   display: {
-    medium: "SpaceGrotesk_500Medium",
-    semiBold: "SpaceGrotesk_600SemiBold",
-    bold: "SpaceGrotesk_700Bold",
-    extraBold: "SpaceGrotesk_700Bold",
+    regular: "BebasNeue_400Regular",
+    semiBold: "BebasNeue_400Regular",
+    bold: "BebasNeue_400Regular",
+    extraBold: "BebasNeue_400Regular",
   },
   body: {
-    regular: "Inter_400Regular",
-    medium: "Inter_500Medium",
-    semiBold: "Inter_600SemiBold",
-    bold: "Inter_700Bold",
+    regular: "DMSans_400Regular",
+    medium: "DMSans_500Medium",
+    semiBold: "DMSans_600SemiBold",
+    bold: "DMSans_700Bold",
   },
 } as const;
 
@@ -52,33 +52,33 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
   display: {
     role: "display",
     weight: "bold",
-    fontSize: 32,
-    lineHeight: 36,
-    letterSpacing: -0.7,
+    fontSize: 36,
+    lineHeight: 40,
+    letterSpacing: 0.9,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h1: {
     role: "display",
     weight: "bold",
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.5,
+    fontSize: 28,
+    lineHeight: 32,
+    letterSpacing: 0.7,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h2: {
     role: "display",
     weight: "bold",
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.4,
+    fontSize: 24,
+    lineHeight: 28,
+    letterSpacing: 0.6,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h3: {
-    role: "display",
-    weight: "semiBold",
+    role: "body",
+    weight: "bold",
     fontSize: 17,
     lineHeight: 22,
-    letterSpacing: -0.25,
+    letterSpacing: -0.2,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   title: {
@@ -167,18 +167,18 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
   metric: {
     role: "display",
     weight: "bold",
-    fontSize: 22,
-    lineHeight: 26,
-    letterSpacing: -0.35,
+    fontSize: 26,
+    lineHeight: 30,
+    letterSpacing: 0.6,
     tabular: true,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   timer: {
     role: "display",
     weight: "bold",
-    fontSize: 40,
-    lineHeight: 44,
-    letterSpacing: 0.4,
+    fontSize: 46,
+    lineHeight: 50,
+    letterSpacing: 1.2,
     tabular: true,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
@@ -234,10 +234,7 @@ function parseWeightSlot(fontWeight?: TextStyle["fontWeight"]): WeightSlot | nul
 
 function pickFontFamily(role: "display" | "body", slot: WeightSlot): string {
   if (role === "display") {
-    if (slot === "extraBold" || slot === "bold") return APP_FONTS.display.bold;
-    if (slot === "semiBold") return APP_FONTS.display.semiBold;
-    if (slot === "medium") return APP_FONTS.display.medium;
-    return APP_FONTS.body.regular;
+    return APP_FONTS.display.regular;
   }
   if (slot === "extraBold") return APP_FONTS.body.bold;
   return APP_FONTS.body[slot];
@@ -288,23 +285,11 @@ export function resolveTypographyStyle(
   if (callerFamily) {
     if (DISPLAY_FAMILIES.has(callerFamily)) {
       role = "display";
-      if (!callerWeightSlot) {
-        weightSlot = callerFamily.includes("Medium")
-          ? "medium"
-          : callerFamily.includes("SemiBold")
-            ? "semiBold"
-            : "bold";
-      }
     } else if (BODY_FAMILY_WEIGHTS[callerFamily]) {
       role = "body";
       if (!callerWeightSlot) {
         weightSlot = BODY_FAMILY_WEIGHTS[callerFamily];
       }
-    }
-  } else if (!spec) {
-    const size = merged.fontSize ?? 14;
-    if (size >= 21 && (weightSlot === "bold" || weightSlot === "extraBold")) {
-      role = "display";
     }
   }
 

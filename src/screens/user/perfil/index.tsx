@@ -301,6 +301,7 @@ export function PerfilAluno({ navigation, route }: any) {
                       maxFontSizeMultiplier={tokens.fontScaleLimits.badge}
                       style={[
                         s.accentOptionLabel,
+                        isCompact && s.accentOptionLabelCompact,
                         selecionada && { color: tokens.text.primary },
                       ]}
                     >
@@ -317,9 +318,9 @@ export function PerfilAluno({ navigation, route }: any) {
               <Ionicons name="sunny-outline" size={moderateScale(22)} color={accent.primary} />
             </View>
             <View style={s.menuText}>
-              <Text style={s.menuLabel}>Tela sempre ativa no treino</Text>
+              <Text style={s.menuLabel}>Não apagar a tela no treino</Text>
               <Text style={s.menuSub}>
-                Evita que o celular bloqueie entre as séries enquanto você treina
+                Mantém o celular desbloqueado enquanto o treino estiver aberto
               </Text>
             </View>
             <Switch
@@ -327,7 +328,7 @@ export function PerfilAluno({ navigation, route }: any) {
               onValueChange={alternarTelaAtiva}
               trackColor={{ false: tokens.surfaces.surface3, true: accent.border }}
               thumbColor={manterTelaAcesa ? accent.primary : tokens.text.muted}
-              accessibilityLabel="Tela sempre ativa no treino"
+              accessibilityLabel="Não apagar a tela no treino"
             />
           </View>
         </View>

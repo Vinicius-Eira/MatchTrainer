@@ -270,7 +270,7 @@ export function AutonomoContent({
                   : "Encontre o personal ideal para o seu objetivo via Match."}
               </Text>
             </View>
-            <View style={[s.matchPillBtn, { borderColor: accent.border, backgroundColor: accent.soft }]}>
+            <View style={[s.matchPillBtn, { borderColor: accent.primary, backgroundColor: "transparent" }]}>
               <Text variant="kicker" style={{ color: accent.primary }} numberOfLines={1}>
                 {aguardandoMatch ? "Buscar" : "Match"}
               </Text>
@@ -397,10 +397,10 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     borderRadius: tokens.radius.md,
-    borderWidth: 1,
+    borderWidth: 1.4,
     flexShrink: 0,
   },
 });

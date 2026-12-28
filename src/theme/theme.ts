@@ -33,10 +33,10 @@ export const theme = {
   },
 
   fonts: {
-    title: 'SpaceGrotesk_700Bold',
-    body: 'Inter_400Regular',
-    bodyMedium: 'Inter_500Medium',
-    bodySemiBold: 'Inter_600SemiBold',
-    bodyBold: 'Inter_700Bold',
+    title: 'BebasNeue_400Regular',
+    body: 'DMSans_400Regular',
+    bodyMedium: 'DMSans_500Medium',
+    bodySemiBold: 'DMSans_600SemiBold',
+    bodyBold: 'DMSans_700Bold',
   },
 };
