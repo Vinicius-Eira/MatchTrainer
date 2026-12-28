@@ -23,6 +23,7 @@ export function AlunoDashboard({ route, navigation }: any) {
     janelaEncerramento,
     isAutonomo,
     semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente,
+    execucoesAutonomo, programaAutonomo,
     modalLogoutVisivel, saindoConta, feedbackModal,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,
     handleWhatsApp, avisarBloqueio, handleAcaoEncerramento, verPerfilPersonal, irParaMeuPerfil, irParaChat,
@@ -274,8 +275,8 @@ export function AlunoDashboard({ route, navigation }: any) {
         aluno={aluno}
         emAba={params.emAba === true}
         treinoHoje={treinoHoje}
-        semanaAtual={semanaAtual}
-        temTreinosNaSemana={temTreinosNaSemana}
+        execucoes={execucoesAutonomo}
+        programa={programaAutonomo}
         refreshing={refreshing}
         modalLogoutVisivel={modalLogoutVisivel}
         saindoConta={saindoConta}

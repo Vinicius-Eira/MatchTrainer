@@ -183,8 +183,8 @@ export function WorkoutCompletion({ route, navigation }: any) {
 
                     {item.relatoDor ? (
                       <View style={styles.painSavedPill}>
-                        <Ionicons name="warning" size={12} color="#EF4444" style={{ marginRight: 6 }} />
-                        <Text style={styles.painSavedText}>Relato de desconforto enviado ao Personal</Text>
+                        <Ionicons name="alert-circle" size={12} color="#F59E0B" style={{ marginRight: 6 }} />
+                        <Text style={styles.painSavedText}>Desconforto registrado neste exercício</Text>
                       </View>
                     ) : null}
                   </View>

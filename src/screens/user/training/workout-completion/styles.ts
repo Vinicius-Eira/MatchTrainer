@@ -133,14 +133,14 @@ export const styles = StyleSheet.create({
   painSavedPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(239, 68, 68, 0.1)",
+    backgroundColor: "rgba(245, 158, 11, 0.15)",
     borderRadius: 9,
     padding: 8,
     marginTop: 7,
     borderWidth: 1,
-    borderColor: "rgba(239, 68, 68, 0.35)",
+    borderColor: "rgba(245, 158, 11, 0.48)",
   },
-  painSavedText: { color: "#FCA5A5", fontSize: 11.5, fontWeight: "700", flex: 1, minWidth: 0 },
+  painSavedText: { color: "#FBBF24", fontSize: 11.5, fontWeight: "700", flex: 1, minWidth: 0 },
 
   feedbackSection: { marginBottom: 16 },
   sectionTitle: { color: "#FFFFFF", fontSize: 15.5, fontWeight: "900", marginBottom: 4 },

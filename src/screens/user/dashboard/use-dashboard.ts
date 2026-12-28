@@ -50,6 +50,8 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
   const [treinoHoje, setTreinoHoje] = useState<any>(null);
   const [statusTreinoDia, setStatusTreinoDia] = useState<StatusTreinoDia>('sem_programa');
   const [semanaAtual, setSemanaAtual] = useState<DiaSemana[]>([]);
+  const [execucoesAutonomo, setExecucoesAutonomo] = useState<any[]>([]);
+  const [programaAutonomo, setProgramaAutonomo] = useState<any>(null);
   const [temTreinosNaSemana, setTemTreinosNaSemana] = useState(false);
 
   const [janelaEncerramento, setJanelaEncerramento] = useState<JanelaEncerramento | null>(null);
@@ -109,7 +111,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         const [{ data: alunoData }, execResAutonomo, { data: progAutonomo }] = await Promise.all([
           supabase.from("usuarios").select("*").eq("id", user.id).maybeSingle(),
           listarExecucoesDoAluno(resolverEscopoAluno(user.id, null), {
-            select: "treino_id, data_inicio",
+            select: "treino_id, treino_nome, data_inicio, criado_em, tempo_total_segundos, volume_total_kg",
             limit: 60,
           }),
           buscarProgramaAtivoDoAluno(user.id),
@@ -125,6 +127,8 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         setConexao(null);
 
         const treinosConcluidosAutonomo = execucoesAutonomo || [];
+        setExecucoesAutonomo(treinosConcluidosAutonomo);
+        setProgramaAutonomo(progAutonomo || null);
         const ultimos7Dias: Date[] = [];
         const hojeData = new Date();
         for (let i = 6; i >= 0; i--) {
@@ -691,7 +695,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
     loading, refreshing, aluno, personal, conexao, diasParceria, progressoBarra, modalidade,
     janelaEncerramento,
     isAutonomo,
-    semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
+    semanaAtual, temTreinosNaSemana, treinoHoje, statusTreinoDia, recadoPersonal, execucoesAutonomo, programaAutonomo, dataRecadoPersonal, anamnesePendente, modalAvaliacaoVisible, notaSelecionada, comentario,
     salvandoAvaliacao, jaAvaliou, financeiroInfo, modalLogoutVisivel, saindoConta, feedbackModal,
     setModalAvaliacaoVisible, setNotaSelecionada, setComentario,
     onRefresh, handleLogout, confirmarLogout, fecharModalLogout, closeFeedback, handleFeedbackConfirm,

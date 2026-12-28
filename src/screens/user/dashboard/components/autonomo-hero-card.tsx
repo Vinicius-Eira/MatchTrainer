@@ -1,70 +1,116 @@
 import React from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { Botao } from "../../../../components/ui/botao";
+import { Chip } from "../../../../components/ui/chip";
+import { SurfaceCard } from "../../../../components/ui/surface-card";
 import { Text } from "../../../../components/ui/text";
-import { styles } from "../styles";
+import { tokens } from "../../../../theme/tokens";
+
+export interface RotinaHoje {
+  id: string;
+  nome: string;
+  nomeSemana: string;
+  qtdExercicios: number;
+}
 
 interface AutonomoHeroProps {
-  treinoHoje: any;
-  onIniciarTreino: (treinoId: string) => void;
+  rotinas: RotinaHoje[];
+  selecionadaId: string | null;
+  sugeridaId: string | null;
+  duracaoMediaMin: number | null;
+  rotinaEmAberto: string | null;
+  onSelecionar: (id: string) => void;
+  onComecar: (id: string) => void;
   onNovoTreino: () => void;
 }
 
-export function AutonomoHeroCard({ treinoHoje, onIniciarTreino, onNovoTreino }: AutonomoHeroProps) {
-  if (!treinoHoje) {
+export function AutonomoHeroCard({
+  rotinas,
+  selecionadaId,
+  sugeridaId,
+  duracaoMediaMin,
+  rotinaEmAberto,
+  onSelecionar,
+  onComecar,
+  onNovoTreino,
+}: AutonomoHeroProps) {
+  const selecionada = rotinas.find((r) => r.id === selecionadaId) || rotinas[0] || null;
+
+  if (!selecionada) {
     return (
-      <View style={styles.premiumEmptyWorkout}>
-        <View style={styles.emptyWorkoutIconBg}>
-          <MaterialCommunityIcons name="dumbbell" size={30} color="#FF6B00" />
+      <SurfaceCard accent="primary" level={2}>
+        <View style={{ alignItems: "center", gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm }}>
+          <MaterialCommunityIcons name="dumbbell" size={30} color={tokens.brand.primary} />
+          <Text variant="h3" tone="primary" style={{ textAlign: "center" }}>
+            Monte sua primeira rotina
+          </Text>
+          <Text variant="body" tone="secondary" style={{ textAlign: "center" }}>
+            Leva 2 minutos. Depois é só abrir o app e começar com 1 toque.
+          </Text>
+          <Botao
+            title="Criar rotina"
+            variant="solid"
+            size="lg"
+            fullWidth
+            onPress={onNovoTreino}
+            iconLeft={<Ionicons name="add" size={18} color={tokens.brand.onPrimary} />}
+            style={{ marginTop: tokens.spacing.sm }}
+          />
         </View>
-        <Text style={styles.emptyWorkoutTitle}>Monte sua primeira ficha</Text>
-        <Text style={[styles.emptyWorkoutDesc, { marginBottom: 18 }]}>
-          Crie seu treino manualmente ou use o Copiloto IA e importação de PDF/foto dentro do criador unificado.
-        </Text>
-        <Botao
-          title="+ Novo Treino"
-          variant="primary"
-          onPress={onNovoTreino}
-          iconLeft={<Ionicons name="add-circle-outline" size={18} color="#FF6B00" />}
-        />
-      </View>
+      </SurfaceCard>
     );
   }
 
+  const duracao = duracaoMediaMin ?? Math.max(30, selecionada.qtdExercicios * 8);
+  const meta = [
+    selecionada.nomeSemana,
+    `${selecionada.qtdExercicios} ${selecionada.qtdExercicios === 1 ? "exercício" : "exercícios"}`,
+    `~${duracao} min${duracaoMediaMin ? " (sua média)" : ""}`,
+  ].join(" · ");
+  const emAberto = rotinaEmAberto === selecionada.id;
+
   return (
-    <View style={styles.premiumWorkoutCard}>
-      <LinearGradient colors={["#1A0B02", "#0A0A0C"]} style={styles.absoluteFill} />
-      <View style={styles.premiumWorkoutBadge}>
-        <Ionicons name="flame" size={12} color="#FF6B00" />
-        <Text style={styles.premiumWorkoutBadgeText} numberOfLines={1}>
-          {treinoHoje.nome_semana ? `${treinoHoje.nome_semana.toUpperCase()} • PRÓXIMO` : "PRÓXIMO TREINO"}
-        </Text>
-      </View>
-      <Text style={styles.premiumWorkoutTitle} numberOfLines={2}>
-        {treinoHoje.nome}
+    <SurfaceCard accent="primary" level={2}>
+      <Text variant="kicker" tone="accent" numberOfLines={1}>
+        {selecionada.id === sugeridaId ? "Próximo do seu rodízio" : "Treino escolhido"}
       </Text>
-      <Text style={styles.premiumWorkoutObjective} numberOfLines={1}>
-        {treinoHoje.nome_programa} • {treinoHoje.objetivo}
+      <Text variant="h2" tone="primary" numberOfLines={2} style={{ marginTop: 4 }}>
+        {selecionada.nome}
       </Text>
-      <View style={[styles.premiumWorkoutInfoRow, { marginTop: 12, marginBottom: 18 }]}>
-        <View style={styles.premiumWorkoutInfoItem}>
-          <MaterialCommunityIcons name="dumbbell" size={16} color="#888" />
-          <Text style={styles.premiumWorkoutInfoText}>{treinoHoje.qtd_exercicios} exercícios</Text>
-        </View>
-        <View style={styles.premiumWorkoutInfoDot} />
-        <View style={styles.premiumWorkoutInfoItem}>
-          <Ionicons name="time-outline" size={16} color="#888" />
-          <Text style={styles.premiumWorkoutInfoText}>~ {treinoHoje.duracao_estimada}</Text>
-        </View>
-      </View>
+      <Text variant="caption" tone="secondary" numberOfLines={2} style={{ marginTop: 2 }}>
+        {meta}
+      </Text>
+
+      {rotinas.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: tokens.spacing.sm, paddingVertical: 2 }}
+          style={{ marginTop: tokens.spacing.md, marginHorizontal: -2 }}
+        >
+          {rotinas.map((rotina) => (
+            <Chip
+              key={rotina.id}
+              label={rotina.nome}
+              size="sm"
+              selected={rotina.id === selecionada.id}
+              onPress={() => onSelecionar(rotina.id)}
+              icon={rotina.id === sugeridaId ? "flame" : undefined}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+
       <Botao
-        title="Iniciar Treino"
-        variant="primary"
-        onPress={() => onIniciarTreino(treinoHoje.id)}
-        iconRight={<Ionicons name="arrow-forward" size={17} color="#FF6B00" />}
+        title={emAberto ? "Continuar treino" : "Começar"}
+        variant="solid"
+        size="lg"
+        fullWidth
+        onPress={() => onComecar(selecionada.id)}
+        iconRight={<Ionicons name={emAberto ? "play-forward" : "play"} size={18} color={tokens.brand.onPrimary} />}
+        style={{ marginTop: tokens.spacing.md }}
       />
-    </View>
+    </SurfaceCard>
   );
 }

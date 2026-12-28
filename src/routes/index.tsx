@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { SessaoAtivaObservador } from "../components/training/sessao-ativa-observador";
 import { FeedbackModal } from "../components/ui/feedback-modal";
 import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
 import * as Linking from "expo-linking";
@@ -44,6 +45,7 @@ const TELAS_PERMITIDAS_PUSH = new Set([
   "AvaliarPersonal",
   "Avaliacoes",
   "NotificacoesPersonal",
+  "WorkoutSession",
 ]);
 
 const LIMITE_ESPERA_PUSH_MS = 20000;
@@ -144,6 +146,18 @@ export function Routes() {
         return;
       }
 
+      if (destino.screen === "WorkoutSession") {
+        if (navigationRef.getCurrentRoute()?.name === "WorkoutSession") return;
+        const treinoId = typeof destino.params.treinoId === "string" ? destino.params.treinoId : "";
+        if (!treinoId) return;
+        navigationRef.navigate("WorkoutSession", {
+          treinoId,
+          conexaoId: typeof destino.params.conexaoId === "string" ? destino.params.conexaoId : null,
+          retomar: true,
+        });
+        return;
+      }
+
       navigationRef.navigate(destino.screen, destino.params);
     };
 
@@ -182,6 +196,7 @@ export function Routes() {
   return (
     <NavigationContainer ref={navigationRef} linking={linking}>
       <AppRoutes />
+      <SessaoAtivaObservador />
       <FeedbackModal
         visible={contaAtivada}
         variant="success"

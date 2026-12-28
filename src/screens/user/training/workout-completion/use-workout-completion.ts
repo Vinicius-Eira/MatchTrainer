@@ -4,8 +4,10 @@ import {
   parseCargaKg,
   parseRepsRealizadas,
 } from "../../../../domain/training-engine/volume-engine";
+import { cancelarLembretesDaSessao } from "../../../../services/notificacoes/lembretes-locais";
 import { supabase } from "../../../../services/supabase";
 import { resolverEscopoAluno, salvarExecucaoTreino } from "../../../../services/treino/aluno-treinos-service";
+import { useSessaoAtiva } from "../../../../services/treino/sessao-ativa";
 
 const formatarTempo = (segundos: number) => {
   const mins = Math.floor(segundos / 60);
@@ -22,6 +24,7 @@ export function useFinalizacaoTreino(navigation: any, route: any) {
     exercicios = [],
     pesoCorporalAluno = null,
     dataInicio,
+    dataFim,
     sentiuDor,
   } = route.params || {};
 
@@ -223,10 +226,15 @@ const metricasCalculadas = useMemo(() => {
         sentiu_dor: metricasCalculadas.teveAlgumRelatoDor,
         observacao_geral: feedback.trim() || null,
         data_inicio: dataInicio || new Date().toISOString(),
-        data_fim: new Date().toISOString(),
+        data_fim: typeof dataFim === "string" && dataFim ? dataFim : new Date().toISOString(),
       });
 
       if (!res.ok) throw new Error(res.error);
+      const rascunho = useSessaoAtiva.getState().rascunho;
+      if (rascunho && String(rascunho.treinoId) === String(treinoId)) {
+        await cancelarLembretesDaSessao();
+        await useSessaoAtiva.getState().descartar();
+      }
       navigation.popToTop();
     } catch (err: any) {
       console.error("Erro ao finalizar treino:", err);

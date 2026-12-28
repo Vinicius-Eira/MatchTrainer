@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Image, ScrollView, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Switch, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
@@ -10,6 +10,8 @@ import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui
 import { Text } from "../../../components/ui/text";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
+import { usePreferenciasTreino } from "../../../services/treino/preferencias-treino";
+import { tokens } from "../../../theme/tokens";
 import { moderateScale, scale, useTabBarClearance } from "../../../utils/responsive";
 import {
   AlunoOnboardingSnapshot,
@@ -23,6 +25,8 @@ export function PerfilAluno({ navigation, route }: any) {
   const emAba = Boolean(route?.params?.emAba);
   const tabClearance = useTabBarClearance(emAba);
   const ent = useEntitlements();
+  const manterTelaAcesa = usePreferenciasTreino((p) => p.manterTelaAcesa);
+  const definirManterTelaAcesa = usePreferenciasTreino((p) => p.definirManterTelaAcesa);
   const [saindo, setSaindo] = useState(false);
   const [modalSairVisivel, setModalSairVisivel] = useState(false);
   const [fotoUri, setFotoUri] = useState<string | null>(null);
@@ -196,6 +200,23 @@ export function PerfilAluno({ navigation, route }: any) {
               <Ionicons name="chevron-forward" size={moderateScale(16)} color="#71717A" />
             </TouchableOpacity>
           ))}
+
+          <View style={[s.menuCard, { borderColor: tokens.borders.accent }]}>
+            <View style={[s.menuIcon, { backgroundColor: tokens.brand.primarySoft }]}>
+              <Ionicons name="sunny-outline" size={moderateScale(22)} color={tokens.brand.primary} />
+            </View>
+            <View style={s.menuText}>
+              <Text style={s.menuLabel}>Manter tela acesa no treino</Text>
+              <Text style={s.menuSub}>A tela não apaga enquanto a sessão estiver aberta</Text>
+            </View>
+            <Switch
+              value={manterTelaAcesa}
+              onValueChange={definirManterTelaAcesa}
+              trackColor={{ false: tokens.surfaces.surface3, true: tokens.brand.primaryBorder }}
+              thumbColor={manterTelaAcesa ? tokens.brand.primary : tokens.text.muted}
+              accessibilityLabel="Manter tela acesa no treino"
+            />
+          </View>
         </View>
 
         <Botao

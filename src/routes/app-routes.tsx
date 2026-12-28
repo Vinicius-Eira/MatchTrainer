@@ -1,7 +1,9 @@
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createBottomTabNavigator, type BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { ActiveWorkoutMiniPlayer } from "../components/training/active-workout-mini-player";
 import { FloatingTabBar } from "../components/ui/floating-tab-bar";
+import { useSessaoAtiva } from "../services/treino/sessao-ativa";
 import { StackActions } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -157,12 +159,31 @@ const AutonomoTreinosTela = comNavegacaoRaiz(WorkoutList);
 const AutonomoEvolucaoTela = comNavegacaoRaiz(Progress);
 const AutonomoPerfilTela = comNavegacaoRaiz(PerfilAluno);
 
+function TabBarAutonomo(props: BottomTabBarProps) {
+  const temSessao = useSessaoAtiva((s) => Boolean(s.rascunho));
+  const { navigation } = props;
+  const abrirSessao = useCallback(() => {
+    const rascunho = useSessaoAtiva.getState().rascunho;
+    if (!rascunho) return;
+    navigation.navigate("WorkoutSession", {
+      treinoId: rascunho.treinoId,
+      conexaoId: rascunho.conexaoId,
+      retomar: true,
+    });
+  }, [navigation]);
+  const acessorio = useMemo(
+    () => (temSessao ? <ActiveWorkoutMiniPlayer onAbrir={abrirSessao} /> : null),
+    [abrirSessao, temSessao]
+  );
+  return <FloatingTabBar {...props} accessory={acessorio} />;
+}
+
 function AlunoAutonomoTabs() {
   return (
     <AutonomoTab.Navigator
       initialRouteName="AutonomoInicio"
       backBehavior="firstRoute"
-      tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBar={(props) => <TabBarAutonomo {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: "#FF6B00",

@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { AndroidImportance } from "expo-notifications";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { supabase } from "../supabase";
 
 const CHAVE_TOKEN_LOCAL = "@matchtrainer:push-token";
@@ -22,26 +22,39 @@ const CANAIS_ANDROID: { id: string; nome: string; importancia: AndroidImportance
   { id: "geral", nome: "Avisos gerais", importancia: AndroidImportance.DEFAULT },
 ];
 
+const CANAIS_LOCAIS_ANDROID: { id: string; nome: string; importancia: AndroidImportance; som: string | null; vibracao: number[] | null }[] = [
+  { id: "descanso", nome: "Fim do descanso", importancia: AndroidImportance.HIGH, som: "default", vibracao: [0, 400, 200, 400] },
+  { id: "treino_ativo", nome: "Treino em andamento", importancia: AndroidImportance.LOW, som: null, vibracao: null },
+];
+
+export const TIPOS_LOCAIS_SILENCIOSOS_EM_USO = new Set(["descanso", "treino_ativo", "treino_aberto"]);
+
 let configurado = false;
 let registroEmAndamento: Promise<void> | null = null;
+let canaisCriados: Promise<void> | null = null;
 
 export function configurarNotificacoes() {
   if (configurado) return;
   configurado = true;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowBanner: true,
-      shouldShowList: true,
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (notificacao) => {
+      const tipoLocal = notificacao.request.content.data?.local;
+      const silenciar =
+        typeof tipoLocal === "string" && TIPOS_LOCAIS_SILENCIOSOS_EM_USO.has(tipoLocal) && AppState.currentState === "active";
+      return {
+        shouldShowBanner: !silenciar,
+        shouldShowList: !silenciar,
+        shouldPlaySound: !silenciar,
+        shouldSetBadge: false,
+      };
+    },
   });
 }
 
 async function criarCanaisAndroid() {
   if (Platform.OS !== "android") return;
-  await Promise.all(
-    CANAIS_ANDROID.map((canal) =>
+  await Promise.all([
+    ...CANAIS_ANDROID.map((canal) =>
       Notifications.setNotificationChannelAsync(canal.id, {
         name: canal.nome,
         importance: canal.importancia,
@@ -49,15 +62,35 @@ async function criarCanaisAndroid() {
         vibrationPattern: [0, 250, 250, 250],
         sound: "default",
       })
-    )
-  );
+    ),
+    ...CANAIS_LOCAIS_ANDROID.map((canal) =>
+      Notifications.setNotificationChannelAsync(canal.id, {
+        name: canal.nome,
+        importance: canal.importancia,
+        lightColor: "#FF6B00",
+        vibrationPattern: canal.vibracao,
+        enableVibrate: canal.vibracao !== null,
+        sound: canal.som,
+        showBadge: false,
+      })
+    ),
+  ]);
+}
+
+export function garantirCanaisAndroid(): Promise<void> {
+  if (!canaisCriados) {
+    canaisCriados = criarCanaisAndroid().catch(() => {
+      canaisCriados = null;
+    });
+  }
+  return canaisCriados;
 }
 
 async function registrar() {
   if (Platform.OS !== "android" && Platform.OS !== "ios") return;
   if (!Device.isDevice) return;
 
-  await criarCanaisAndroid();
+  await garantirCanaisAndroid();
 
   const atual = await Notifications.getPermissionsAsync();
   let status = atual.status;

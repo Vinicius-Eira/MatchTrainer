@@ -30,16 +30,20 @@ function compararSemanas<D extends DiaRodizioBase>(a: SemanaRodizio<D>, b: Seman
   return String(a.name || "").localeCompare(String(b.name || ""), undefined, { numeric: true, sensitivity: "base" });
 }
 
-export function proximoTreinoDoRodizio<D extends DiaRodizioBase>(
-  semanas: SemanaRodizio<D>[],
-  treinoIdsRecentesPrimeiro: (string | number | null | undefined)[],
-): ItemRodizio<D> | null {
-  const sequencia: ItemRodizio<D>[] = [...semanas].sort(compararSemanas).flatMap((semana) =>
+export function sequenciaDoRodizio<D extends DiaRodizioBase>(semanas: SemanaRodizio<D>[]): ItemRodizio<D>[] {
+  return [...semanas].sort(compararSemanas).flatMap((semana) =>
     [...(semana.workout_days || [])]
       .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
       .filter((dia) => !ehDescansoExplicito(dia))
       .map((dia) => ({ dia, nomeSemana: semana.name || "Semana 1" })),
   );
+}
+
+export function proximoTreinoDoRodizio<D extends DiaRodizioBase>(
+  semanas: SemanaRodizio<D>[],
+  treinoIdsRecentesPrimeiro: (string | number | null | undefined)[],
+): ItemRodizio<D> | null {
+  const sequencia = sequenciaDoRodizio(semanas);
 
   if (sequencia.length === 0) return null;
 
