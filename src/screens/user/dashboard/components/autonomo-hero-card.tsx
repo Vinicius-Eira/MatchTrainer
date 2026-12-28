@@ -1,11 +1,14 @@
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { Botao } from "../../../../components/ui/botao";
 import { Chip } from "../../../../components/ui/chip";
 import { SurfaceCard } from "../../../../components/ui/surface-card";
 import { Text } from "../../../../components/ui/text";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { tokens } from "../../../../theme/tokens";
+import { useResponsive } from "../../../../utils/responsive";
 
 export interface RotinaHoje {
   id: string;
@@ -35,27 +38,38 @@ export function AutonomoHeroCard({
   onComecar,
   onNovoTreino,
 }: AutonomoHeroProps) {
+  const accent = usePlanAccent();
+  const { isCompact, isShortScreen } = useResponsive();
   const selecionada = rotinas.find((r) => r.id === selecionadaId) || rotinas[0] || null;
+  const compacto = isCompact || isShortScreen;
 
   if (!selecionada) {
     return (
-      <SurfaceCard accent="primary" level={2}>
-        <View style={{ alignItems: "center", gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm }}>
-          <MaterialCommunityIcons name="dumbbell" size={30} color={tokens.brand.primary} />
-          <Text variant="h3" tone="primary" style={{ textAlign: "center" }}>
+      <SurfaceCard accent="primary" level={2} style={[s.card, { borderColor: accent.border }]}>
+        <LinearGradient
+          colors={[accent.soft, "transparent"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0.9, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={[s.emptyWrap, compacto && s.emptyWrapCompact]}>
+          <View style={[s.emptyIconRing, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+            <MaterialCommunityIcons name="dumbbell" size={compacto ? 24 : 28} color={accent.primary} />
+          </View>
+          <Text variant="h2" tone="primary" style={s.emptyTitle}>
             Monte sua primeira rotina
           </Text>
-          <Text variant="body" tone="secondary" style={{ textAlign: "center" }}>
+          <Text variant="body" tone="secondary" style={s.emptyDesc}>
             Leva 2 minutos. Depois é só abrir o app e começar com 1 toque.
           </Text>
           <Botao
             title="Criar rotina"
-            variant="solid"
+            variant="primary"
             size="lg"
             fullWidth
             onPress={onNovoTreino}
-            iconLeft={<Ionicons name="add" size={18} color={tokens.brand.onPrimary} />}
-            style={{ marginTop: tokens.spacing.sm }}
+            iconLeft={<Ionicons name="add" size={19} color={accent.primary} />}
+            style={s.emptyCta}
           />
         </View>
       </SurfaceCard>
@@ -69,25 +83,46 @@ export function AutonomoHeroCard({
     `~${duracao} min${duracaoMediaMin ? " (sua média)" : ""}`,
   ].join(" · ");
   const emAberto = rotinaEmAberto === selecionada.id;
+  const isSugerida = selecionada.id === sugeridaId;
 
   return (
-    <SurfaceCard accent="primary" level={2}>
-      <Text variant="kicker" tone="accent" numberOfLines={1}>
-        {selecionada.id === sugeridaId ? "Próximo do seu rodízio" : "Treino escolhido"}
-      </Text>
-      <Text variant="h2" tone="primary" numberOfLines={2} style={{ marginTop: 4 }}>
+    <SurfaceCard accent="primary" level={2} style={[s.card, { borderColor: accent.border }]}>
+      <LinearGradient
+        colors={[accent.soft, "rgba(19, 19, 27, 0)"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.85, y: 0.75 }}
+        style={StyleSheet.absoluteFill}
+      />
+
+      <View style={s.kickerRow}>
+        <View style={[s.kickerDot, { backgroundColor: accent.primary }]} />
+        <Text variant="kicker" style={{ color: accent.primary }} numberOfLines={1}>
+          {isSugerida ? "Próximo do seu rodízio" : "Treino escolhido"}
+        </Text>
+      </View>
+
+      <Text
+        variant={compacto ? "h2" : "h1"}
+        tone="primary"
+        numberOfLines={2}
+        style={s.heroTitle}
+      >
         {selecionada.nome}
       </Text>
-      <Text variant="caption" tone="secondary" numberOfLines={2} style={{ marginTop: 2 }}>
-        {meta}
-      </Text>
+
+      <View style={s.metaRow}>
+        <Ionicons name="time-outline" size={13} color={tokens.text.secondary} />
+        <Text variant="caption" tabular tone="secondary" numberOfLines={1} style={s.metaText}>
+          {meta}
+        </Text>
+      </View>
 
       {rotinas.length > 1 ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: tokens.spacing.sm, paddingVertical: 2 }}
-          style={{ marginTop: tokens.spacing.md, marginHorizontal: -2 }}
+          contentContainerStyle={s.chipsRow}
+          style={[s.chipsScroll, compacto && s.chipsScrollCompact]}
         >
           {rotinas.map((rotina) => (
             <Chip
@@ -108,9 +143,82 @@ export function AutonomoHeroCard({
         size="lg"
         fullWidth
         onPress={() => onComecar(selecionada.id)}
-        iconRight={<Ionicons name={emAberto ? "play-forward" : "play"} size={18} color={tokens.brand.onPrimary} />}
-        style={{ marginTop: tokens.spacing.md }}
+        iconRight={<Ionicons name={emAberto ? "play-forward" : "play"} size={18} color={accent.onPrimary} />}
+        style={[s.cta, compacto && s.ctaCompact]}
       />
     </SurfaceCard>
   );
 }
+
+const s = StyleSheet.create({
+  card: {
+    borderWidth: 1,
+  },
+  emptyWrap: {
+    alignItems: "center",
+    gap: tokens.spacing.sm,
+    paddingVertical: tokens.spacing.sm,
+  },
+  emptyWrapCompact: {
+    gap: tokens.spacing.xs,
+    paddingVertical: tokens.spacing.xxs,
+  },
+  emptyIconRing: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: {
+    textAlign: "center",
+  },
+  emptyDesc: {
+    textAlign: "center",
+    maxWidth: 300,
+  },
+  emptyCta: {
+    marginTop: tokens.spacing.md,
+  },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  kickerDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  heroTitle: {
+    marginTop: 6,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 4,
+  },
+  metaText: {
+    flex: 1,
+  },
+  chipsScroll: {
+    marginTop: tokens.spacing.md,
+    marginHorizontal: -2,
+  },
+  chipsScrollCompact: {
+    marginTop: tokens.spacing.sm,
+  },
+  chipsRow: {
+    gap: tokens.spacing.sm,
+    paddingVertical: 2,
+  },
+  cta: {
+    marginTop: tokens.spacing.lg,
+  },
+  ctaCompact: {
+    marginTop: tokens.spacing.md,
+  },
+});

@@ -1,5 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
 import { tokens, type SurfaceLevel } from "../../theme/tokens";
 import { tatil } from "../../utils/haptics";
@@ -65,13 +66,16 @@ export function SurfaceCard({
   accessibilityLabel,
 }: SurfaceCardProps) {
   const { isCompact } = useResponsive();
-  const shadowColor = ACCENT_SHADOW[accent];
+  const planAccent = usePlanAccent();
+  const useDynamicBrand = accent === "primary" && planAccent.isCustomAlunoAccent;
+  const resolvedBorderColor = useDynamicBrand ? planAccent.border : ACCENT_BORDER[accent];
+  const shadowColor = useDynamicBrand ? planAccent.primary : ACCENT_SHADOW[accent];
 
   const cardStyle: StyleProp<ViewStyle> = [
     styles.base,
     {
       backgroundColor: SURFACE_BG[level],
-      borderColor: ACCENT_BORDER[accent],
+      borderColor: resolvedBorderColor,
       padding: padded ? (isCompact ? tokens.spacing.md : tokens.spacing.lg) : 0,
     },
     shadowColor ? iosShadow({ color: shadowColor, opacity: 0.16, radius: 14, offsetY: 4 }) : null,

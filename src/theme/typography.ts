@@ -3,15 +3,16 @@ import { tokens, type TextTone } from "./tokens";
 
 export const APP_FONTS = {
   display: {
-    semiBold: "Outfit_600SemiBold",
-    bold: "Outfit_700Bold",
-    extraBold: "Outfit_800ExtraBold",
+    medium: "SpaceGrotesk_500Medium",
+    semiBold: "SpaceGrotesk_600SemiBold",
+    bold: "SpaceGrotesk_700Bold",
+    extraBold: "SpaceGrotesk_700Bold",
   },
   body: {
-    regular: "PlusJakartaSans_400Regular",
-    medium: "PlusJakartaSans_500Medium",
-    semiBold: "PlusJakartaSans_600SemiBold",
-    bold: "PlusJakartaSans_700Bold",
+    regular: "Inter_400Regular",
+    medium: "Inter_500Medium",
+    semiBold: "Inter_600SemiBold",
+    bold: "Inter_700Bold",
   },
 } as const;
 
@@ -50,10 +51,10 @@ interface VariantSpec {
 export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
   display: {
     role: "display",
-    weight: "extraBold",
+    weight: "bold",
     fontSize: 32,
     lineHeight: 36,
-    letterSpacing: -0.6,
+    letterSpacing: -0.7,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h1: {
@@ -61,7 +62,7 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
     weight: "bold",
     fontSize: 24,
     lineHeight: 30,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h2: {
@@ -69,7 +70,7 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
     weight: "bold",
     fontSize: 20,
     lineHeight: 26,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   h3: {
@@ -77,7 +78,7 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
     weight: "semiBold",
     fontSize: 17,
     lineHeight: 22,
-    letterSpacing: -0.2,
+    letterSpacing: -0.25,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   title: {
@@ -143,7 +144,7 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
     weight: "bold",
     fontSize: 14,
     lineHeight: 18,
-    letterSpacing: 0.4,
+    letterSpacing: 0.35,
     scaleLimit: tokens.fontScaleLimits.button,
   },
   tableHeader: {
@@ -168,16 +169,16 @@ export const TYPOGRAPHY_VARIANTS: Record<TypographyVariant, VariantSpec> = {
     weight: "bold",
     fontSize: 22,
     lineHeight: 26,
-    letterSpacing: -0.3,
+    letterSpacing: -0.35,
     tabular: true,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
   timer: {
     role: "display",
-    weight: "extraBold",
+    weight: "bold",
     fontSize: 40,
     lineHeight: 44,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
     tabular: true,
     scaleLimit: tokens.fontScaleLimits.heading,
   },
@@ -200,6 +201,9 @@ const DISPLAY_FAMILIES = new Set([
   "Outfit_600SemiBold",
   "Outfit_700Bold",
   "Outfit_800ExtraBold",
+  "SpaceGrotesk_500Medium",
+  "SpaceGrotesk_600SemiBold",
+  "SpaceGrotesk_700Bold",
 ]);
 
 const BODY_FAMILY_WEIGHTS: Record<string, WeightSlot> = {
@@ -211,6 +215,10 @@ const BODY_FAMILY_WEIGHTS: Record<string, WeightSlot> = {
   PlusJakartaSans_500Medium: "medium",
   PlusJakartaSans_600SemiBold: "semiBold",
   PlusJakartaSans_700Bold: "bold",
+  Inter_400Regular: "regular",
+  Inter_500Medium: "medium",
+  Inter_600SemiBold: "semiBold",
+  Inter_700Bold: "bold",
 };
 
 function parseWeightSlot(fontWeight?: TextStyle["fontWeight"]): WeightSlot | null {
@@ -226,10 +234,10 @@ function parseWeightSlot(fontWeight?: TextStyle["fontWeight"]): WeightSlot | nul
 
 function pickFontFamily(role: "display" | "body", slot: WeightSlot): string {
   if (role === "display") {
-    if (slot === "extraBold") return APP_FONTS.display.extraBold;
-    if (slot === "bold") return APP_FONTS.display.bold;
+    if (slot === "extraBold" || slot === "bold") return APP_FONTS.display.bold;
     if (slot === "semiBold") return APP_FONTS.display.semiBold;
-    return APP_FONTS.body[slot];
+    if (slot === "medium") return APP_FONTS.display.medium;
+    return APP_FONTS.body.regular;
   }
   if (slot === "extraBold") return APP_FONTS.body.bold;
   return APP_FONTS.body[slot];
@@ -245,10 +253,18 @@ export function resolveTypographyStyle(
   style: StyleProp<TextStyle>,
   variant?: TypographyVariant,
   tabular?: boolean,
-  tone?: TextTone
+  tone?: TextTone,
+  accentColorOverride?: string
 ): TextStyle {
   const spec = variant ? TYPOGRAPHY_VARIANTS[variant] : undefined;
   const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
+
+  const toneColor =
+    tone === "accent" && accentColorOverride
+      ? accentColorOverride
+      : tone
+        ? TONE_COLORS[tone]
+        : undefined;
 
   const merged: TextStyle = {
     ...(spec
@@ -259,7 +275,7 @@ export function resolveTypographyStyle(
           ...(spec.textTransform !== undefined ? { textTransform: spec.textTransform } : null),
         }
       : null),
-    ...(tone ? { color: TONE_COLORS[tone] } : null),
+    ...(toneColor ? { color: toneColor } : null),
     ...flat,
   };
 
@@ -273,8 +289,8 @@ export function resolveTypographyStyle(
     if (DISPLAY_FAMILIES.has(callerFamily)) {
       role = "display";
       if (!callerWeightSlot) {
-        weightSlot = callerFamily.includes("ExtraBold")
-          ? "extraBold"
+        weightSlot = callerFamily.includes("Medium")
+          ? "medium"
           : callerFamily.includes("SemiBold")
             ? "semiBold"
             : "bold";

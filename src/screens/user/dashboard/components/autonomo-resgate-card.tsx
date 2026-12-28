@@ -13,6 +13,7 @@ import {
   useSessaoAtiva,
   type RascunhoSessao,
 } from "../../../../services/treino/sessao-ativa";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { tokens } from "../../../../theme/tokens";
 import { tatil } from "../../../../utils/haptics";
 
@@ -27,6 +28,7 @@ interface AutonomoResgateCardProps {
 }
 
 export function AutonomoResgateCard({ rascunho, onAbrir }: AutonomoResgateCardProps) {
+  const accent = usePlanAccent();
   const { feitas, total } = contarSeries(rascunho);
   const parada = sessaoEstaParada(rascunho);
   const atual = nomeDoExercicioAtual(rascunho);
@@ -59,7 +61,7 @@ export function AutonomoResgateCard({ rascunho, onAbrir }: AutonomoResgateCardPr
         <Ionicons
           name={parada ? "alert-circle-outline" : "pulse"}
           size={18}
-          color={parada ? tokens.semantic.aviso.color : tokens.brand.primary}
+          color={parada ? tokens.semantic.aviso.color : accent.primary}
         />
         <Text variant="kicker" tone={parada ? "aviso" : "accent"} numberOfLines={1} style={{ flex: 1 }}>
           {titulo}

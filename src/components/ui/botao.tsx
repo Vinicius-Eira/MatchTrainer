@@ -9,6 +9,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { Text } from "./text";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
 import { tokens } from "../../theme/tokens";
@@ -59,15 +60,6 @@ const SIZE_STYLES: Record<BotaoTamanho, { minHeight: number; paddingHorizontal: 
   },
 };
 
-const TEXT_COLORS: Record<BotaoVariante, string> = {
-  solid: tokens.brand.onPrimary,
-  primary: theme.colors.primary,
-  secondary: tokens.text.body,
-  ghost: tokens.text.secondary,
-  danger: tokens.semantic.destrutivo.text,
-  destrutivo: tokens.semantic.destrutivo.text,
-};
-
 export function Botao({
   title,
   onPress,
@@ -83,10 +75,28 @@ export function Botao({
   textStyle,
   accessibilityLabel,
 }: BotaoProps) {
+  const planAccent = usePlanAccent();
+  const brand = planAccent.isCustomAlunoAccent ? planAccent : null;
+  const brandPrimary = brand?.primary ?? theme.colors.primary;
+  const brandStrong = brand?.primaryStrong ?? theme.colors.primaryHover;
+  const brandPressed = brand?.pressed ?? theme.colors.primaryPressed;
+  const brandOnPrimary = brand?.onPrimary ?? tokens.brand.onPrimary;
+  const brandGlow = brand?.glow ?? "rgba(255, 107, 0, 0.35)";
+
   const isDisabled = disabled || loading;
   const isDestructive = variant === "danger" || variant === "destrutivo";
   const sizeCfg = SIZE_STYLES[size];
-  const spinnerColor = TEXT_COLORS[variant];
+
+  const textColor =
+    variant === "solid"
+      ? brandOnPrimary
+      : variant === "primary"
+        ? brandPrimary
+        : variant === "secondary"
+          ? tokens.text.body
+          : variant === "ghost"
+            ? tokens.text.secondary
+            : tokens.semantic.destrutivo.text;
 
   const handlePress = () => {
     if (haptic) {
@@ -108,13 +118,28 @@ export function Botao({
         styles.base,
         { minHeight: sizeCfg.minHeight, paddingHorizontal: sizeCfg.paddingHorizontal },
         fullWidth && styles.fullWidth,
-        variant === "solid" && styles.solid,
-        variant === "primary" && styles.primary,
+        variant === "solid" && [
+          styles.solid,
+          {
+            backgroundColor: brandPrimary,
+            ...iosShadow({ color: brandPrimary, opacity: 0.34, radius: 14, offsetY: 4 }),
+          },
+        ],
+        variant === "primary" && [
+          styles.primary,
+          {
+            borderColor: brandPrimary,
+            ...iosShadow({ color: brandPrimary, opacity: 0.3, radius: 10 }),
+          },
+        ],
         variant === "secondary" && styles.secondary,
         variant === "ghost" && styles.ghost,
         isDestructive && styles.danger,
-        pressed && !isDisabled && variant === "solid" && styles.solidPressed,
-        pressed && !isDisabled && variant === "primary" && styles.primaryPressed,
+        pressed && !isDisabled && variant === "solid" && [styles.solidPressed, { backgroundColor: brandStrong }],
+        pressed && !isDisabled && variant === "primary" && [
+          styles.primaryPressed,
+          { backgroundColor: brandPressed, borderColor: brandStrong },
+        ],
         pressed && !isDisabled && variant === "secondary" && styles.secondaryPressed,
         pressed && !isDisabled && variant === "ghost" && styles.ghostPressed,
         pressed && !isDisabled && isDestructive && styles.dangerPressed,
@@ -123,7 +148,7 @@ export function Botao({
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={spinnerColor} />
+        <ActivityIndicator size="small" color={textColor} />
       ) : (
         <View style={styles.contentRow}>
           {iconLeft ? <View style={styles.iconSlot}>{iconLeft}</View> : null}
@@ -131,9 +156,9 @@ export function Botao({
             variant="button"
             style={[
               styles.label,
-              { fontSize: sizeCfg.fontSize, color: TEXT_COLORS[variant] },
+              { fontSize: sizeCfg.fontSize, color: textColor },
               variant === "solid" && styles.labelSolid,
-              variant === "primary" && styles.labelPrimary,
+              variant === "primary" && [styles.labelPrimary, { textShadowColor: brandGlow }],
               textStyle,
             ]}
             numberOfLines={1}
@@ -177,24 +202,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   solid: {
-    backgroundColor: tokens.brand.primary,
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.16)",
-    ...iosShadow({ color: tokens.brand.primary, opacity: 0.36, radius: 14, offsetY: 4 }),
   },
   solidPressed: {
-    backgroundColor: tokens.brand.primaryHover,
     transform: [{ scale: 0.985 }],
   },
   primary: {
     backgroundColor: "transparent",
     borderWidth: 1.5,
-    borderColor: theme.colors.primary,
-    ...iosShadow({ color: theme.colors.primary, opacity: 0.32, radius: 10 }),
   },
   primaryPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-    borderColor: theme.colors.primaryHover,
     transform: [{ scale: 0.988 }],
   },
   secondary: {
@@ -227,16 +245,15 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    letterSpacing: 0.4,
+    letterSpacing: 0.35,
     textAlign: "center",
   },
   labelSolid: {
-    letterSpacing: 0.5,
+    letterSpacing: 0.45,
   },
   labelPrimary: {
     textTransform: "uppercase",
     letterSpacing: 0.8,
-    textShadowColor: "rgba(255, 107, 0, 0.35)",
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 6,
   },

@@ -1,17 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Image, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
+import { Image, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { Chip } from "../../../../components/ui/chip";
 import { FeedbackModal } from "../../../../components/ui/feedback-modal";
 import { ProBadge } from "../../../../components/ui/pro-badge";
+import { SurfaceCard } from "../../../../components/ui/surface-card";
 import { Text } from "../../../../components/ui/text";
 import { type FeatureKey } from "../../../../contexts/entitlements-context";
 import { horarioHabitual, insightDoDia, resumirHabito } from "../../../../domain/training-engine/habito";
 import { proximoTreinoDoRodizio, sequenciaDoRodizio } from "../../../../domain/training-engine/rodizio";
 import { agendarHorarioHabitual, agendarMetaEmRisco } from "../../../../services/notificacoes/lembretes-locais";
 import { useSessaoAtiva } from "../../../../services/treino/sessao-ativa";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { tokens } from "../../../../theme/tokens";
 import { useResponsive, useTabBarClearance } from "../../../../utils/responsive";
 import { parsePreferenciasAluno } from "../../../onboarding/aluno-setup/aluno-onboarding-routing";
@@ -66,7 +68,8 @@ export function AutonomoContent({
 }: AutonomoContentProps) {
   const [imgErroAluno, setImgErroAluno] = useState(false);
   const [rotinaEscolhida, setRotinaEscolhida] = useState<string | null>(null);
-  const { horizontalPadding, contentMaxWidth, insets } = useResponsive();
+  const { horizontalPadding, contentMaxWidth, isCompact, isShortScreen, insets } = useResponsive();
+  const accent = usePlanAccent();
   const tabClearance = useTabBarClearance(emAba);
   const rascunho = useSessaoAtiva((s) => s.rascunho);
   const prefsAluno = parsePreferenciasAluno(aluno?.preferencias);
@@ -124,27 +127,40 @@ export function AutonomoContent({
 
   const larguraConteudo = Math.min(contentMaxWidth, 640);
   const sequencia = resumo.sequenciaSemanas;
+  const compacto = isCompact || isShortScreen;
 
   return (
-    <View style={styles.container}>
+    <View style={s.root}>
       <StatusBar style="light" />
 
-      <View style={{ paddingTop: Math.max(insets.top, 12) + 4, paddingHorizontal: horizontalPadding }}>
-        <View style={{ width: "100%", maxWidth: larguraConteudo, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: tokens.spacing.md }}>
+      <View
+        style={[
+          s.headerBar,
+          {
+            paddingTop: Math.max(insets.top, 12) + (compacto ? 2 : 6),
+            paddingHorizontal: horizontalPadding,
+          },
+        ]}
+      >
+        <View style={[s.headerInner, { maxWidth: larguraConteudo }]}>
           <TouchableOpacity
-            style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: tokens.spacing.md }}
+            style={s.userTap}
             activeOpacity={0.8}
             onPress={() => (emAba ? navigation.navigate("AutonomoPerfil") : irParaMeuPerfil())}
           >
             {aluno.foto_url && !imgErroAluno ? (
-              <Image source={{ uri: aluno.foto_url }} style={{ width: 40, height: 40, borderRadius: 20 }} onError={() => setImgErroAluno(true)} />
+              <Image
+                source={{ uri: aluno.foto_url }}
+                style={[s.avatar, { borderColor: accent.border }]}
+                onError={() => setImgErroAluno(true)}
+              />
             ) : (
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tokens.surfaces.surface2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: tokens.borders.default }}>
+              <View style={[s.avatarFallback, { borderColor: accent.border }]}>
                 <Ionicons name="person" size={18} color={tokens.text.muted} />
               </View>
             )}
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text variant="title" tone="primary" numberOfLines={1}>
+            <View style={s.userTexts}>
+              <Text variant="h3" tone="primary" numberOfLines={1}>
                 Olá, {aluno.nome?.split(" ")[0] || "atleta"}
               </Text>
               <Text variant="caption" tone="secondary" numberOfLines={1}>
@@ -154,7 +170,15 @@ export function AutonomoContent({
           </TouchableOpacity>
 
           <Chip
-            label={sequencia > 0 ? `${sequencia} ${sequencia === 1 ? "semana" : "semanas"}` : "Sequência 0"}
+            label={
+              sequencia > 0
+                ? isCompact
+                  ? `${sequencia} sem.`
+                  : `${sequencia} ${sequencia === 1 ? "semana" : "semanas"}`
+                : isCompact
+                  ? "0 sem."
+                  : "Sequência 0"
+            }
             icon="flame"
             tone="pr"
             size="sm"
@@ -170,18 +194,18 @@ export function AutonomoContent({
       </View>
 
       <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          width: "100%",
-          maxWidth: larguraConteudo + horizontalPadding * 2,
-          alignSelf: "center",
-          paddingHorizontal: horizontalPadding,
-          paddingTop: tokens.spacing.lg,
-          paddingBottom: emAba ? tabClearance.contentPaddingBottom : Math.max(insets.bottom, 16) + tokens.spacing.xxl,
-          gap: tokens.spacing.md,
-        }}
+        contentContainerStyle={[
+          s.scrollContent,
+          {
+            maxWidth: larguraConteudo + horizontalPadding * 2,
+            paddingHorizontal: horizontalPadding,
+            paddingTop: compacto ? tokens.spacing.md : tokens.spacing.lg,
+            paddingBottom: emAba ? tabClearance.contentPaddingBottom : Math.max(insets.bottom, 16) + tokens.spacing.xxl,
+            gap: compacto ? tokens.spacing.sm + 2 : tokens.spacing.md,
+          },
+        ]}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={tokens.brand.primary} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={accent.primary} />}
       >
         {rascunhoDoAluno ? <AutonomoResgateCard rascunho={rascunhoDoAluno} onAbrir={abrirSessao} /> : null}
 
@@ -198,39 +222,62 @@ export function AutonomoContent({
 
         <AutonomoMetaSemanal resumo={resumo} insight={insight} />
 
-        <TouchableOpacity
-          style={[styles.autonomoFeatureCard, { paddingVertical: 13, marginBottom: 0 }, bioBloqueada && styles.autonomoFeatureCardLocked]}
-          activeOpacity={0.85}
+        <SurfaceCard
+          level={1}
           onPress={abrirBioimpedancia}
+          style={[s.utilityCard, { borderColor: bioBloqueada ? tokens.borders.default : accent.border }]}
         >
-          <LinearGradient colors={["rgba(255, 107, 0, 0.1)", "transparent"]} style={styles.absoluteFill} />
-          <View style={styles.autonomoFeatureIconBox}>
-            <Ionicons name="body-outline" size={20} color={tokens.brand.primary} />
+          <LinearGradient colors={[accent.soft, "transparent"]} style={StyleSheet.absoluteFill} />
+          <View style={s.utilityRow}>
+            <View style={[s.utilityIconBox, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+              <Ionicons name="body-outline" size={20} color={accent.primary} />
+            </View>
+            <View style={s.utilityTexts}>
+              <Text variant="title" tone="primary" numberOfLines={1}>
+                Bioimpedância com IA
+              </Text>
+              <Text variant="caption" tone="secondary" numberOfLines={1}>
+                Leitura de laudos e histórico
+              </Text>
+            </View>
+            {bioBloqueada ? (
+              <ProBadge tier="pro" compact />
+            ) : (
+              <Ionicons name="chevron-forward" size={18} color={accent.primary} />
+            )}
           </View>
-          <View style={{ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 8 }}>
-            <Text style={styles.autonomoFeatureTitle} numberOfLines={1}>Bioimpedância com IA</Text>
-            <Text style={styles.autonomoFeatureDesc} numberOfLines={1}>Leitura de laudos e histórico</Text>
-          </View>
-          {bioBloqueada ? <ProBadge tier="pro" compact /> : <Ionicons name="chevron-forward" size={18} color={tokens.brand.primary} />}
-        </TouchableOpacity>
+        </SurfaceCard>
 
-        <TouchableOpacity style={[styles.autonomoBannerMatch, { marginBottom: 0 }]} activeOpacity={0.85} onPress={mudarParaMatch}>
-          <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.absoluteFill} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.autonomoBannerTitle}>
-              {aguardandoMatch ? "Suas preferências de Match estão salvas" : "Quer acompanhamento profissional?"}
-            </Text>
-            <Text style={styles.autonomoBannerDesc}>
-              {aguardandoMatch
-                ? "Continue treinando por aqui e volte à busca de personal quando quiser."
-                : "Encontre o personal ideal para o seu objetivo via Match."}
-            </Text>
+        <SurfaceCard
+          level={1}
+          onPress={mudarParaMatch}
+          style={[s.matchCard, { borderColor: accent.border }]}
+        >
+          <LinearGradient
+            colors={[accent.soft, "transparent"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={s.matchRow}>
+            <View style={s.matchTexts}>
+              <Text variant="title" tone="primary" numberOfLines={2}>
+                {aguardandoMatch ? "Suas preferências de Match estão salvas" : "Quer acompanhamento profissional?"}
+              </Text>
+              <Text variant="caption" tone="secondary" style={s.matchDesc} numberOfLines={2}>
+                {aguardandoMatch
+                  ? "Continue treinando por aqui e volte à busca de personal quando quiser."
+                  : "Encontre o personal ideal para o seu objetivo via Match."}
+              </Text>
+            </View>
+            <View style={[s.matchPillBtn, { borderColor: accent.border, backgroundColor: accent.soft }]}>
+              <Text variant="kicker" style={{ color: accent.primary }} numberOfLines={1}>
+                {aguardandoMatch ? "Buscar" : "Match"}
+              </Text>
+              <Ionicons name="arrow-forward" size={13} color={accent.primary} />
+            </View>
           </View>
-          <View style={styles.autonomoBannerBtn}>
-            <Text style={styles.autonomoBannerBtnText}>{aguardandoMatch ? "BUSCAR" : "ENCONTRAR"}</Text>
-            <Ionicons name="arrow-forward" size={14} color={tokens.brand.primary} />
-          </View>
-        </TouchableOpacity>
+        </SurfaceCard>
       </ScrollView>
 
       <FeedbackModal
@@ -259,3 +306,101 @@ export function AutonomoContent({
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: tokens.surfaces.canvas,
+  },
+  headerBar: {
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.borders.subtle,
+    backgroundColor: tokens.surfaces.canvas,
+  },
+  headerInner: {
+    width: "100%",
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.md,
+  },
+  userTap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.md,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1.5,
+  },
+  avatarFallback: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: tokens.surfaces.surface2,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+  },
+  userTexts: {
+    flex: 1,
+    minWidth: 0,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    width: "100%",
+    alignSelf: "center",
+  },
+  utilityCard: {
+    borderWidth: 1,
+  },
+  utilityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.md,
+  },
+  utilityIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: tokens.radius.md,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  utilityTexts: {
+    flex: 1,
+    minWidth: 0,
+  },
+  matchCard: {
+    borderWidth: 1,
+  },
+  matchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.md,
+  },
+  matchTexts: {
+    flex: 1,
+    minWidth: 0,
+  },
+  matchDesc: {
+    marginTop: 3,
+    lineHeight: 17,
+  },
+  matchPillBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: tokens.radius.md,
+    borderWidth: 1,
+    flexShrink: 0,
+  },
+});

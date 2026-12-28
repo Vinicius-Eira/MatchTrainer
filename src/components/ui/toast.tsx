@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { create } from "zustand";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
 import { tokens } from "../../theme/tokens";
 import { tatil } from "../../utils/haptics";
@@ -83,6 +84,8 @@ export function Toast({
   onDismiss,
 }: ToastProps) {
   const { horizontalPadding, isTablet, insets } = useResponsive();
+  const planAccent = usePlanAccent();
+  const brand = planAccent.isCustomAlunoAccent ? planAccent : null;
   const clearance = useTabBarClearance({ inTab, extraGap: 14 });
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(18)).current;
@@ -169,7 +172,11 @@ export function Toast({
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={actionLabel}
-            style={({ pressed }) => [styles.actionBtn, pressed && styles.actionBtnPressed]}
+            style={({ pressed }) => [
+              styles.actionBtn,
+              brand && { backgroundColor: brand.soft, borderColor: brand.border },
+              pressed && (brand ? { backgroundColor: brand.pressed } : styles.actionBtnPressed),
+            ]}
           >
             <Text
               variant="label"

@@ -4,22 +4,23 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import {
-  Outfit_600SemiBold,
-  Outfit_700Bold,
-  Outfit_800ExtraBold,
-} from "@expo-google-fonts/outfit";
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-} from "@expo-google-fonts/plus-jakarta-sans";
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+} from "@expo-google-fonts/space-grotesk";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { initialWindowMetrics, SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "./src/components/ui/error-boundary";
 import { ToastHost } from "./src/components/ui/toast";
 import { EntitlementsProvider } from "./src/contexts/entitlements-context";
 import { Routes } from "./src/routes";
+import { useAlunoAccentStore } from "./src/store/use-aluno-accent-store";
 import { MAX_FONT_SCALE } from "./src/utils/responsive";
 
 if ((Text as any).defaultProps == null) {
@@ -43,15 +44,19 @@ if (Platform.OS === "web" && typeof document !== "undefined" && !document.getEle
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
-    Outfit_600SemiBold,
-    Outfit_700Bold,
-    Outfit_800ExtraBold,
-    PlusJakartaSans_400Regular,
-    PlusJakartaSans_500Medium,
-    PlusJakartaSans_600SemiBold,
-    PlusJakartaSans_700Bold,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_600SemiBold,
+    SpaceGrotesk_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
   });
   const pronto = fontsLoaded || Boolean(fontError);
+
+  useEffect(() => {
+    useAlunoAccentStore.getState().hydrate().catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (pronto) ExpoSplashScreen.hideAsync().catch(() => {});

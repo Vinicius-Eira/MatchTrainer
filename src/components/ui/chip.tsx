@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { tokens } from "../../theme/tokens";
 import { tatil } from "../../utils/haptics";
 import { ProBadge, type Tier } from "./pro-badge";
@@ -68,7 +69,15 @@ export function Chip({
   style,
   accessibilityLabel,
 }: ChipProps) {
-  const activeStyle = TONE_SELECTED[tone];
+  const planAccent = usePlanAccent();
+  const activeStyle =
+    tone === "brand" && planAccent.isCustomAlunoAccent
+      ? {
+          bg: planAccent.soft,
+          border: planAccent.border,
+          text: planAccent.primary,
+        }
+      : TONE_SELECTED[tone];
   const textColor = selected ? activeStyle.text : tokens.text.secondary;
 
   const content = (

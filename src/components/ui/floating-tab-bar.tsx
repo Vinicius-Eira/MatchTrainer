@@ -16,7 +16,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { useEntitlements } from "../../contexts/entitlements-context";
 import { useTabBarStore } from "../../store/use-tab-bar-store";
 import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
@@ -65,17 +64,8 @@ export function FloatingTabBar({
   showLabels = true,
 }: FloatingTabBarProps) {
   const { isCompact, isTablet, insets } = useResponsive();
-  const { role } = useEntitlements();
   const setAccessoryHeight = useTabBarStore((store) => store.setAccessoryHeight);
-
-  const isAlunoRoute = state.routes.some(
-    (route) =>
-      route.name.startsWith("Autonomo") ||
-      route.name === "Início" ||
-      route.name === "Meu Perfil"
-  );
-  const shouldUsePlanAccent = usePlanAccentColor ?? (!isAlunoRoute && role === "personal");
-  const accent = usePlanAccent(shouldUsePlanAccent ? undefined : "free");
+  const accent = usePlanAccent(usePlanAccentColor === false ? "free" : undefined);
 
   const routeCount = Math.max(1, state.routes.length);
   const barHeight = isCompact ? 58 : 64;

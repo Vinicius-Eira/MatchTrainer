@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Text as RNText, TextInput as RNTextInput } from "react-native";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { type TextTone } from "../../theme/tokens";
 import {
   getFontScaleLimit,
@@ -35,9 +36,12 @@ export function Text({
   allowFontScaling,
   ...props
 }: TextProps) {
+  const planAccent = usePlanAccent();
+  const dynamicAccent = tone === "accent" && planAccent.isCustomAlunoAccent ? planAccent.primary : undefined;
+
   const resolvedStyle = useMemo(
-    () => resolveTypographyStyle(style, variant, tabular, tone),
-    [style, variant, tabular, tone]
+    () => resolveTypographyStyle(style, variant, tabular, tone, dynamicAccent),
+    [style, variant, tabular, tone, dynamicAccent]
   );
 
   const effectiveMaxScale = maxFontSizeMultiplier ?? getFontScaleLimit(variant, fixedScale);
@@ -64,12 +68,14 @@ export function TextInput({
   keyboardType,
   ...props
 }: TextInputProps) {
+  const planAccent = usePlanAccent();
+  const dynamicAccent = tone === "accent" && planAccent.isCustomAlunoAccent ? planAccent.primary : undefined;
   const isNumericKeyboard = keyboardType ? NUMERIC_KEYBOARDS.has(keyboardType) : false;
   const effectiveTabular = tabular ?? (isNumericKeyboard ? true : undefined);
 
   const resolvedStyle = useMemo(
-    () => resolveTypographyStyle(style, variant, effectiveTabular, tone),
-    [style, variant, effectiveTabular, tone]
+    () => resolveTypographyStyle(style, variant, effectiveTabular, tone, dynamicAccent),
+    [style, variant, effectiveTabular, tone, dynamicAccent]
   );
 
   const effectiveMaxScale = maxFontSizeMultiplier ?? getFontScaleLimit(variant, fixedScale);

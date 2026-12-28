@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { tokens } from "../../theme/tokens";
 import { tatil } from "../../utils/haptics";
 import { Text } from "./text";
@@ -45,6 +46,13 @@ export function Stepper({
   formatValue,
   style,
 }: StepperProps) {
+  const planAccent = usePlanAccent();
+  const brand = planAccent.isCustomAlunoAccent ? planAccent : null;
+  const plusBg = brand?.soft ?? tokens.brand.primarySoft;
+  const plusBorder = brand?.border ?? tokens.brand.primaryBorder;
+  const plusPressedBg = brand?.pressed ?? tokens.brand.primaryPressed;
+  const plusIconColor = brand?.primary ?? tokens.brand.primary;
+
   const resolvedPrecision = precision ?? inferPrecision(step);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
@@ -168,15 +176,20 @@ export function Stepper({
           style={({ pressed }) => [
             styles.btn,
             styles.btnPlus,
-            { width: buttonSize, height: buttonSize },
+            {
+              width: buttonSize,
+              height: buttonSize,
+              backgroundColor: plusBg,
+              borderColor: plusBorder,
+            },
             (disabled || atMax) && styles.btnDisabled,
-            pressed && !disabled && !atMax && styles.btnPlusPressed,
+            pressed && !disabled && !atMax && [styles.btnPlusPressed, { backgroundColor: plusPressedBg }],
           ]}
         >
           <Ionicons
             name="add"
             size={20}
-            color={disabled || atMax ? tokens.text.disabled : tokens.brand.primary}
+            color={disabled || atMax ? tokens.text.disabled : plusIconColor}
           />
         </Pressable>
       </View>

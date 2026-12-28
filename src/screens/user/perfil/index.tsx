@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Image, ScrollView, Switch, TouchableOpacity, View } from "react-native";
+import { Image, Pressable, ScrollView, Switch, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
@@ -7,12 +7,17 @@ import { AdminPlanSwitcher } from "../../../components/dev/admin-plan-switcher";
 import { Botao } from "../../../components/ui/botao";
 import { BotaoVoltar } from "../../../components/ui/botao-voltar";
 import { FeedbackModal, type FeedbackModalVariant } from "../../../components/ui/feedback-modal";
+import { ProBadge } from "../../../components/ui/pro-badge";
+import { SurfaceCard } from "../../../components/ui/surface-card";
 import { Text } from "../../../components/ui/text";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
 import { usePreferenciasTreino } from "../../../services/treino/preferencias-treino";
+import { useAlunoAccentStore, type AlunoAccentKey } from "../../../store/use-aluno-accent-store";
+import { ALUNO_ACCENT_OPTIONS, usePlanAccent } from "../../../theme/plan-accent";
 import { tokens } from "../../../theme/tokens";
-import { moderateScale, scale, useTabBarClearance } from "../../../utils/responsive";
+import { tatil } from "../../../utils/haptics";
+import { moderateScale, scale, useResponsive, useTabBarClearance } from "../../../utils/responsive";
 import {
   AlunoOnboardingSnapshot,
   hasDadosBasicosAluno,
@@ -23,8 +28,11 @@ import { sairDaConta } from "../../../services/auth/sair-da-conta";
 
 export function PerfilAluno({ navigation, route }: any) {
   const emAba = Boolean(route?.params?.emAba);
+  const { horizontalPadding, contentMaxWidth, isCompact } = useResponsive();
   const tabClearance = useTabBarClearance(emAba);
   const ent = useEntitlements();
+  const accent = usePlanAccent();
+  const setAccentKey = useAlunoAccentStore((store) => store.setAccentKey);
   const manterTelaAcesa = usePreferenciasTreino((p) => p.manterTelaAcesa);
   const definirManterTelaAcesa = usePreferenciasTreino((p) => p.definirManterTelaAcesa);
   const [saindo, setSaindo] = useState(false);
@@ -108,7 +116,23 @@ export function PerfilAluno({ navigation, route }: any) {
     }
   };
 
+  const selecionarCor = (key: AlunoAccentKey, proOnly: boolean) => {
+    if (proOnly && !accent.canCustomizeAccent) {
+      tatil.aviso();
+      navigation.navigate("PlanosScreen", { foco: "planos", origem: "cor_app_perfil" });
+      return;
+    }
+    tatil.selecao();
+    setAccentKey(key);
+  };
+
+  const alternarTelaAtiva = (valor: boolean) => {
+    tatil.selecao();
+    definirManterTelaAcesa(valor);
+  };
+
   const isAutonomo = modoUso === "autonomo";
+  const larguraConteudo = Math.min(contentMaxWidth, 640);
 
   const menuItems = [
     {
@@ -116,18 +140,18 @@ export function PerfilAluno({ navigation, route }: any) {
       label: "Editar Perfil",
       sub: "Dados pessoais, foto, privacidade e conta",
       onPress: () => navigation.navigate("EditarPerfilAluno"),
-      color: "#FF6B00",
-      bg: "rgba(255, 107, 0, 0.14)",
-      border: "rgba(255, 107, 0, 0.35)",
+      color: accent.primary,
+      bg: accent.soft,
+      border: accent.border,
     },
     {
       icon: "card-outline" as const,
       label: "Meu Plano",
       sub: `Plano atual: ${ent.planName || "Grátis"}`,
       onPress: () => navigation.navigate("PlanosScreen", { foco: "planos", origem: "perfil_aluno" }),
-      color: "#FF6B00",
-      bg: "rgba(255, 107, 0, 0.14)",
-      border: "rgba(255, 107, 0, 0.35)",
+      color: accent.primary,
+      bg: accent.soft,
+      border: accent.border,
     },
     {
       icon: (temPersonal ? "shield-checkmark-outline" : isAutonomo ? "people-outline" : "barbell-outline") as any,
@@ -138,17 +162,17 @@ export function PerfilAluno({ navigation, route }: any) {
           ? "Treinando sozinho • Encontrar personal"
           : "Buscando personal • Treinar sozinho",
       onPress: alternarModo,
-      color: temPersonal || !isAutonomo ? "#00E676" : "#FF6B00",
-      bg: temPersonal || !isAutonomo ? "rgba(0, 230, 118, 0.14)" : "rgba(255, 107, 0, 0.14)",
-      border: temPersonal || !isAutonomo ? "rgba(0, 230, 118, 0.35)" : "rgba(255, 107, 0, 0.35)",
+      color: temPersonal || !isAutonomo ? tokens.semantic.sucesso.color : accent.primary,
+      bg: temPersonal || !isAutonomo ? tokens.semantic.sucesso.soft : accent.soft,
+      border: temPersonal || !isAutonomo ? tokens.semantic.sucesso.border : accent.border,
     },
   ];
 
   return (
     <View style={s.container}>
       <StatusBar style="light" />
-      <View style={s.glowTopLeft} />
-      <View style={s.glowBottomRight} />
+      <View style={[s.glowTopLeft, { backgroundColor: accent.primary }]} />
+      <View style={[s.glowBottomRight, { backgroundColor: accent.primary }]} />
 
       <BlurView intensity={80} tint="dark" style={s.header}>
         {!emAba && navigation.canGoBack() ? (
@@ -156,20 +180,33 @@ export function PerfilAluno({ navigation, route }: any) {
         ) : (
           <View style={{ width: scale(40) }} />
         )}
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={s.headerTitle}>MEU PERFIL</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.82}
+          style={[s.headerTitle, { color: accent.primary }]}
+        >
+          MEU PERFIL
+        </Text>
         <View style={{ width: scale(40) }} />
       </BlurView>
 
       <ScrollView
         contentContainerStyle={[
           s.scroll,
-          { flexGrow: 1 },
+          {
+            flexGrow: 1,
+            width: "100%",
+            maxWidth: larguraConteudo + horizontalPadding * 2,
+            alignSelf: "center",
+            paddingHorizontal: horizontalPadding,
+          },
           emAba && { paddingBottom: tabClearance.contentPaddingBottom },
         ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.avatarSection}>
-          <View style={s.avatarRing}>
+          <View style={[s.avatarRing, { borderColor: accent.primary }]}>
             {fotoUri ? (
               <Image source={{ uri: fotoUri }} style={s.avatar} />
             ) : (
@@ -179,7 +216,7 @@ export function PerfilAluno({ navigation, route }: any) {
             )}
           </View>
           {nomeAluno ? <Text style={s.nomeText}>{nomeAluno}</Text> : null}
-          <Text style={s.planBadgeText}>{ent.planName || "Grátis"}</Text>
+          <Text style={[s.planBadgeText, { color: accent.primary }]}>{ent.planName || "Grátis"}</Text>
         </View>
 
         <View style={s.menuList}>
@@ -201,20 +238,96 @@ export function PerfilAluno({ navigation, route }: any) {
             </TouchableOpacity>
           ))}
 
-          <View style={[s.menuCard, { borderColor: tokens.borders.accent }]}>
-            <View style={[s.menuIcon, { backgroundColor: tokens.brand.primarySoft }]}>
-              <Ionicons name="sunny-outline" size={moderateScale(22)} color={tokens.brand.primary} />
+          <SurfaceCard level={1} style={[s.accentCard, { borderColor: accent.border }]}>
+            <View style={s.accentHeaderRow}>
+              <View style={[s.menuIcon, { backgroundColor: accent.soft }]}>
+                <Ionicons name="color-palette-outline" size={moderateScale(21)} color={accent.primary} />
+              </View>
+              <View style={s.menuText}>
+                <View style={s.accentTitleLine}>
+                  <Text style={s.menuLabel} numberOfLines={1}>
+                    Cor do App
+                  </Text>
+                  {!accent.canCustomizeAccent ? <ProBadge tier="pro" compact /> : null}
+                </View>
+                <Text style={s.menuSub} numberOfLines={2}>
+                  {accent.canCustomizeAccent
+                    ? "Personalize o destaque do seu MatchTrainer"
+                    : "Cores exclusivas liberadas no plano Aluno Pro"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={[s.accentGrid, isCompact && s.accentGridCompact]}>
+              {ALUNO_ACCENT_OPTIONS.map((opt) => {
+                const selecionada = accent.alunoAccentKey === opt.key;
+                const bloqueada = opt.proOnly && !accent.canCustomizeAccent;
+                return (
+                  <Pressable
+                    key={opt.key}
+                    onPress={() => selecionarCor(opt.key, opt.proOnly)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${opt.label}${bloqueada ? " (exclusivo Pro)" : selecionada ? " (selecionada)" : ""}`}
+                    accessibilityState={{ selected: selecionada }}
+                    style={({ pressed }) => [
+                      s.accentOption,
+                      selecionada && {
+                        borderColor: opt.hex,
+                        backgroundColor: "rgba(255, 255, 255, 0.05)",
+                      },
+                      bloqueada && s.accentOptionLocked,
+                      pressed && s.accentOptionPressed,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        s.accentSwatchRing,
+                        selecionada && { borderColor: opt.hex },
+                      ]}
+                    >
+                      <View style={[s.accentSwatch, { backgroundColor: opt.hex }]}>
+                        {selecionada ? (
+                          <Ionicons name="checkmark" size={16} color="#09090B" />
+                        ) : bloqueada ? (
+                          <Ionicons name="lock-closed" size={13} color="#09090B" />
+                        ) : null}
+                      </View>
+                    </View>
+                    <Text
+                      variant="label"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.8}
+                      maxFontSizeMultiplier={tokens.fontScaleLimits.badge}
+                      style={[
+                        s.accentOptionLabel,
+                        selecionada && { color: tokens.text.primary },
+                      ]}
+                    >
+                      {opt.shortLabel}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </SurfaceCard>
+
+          <View style={[s.menuCard, { borderColor: accent.border }]}>
+            <View style={[s.menuIcon, { backgroundColor: accent.soft }]}>
+              <Ionicons name="sunny-outline" size={moderateScale(22)} color={accent.primary} />
             </View>
             <View style={s.menuText}>
-              <Text style={s.menuLabel}>Manter tela acesa no treino</Text>
-              <Text style={s.menuSub}>A tela não apaga enquanto a sessão estiver aberta</Text>
+              <Text style={s.menuLabel}>Tela sempre ativa no treino</Text>
+              <Text style={s.menuSub}>
+                Evita que o celular bloqueie entre as séries enquanto você treina
+              </Text>
             </View>
             <Switch
               value={manterTelaAcesa}
-              onValueChange={definirManterTelaAcesa}
-              trackColor={{ false: tokens.surfaces.surface3, true: tokens.brand.primaryBorder }}
-              thumbColor={manterTelaAcesa ? tokens.brand.primary : tokens.text.muted}
-              accessibilityLabel="Manter tela acesa no treino"
+              onValueChange={alternarTelaAtiva}
+              trackColor={{ false: tokens.surfaces.surface3, true: accent.border }}
+              thumbColor={manterTelaAcesa ? accent.primary : tokens.text.muted}
+              accessibilityLabel="Tela sempre ativa no treino"
             />
           </View>
         </View>

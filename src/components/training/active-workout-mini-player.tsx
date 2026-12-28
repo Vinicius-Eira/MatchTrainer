@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
 import { Text } from "../ui/text";
 import { contarSeries, nomeDoExercicioAtual, useSessaoAtiva } from "../../services/treino/sessao-ativa";
+import { usePlanAccent } from "../../theme/plan-accent";
 import { iosShadow } from "../../theme/shadows";
 import { tokens } from "../../theme/tokens";
 import { tatil } from "../../utils/haptics";
@@ -40,6 +41,7 @@ function TempoAoVivo({ iniciadoEm, fimDescanso }: { iniciadoEm: number; fimDesca
 
 export function ActiveWorkoutMiniPlayer({ onAbrir }: { onAbrir: () => void }) {
   const rascunho = useSessaoAtiva((s) => s.rascunho);
+  const accent = usePlanAccent();
   if (!rascunho) return null;
 
   const atual = nomeDoExercicioAtual(rascunho);
@@ -53,11 +55,11 @@ export function ActiveWorkoutMiniPlayer({ onAbrir }: { onAbrir: () => void }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={`Voltar ao treino ${rascunho.treinoNome}`}
-      style={({ pressed }) => [styles.shell, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.shell, { borderColor: accent.border }, pressed && styles.pressed]}
     >
       {Platform.OS === "ios" ? <BlurView intensity={46} tint="dark" style={StyleSheet.absoluteFill} /> : null}
-      <View style={styles.icone}>
-        <Ionicons name="barbell" size={18} color={tokens.brand.primary} />
+      <View style={[styles.icone, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+        <Ionicons name="barbell" size={18} color={accent.primary} />
       </View>
       <View style={styles.textos}>
         <Text variant="label" tone="primary" numberOfLines={1}>
@@ -70,11 +72,11 @@ export function ActiveWorkoutMiniPlayer({ onAbrir }: { onAbrir: () => void }) {
           </Text>
         </View>
       </View>
-      <View style={styles.botao}>
-        <Text variant="label" style={{ color: tokens.brand.onPrimary }}>
+      <View style={[styles.botao, { backgroundColor: accent.primary }]}>
+        <Text variant="label" style={{ color: accent.onPrimary }}>
           Voltar
         </Text>
-        <Ionicons name="play" size={13} color={tokens.brand.onPrimary} />
+        <Ionicons name="play" size={13} color={accent.onPrimary} />
       </View>
     </Pressable>
   );
