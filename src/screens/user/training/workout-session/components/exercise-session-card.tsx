@@ -28,6 +28,8 @@ interface ExerciseSessionCardProps {
   onRepetirNota: (exIndex: number) => void;
   onDor: (exId: string, exNome: string) => void;
   onFocoKg: (alvo: { exIndex: number; sIndex: number } | null) => void;
+  onTrocar?: (exIndex: number) => void;
+  onRemoverExercicio?: (exIndex: number) => void;
 }
 
 export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
@@ -48,6 +50,8 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
   onRepetirNota,
   onDor,
   onFocoKg,
+  onTrocar,
+  onRemoverExercicio,
 }: ExerciseSessionCardProps) {
   const series = ex.series;
   const feitas = series.filter((s) => s.concluida).length;
@@ -222,6 +226,33 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
             <Ionicons name="add" size={18} color={tokens.text.body} />
             <Text variant="label" tone="body">Série</Text>
           </Pressable>
+
+          {onTrocar || onRemoverExercicio ? (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: tokens.spacing.sm }}>
+              {onTrocar ? (
+                <Pressable
+                  onPress={() => onTrocar(index)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Trocar ${ex.nome} por outro exercício`}
+                  style={({ pressed }) => [styles.botaoTexto, { flexGrow: 1 }, pressed && styles.pressionado]}
+                >
+                  <Ionicons name="swap-horizontal" size={18} color={tokens.text.body} />
+                  <Text variant="label" tone="body" numberOfLines={1}>Máquina ocupada? Trocar</Text>
+                </Pressable>
+              ) : null}
+              {onRemoverExercicio ? (
+                <Pressable
+                  onPress={() => onRemoverExercicio(index)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remover ${ex.nome} do treino`}
+                  style={({ pressed }) => [styles.botaoTexto, pressed && styles.pressionado]}
+                >
+                  <Ionicons name="trash-outline" size={18} color={tokens.semantic.destrutivo.color} />
+                  <Text variant="label" style={{ color: tokens.semantic.destrutivo.color }}>Remover</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
 
           <TextInput
             variant="body"

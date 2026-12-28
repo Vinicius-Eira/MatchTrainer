@@ -34,13 +34,23 @@ import {
   aplicarSeriesPendentes,
   contarSeries,
   contarSeriesSemCheck,
-  montarParametrosConclusao,
   useSessaoAtiva,
   type ExercicioSessao,
   type RascunhoSessao,
   type SerieSessao,
   type TecnicaSerieSessao,
 } from "../../../../services/treino/sessao-ativa";
+import { selecionarVersaoCurta } from "../../../../domain/training-engine/versao-curta";
+import { prescricaoPadrao } from "../../../../domain/training-engine/rotinas-prontas";
+import type { ExercicioCatalogo } from "../../../../services/treino/catalogo-exercicios";
+import { salvarTreinoFinalizado } from "../../../../services/treino/finalizar-treino";
+import {
+  aplicarSessaoNaRotina,
+  criarRotinaDaSessao,
+  ehUuid,
+  formatarFaixaReps,
+  type ExercicioDaSessao,
+} from "../../../../services/treino/rotinas-service";
 import { tatil } from "../../../../utils/haptics";
 
 export function valorSeguroInput(val: unknown): string {
@@ -170,7 +180,18 @@ interface DadosTreino {
   historicoSessoes: SessaoTreinoRecord[];
 }
 
-async function buscarDadosDoTreino(userId: string, treinoId: string, conexaoParam: string | null): Promise<DadosTreino> {
+interface ContextoAluno {
+  cid: string | null;
+  pesoAluno: number | null;
+  historicoSessoes: SessaoTreinoRecord[];
+}
+
+interface ContextoHistorico {
+  historico: SessaoTreinoRecord[];
+  mapaAnalise: Map<string, HistoricoExercicioAnalise>;
+}
+
+async function buscarContextoAluno(userId: string, conexaoParam: string | null): Promise<ContextoAluno> {
   let cid = conexaoParam;
   const [{ data: uData }, { data: con }] = await Promise.all([
     supabase.from("usuarios").select("peso").eq("id", userId).maybeSingle(),
@@ -187,112 +208,169 @@ async function buscarDadosDoTreino(userId: string, treinoId: string, conexaoPara
   ]);
   const pesoAluno = uData?.peso ? Number(uData.peso) || null : null;
   if (!cid && con?.id) cid = con.id;
-
-  const { data: diaTreino, error: errDia } = await supabase
-    .from("workout_days")
-    .select("id, name, planned_exercises (*)")
-    .eq("id", treinoId)
-    .single();
-  if (errDia || !diaTreino) throw errDia || new Error("Treino indisponível.");
-
-  const planejados = Array.isArray(diaTreino.planned_exercises) ? diaTreino.planned_exercises.filter(Boolean) : [];
-  const exerciseIds = planejados.map((pe: any) => pe.exercise_id).filter(Boolean);
-  const globalIds = planejados.map((pe: any) => pe.global_exercise_id).filter(Boolean);
-
-  const [exRes, globalRes, histRes] = await Promise.all([
-    exerciseIds.length > 0 ? supabase.from("exercises").select("*").in("id", exerciseIds) : Promise.resolve({ data: [] }),
-    globalIds.length > 0 ? supabase.from("global_exercises").select("*").in("id", globalIds) : Promise.resolve({ data: [] }),
-    listarExecucoesDoAluno(resolverEscopoAluno(userId, cid), {
-      select:
-        "id, conexao_id, treino_id, treino_nome, data_inicio, criado_em, volume_total_kg, tempo_total_segundos, esforco_rpe, sentiu_dor, origem, dados_execucao",
-      limit: 25,
-    }),
-  ]);
-
+  const histRes = await listarExecucoesDoAluno(resolverEscopoAluno(userId, cid), {
+    select:
+      "id, conexao_id, treino_id, treino_nome, data_inicio, criado_em, volume_total_kg, tempo_total_segundos, esforco_rpe, sentiu_dor, origem, dados_execucao",
+    limit: 25,
+  });
   return {
     cid,
     pesoAluno,
-    diaTreino,
-    dicionario: [...(Array.isArray(exRes.data) ? exRes.data : []), ...(Array.isArray(globalRes.data) ? globalRes.data : [])],
     historicoSessoes: (Array.isArray(histRes.data) ? histRes.data : []) as SessaoTreinoRecord[],
+  };
+}
+
+async function buscarDicionario(planejados: any[]): Promise<any[]> {
+  const exerciseIds = planejados.map((pe: any) => pe.exercise_id).filter(Boolean);
+  const globalIds = planejados.map((pe: any) => pe.global_exercise_id).filter(Boolean);
+  const [exRes, globalRes] = await Promise.all([
+    exerciseIds.length > 0 ? supabase.from("exercises").select("*").in("id", exerciseIds) : Promise.resolve({ data: [] }),
+    globalIds.length > 0 ? supabase.from("global_exercises").select("*").in("id", globalIds) : Promise.resolve({ data: [] }),
+  ]);
+  return [...(Array.isArray(exRes.data) ? exRes.data : []), ...(Array.isArray(globalRes.data) ? globalRes.data : [])];
+}
+
+async function buscarDadosDoTreino(userId: string, treinoId: string, conexaoParam: string | null): Promise<DadosTreino> {
+  const [contexto, { data: diaTreino, error: errDia }] = await Promise.all([
+    buscarContextoAluno(userId, conexaoParam),
+    supabase.from("workout_days").select("id, name, planned_exercises (*)").eq("id", treinoId).single(),
+  ]);
+  if (errDia || !diaTreino) throw errDia || new Error("Treino indisponível.");
+  const planejados = Array.isArray(diaTreino.planned_exercises) ? diaTreino.planned_exercises.filter(Boolean) : [];
+  return {
+    cid: contexto.cid,
+    pesoAluno: contexto.pesoAluno,
+    diaTreino,
+    dicionario: await buscarDicionario(planejados),
+    historicoSessoes: contexto.historicoSessoes,
+  };
+}
+
+async function buscarDadosDaRepeticao(userId: string, execucaoId: string, conexaoParam: string | null): Promise<DadosTreino> {
+  const [contexto, { data: execucao, error }] = await Promise.all([
+    buscarContextoAluno(userId, conexaoParam),
+    supabase.from("treinos_execucoes").select("id, treino_nome, dados_execucao").eq("id", execucaoId).maybeSingle(),
+  ]);
+  if (error || !execucao) throw error || new Error("Não encontramos este treino no seu histórico.");
+  const lista = Array.isArray(execucao.dados_execucao) ? execucao.dados_execucao.filter(Boolean) : [];
+  const base = Date.now();
+  const planejados = lista.map((ex: any, indice: number) => {
+    const series = Array.isArray(ex.series) ? ex.series.filter(Boolean) : [];
+    const referencia = series.find((serie: any) => serie?.tecnica !== "aquecimento") || series[0] || {};
+    return {
+      id: `rep-${base}-${indice}`,
+      exercise_id: ex.exercise_id || null,
+      global_exercise_id: ex.global_exercise_id || null,
+      nome: ex.nome || "Exercício",
+      grupo_muscular: ex.grupo_muscular || null,
+      tipo_carga: ex.tipo_carga || null,
+      sets: Math.max(1, series.length || 3),
+      reps_target: referencia.reps_alvo || referencia.reps_feitas || "10",
+      rest_seconds: Number(ex.descanso) > 0 ? Number(ex.descanso) : null,
+      technique: ex.tecnica || null,
+      custom_media_url: ex.imagem_url || null,
+      public_note: null,
+    };
+  });
+  return {
+    cid: contexto.cid,
+    pesoAluno: contexto.pesoAluno,
+    diaTreino: { id: `livre-${base}`, name: execucao.treino_nome || "Treino", planned_exercises: planejados },
+    dicionario: await buscarDicionario(planejados),
+    historicoSessoes: contexto.historicoSessoes,
+  };
+}
+
+function contextoDoHistorico(historicoSessoes: SessaoTreinoRecord[], pesoAluno: number | null): ContextoHistorico {
+  const historico = historicoSessoes.filter(Boolean);
+  const analiseGeral = analisarEvolucaoTreinos(historico, pesoAluno);
+  const mapaAnalise = new Map<string, HistoricoExercicioAnalise>();
+  (analiseGeral?.exercicios || []).forEach((item) => mapaAnalise.set(item.chaveNormalizada, item));
+  return { historico, mapaAnalise };
+}
+
+function montarExercicioSessao(
+  ex: any,
+  exIdx: number,
+  dicionario: any[],
+  contexto: ContextoHistorico,
+  descansos: Record<string, number>
+): ExercicioSessao {
+  const { historico, mapaAnalise } = contexto;
+  const lib = dicionario.find((d: any) => d && (d.id === ex.exercise_id || d.id === ex.global_exercise_id)) || {};
+  const nome = lib.name || lib.nome || lib.title || ex.exercise_name || ex.name || ex.nome || ex.title || "Exercício";
+  const analise = mapaAnalise.get(normalizarTextoChave(nome)) || null;
+  const tipoCarga = ex.tipo_carga || inferirTipoCargaPorNome(nome);
+  const mediaUrl = lib.gif_url || lib.video_url || lib.thumbnail_url || lib.media_url || lib.image_url || ex.custom_media_url || null;
+  const thumbBruto = lib.thumbnail_url || lib.image_url || null;
+  const thumbnailUrl =
+    typeof thumbBruto === "string" && thumbBruto.trim() && !isNativeVideoUrl(thumbBruto) ? thumbBruto.trim() : null;
+
+  const identidade = {
+    global_exercise_id: ex.global_exercise_id || null,
+    exercise_id: ex.exercise_id || null,
+    nome,
+  };
+  const anterior = buscarExecucaoAnterior(historico, identidade);
+  const chave = chaveExercicio(identidade);
+  const descansoPlanejado = Number(ex.rest_seconds) > 0 ? Number(ex.rest_seconds) : 60;
+  const descanso = descansos[chave] ?? descansoPlanejado;
+
+  const faixa = parseFaixaRepsAlvo(ex.reps_target);
+  const repsAlvo = valorSeguroInput(ex.reps_target) || (faixa ? String(faixa.min) : "10");
+  const cargaAlvo = formatarCargaInput(ex.weight_target);
+  const parsedSets = Number(ex.sets);
+  const numSeries = Number.isFinite(parsedSets) && parsedSets > 0 ? Math.min(30, Math.floor(parsedSets)) : 3;
+  const exId = String(ex.id ?? `ex-session-${exIdx}`);
+  const tempoAlvo = ex.rest_seconds ? `${ex.rest_seconds}s` : ex.time_target ? String(ex.time_target) : "60s";
+
+  const series: SerieSessao[] = Array.from({ length: numSeries }).map((_, sIdx) => ({
+    id: `${exId}-serie-${sIdx + 1}`,
+    numero: sIdx + 1,
+    tecnica: tecnicaSegura(anterior?.series[sIdx]?.tecnica === "aquecimento" ? "aquecimento" : "normal"),
+    tempo_alvo: tempoAlvo,
+    reps_alvo: repsAlvo,
+    carga_alvo: cargaAlvo,
+    carga_feita: "",
+    reps_feitas: "",
+    concluida: false,
+    concluida_em: null,
+    sugerido_kg: "",
+    sugerido_reps: "",
+  }));
+
+  return {
+    id: exId,
+    exercise_id: identidade.exercise_id,
+    global_exercise_id: identidade.global_exercise_id,
+    nome,
+    grupo_muscular: lib.muscle_group || ex.grupo_muscular || "Geral",
+    tipo_carga: tipoCarga,
+    incremento_kg: incrementoPadraoPorTipo(tipoCarga),
+    imagem_url: typeof mediaUrl === "string" ? mediaUrl.trim() : null,
+    thumbnail_url: thumbnailUrl,
+    descanso,
+    tecnica: ex.technique || ex.tecnica || "Normal",
+    observacao_personal: ex.public_note ? String(ex.public_note).trim() || null : null,
+    observacao_anterior: anterior?.observacao ?? null,
+    observacao_aluno: "",
+    relato_dor: false,
+    sugestao_aplicada: false,
+    anteriores: (anterior?.series || []).map((s) => ({ cargaKg: s.cargaKg, reps: s.reps })),
+    series,
+    historicoAnalise: analise,
   };
 }
 
 function montarRascunho(userId: string, dados: DadosTreino, descansos: Record<string, number>): RascunhoSessao {
   const { cid, pesoAluno, diaTreino, dicionario, historicoSessoes } = dados;
-  const historico = historicoSessoes.filter(Boolean);
-  const analiseGeral = analisarEvolucaoTreinos(historico, pesoAluno);
-  const mapaAnalise = new Map<string, HistoricoExercicioAnalise>();
-  (analiseGeral?.exercicios || []).forEach((item) => mapaAnalise.set(item.chaveNormalizada, item));
-
+  const contexto = contextoDoHistorico(historicoSessoes, pesoAluno);
+  const historico = contexto.historico;
   const planejados = Array.isArray(diaTreino.planned_exercises) ? diaTreino.planned_exercises.filter(Boolean) : [];
   const ordenados = [...planejados].sort((a: any, b: any) => (Number(a.order_index) || 0) - (Number(b.order_index) || 0));
-
-  const exercicios: ExercicioSessao[] = ordenados.map((ex: any, exIdx: number) => {
-    const lib = dicionario.find((d: any) => d && (d.id === ex.exercise_id || d.id === ex.global_exercise_id)) || {};
-    const nome = lib.name || lib.nome || lib.title || ex.exercise_name || ex.name || ex.nome || ex.title || "Exercício";
-    const analise = mapaAnalise.get(normalizarTextoChave(nome)) || null;
-    const tipoCarga = ex.tipo_carga || inferirTipoCargaPorNome(nome);
-    const mediaUrl = lib.gif_url || lib.video_url || lib.thumbnail_url || lib.media_url || lib.image_url || ex.custom_media_url || null;
-    const thumbBruto = lib.thumbnail_url || lib.image_url || null;
-    const thumbnailUrl =
-      typeof thumbBruto === "string" && thumbBruto.trim() && !isNativeVideoUrl(thumbBruto) ? thumbBruto.trim() : null;
-
-    const identidade = {
-      global_exercise_id: ex.global_exercise_id || null,
-      exercise_id: ex.exercise_id || null,
-      nome,
-    };
-    const anterior = buscarExecucaoAnterior(historico, identidade);
-    const chave = chaveExercicio(identidade);
-    const descansoPlanejado = Number(ex.rest_seconds) > 0 ? Number(ex.rest_seconds) : 60;
-    const descanso = descansos[chave] ?? descansoPlanejado;
-
-    const faixa = parseFaixaRepsAlvo(ex.reps_target);
-    const repsAlvo = valorSeguroInput(ex.reps_target) || (faixa ? String(faixa.min) : "10");
-    const cargaAlvo = formatarCargaInput(ex.weight_target);
-    const parsedSets = Number(ex.sets);
-    const numSeries = Number.isFinite(parsedSets) && parsedSets > 0 ? Math.min(30, Math.floor(parsedSets)) : 3;
-    const exId = String(ex.id ?? `ex-session-${exIdx}`);
-    const tempoAlvo = ex.rest_seconds ? `${ex.rest_seconds}s` : ex.time_target ? String(ex.time_target) : "60s";
-
-    const series: SerieSessao[] = Array.from({ length: numSeries }).map((_, sIdx) => ({
-      id: `${exId}-serie-${sIdx + 1}`,
-      numero: sIdx + 1,
-      tecnica: tecnicaSegura(anterior?.series[sIdx]?.tecnica === "aquecimento" ? "aquecimento" : "normal"),
-      tempo_alvo: tempoAlvo,
-      reps_alvo: repsAlvo,
-      carga_alvo: cargaAlvo,
-      carga_feita: "",
-      reps_feitas: "",
-      concluida: false,
-      concluida_em: null,
-      sugerido_kg: "",
-      sugerido_reps: "",
-    }));
-
-    return {
-      id: exId,
-      exercise_id: identidade.exercise_id,
-      global_exercise_id: identidade.global_exercise_id,
-      nome,
-      grupo_muscular: lib.muscle_group || ex.group_code || "Geral",
-      tipo_carga: tipoCarga,
-      incremento_kg: incrementoPadraoPorTipo(tipoCarga),
-      imagem_url: typeof mediaUrl === "string" ? mediaUrl.trim() : null,
-      thumbnail_url: thumbnailUrl,
-      descanso,
-      tecnica: ex.technique || ex.tecnica || "Normal",
-      observacao_personal: ex.public_note ? String(ex.public_note).trim() || null : null,
-      observacao_anterior: anterior?.observacao ?? null,
-      observacao_aluno: "",
-      relato_dor: false,
-      sugestao_aplicada: false,
-      anteriores: (anterior?.series || []).map((s) => ({ cargaKg: s.cargaKg, reps: s.reps })),
-      series,
-      historicoAnalise: analise,
-    };
-  });
+  const exercicios: ExercicioSessao[] = ordenados.map((ex: any, exIdx: number) =>
+    montarExercicioSessao(ex, exIdx, dicionario, contexto, descansos)
+  );
 
   const ultima = ultimaExecucaoDoTreino(historico, diaTreino.id, diaTreino.name);
   const volumeUltimaVez = Number(ultima?.volume_total_kg);
@@ -314,6 +392,93 @@ function montarRascunho(userId: string, dados: DadosTreino, descansos: Record<st
     exercicioAberto: exercicios.length > 0 ? 0 : -1,
     descanso: null,
     exercicios,
+    origem: "rotina",
+    rotinaId: ehUuid(diaTreino.id) ? String(diaTreino.id) : null,
+    estruturaAlterada: false,
+  };
+}
+
+function aplicarVersaoCurta(r: RascunhoSessao): RascunhoSessao {
+  const selecao = selecionarVersaoCurta(
+    r.exercicios.map((ex) => ({ id: ex.id, nome: ex.nome, series: ex.series.length, descansoSeg: ex.descanso }))
+  );
+  const mantidos = new Set(selecao.mantidos);
+  const exercicios = r.exercicios
+    .filter((ex) => mantidos.has(ex.id))
+    .map((ex) => ({ ...ex, series: ex.series.slice(0, selecao.seriesPorId[ex.id] ?? ex.series.length) }));
+  if (exercicios.length === 0) return r;
+  return { ...r, exercicios, versaoCurta: true, exercicioAberto: 0 };
+}
+
+async function montarRascunhoAvulso(
+  userId: string,
+  origem: "livre" | "repetir",
+  execucaoId: string | null,
+  conexaoParam: string | null,
+  descansos: Record<string, number>
+): Promise<RascunhoSessao> {
+  if (origem === "repetir") {
+    if (!execucaoId) throw new Error("Treino não encontrado.");
+    const dados = await buscarDadosDaRepeticao(userId, execucaoId, conexaoParam);
+    return { ...montarRascunho(userId, dados, descansos), origem: "repetir", rotinaId: null };
+  }
+  const contexto = await buscarContextoAluno(userId, conexaoParam);
+  const dados: DadosTreino = {
+    cid: contexto.cid,
+    pesoAluno: contexto.pesoAluno,
+    diaTreino: { id: `livre-${Date.now()}`, name: "Treino livre", planned_exercises: [] },
+    dicionario: [],
+    historicoSessoes: contexto.historicoSessoes,
+  };
+  return { ...montarRascunho(userId, dados, descansos), origem: "livre", rotinaId: null };
+}
+
+export function rotinaIdDe(r: RascunhoSessao): string | null {
+  if (r.rotinaId !== undefined) return r.rotinaId && ehUuid(r.rotinaId) ? r.rotinaId : null;
+  return ehUuid(r.treinoId) ? r.treinoId : null;
+}
+
+function exerciciosParaRotina(r: RascunhoSessao): ExercicioDaSessao[] {
+  return r.exercicios
+    .filter((ex) => !ex.fora_da_rotina)
+    .map((ex) => ({
+      id: ex.rotina_planejado_id || ex.id,
+      exercise_id: ex.exercise_id,
+      global_exercise_id: ex.global_exercise_id,
+      nome: ex.nome,
+      grupo_muscular: ex.grupo_muscular,
+      imagem_url: ex.imagem_url,
+      descanso: ex.descanso,
+      observacao_personal: ex.observacao_personal,
+      series: ex.series.map((serie) => ({ tecnica: serie.tecnica, reps_alvo: serie.reps_alvo })),
+    }));
+}
+
+export type PerguntaFinal = "atualizar-rotina" | "salvar-rotina";
+
+export type AcaoFinal = { tipo: "nenhuma" } | { tipo: "atualizar" } | { tipo: "criar"; nome: string };
+
+function perguntaDeFinalizacao(r: RascunhoSessao): PerguntaFinal | null {
+  if (!r.modoAutonomo) return null;
+  const rotinaId = rotinaIdDe(r);
+  if (!rotinaId) return r.exercicios.length > 0 ? "salvar-rotina" : null;
+  if (r.estruturaAlterada && !r.versaoCurta) return "atualizar-rotina";
+  return null;
+}
+
+function planejadoDoCatalogo(item: ExercicioCatalogo, indice: number) {
+  const prescricao = prescricaoPadrao(item.nome, item.grupo);
+  return {
+    planejado: {
+      id: `novo-${Date.now()}-${indice}`,
+      exercise_id: null,
+      global_exercise_id: item.id,
+      sets: prescricao.series,
+      reps_target: formatarFaixaReps(prescricao.repsMin, prescricao.repsMax),
+      rest_seconds: prescricao.descansoSeg,
+      public_note: null,
+    },
+    lib: { id: item.id, name: item.nome, muscle_group: item.grupo, gif_url: item.gifUrl },
   };
 }
 
@@ -327,6 +492,10 @@ export function useWorkoutSession(navigation: any, route: any) {
   const conexaoParam: string | null = params.conexaoId && params.conexaoId !== "1" ? String(params.conexaoId) : null;
   const acaoInicial: string | null = typeof params.acao === "string" ? params.acao : null;
   const retomar = params.retomar === true;
+  const origemParam: "livre" | "repetir" | null =
+    params.origem === "livre" || params.origem === "repetir" ? params.origem : null;
+  const execucaoIdParam: string | null = params.execucaoId ? String(params.execucaoId) : null;
+  const versaoCurtaParam = params.versao === "30min";
   const fecharEmParam = Number(params.fecharEm);
 
   const rascunhoLoja = useSessaoAtiva((s) => s.rascunho);
@@ -336,6 +505,11 @@ export function useWorkoutSession(navigation: any, route: any) {
   const [saidaVisivel, setSaidaVisivel] = useState(false);
   const [pendentesSemCheck, setPendentesSemCheck] = useState(0);
   const [dorAlvo, setDorAlvo] = useState<{ id: string; nome: string } | null>(null);
+  const [perguntaFinal, setPerguntaFinal] = useState<PerguntaFinal | null>(null);
+  const [salvandoFinal, setSalvandoFinal] = useState(false);
+  const salvandoFinalRef = useRef(false);
+  const fimRef = useRef<number | null>(null);
+  const contextoRef = useRef<Promise<ContextoHistorico> | null>(null);
 
   const faseRef = useRef<FaseSessao>("carregando");
   const saidaLiberadaRef = useRef(false);
@@ -365,11 +539,22 @@ export function useWorkoutSession(navigation: any, route: any) {
       }
 
       const atual = useSessaoAtiva.getState().rascunho;
+      const descansos = usePreferenciasTreino.getState().descansoPorExercicio;
+      if (origemParam && !treinoIdParam) {
+        if (atual && !ignorarConflito) return { fase: "conflito", conflito: atual };
+        if (atual) {
+          await cancelarLembretesDaSessao();
+          await useSessaoAtiva.getState().descartar();
+        }
+        const avulso = await montarRascunhoAvulso(user.id, origemParam, execucaoIdParam, conexaoParam, descansos);
+        useSessaoAtiva.getState().iniciar(avulso);
+        return { fase: "pronto" };
+      }
       const alvoId = treinoIdParam || atual?.treinoId || null;
       if (!alvoId) throw new Error("Treino não encontrado.");
 
       if (atual && atual.treinoId === alvoId) return { fase: "pronto" };
-      if (retomar) throw new Error("Este treino já foi finalizado ou descartado.");
+      if (retomar || !ehUuid(alvoId)) throw new Error("Este treino já foi finalizado ou descartado.");
       if (atual && !ignorarConflito) return { fase: "conflito", conflito: atual };
       if (atual) {
         await cancelarLembretesDaSessao();
@@ -377,11 +562,11 @@ export function useWorkoutSession(navigation: any, route: any) {
       }
 
       const dados = await buscarDadosDoTreino(user.id, alvoId, conexaoParam);
-      const novo = montarRascunho(user.id, dados, usePreferenciasTreino.getState().descansoPorExercicio);
-      useSessaoAtiva.getState().iniciar(novo);
+      const completo = montarRascunho(user.id, dados, descansos);
+      useSessaoAtiva.getState().iniciar(versaoCurtaParam ? aplicarVersaoCurta(completo) : completo);
       return { fase: "pronto" };
     },
-    [conexaoParam, retomar, treinoIdParam]
+    [conexaoParam, execucaoIdParam, origemParam, retomar, treinoIdParam, versaoCurtaParam]
   );
 
   const aplicarResultado = useCallback(
@@ -745,6 +930,192 @@ export function useWorkoutSession(navigation: any, route: any) {
     mostrarToast({ message: `Descanso de ${minutos}:${resto} salvo para ${descanso.nomeExercicio}`, tone: "sucesso" });
   }, [atualizar]);
 
+  const gravarFinalizacao = useCallback(
+    async (acao: AcaoFinal) => {
+      const atual = useSessaoAtiva.getState().rascunho;
+      if (!atual || salvandoFinalRef.current) return;
+      salvandoFinalRef.current = true;
+      setSalvandoFinal(true);
+      const fim = fimRef.current ?? Date.now();
+      let rotinaId = rotinaIdDe(atual);
+      if (acao.tipo === "atualizar" && rotinaId) {
+        try {
+          await aplicarSessaoNaRotina(atual.userId, rotinaId, exerciciosParaRotina(atual));
+          useSessaoAtiva.getState().atualizar((r) => ({ ...r, estruturaAlterada: false }));
+          mostrarToast({ message: "Rotina atualizada para as próximas vezes", tone: "sucesso" });
+        } catch {
+          mostrarToast({ message: "Não deu para atualizar a rotina agora. O treino será salvo.", tone: "aviso" });
+        }
+      }
+      if (acao.tipo === "criar" && acao.nome.trim()) {
+        try {
+          const criadaId = await criarRotinaDaSessao(atual.userId, acao.nome, exerciciosParaRotina(atual));
+          rotinaId = criadaId;
+          const nome = acao.nome.trim();
+          useSessaoAtiva.getState().atualizar((r) => ({
+            ...r,
+            rotinaId: criadaId,
+            origem: "rotina",
+            estruturaAlterada: false,
+            treinoNome: nome,
+          }));
+          mostrarToast({ message: `Rotina "${nome}" salva`, tone: "sucesso" });
+        } catch {
+          mostrarToast({ message: "Não deu para criar a rotina agora. O treino será salvo.", tone: "aviso" });
+        }
+      }
+      const rascunhoFinal = useSessaoAtiva.getState().rascunho || atual;
+      const res = await salvarTreinoFinalizado(rascunhoFinal, fim, rotinaId);
+      if (!res.ok) {
+        salvandoFinalRef.current = false;
+        setSalvandoFinal(false);
+        setPerguntaFinal(null);
+        tatil.erro();
+        mostrarToast({ message: "Sem conexão para salvar. Seu treino continua aqui, tente de novo.", tone: "destrutivo" });
+        return;
+      }
+      await cancelarLembretesDaSessao();
+      await useSessaoAtiva.getState().descartar();
+      saidaLiberadaRef.current = true;
+      setPerguntaFinal(null);
+      navigation.replace("WorkoutCompletion", { resumo: res.resumo });
+    },
+    [navigation]
+  );
+
+  const responderPergunta = useCallback((acao: AcaoFinal) => gravarFinalizacao(acao), [gravarFinalizacao]);
+
+  const fecharPergunta = useCallback(() => {
+    if (salvandoFinalRef.current) return;
+    setPerguntaFinal(null);
+  }, []);
+
+  const obterContexto = useCallback((): Promise<ContextoHistorico> => {
+    const r = useSessaoAtiva.getState().rascunho;
+    if (!r) return Promise.resolve(contextoDoHistorico([], null));
+    if (!contextoRef.current) {
+      contextoRef.current = buscarContextoAluno(r.userId, r.conexaoId)
+        .then((c) => contextoDoHistorico(c.historicoSessoes, r.pesoCorporal))
+        .catch(() => {
+          contextoRef.current = null;
+          return contextoDoHistorico([], null);
+        });
+    }
+    return contextoRef.current;
+  }, []);
+
+  const adicionarExercicios = useCallback(
+    async (itens: ExercicioCatalogo[]) => {
+      if (itens.length === 0) return;
+      const contexto = await obterContexto();
+      const descansos = usePreferenciasTreino.getState().descansoPorExercicio;
+      const novos = itens.map((item, indice) => {
+        const { planejado, lib } = planejadoDoCatalogo(item, indice);
+        return montarExercicioSessao(planejado, indice, [lib], contexto, descansos);
+      });
+      tatil.sucesso();
+      atualizar((r) => {
+        const abertoAtual = r.exercicios[r.exercicioAberto];
+        const manterAberto = Boolean(abertoAtual?.series.some((serie) => !serie.concluida));
+        return {
+          ...r,
+          exercicios: [...r.exercicios, ...novos],
+          estruturaAlterada: true,
+          exercicioAberto: manterAberto ? r.exercicioAberto : r.exercicios.length,
+        };
+      });
+    },
+    [atualizar, obterContexto]
+  );
+
+  const removerExercicio = useCallback(
+    (exIndex: number) => {
+      const r = useSessaoAtiva.getState().rascunho;
+      const alvo = r?.exercicios[exIndex];
+      if (!r || !alvo) return;
+      tatil.medio();
+      if (r.descanso?.exercicioId === alvo.id) cancelarFimDescanso();
+      atualizar((atual) => ({
+        ...atual,
+        exercicios: atual.exercicios.filter((ex) => ex.id !== alvo.id),
+        estruturaAlterada: true,
+        exercicioAberto: -1,
+        descanso: atual.descanso?.exercicioId === alvo.id ? null : atual.descanso,
+      }));
+      mostrarToast({
+        message: `${alvo.nome} saiu do treino`,
+        tone: "neutral",
+        actionLabel: "Desfazer",
+        onAction: () =>
+          atualizar((atual) => {
+            if (atual.exercicios.some((ex) => ex.id === alvo.id)) return atual;
+            const lista = [...atual.exercicios];
+            lista.splice(Math.min(exIndex, lista.length), 0, alvo);
+            return { ...atual, exercicios: lista };
+          }),
+      });
+    },
+    [atualizar]
+  );
+
+  const substituirExercicio = useCallback(
+    async (exIndex: number, item: ExercicioCatalogo) => {
+      const r = useSessaoAtiva.getState().rascunho;
+      const alvo = r?.exercicios[exIndex];
+      if (!r || !alvo) return;
+      const contexto = await obterContexto();
+      const descansos = usePreferenciasTreino.getState().descansoPorExercicio;
+      const feitas = alvo.series.filter((serie) => serie.concluida).length;
+      const pendentes = alvo.series.length - feitas;
+      const { planejado, lib } = planejadoDoCatalogo(item, 0);
+      const repsAlvo = alvo.series.find((serie) => !serie.concluida)?.reps_alvo || alvo.series[0]?.reps_alvo;
+      const montado = montarExercicioSessao(
+        {
+          ...planejado,
+          id: feitas > 0 ? `${alvo.id}-troca-${Date.now()}` : alvo.id,
+          sets: Math.max(1, feitas > 0 ? pendentes : alvo.series.length),
+          reps_target: repsAlvo || planejado.reps_target,
+          rest_seconds: alvo.descanso,
+        },
+        exIndex,
+        [lib],
+        contexto,
+        descansos
+      );
+      const substituto: ExercicioSessao = {
+        ...montado,
+        substituido_de: alvo.substituido_de || alvo.nome,
+        rotina_planejado_id: alvo.rotina_planejado_id ?? alvo.id,
+      };
+      tatil.sucesso();
+      if (r.descanso?.exercicioId === alvo.id) cancelarFimDescanso();
+      atualizar((atual) => {
+        const indice = atual.exercicios.findIndex((ex) => ex.id === alvo.id);
+        if (indice < 0) return atual;
+        const lista = [...atual.exercicios];
+        if (feitas > 0) {
+          lista[indice] = {
+            ...lista[indice],
+            series: renumerar(lista[indice].series.filter((serie) => serie.concluida)),
+            fora_da_rotina: true,
+          };
+          lista.splice(indice + 1, 0, substituto);
+        } else {
+          lista[indice] = substituto;
+        }
+        return {
+          ...atual,
+          exercicios: lista,
+          estruturaAlterada: true,
+          exercicioAberto: feitas > 0 ? indice + 1 : indice,
+          descanso: atual.descanso?.exercicioId === alvo.id ? null : atual.descanso,
+        };
+      });
+      mostrarToast({ message: `Trocado por ${item.nome}`, tone: "sucesso" });
+    },
+    [atualizar, obterContexto]
+  );
+
   const concluir = useCallback(
     async (marcarPendentes: boolean) => {
       const loja = useSessaoAtiva.getState();
@@ -761,10 +1132,16 @@ export function useWorkoutSession(navigation: any, route: any) {
       }
       await useSessaoAtiva.getState().salvarAgora();
       cancelarFimDescanso();
-      saidaLiberadaRef.current = true;
-      navigation.replace("WorkoutCompletion", montarParametrosConclusao(atual, fim));
+      fimRef.current = fim;
+      const pergunta = perguntaDeFinalizacao(atual);
+      if (pergunta) {
+        tatil.leve();
+        setPerguntaFinal(pergunta);
+        return;
+      }
+      await gravarFinalizacao({ tipo: "nenhuma" });
     },
-    [navigation]
+    [gravarFinalizacao]
   );
 
   const pedirFinalizacao = useCallback(() => {
@@ -888,5 +1265,12 @@ export function useWorkoutSession(navigation: any, route: any) {
     abrirDor,
     fecharDor,
     registrarDor,
+    perguntaFinal,
+    salvandoFinal,
+    responderPergunta,
+    fecharPergunta,
+    adicionarExercicios,
+    removerExercicio,
+    substituirExercicio,
   };
 }

@@ -125,121 +125,13 @@ export function MuscleHeatmapSvg({
               </LinearGradient>
             </Defs>
 
-            <Circle cx="100" cy="25" r="15.5" fill="#1D1D28" stroke="#323244" strokeWidth="1.3" />
-            <Path d="M92 41 L108 41 L110 53 L90 53 Z" fill="#1A1A24" stroke="#2D2D3E" strokeWidth="1.1" />
-
-            {side === "front" ? (
-              <>
-                <Path
-                  d="M62 56 Q72 52 80 57 L74 78 L54 76 Q53 62 62 56 Z"
-                  fill={getFill("shoulders")}
-                  stroke={getStroke("shoulders")}
-                  strokeWidth={getStrokeWidth("shoulders")}
-                  onPress={() => onSelectZone("shoulders")}
-                />
-                <Path
-                  d="M138 56 Q128 52 120 57 L126 78 L146 76 Q147 62 138 56 Z"
-                  fill={getFill("shoulders")}
-                  stroke={getStroke("shoulders")}
-                  strokeWidth={getStrokeWidth("shoulders")}
-                  onPress={() => onSelectZone("shoulders")}
-                />
-
-                <Path
-                  d="M78 58 Q100 54 122 58 L125 92 Q112 98 100 92 Q88 98 75 92 Z"
-                  fill={getFill("chest")}
-                  stroke={getStroke("chest")}
-                  strokeWidth={getStrokeWidth("chest")}
-                  onPress={() => onSelectZone("chest")}
-                />
-
-                <Path
-                  d="M78 96 Q100 101 122 96 L119 148 Q100 156 81 148 Z"
-                  fill={getFill("core")}
-                  stroke={getStroke("core")}
-                  strokeWidth={getStrokeWidth("core")}
-                  onPress={() => onSelectZone("core")}
-                />
-
-                <Path
-                  d="M54 79 L71 81 L54 146 Q49 156 41 154 Q34 152 37 140 Z"
-                  fill={getFill("arms")}
-                  stroke={getStroke("arms")}
-                  strokeWidth={getStrokeWidth("arms")}
-                  onPress={() => onSelectZone("arms")}
-                />
-                <Path
-                  d="M146 79 L129 81 L146 146 Q151 156 159 154 Q166 152 163 140 Z"
-                  fill={getFill("arms")}
-                  stroke={getStroke("arms")}
-                  strokeWidth={getStrokeWidth("arms")}
-                  onPress={() => onSelectZone("arms")}
-                />
-
-                <Path
-                  d="M79 154 L98 158 L95 228 L91 294 Q89 305 81 305 Q73 305 73 292 L70 224 Q69 184 79 154 Z"
-                  fill={getFill("legs")}
-                  stroke={getStroke("legs")}
-                  strokeWidth={getStrokeWidth("legs")}
-                  onPress={() => onSelectZone("legs")}
-                />
-                <Path
-                  d="M121 154 L102 158 L105 228 L109 294 Q111 305 119 305 Q127 305 127 292 L130 224 Q131 184 121 154 Z"
-                  fill={getFill("legs")}
-                  stroke={getStroke("legs")}
-                  strokeWidth={getStrokeWidth("legs")}
-                  onPress={() => onSelectZone("legs")}
-                />
-              </>
-            ) : (
-              <>
-                <Path
-                  d="M65 56 Q100 50 135 56 L128 112 L119 140 Q100 146 81 140 L72 112 Z"
-                  fill={getFill("back")}
-                  stroke={getStroke("back")}
-                  strokeWidth={getStrokeWidth("back")}
-                  onPress={() => onSelectZone("back")}
-                />
-
-                <Path
-                  d="M60 62 L70 78 L53 146 Q48 156 40 154 Q33 152 36 140 L51 74 Z"
-                  fill={getFill("arms")}
-                  stroke={getStroke("arms")}
-                  strokeWidth={getStrokeWidth("arms")}
-                  onPress={() => onSelectZone("arms")}
-                />
-                <Path
-                  d="M140 62 L130 78 L147 146 Q152 156 160 154 Q167 152 164 140 L149 74 Z"
-                  fill={getFill("arms")}
-                  stroke={getStroke("arms")}
-                  strokeWidth={getStrokeWidth("arms")}
-                  onPress={() => onSelectZone("arms")}
-                />
-
-                <Path
-                  d="M78 144 Q100 150 122 144 L126 178 Q112 187 100 179 Q88 187 74 178 Z"
-                  fill={getFill("glutes")}
-                  stroke={getStroke("glutes")}
-                  strokeWidth={getStrokeWidth("glutes")}
-                  onPress={() => onSelectZone("glutes")}
-                />
-
-                <Path
-                  d="M75 182 L98 184 L95 236 L91 294 Q89 305 81 305 Q73 305 73 292 L71 232 Z"
-                  fill={getFill("legs")}
-                  stroke={getStroke("legs")}
-                  strokeWidth={getStrokeWidth("legs")}
-                  onPress={() => onSelectZone("legs")}
-                />
-                <Path
-                  d="M125 182 L102 184 L105 236 L109 294 Q111 305 119 305 Q127 305 127 292 L129 232 Z"
-                  fill={getFill("legs")}
-                  stroke={getStroke("legs")}
-                  strokeWidth={getStrokeWidth("legs")}
-                  onPress={() => onSelectZone("legs")}
-                />
-              </>
-            )}
+            <CorpoPaths
+              side={side}
+              fill={getFill}
+              stroke={getStroke}
+              strokeWidth={getStrokeWidth}
+              onSelectZone={onSelectZone}
+            />
           </Svg>
         </View>
 
@@ -292,6 +184,199 @@ export function MuscleHeatmapSvg({
           <Text style={s.legendText}>Ainda não registrado</Text>
         </View>
       </View>
+    </View>
+  );
+}
+
+interface CorpoPathsProps {
+  side: BodySide;
+  fill: (id: MuscleZoneId) => string;
+  stroke: (id: MuscleZoneId) => string;
+  strokeWidth: (id: MuscleZoneId) => number;
+  onSelectZone?: (zone: MuscleZoneId) => void;
+  corCabeca?: string;
+  bordaCabeca?: string;
+}
+
+function CorpoPaths({ side, fill, stroke, strokeWidth, onSelectZone, corCabeca = "#1D1D28", bordaCabeca = "#323244" }: CorpoPathsProps) {
+  return (
+    <>
+    <Circle cx="100" cy="25" r="15.5" fill={corCabeca} stroke={bordaCabeca} strokeWidth="1.3" />
+    <Path d="M92 41 L108 41 L110 53 L90 53 Z" fill={corCabeca} stroke={bordaCabeca} strokeWidth="1.1" />
+
+    {side === "front" ? (
+      <>
+        <Path
+          d="M62 56 Q72 52 80 57 L74 78 L54 76 Q53 62 62 56 Z"
+          fill={fill("shoulders")}
+          stroke={stroke("shoulders")}
+          strokeWidth={strokeWidth("shoulders")}
+          onPress={onSelectZone ? () => onSelectZone("shoulders") : undefined}
+        />
+        <Path
+          d="M138 56 Q128 52 120 57 L126 78 L146 76 Q147 62 138 56 Z"
+          fill={fill("shoulders")}
+          stroke={stroke("shoulders")}
+          strokeWidth={strokeWidth("shoulders")}
+          onPress={onSelectZone ? () => onSelectZone("shoulders") : undefined}
+        />
+
+        <Path
+          d="M78 58 Q100 54 122 58 L125 92 Q112 98 100 92 Q88 98 75 92 Z"
+          fill={fill("chest")}
+          stroke={stroke("chest")}
+          strokeWidth={strokeWidth("chest")}
+          onPress={onSelectZone ? () => onSelectZone("chest") : undefined}
+        />
+
+        <Path
+          d="M78 96 Q100 101 122 96 L119 148 Q100 156 81 148 Z"
+          fill={fill("core")}
+          stroke={stroke("core")}
+          strokeWidth={strokeWidth("core")}
+          onPress={onSelectZone ? () => onSelectZone("core") : undefined}
+        />
+
+        <Path
+          d="M54 79 L71 81 L54 146 Q49 156 41 154 Q34 152 37 140 Z"
+          fill={fill("arms")}
+          stroke={stroke("arms")}
+          strokeWidth={strokeWidth("arms")}
+          onPress={onSelectZone ? () => onSelectZone("arms") : undefined}
+        />
+        <Path
+          d="M146 79 L129 81 L146 146 Q151 156 159 154 Q166 152 163 140 Z"
+          fill={fill("arms")}
+          stroke={stroke("arms")}
+          strokeWidth={strokeWidth("arms")}
+          onPress={onSelectZone ? () => onSelectZone("arms") : undefined}
+        />
+
+        <Path
+          d="M79 154 L98 158 L95 228 L91 294 Q89 305 81 305 Q73 305 73 292 L70 224 Q69 184 79 154 Z"
+          fill={fill("legs")}
+          stroke={stroke("legs")}
+          strokeWidth={strokeWidth("legs")}
+          onPress={onSelectZone ? () => onSelectZone("legs") : undefined}
+        />
+        <Path
+          d="M121 154 L102 158 L105 228 L109 294 Q111 305 119 305 Q127 305 127 292 L130 224 Q131 184 121 154 Z"
+          fill={fill("legs")}
+          stroke={stroke("legs")}
+          strokeWidth={strokeWidth("legs")}
+          onPress={onSelectZone ? () => onSelectZone("legs") : undefined}
+        />
+      </>
+    ) : (
+      <>
+        <Path
+          d="M65 56 Q100 50 135 56 L128 112 L119 140 Q100 146 81 140 L72 112 Z"
+          fill={fill("back")}
+          stroke={stroke("back")}
+          strokeWidth={strokeWidth("back")}
+          onPress={onSelectZone ? () => onSelectZone("back") : undefined}
+        />
+
+        <Path
+          d="M60 62 L70 78 L53 146 Q48 156 40 154 Q33 152 36 140 L51 74 Z"
+          fill={fill("arms")}
+          stroke={stroke("arms")}
+          strokeWidth={strokeWidth("arms")}
+          onPress={onSelectZone ? () => onSelectZone("arms") : undefined}
+        />
+        <Path
+          d="M140 62 L130 78 L147 146 Q152 156 160 154 Q167 152 164 140 L149 74 Z"
+          fill={fill("arms")}
+          stroke={stroke("arms")}
+          strokeWidth={strokeWidth("arms")}
+          onPress={onSelectZone ? () => onSelectZone("arms") : undefined}
+        />
+
+        <Path
+          d="M78 144 Q100 150 122 144 L126 178 Q112 187 100 179 Q88 187 74 178 Z"
+          fill={fill("glutes")}
+          stroke={stroke("glutes")}
+          strokeWidth={strokeWidth("glutes")}
+          onPress={onSelectZone ? () => onSelectZone("glutes") : undefined}
+        />
+
+        <Path
+          d="M75 182 L98 184 L95 236 L91 294 Q89 305 81 305 Q73 305 73 292 L71 232 Z"
+          fill={fill("legs")}
+          stroke={stroke("legs")}
+          strokeWidth={strokeWidth("legs")}
+          onPress={onSelectZone ? () => onSelectZone("legs") : undefined}
+        />
+        <Path
+          d="M125 182 L102 184 L105 236 L109 294 Q111 305 119 305 Q127 305 127 292 L129 232 Z"
+          fill={fill("legs")}
+          stroke={stroke("legs")}
+          strokeWidth={strokeWidth("legs")}
+          onPress={onSelectZone ? () => onSelectZone("legs") : undefined}
+        />
+      </>
+    )}
+    </>
+  );
+}
+
+function comAlfa(cor: string, alfa: number): string {
+  const hex = cor.trim();
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return cor;
+  const valor = Math.round(Math.max(0, Math.min(1, alfa)) * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `${hex}${valor}`;
+}
+
+interface MuscleHeatmapCompactoProps {
+  zonas: Partial<Record<MuscleZoneId, number>>;
+  cor: string;
+  largura?: number;
+  corInativa?: string;
+  corBorda?: string;
+  mostrarRotulos?: boolean;
+  corRotulo?: string;
+  fixedScale?: boolean;
+}
+
+export function MuscleHeatmapCompacto({
+  zonas,
+  cor,
+  largura = 88,
+  corInativa = "#1D1D28",
+  corBorda = "#2D2D3E",
+  mostrarRotulos = true,
+  corRotulo = "#8E8E93",
+  fixedScale = false,
+}: MuscleHeatmapCompactoProps) {
+  const altura = Math.round((largura * 304) / 144);
+  const intensidade = (id: MuscleZoneId) => Math.max(0, Math.min(1, zonas[id] ?? 0));
+  const fill = (id: MuscleZoneId) => (intensidade(id) > 0 ? comAlfa(cor, 0.35 + intensidade(id) * 0.6) : corInativa);
+  const stroke = (id: MuscleZoneId) => (intensidade(id) > 0 ? cor : corBorda);
+  const strokeWidth = (id: MuscleZoneId) => (intensidade(id) > 0 ? 1.6 : 1.1);
+
+  return (
+    <View style={s.compacto}>
+      {(["front", "back"] as BodySide[]).map((lado) => (
+        <View key={lado} style={s.compactoLado}>
+          <Svg width={largura} height={altura} viewBox="28 6 144 304">
+            <CorpoPaths
+              side={lado}
+              fill={fill}
+              stroke={stroke}
+              strokeWidth={strokeWidth}
+              corCabeca={corInativa}
+              bordaCabeca={corBorda}
+            />
+          </Svg>
+          {mostrarRotulos ? (
+            <Text variant="caption" fixedScale={fixedScale} style={{ color: corRotulo }}>
+              {lado === "front" ? "Frente" : "Costas"}
+            </Text>
+          ) : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -377,4 +462,6 @@ const s = StyleSheet.create({
   legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
   legendDot: { width: 7, height: 7, borderRadius: 3.5 },
   legendText: { color: "#8E8E93", fontSize: 10.5, fontWeight: "700" },
+  compacto: { flexDirection: "row", justifyContent: "center", gap: 12 },
+  compactoLado: { alignItems: "center", gap: 4 },
 });

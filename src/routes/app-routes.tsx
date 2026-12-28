@@ -58,6 +58,7 @@ import { AvaliarPersonal } from "../screens/user/rating/avaliar-personal";
 import { Progress } from "../screens/user/training/progress";
 import { RotinasScreen } from "../screens/user/rotinas";
 import { RotinaEditor } from "../screens/user/rotinas/rotina-editor";
+import { CompartilharTreino } from "../screens/user/training/compartilhar-treino";
 import { WorkoutCompletion } from "../screens/user/training/workout-completion";
 import { WorkoutList } from "../screens/user/training/workout-list";
 import { WorkoutPreview } from "../screens/user/training/workout-preview";
@@ -283,6 +284,7 @@ export function AppRoutes() {
       <RootStack.Screen name="Presets" component={Presets} />
       <RootStack.Screen name="WorkoutCreator" component={WorkoutCreator} />
       <RootStack.Screen name="RotinaEditor" component={RotinaEditor} />
+      <RootStack.Screen name="CompartilharTreino" component={CompartilharTreino} />
       <RootStack.Screen name="FeedbackPersonal" component={FeedbackPersonal} />
       <RootStack.Screen name="Avaliacoes" component={Avaliacoes} />
 

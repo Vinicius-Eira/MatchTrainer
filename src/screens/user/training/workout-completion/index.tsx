@@ -1,301 +1,371 @@
-import React from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { ModalScroll } from "../../../../components/ui/modal-scroll";
+import React, { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { StatusBar } from "expo-status-bar";
+import { Botao } from "../../../../components/ui/botao";
+import { Chip } from "../../../../components/ui/chip";
+import { ScreenContainer } from "../../../../components/ui/screen-container";
+import { SurfaceCard } from "../../../../components/ui/surface-card";
 import { Text, TextInput } from "../../../../components/ui/text";
-import { iosShadow } from "../../../../theme/shadows";
-import { getSafeBottomPadding, getSafeTopPadding } from "../../../../utils/responsive";
-import { styles } from "./styles";
-import { useFinalizacaoTreino } from "./use-workout-completion";
+import { ROTULO_GRUPO } from "../../../../domain/training-engine/grupos-musculares";
+import type { ResumoVitoria } from "../../../../services/treino/finalizar-treino";
+import { usePlanAccent } from "../../../../theme/plan-accent";
+import { tokens } from "../../../../theme/tokens";
+import { tatil } from "../../../../utils/haptics";
+import { useResponsive } from "../../../../utils/responsive";
+import { MuscleHeatmapCompacto } from "../progress/strength-overview/components/muscle-heatmap-svg";
+import { Celebracao } from "./components/celebracao";
+import {
+  ESFORCOS,
+  formatarDuracao,
+  formatarKgInteiro,
+  formatarKgPr,
+  useVitoria,
+  variacaoVolume,
+} from "./use-vitoria";
 
-export function WorkoutCompletion({ route, navigation }: any) {
-  const insets = useSafeAreaInsets();
-  const {
-    treinoNome,
-    tempoTotal,
-    seriesResumo,
-    maiorCargaTreino,
-    volumeTotalFormatado,
-    totalReps,
-    resumoExercicios,
-    salvando,
-    intensidade,
-    setIntensidade,
-    feedback,
-    setFeedback,
-    alertaModal,
-    fecharAlerta,
-    finalizarESalvar,
-  } = useFinalizacaoTreino(navigation, route);
+const DIAS = ["S", "T", "Q", "Q", "S", "S", "D"];
 
-  const opcoesIntensidade = [
-    { label: "Leve", cor: "#4ADE80", icon: "emoticon-happy-outline" },
-    { label: "Moderado", cor: "#FBBF24", icon: "emoticon-neutral-outline" },
-    { label: "Intenso", cor: "#F97316", icon: "emoticon-sad-outline" },
-    { label: "Máximo", cor: "#EF4444", icon: "emoticon-dead-outline" },
-  ];
-
-  const corAlerta = alertaModal.tipo === "error" ? "#FF453A" : "#FFD700";
-
+function Metrica({ rotulo, valor, detalhe, tomDetalhe }: { rotulo: string; valor: string; detalhe?: string | null; tomDetalhe?: "sucesso" | "aviso" | "secondary" }) {
   return (
-    <SafeAreaView style={styles.safeArea} edges={["left", "right"]}>
-      <StatusBar barStyle="light-content" />
-
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={styles.container}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            styles.scrollContent,
-            {
-              paddingTop: getSafeTopPadding(insets.top, 14),
-              paddingBottom: getSafeBottomPadding(insets.bottom, 28),
-            },
-          ]}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.successHeader}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="checkmark-done" size={40} color="#00E676" />
-            </View>
-            <Text style={styles.title}>TREINO CONCLUÍDO</Text>
-            <Text style={styles.subtitle}>{treinoNome}</Text>
-          </View>
-
-          <View style={styles.volumeHeroCard}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.14)", "transparent"]} style={styles.statsGradient} />
-            <View style={styles.volumeHeroLeft}>
-              <Text style={styles.volumeHeroKicker}>VOLUME TOTAL MOVIMENTADO</Text>
-              <Text style={styles.volumeHeroValue} numberOfLines={1} adjustsFontSizeToFit>
-                {volumeTotalFormatado}
-              </Text>
-              <Text style={styles.volumeHeroSub}>
-                {totalReps} repetições válidas registradas nesta sessão
-              </Text>
-            </View>
-            <View style={styles.volumeHeroIconBox}>
-              <MaterialCommunityIcons name="weight-kilogram" size={24} color="#FF6B00" />
-            </View>
-          </View>
-
-          <View style={styles.statsContainer}>
-            <LinearGradient colors={["rgba(255, 107, 0, 0.06)", "transparent"]} style={styles.statsGradient} />
-
-            <View style={styles.statBox}>
-              <Ionicons name="timer-outline" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-                {tempoTotal}
-              </Text>
-              <Text style={styles.statLabel} numberOfLines={1}>
-                Duração
-              </Text>
-            </View>
-
-            <View style={styles.statDivider} />
-
-            <View style={styles.statBox}>
-              <Ionicons name="checkmark-done-circle-outline" size={20} color="#00E676" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-                {seriesResumo}
-              </Text>
-              <Text style={styles.statLabel} numberOfLines={1}>
-                Séries Feitas
-              </Text>
-            </View>
-
-            <View style={styles.statDivider} />
-
-            <View style={styles.statBox}>
-              <MaterialCommunityIcons name="dumbbell" size={20} color="#FF6B00" style={{ marginBottom: 4 }} />
-              <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-                {maiorCargaTreino}
-              </Text>
-              <Text style={styles.statLabel} numberOfLines={1}>
-                Maior Carga
-              </Text>
-            </View>
-          </View>
-
-          {resumoExercicios && resumoExercicios.length > 0 && (
-            <View style={styles.summarySection}>
-              <View style={styles.summaryHeaderRow}>
-                <Ionicons name="barbell-outline" size={18} color="#FF6B00" style={{ marginRight: 8 }} />
-                <Text style={styles.summarySectionTitle}>Resumo de Cargas & Volume</Text>
-              </View>
-
-              <View style={styles.summaryCard}>
-                {resumoExercicios.map((item: any, idx: number) => (
-                  <View
-                    key={item.id || idx}
-                    style={[
-                      styles.summaryItemRow,
-                      idx === resumoExercicios.length - 1 && {
-                        borderBottomWidth: 0,
-                        paddingBottom: 0,
-                        marginBottom: 0,
-                      },
-                    ]}
-                  >
-                    <View style={styles.summaryItemTop}>
-                      <Text style={styles.summaryExName} numberOfLines={1}>
-                        {item.nome}
-                      </Text>
-                      <View style={styles.summaryBadgesRow}>
-                        {item.volumeEx > 0 ? (
-                          <View style={styles.summaryVolBadge}>
-                            <Text style={styles.summaryVolBadgeText}>
-                              {item.volumeEx.toLocaleString("pt-BR")} kg
-                            </Text>
-                          </View>
-                        ) : null}
-                        <View style={styles.summaryLoadBadge}>
-                          <Text style={styles.summaryLoadBadgeText}>
-                            {item.maiorCarga > 0 ? `Máx ${item.maiorCarga}kg` : `${item.seriesFeitas} séries`}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-
-                    {item.cargasPorSerieTexto ? (
-                      <Text style={styles.summarySeriesDetail}>{item.cargasPorSerieTexto}</Text>
-                    ) : null}
-
-                    {item.observacaoAluno ? (
-                      <View style={styles.savedNotePill}>
-                        <Ionicons name="bookmark" size={12} color="#00E676" style={{ marginRight: 6, marginTop: 1 }} />
-                        <Text style={styles.savedNoteText} numberOfLines={2}>
-                          Anotação salva: {item.observacaoAluno}
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    {item.relatoDor ? (
-                      <View style={styles.painSavedPill}>
-                        <Ionicons name="alert-circle" size={12} color="#F59E0B" style={{ marginRight: 6 }} />
-                        <Text style={styles.painSavedText}>Desconforto registrado neste exercício</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          <View style={styles.feedbackSection}>
-            <Text style={styles.sectionTitle}>Como foi o seu treino?</Text>
-            <Text style={styles.sectionSubtitle}>Selecione a intensidade percebida</Text>
-
-            <View style={styles.intensityRow}>
-              {opcoesIntensidade.map((opcao) => {
-                const selecionado = intensidade === opcao.label;
-                return (
-                  <TouchableOpacity
-                    key={opcao.label}
-                    activeOpacity={0.75}
-                    style={[
-                      styles.intensityBtn,
-                      selecionado && {
-                        backgroundColor: opcao.cor,
-                        borderColor: opcao.cor,
-                        ...iosShadow({ color: opcao.cor, opacity: 0.4, radius: 8, offsetY: 4 }),
-                      },
-                    ]}
-                    onPress={() => setIntensidade(opcao.label)}
-                  >
-                    <MaterialCommunityIcons
-                      name={opcao.icon as any}
-                      size={25}
-                      color={selecionado ? "#000" : opcao.cor}
-                      style={{ marginBottom: 4 }}
-                    />
-                    <Text
-                      style={[styles.intensityText, selecionado && { color: "#000", fontWeight: "900" }]}
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                    >
-                      {opcao.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <Text style={styles.sectionTitle}>Deixe um comentário (Opcional)</Text>
-            <TextInput
-              style={styles.feedbackInput}
-              placeholder="Ex: Treino muito bom, consegui aumentar a carga no supino..."
-              placeholderTextColor="#666"
-              keyboardAppearance="dark"
-              value={feedback}
-              onChangeText={setFeedback}
-              multiline
-              textAlignVertical="top"
-            />
-          </View>
-        </ScrollView>
-
-        <View style={styles.footer}>
-          <LinearGradient colors={["transparent", "#050505"]} style={styles.footerGradient} />
-          <TouchableOpacity
-            style={[styles.btnSalvar, salvando && { opacity: 0.7 }]}
-            activeOpacity={0.88}
-            onPress={finalizarESalvar}
-            disabled={salvando}
-          >
-            {salvando ? (
-              <ActivityIndicator color="#000" />
-            ) : (
-              <>
-                <Text style={styles.btnSalvarText}>ENVIAR E FINALIZAR</Text>
-                <Ionicons name="checkmark-circle" size={20} color="#000" style={{ marginLeft: 8 }} />
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      </KeyboardAvoidingView>
-
-      <Modal visible={alertaModal.visivel} transparent animationType="fade" onRequestClose={fecharAlerta}>
-        <View style={styles.modalOverlay}>
-          <BlurView intensity={45} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={[styles.modalCard, { borderColor: `${corAlerta}75` }]}>
-            <ModalScroll centered>
-              <View
-                style={[
-                  styles.modalIconRing,
-                  { backgroundColor: `${corAlerta}1F`, borderColor: `${corAlerta}75` },
-                ]}
-              >
-                <Ionicons
-                  name={alertaModal.tipo === "error" ? "alert-circle-outline" : "warning-outline"}
-                  size={30}
-                  color={corAlerta}
-                />
-              </View>
-              <Text style={styles.modalTitle}>{alertaModal.titulo}</Text>
-              <Text style={styles.modalMessage}>{alertaModal.mensagem}</Text>
-              <TouchableOpacity
-                style={[styles.modalBtn, { backgroundColor: `${corAlerta}20`, borderColor: corAlerta }]}
-                onPress={fecharAlerta}
-                activeOpacity={0.85}
-              >
-                <Text style={[styles.modalBtnText, { color: corAlerta }]}>Entendi</Text>
-              </TouchableOpacity>
-            </ModalScroll>
-          </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+    <SurfaceCard level={1} style={styles.metrica}>
+      <Text variant="caption" tone="secondary" numberOfLines={1}>
+        {rotulo}
+      </Text>
+      <Text variant="metric" tone="primary" tabular numberOfLines={1} adjustsFontSizeToFit>
+        {valor}
+      </Text>
+      {detalhe ? (
+        <Text variant="caption" tone={tomDetalhe || "secondary"} tabular numberOfLines={1}>
+          {detalhe}
+        </Text>
+      ) : null}
+    </SurfaceCard>
   );
 }
+
+export function WorkoutCompletion({ route, navigation }: any) {
+  const resumo: ResumoVitoria | null = route?.params?.resumo ?? null;
+  const accent = usePlanAccent();
+  const { isTablet, insets } = useResponsive();
+  const v = useVitoria(resumo);
+
+  useEffect(() => {
+    if (resumo) tatil.sucesso();
+  }, [resumo]);
+
+  const concluir = () => navigation.popToTop();
+
+  if (!resumo) {
+    return (
+      <ScreenContainer edges={["top", "bottom", "left", "right"]} contentContainerStyle={styles.centro}>
+        <Ionicons name="checkmark-done" size={44} color={accent.primary} />
+        <Text variant="title" tone="primary" style={styles.textoCentro}>
+          Treino salvo
+        </Text>
+        <Botao title="Voltar ao início" variant="solid" fullWidth onPress={concluir} />
+      </ScreenContainer>
+    );
+  }
+
+  const variacao = variacaoVolume(resumo.volumeKg, resumo.volumeUltimaVez);
+  const temRecorde = resumo.recordes.length > 0;
+  const largura = isTablet ? "23%" : "47%";
+
+  const footer = (
+    <View style={[styles.rodape, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}>
+      <Botao
+        title="Compartilhar treino"
+        variant="solid"
+        fullWidth
+        iconLeft={<Ionicons name="share-social" size={18} color={accent.onPrimary} />}
+        onPress={() => navigation.navigate("CompartilharTreino", { resumo })}
+      />
+      <Botao title="Concluir" variant="secondary" fullWidth onPress={concluir} />
+    </View>
+  );
+
+  return (
+    <ScreenContainer scroll keyboardAvoiding edges={["top", "left", "right"]} footer={footer} contentContainerStyle={styles.conteudo}>
+      <StatusBar style="light" />
+      <Celebracao cor={accent.primary} corSecundaria={tokens.semantic.pr.color} recorde={temRecorde} />
+      <View style={styles.cabecalho}>
+        <Text variant="kicker" tone={temRecorde ? "pr" : "accent"} style={styles.textoCentro}>
+          {temRecorde ? `${resumo.recordes.length} ${resumo.recordes.length === 1 ? "recorde novo" : "recordes novos"}` : "Treino concluído"}
+        </Text>
+        <Text variant="h2" tone="primary" style={styles.textoCentro} numberOfLines={2}>
+          {resumo.treinoNome}
+        </Text>
+        <Text variant="body" tone="secondary" style={styles.textoCentro}>
+          Já está salvo no seu histórico.
+        </Text>
+      </View>
+
+      <View style={styles.grade}>
+        <View style={{ width: largura }}>
+          <Metrica rotulo="Duração" valor={formatarDuracao(resumo.tempoTotalSeg)} />
+        </View>
+        <View style={{ width: largura }}>
+          <Metrica
+            rotulo="Volume total"
+            valor={`${formatarKgInteiro(resumo.volumeKg)} kg`}
+            detalhe={variacao === null ? null : `${variacao >= 0 ? "+" : "−"}${Math.abs(variacao)}% vs última vez`}
+            tomDetalhe={variacao === null ? "secondary" : variacao >= 0 ? "sucesso" : "aviso"}
+          />
+        </View>
+        <View style={{ width: largura }}>
+          <Metrica rotulo="Séries" valor={`${resumo.seriesFeitas}/${resumo.seriesTotal}`} />
+        </View>
+        <View style={{ width: largura }}>
+          <Metrica rotulo="Repetições" valor={resumo.totalReps.toLocaleString("pt-BR")} />
+        </View>
+      </View>
+
+      {temRecorde ? (
+        <SurfaceCard level={1} style={{ borderColor: tokens.semantic.pr.border, backgroundColor: tokens.semantic.pr.soft }}>
+          <View style={styles.linhaTitulo}>
+            <Ionicons name="trophy" size={18} color={tokens.semantic.pr.color} />
+            <Text variant="title" tone="pr">
+              Recordes pessoais
+            </Text>
+          </View>
+          {resumo.recordes.map((recorde) => (
+            <View key={recorde.nome} style={styles.recorde}>
+              <View style={styles.flex}>
+                <Text variant="bodySemiBold" tone="primary" numberOfLines={2}>
+                  {recorde.nome}
+                </Text>
+                <Text variant="caption" tone="secondary">
+                  {recorde.tipo === "carga" ? "Maior carga" : "Força estimada (1RM)"}
+                </Text>
+              </View>
+              <Text variant="bodySemiBold" tabular tone="secondary">
+                {formatarKgPr(recorde.antesKg)}
+              </Text>
+              <Ionicons name="arrow-forward" size={14} color={tokens.semantic.pr.color} />
+              <Text variant="title" tabular tone="pr">
+                {formatarKgPr(recorde.depoisKg)} kg
+              </Text>
+            </View>
+          ))}
+        </SurfaceCard>
+      ) : null}
+
+      {v.habito ? (
+        <SurfaceCard level={1}>
+          <View style={styles.linhaTitulo}>
+            <Ionicons name="flame" size={18} color={accent.primary} />
+            <Text variant="title" tone="primary" style={styles.flex}>
+              Meta da semana
+            </Text>
+            <Text variant="bodySemiBold" tabular tone={v.habito.feitosNaSemana >= v.habito.meta ? "sucesso" : "primary"}>
+              {Math.min(v.habito.feitosNaSemana, 99)}/{v.habito.meta}
+            </Text>
+          </View>
+          <View style={styles.dias}>
+            {v.habito.diasDaSemana.map((feito, indice) => (
+              <View key={indice} style={styles.dia}>
+                <View
+                  style={[
+                    styles.bolinha,
+                    feito
+                      ? { backgroundColor: accent.primary, borderColor: accent.primary }
+                      : { borderColor: indice === v.habito?.indiceHoje ? accent.border : tokens.borders.default },
+                  ]}
+                >
+                  {feito ? <Ionicons name="checkmark" size={14} color={accent.onPrimary} /> : null}
+                </View>
+                <Text variant="caption" tone={indice === v.habito?.indiceHoje ? "primary" : "muted"}>
+                  {DIAS[indice]}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text variant="caption" tone="secondary" style={styles.margemTopo}>
+            {v.habito.feitosNaSemana >= v.habito.meta
+              ? `Meta batida! ${v.habito.sequenciaSemanas > 1 ? `${v.habito.sequenciaSemanas} semanas seguidas.` : "Primeira semana da sequência."}`
+              : `Faltam ${v.habito.meta - v.habito.feitosNaSemana} para bater a meta${v.habito.sequenciaSemanas > 0 ? ` e manter ${v.habito.sequenciaSemanas} ${v.habito.sequenciaSemanas === 1 ? "semana" : "semanas"} seguidas` : ""}.`}
+          </Text>
+        </SurfaceCard>
+      ) : null}
+
+      {resumo.grupos.length > 0 ? (
+        <SurfaceCard level={1}>
+          <Text variant="title" tone="primary">
+            Músculos de hoje
+          </Text>
+          <View style={styles.mapa}>
+            <MuscleHeatmapCompacto zonas={v.zonas} cor={accent.primary} largura={isTablet ? 110 : 84} />
+            <View style={styles.grupos}>
+              {resumo.grupos.slice(0, 6).map((grupo) => (
+                <View key={grupo.grupo} style={styles.grupo}>
+                  <Text variant="bodySemiBold" tone="primary" numberOfLines={1} style={styles.flex}>
+                    {ROTULO_GRUPO[grupo.grupo]}
+                  </Text>
+                  <Text variant="caption" tone="secondary" tabular>
+                    {grupo.series} {grupo.series === 1 ? "série" : "séries"}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        </SurfaceCard>
+      ) : null}
+
+      <SurfaceCard level={1}>
+        <Text variant="title" tone="primary">
+          Como foi?
+        </Text>
+        <Text variant="caption" tone="secondary">
+          Opcional. Ajuda a calibrar as próximas sugestões de carga.
+        </Text>
+        <View style={styles.chips}>
+          {ESFORCOS.map((opcao) => (
+            <Chip
+              key={opcao.valor}
+              label={opcao.rotulo}
+              selected={v.esforco === opcao.valor}
+              onPress={() => v.registrarEsforco(opcao.valor)}
+            />
+          ))}
+        </View>
+        {resumo.conexaoId ? (
+          <View style={styles.recado}>
+            {v.recadoEnviado ? (
+              <Text variant="caption" tone="sucesso">
+                Recado enviado para o seu personal.
+              </Text>
+            ) : (
+              <>
+                <TextInput
+                  value={v.recado}
+                  onChangeText={v.setRecado}
+                  placeholder="Recado para o personal (opcional)"
+                  placeholderTextColor={tokens.text.muted}
+                  multiline
+                  maxLength={500}
+                  style={styles.input}
+                />
+                {v.recado.trim() ? (
+                  <Botao title="Enviar recado" variant="primary" size="sm" loading={v.enviandoRecado} onPress={v.enviarRecado} />
+                ) : null}
+              </>
+            )}
+          </View>
+        ) : null}
+      </SurfaceCard>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  conteudo: {
+    gap: tokens.spacing.md,
+    paddingTop: tokens.spacing.sm,
+    paddingBottom: tokens.spacing.lg,
+  },
+  centro: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: tokens.spacing.md,
+  },
+  textoCentro: {
+    textAlign: "center",
+  },
+  cabecalho: {
+    gap: 4,
+    marginTop: -tokens.spacing.sm,
+  },
+  grade: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: tokens.spacing.sm,
+  },
+  metrica: {
+    gap: 2,
+    minHeight: 92,
+  },
+  flex: {
+    flex: 1,
+    minWidth: 0,
+  },
+  linhaTitulo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.sm,
+  },
+  recorde: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.sm,
+    marginTop: tokens.spacing.md,
+  },
+  dias: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: tokens.spacing.md,
+  },
+  dia: {
+    alignItems: "center",
+    gap: 4,
+  },
+  bolinha: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  margemTopo: {
+    marginTop: tokens.spacing.sm,
+  },
+  mapa: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: tokens.spacing.lg,
+    marginTop: tokens.spacing.md,
+  },
+  grupos: {
+    flex: 1,
+    minWidth: 140,
+    gap: tokens.spacing.sm,
+  },
+  grupo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.sm,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: tokens.spacing.sm,
+    marginTop: tokens.spacing.md,
+  },
+  recado: {
+    gap: tokens.spacing.sm,
+    marginTop: tokens.spacing.md,
+  },
+  input: {
+    minHeight: 72,
+    padding: tokens.spacing.md,
+    borderRadius: tokens.radius.md,
+    borderWidth: 1,
+    borderColor: tokens.borders.default,
+    backgroundColor: tokens.surfaces.surface2,
+    color: tokens.text.primary,
+    textAlignVertical: "top",
+  },
+  rodape: {
+    gap: tokens.spacing.sm,
+    paddingHorizontal: tokens.spacing.md,
+    paddingTop: tokens.spacing.sm,
+    paddingBottom: tokens.spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: tokens.borders.subtle,
+    backgroundColor: tokens.surfaces.canvas,
+  },
+});

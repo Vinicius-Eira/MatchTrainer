@@ -1,19 +1,25 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ExercisePickerSheet } from "../../../../components/training/exercise-picker-sheet";
 import { PainModal } from "../../../../components/training/pain-modal";
 import { Botao } from "../../../../components/ui/botao";
 import { Text } from "../../../../components/ui/text";
+import { gruposDaLista, rotuloDosGrupos } from "../../../../domain/training-engine/grupos-musculares";
+import type { ExercicioCatalogo } from "../../../../services/treino/catalogo-exercicios";
 import { usePreferenciasTreino } from "../../../../services/treino/preferencias-treino";
 import type { TecnicaSerieSessao } from "../../../../services/treino/sessao-ativa";
+import { usePlanAccent } from "../../../../theme/plan-accent";
 import { tokens } from "../../../../theme/tokens";
 import { useResponsive } from "../../../../utils/responsive";
 import { ExerciseSessionCard } from "./components/exercise-session-card";
 import { KgQuickBar, RestBar } from "./components/session-footer";
 import { SessionHeader } from "./components/session-header";
+import { PerguntaFinalSheet } from "./components/pergunta-final-sheet";
 import { ConflitoSheet, MidiaSheet, PendentesSheet, SaidaSheet, TecnicaSheet } from "./components/session-sheets";
+import { TrocaRapidaSheet } from "./components/troca-rapida-sheet";
 import { styles } from "./styles";
 import { useWorkoutSession } from "./use-workout-session";
 
@@ -21,6 +27,7 @@ const TAG_TELA_ACESA = "matchtrainer-treino-ativo";
 
 export function WorkoutSession({ route, navigation }: any) {
   const { insets, horizontalPadding, contentMaxWidth } = useResponsive();
+  const accent = usePlanAccent();
   const manterTelaAcesa = usePreferenciasTreino((s) => s.manterTelaAcesa);
   const definirManterTelaAcesa = usePreferenciasTreino((s) => s.definirManterTelaAcesa);
   const sessaoApi = useWorkoutSession(navigation, route);
@@ -62,6 +69,13 @@ export function WorkoutSession({ route, navigation }: any) {
     abrirDor,
     fecharDor,
     registrarDor,
+    perguntaFinal,
+    salvandoFinal,
+    responderPergunta,
+    fecharPergunta,
+    adicionarExercicios,
+    removerExercicio,
+    substituirExercicio,
   } = sessaoApi;
 
   const [menuVisivel, setMenuVisivel] = useState(false);
@@ -69,6 +83,69 @@ export function WorkoutSession({ route, navigation }: any) {
   const [tecnicaAlvo, setTecnicaAlvo] = useState<{ exIndex: number; sIndex: number } | null>(null);
   const [kgFocado, setKgFocado] = useState<{ exIndex: number; sIndex: number } | null>(null);
   const [tecladoAberto, setTecladoAberto] = useState(false);
+  const [trocaIndice, setTrocaIndice] = useState<number | null>(null);
+  const [seletor, setSeletor] = useState<"adicionar" | "trocar" | null>(null);
+  const [buscandoOutro, setBuscandoOutro] = useState(false);
+  const seletorInicialRef = useRef(false);
+
+  const modoAutonomo = Boolean(sessao?.modoAutonomo);
+  const vazioLivre = fase === "pronto" && sessao?.origem === "livre" && sessao.exercicios.length === 0;
+
+  useEffect(() => {
+    if (!vazioLivre || seletorInicialRef.current) return;
+    seletorInicialRef.current = true;
+    const t = setTimeout(() => setSeletor("adicionar"), 300);
+    return () => clearTimeout(t);
+  }, [vazioLivre]);
+
+  const idsNaSessao = useMemo(
+    () => (sessao?.exercicios || []).map((ex) => ex.global_exercise_id).filter((id): id is string => Boolean(id)),
+    [sessao?.exercicios]
+  );
+
+  const nomeSugerido = useMemo(() => {
+    if (!sessao) return "";
+    if (sessao.origem !== "livre") return sessao.treinoNome;
+    const grupos = gruposDaLista(sessao.exercicios.map((ex) => ({ grupo: ex.grupo_muscular, nome: ex.nome })));
+    return grupos.length > 0 ? rotuloDosGrupos(grupos, 2) : "";
+  }, [sessao]);
+
+  const abrirTroca = useCallback((exIndex: number) => {
+    Keyboard.dismiss();
+    setBuscandoOutro(false);
+    setTrocaIndice(exIndex);
+  }, []);
+
+  const buscarOutro = useCallback(() => {
+    setBuscandoOutro(true);
+    setTimeout(() => setSeletor("trocar"), 320);
+  }, []);
+
+  const escolherTroca = useCallback(
+    (item: ExercicioCatalogo) => {
+      if (trocaIndice !== null) substituirExercicio(trocaIndice, item);
+      setTrocaIndice(null);
+      setSeletor(null);
+    },
+    [substituirExercicio, trocaIndice]
+  );
+
+  const confirmarSeletor = useCallback(
+    (itens: ExercicioCatalogo[]) => {
+      if (seletor === "trocar") {
+        if (itens[0]) escolherTroca(itens[0]);
+        return;
+      }
+      setSeletor(null);
+      adicionarExercicios(itens);
+    },
+    [adicionarExercicios, escolherTroca, seletor]
+  );
+
+  const fecharSeletor = useCallback(() => {
+    if (seletor === "trocar") setTrocaIndice(null);
+    setSeletor(null);
+  }, [seletor]);
 
   useEffect(() => {
     if (!manterTelaAcesa || fase !== "pronto") return;
@@ -218,15 +295,27 @@ export function WorkoutSession({ route, navigation }: any) {
               onRepetirNota={repetirNotaAnterior}
               onDor={abrirDor}
               onFocoKg={setKgFocado}
+              onTrocar={abrirTroca}
+              onRemoverExercicio={modoAutonomo ? removerExercicio : undefined}
             />
           ))}
 
           {sessao.exercicios.length === 0 ? (
             <View style={[styles.centro, { paddingVertical: 48 }]}>
               <Text variant="body" tone="secondary" style={{ textAlign: "center" }}>
-                Esta rotina ainda não tem exercícios.
+                {sessao.origem === "livre" ? "Treino livre: adicione o primeiro exercício para começar." : "Esta rotina ainda não tem exercícios."}
               </Text>
             </View>
+          ) : null}
+
+          {modoAutonomo ? (
+            <Botao
+              title="Exercício"
+              variant="primary"
+              fullWidth
+              iconLeft={<Ionicons name="add" size={18} color={accent.primary} />}
+              onPress={() => setSeletor("adicionar")}
+            />
           ) : null}
 
           <Botao title="Finalizar treino" variant="secondary" fullWidth onPress={finalizar} />
@@ -287,6 +376,34 @@ export function WorkoutSession({ route, navigation }: any) {
       />
 
       <MidiaSheet exercicio={midiaIndice !== null ? sessao.exercicios[midiaIndice] ?? null : null} onClose={() => setMidiaIndice(null)} />
+
+      <TrocaRapidaSheet
+        exercicio={trocaIndice !== null && !buscandoOutro ? sessao.exercicios[trocaIndice] ?? null : null}
+        userId={sessao.userId}
+        conexaoId={sessao.conexaoId}
+        excluirIds={idsNaSessao}
+        onEscolher={escolherTroca}
+        onBuscarOutro={buscarOutro}
+        onClose={() => setTrocaIndice(null)}
+      />
+
+      <ExercisePickerSheet
+        visible={seletor !== null}
+        onClose={fecharSeletor}
+        onConfirmar={confirmarSeletor}
+        multiplo={seletor !== "trocar"}
+        titulo={seletor === "trocar" ? "Trocar exercício" : "Adicionar exercícios"}
+        excluirIds={seletor === "trocar" ? idsNaSessao : []}
+      />
+
+      <PerguntaFinalSheet
+        key={perguntaFinal ?? "nenhuma"}
+        pergunta={perguntaFinal}
+        nomeSugerido={nomeSugerido}
+        salvando={salvandoFinal}
+        onResponder={responderPergunta}
+        onClose={fecharPergunta}
+      />
 
       <PainModal
         isVisible={Boolean(dorAlvo)}

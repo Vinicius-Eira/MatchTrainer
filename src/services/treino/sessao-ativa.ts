@@ -44,7 +44,12 @@ export interface ExercicioSessao {
   anteriores: { cargaKg: number; reps: number }[];
   series: SerieSessao[];
   historicoAnalise: HistoricoExercicioAnalise | null;
+  substituido_de?: string | null;
+  rotina_planejado_id?: string | null;
+  fora_da_rotina?: boolean;
 }
+
+export type OrigemSessao = "rotina" | "livre" | "repetir";
 
 export interface DescansoAtivo {
   exercicioId: string;
@@ -71,6 +76,10 @@ export interface RascunhoSessao {
   exercicioAberto: number;
   descanso: DescansoAtivo | null;
   exercicios: ExercicioSessao[];
+  origem?: OrigemSessao;
+  rotinaId?: string | null;
+  estruturaAlterada?: boolean;
+  versaoCurta?: boolean;
 }
 
 interface SessaoAtivaState {
@@ -249,6 +258,7 @@ export function montarParametrosConclusao(rascunho: RascunhoSessao, fimEm: numbe
       observacao_personal: ex.observacao_personal,
       observacao_aluno: ex.observacao_aluno,
       relato_dor: ex.relato_dor,
+      ...(ex.substituido_de ? { substituido_de: ex.substituido_de } : {}),
       series: ex.series.map((s) => ({
         id: s.id,
         numero: s.numero,
