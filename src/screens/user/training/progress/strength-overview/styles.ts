@@ -3,7 +3,7 @@ import { theme } from "../../../../../theme/theme";
 import { fontScale, scale } from "../../../../../utils/responsive";
 
 export const styles = StyleSheet.create({
-  container: { paddingHorizontal: scale(16), paddingBottom: 44 },
+  container: { paddingHorizontal: scale(16), paddingBottom: 44, width: "100%", maxWidth: 720, alignSelf: "center" },
 
   emptyCard: {
     backgroundColor: "#0C0C12",

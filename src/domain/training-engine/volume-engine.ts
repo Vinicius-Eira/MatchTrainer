@@ -10,6 +10,7 @@ import {
   TipoCarga,
   UnidadeCarga,
 } from "./types";
+import { grupoCanonico, ROTULO_GRUPO } from "./grupos-musculares";
 
 const LB_PARA_KG = 0.45359237;
 
@@ -22,9 +23,15 @@ export function normalizarTextoChave(texto: string): string {
     .trim();
 }
 
-export function normalizarGrupoMuscular(grupo?: string | null): string {
+const CODIGO_BISET = /^[a-z]?\d{0,2}$/i;
+
+export function normalizarGrupoMuscular(grupo?: string | null, nomeExercicio?: string | null): string {
   const limpo = String(grupo || "").trim();
-  if (!limpo) return "Geral";
+  const semGrupo = !limpo || CODIGO_BISET.test(limpo) || limpo.toLowerCase() === "geral";
+  if (semGrupo) {
+    const inferido = nomeExercicio ? grupoCanonico(null, nomeExercicio) : null;
+    return inferido ? ROTULO_GRUPO[inferido] : "Geral";
+  }
   return limpo.charAt(0).toUpperCase() + limpo.slice(1);
 }
 
@@ -205,7 +212,7 @@ export function calcularResumoExercicio(
 ): ResumoExercicioSessao {
   const nome = String(ex.nome || "Exercício").trim();
   const chaveNormalizada = normalizarTextoChave(nome);
-  const grupoMuscular = normalizarGrupoMuscular(ex.grupo_muscular);
+  const grupoMuscular = normalizarGrupoMuscular(ex.grupo_muscular, nome);
   const tipoCarga: TipoCarga = ex.tipo_carga || inferirTipoCargaPorNome(nome);
   const incrementoKg =
     ex.incremento_kg && ex.incremento_kg > 0 ? Number(ex.incremento_kg) : incrementoPadraoPorTipo(tipoCarga);
@@ -244,6 +251,8 @@ export function calcularResumoExercicio(
   return {
     chaveNormalizada,
     exercicioId: ex.id || null,
+    globalExerciseId: ex.global_exercise_id || null,
+    exerciseId: ex.exercise_id || null,
     nome,
     grupoMuscular,
     tipoCarga,

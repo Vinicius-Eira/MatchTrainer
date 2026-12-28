@@ -285,7 +285,12 @@ function contextoDoHistorico(historicoSessoes: SessaoTreinoRecord[], pesoAluno: 
   const historico = historicoSessoes.filter(Boolean);
   const analiseGeral = analisarEvolucaoTreinos(historico, pesoAluno);
   const mapaAnalise = new Map<string, HistoricoExercicioAnalise>();
-  (analiseGeral?.exercicios || []).forEach((item) => mapaAnalise.set(item.chaveNormalizada, item));
+  (analiseGeral?.exercicios || []).forEach((item) => {
+    (item.chavesAlternativas || [item.chaveNormalizada]).forEach((chave) => {
+      if (!mapaAnalise.has(chave)) mapaAnalise.set(chave, item);
+    });
+    mapaAnalise.set(item.chaveNormalizada, item);
+  });
   return { historico, mapaAnalise };
 }
 

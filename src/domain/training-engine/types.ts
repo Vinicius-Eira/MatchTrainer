@@ -73,6 +73,8 @@ export interface SerieCalculada {
 export interface ResumoExercicioSessao {
   chaveNormalizada: string;
   exercicioId: string | null;
+  globalExerciseId?: string | null;
+  exerciseId?: string | null;
   nome: string;
   grupoMuscular: string;
   tipoCarga: TipoCarga;
@@ -164,6 +166,7 @@ export interface PontoHistoricoExercicio {
 
 export interface HistoricoExercicioAnalise {
   chaveNormalizada: string;
+  chavesAlternativas?: string[];
   nome: string;
   grupoMuscular: string;
   tipoCarga: TipoCarga;

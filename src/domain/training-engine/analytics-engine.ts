@@ -129,10 +129,42 @@ export function analisarEvolucaoTreinos(
     }
   >();
 
+  const chavePorId = new Map<string, string>();
+  const chavePorNome = new Map<string, string>();
+  const idsDoExercicio = (ex: ResumoExercicioSessao) =>
+    [ex.globalExerciseId ? `g:${ex.globalExerciseId}` : null, ex.exerciseId ? `e:${ex.exerciseId}` : null].filter(
+      (id): id is string => id !== null
+    );
   sessoes.forEach((sessao) => {
     sessao.exercicios.forEach((ex) => {
       if (!ex.chaveNormalizada) return;
-      const entry = mapaExercicios.get(ex.chaveNormalizada) || {
+      const ids = idsDoExercicio(ex);
+      const canonica =
+        ids.map((id) => chavePorId.get(id)).find((chave): chave is string => Boolean(chave)) ||
+        chavePorNome.get(ex.chaveNormalizada) ||
+        ex.chaveNormalizada;
+      ids.forEach((id) => {
+        if (!chavePorId.has(id)) chavePorId.set(id, canonica);
+      });
+      if (!chavePorNome.has(ex.chaveNormalizada)) chavePorNome.set(ex.chaveNormalizada, canonica);
+    });
+  });
+  const chaveCanonica = (ex: ResumoExercicioSessao) =>
+    idsDoExercicio(ex)
+      .map((id) => chavePorId.get(id))
+      .find((chave): chave is string => Boolean(chave)) ||
+    chavePorNome.get(ex.chaveNormalizada) ||
+    ex.chaveNormalizada;
+  const alternativas = new Map<string, Set<string>>();
+
+  sessoes.forEach((sessao) => {
+    sessao.exercicios.forEach((ex) => {
+      if (!ex.chaveNormalizada) return;
+      const chave = chaveCanonica(ex);
+      const conjunto = alternativas.get(chave) || new Set<string>([chave]);
+      conjunto.add(ex.chaveNormalizada);
+      alternativas.set(chave, conjunto);
+      const entry = mapaExercicios.get(chave) || {
         recentesPrimeiro: [],
         pontosRecentesPrimeiro: [],
         ultimoRpeSessao: sessao.esforcoRpe,
@@ -151,7 +183,7 @@ export function analisarEvolucaoTreinos(
         rirMedio: ex.rirMedio,
         relatoDor: ex.relatoDor,
       });
-      mapaExercicios.set(ex.chaveNormalizada, entry);
+      mapaExercicios.set(chave, entry);
     });
   });
 
@@ -186,6 +218,7 @@ export function analisarEvolucaoTreinos(
 
       return {
         chaveNormalizada,
+        chavesAlternativas: Array.from(alternativas.get(chaveNormalizada) || [chaveNormalizada]),
         nome: ultimoEx.nome,
         grupoMuscular: ultimoEx.grupoMuscular,
         tipoCarga: ultimoEx.tipoCarga,

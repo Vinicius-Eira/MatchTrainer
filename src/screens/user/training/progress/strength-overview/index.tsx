@@ -61,7 +61,7 @@ export function StrengthOverview({
           </View>
         </View>
 
-        <Text style={styles.heroBigNumber} numberOfLines={1} adjustsFontSizeToFit>
+        <Text tabular style={styles.heroBigNumber} numberOfLines={1} adjustsFontSizeToFit>
           {v.heroStats.totalVolumeKg.toLocaleString("pt-BR")}
           <Text style={styles.heroBigUnit}> kg levantados</Text>
         </Text>
@@ -73,7 +73,7 @@ export function StrengthOverview({
 
         <View style={styles.heroMiniRow}>
           <View style={styles.heroMiniBox}>
-            <Text style={[styles.heroMiniVal, { color: "#00E676" }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text tabular style={[styles.heroMiniVal, { color: "#00E676" }]} numberOfLines={1} adjustsFontSizeToFit>
               {v.heroStats.totalPrs}
             </Text>
             <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
@@ -81,7 +81,7 @@ export function StrengthOverview({
             </Text>
           </View>
           <View style={styles.heroMiniBox}>
-            <Text style={styles.heroMiniVal} numberOfLines={1} adjustsFontSizeToFit>
+            <Text tabular style={styles.heroMiniVal} numberOfLines={1} adjustsFontSizeToFit>
               {v.heroStats.totalSeries}
             </Text>
             <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
@@ -89,7 +89,7 @@ export function StrengthOverview({
             </Text>
           </View>
           <View style={styles.heroMiniBox}>
-            <Text style={[styles.heroMiniVal, { color: theme.colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>
+            <Text tabular style={[styles.heroMiniVal, { color: theme.colors.primary }]} numberOfLines={1} adjustsFontSizeToFit>
               {v.heroStats.totalSessions}
             </Text>
             <Text style={styles.heroMiniLbl} numberOfLines={1} adjustsFontSizeToFit>
@@ -140,7 +140,7 @@ export function StrengthOverview({
               <Text style={[styles.exercisePillName, active && styles.exercisePillNameActive]} numberOfLines={1}>
                 {ex.nome}
               </Text>
-              <Text style={[styles.exercisePillMeta, active && styles.exercisePillMetaActive]} numberOfLines={1}>
+              <Text tabular style={[styles.exercisePillMeta, active && styles.exercisePillMetaActive]} numberOfLines={1}>
                 Recorde {formatKg(ex.prCargaKg)} kg • {ex.totalSessoes}x
               </Text>
             </TouchableOpacity>
@@ -183,10 +183,10 @@ export function StrengthOverview({
                     SEU RECORDE
                   </Text>
                 </View>
-                <Text style={[styles.recordVal, { color: "#FFD700" }]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text tabular style={[styles.recordVal, { color: "#FFD700" }]} numberOfLines={1} adjustsFontSizeToFit>
                   {formatKg(v.activeExercise.prCargaKg)} kg
                 </Text>
-                <Text style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
+                <Text tabular style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
                   Maior peso já feito
                 </Text>
               </View>
@@ -198,10 +198,10 @@ export function StrengthOverview({
                     ÚLTIMO TREINO
                   </Text>
                 </View>
-                <Text style={styles.recordVal} numberOfLines={1} adjustsFontSizeToFit>
+                <Text tabular style={styles.recordVal} numberOfLines={1} adjustsFontSizeToFit>
                   {formatKg(v.activeExercise.ultimaCargaKg)} kg
                 </Text>
-                <Text style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
+                <Text tabular style={styles.recordSub} numberOfLines={1} adjustsFontSizeToFit>
                   Total: {formatKg(v.activeExercise.ultimoVolumeKg)} kg
                 </Text>
               </View>
@@ -256,10 +256,10 @@ export function StrengthOverview({
 
             {v.focusedPoint ? (
               <View style={[styles.focusPill, { borderColor: `${v.chartColor}55` }]}>
-                <Text style={styles.focusDate} numberOfLines={1}>
+                <Text tabular style={styles.focusDate} numberOfLines={1}>
                   {v.focusedPoint.label} • {v.focusedPoint.detail}
                 </Text>
-                <Text style={[styles.focusVal, { color: v.chartColor }]} numberOfLines={1}>
+                <Text tabular style={[styles.focusVal, { color: v.chartColor }]} numberOfLines={1}>
                   {formatKg(v.focusedPoint.value)} kg
                 </Text>
               </View>

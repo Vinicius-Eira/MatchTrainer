@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useWindowDimensions } from "react-native";
+import { grupoCanonico, ZONA_DO_GRUPO } from "../../../../../domain/training-engine/grupos-musculares";
 import { sugerirProgressaoCarga } from "../../../../../domain/training-engine/progression-engine";
 import {
   EvolucaoGrupoMuscular,
@@ -39,7 +40,9 @@ function normalizeKey(text: string): string {
     .toLowerCase();
 }
 
-export function mapMuscleGroupToZone(groupName: string): MuscleZoneId {
+export function mapMuscleGroupToZone(groupName: string, exerciseName = ""): MuscleZoneId | null {
+  const canonico = grupoCanonico(groupName, exerciseName);
+  if (canonico) return ZONA_DO_GRUPO[canonico];
   const n = normalizeKey(groupName);
   if (n.includes("peit")) return "chest";
   if (n.includes("ombr") || n.includes("deltoid") || n.includes("trapez")) return "shoulders";
@@ -50,7 +53,7 @@ export function mapMuscleGroupToZone(groupName: string): MuscleZoneId {
   if (n.includes("pern") || n.includes("quadr") || n.includes("post") || n.includes("coxa") || n.includes("pantur")) {
     return "legs";
   }
-  return "chest";
+  return null;
 }
 
 function getFunWeightComparison(totalKg: number): { icon: string; text: string } {
@@ -115,7 +118,7 @@ export function useStrengthOverview(params: {
 
   const { width: windowWidth } = useWindowDimensions();
   const horizontalInset = scale(16) * 2 + scale(16) * 2 + 44;
-  const chartWidth = Math.max(190, Math.floor(windowWidth - horizontalInset));
+  const chartWidth = Math.max(190, Math.floor(Math.min(windowWidth, 720) - horizontalInset));
 
   const heroStats = useMemo(() => {
     const totalVolumeKg = Math.round(sessions.reduce((acc, s) => acc + s.volumeTotalKg, 0));
@@ -184,13 +187,13 @@ export function useStrengthOverview(params: {
 
   const filteredExercises = useMemo(() => {
     if (selectedZone === "all") return exercises;
-    const filtered = exercises.filter((ex) => mapMuscleGroupToZone(ex.grupoMuscular) === selectedZone);
+    const filtered = exercises.filter((ex) => mapMuscleGroupToZone(ex.grupoMuscular, ex.nome) === selectedZone);
     return filtered.length > 0 ? filtered : exercises;
   }, [exercises, selectedZone]);
 
   const hasExactZoneMatches = useMemo(() => {
     if (selectedZone === "all") return true;
-    return exercises.some((ex) => mapMuscleGroupToZone(ex.grupoMuscular) === selectedZone);
+    return exercises.some((ex) => mapMuscleGroupToZone(ex.grupoMuscular, ex.nome) === selectedZone);
   }, [exercises, selectedZone]);
 
   const activeExercise = useMemo(() => {
@@ -247,17 +250,18 @@ export function useStrengthOverview(params: {
 
   const nextSessionCoach = useMemo(() => {
     if (!activeExercise) return null;
+    const chaves = new Set(activeExercise.chavesAlternativas || [activeExercise.chaveNormalizada]);
     const raw =
       targetReps === null
         ? activeExercise.sugestaoProximaSessao
         : sugerirProgressaoCarga({
             historicoRecentePrimeiro: sessions.flatMap((s) =>
-              s.exercicios.filter((ex) => ex.chaveNormalizada === activeExercise.chaveNormalizada)
+              s.exercicios.filter((ex) => chaves.has(ex.chaveNormalizada))
             ),
             repsAlvoDesejadas: targetReps,
             incrementoEquipamentoKg: activeExercise.incrementoKg,
             esforcoSessaoRpe:
-              sessions.find((s) => s.exercicios.some((ex) => ex.chaveNormalizada === activeExercise.chaveNormalizada))
+              sessions.find((s) => s.exercicios.some((ex) => chaves.has(ex.chaveNormalizada)))
                 ?.esforcoRpe ?? null,
           });
 
