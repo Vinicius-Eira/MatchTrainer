@@ -145,7 +145,7 @@ export const ExerciseSessionCard = React.memo(function ExerciseSessionCard({
 
           {sugestao?.disponivel ? (
             <View style={styles.sugestaoBox}>
-              <MaterialCommunityIcons name="lightning-bolt" size={16} color={tokens.brand.primary} />
+              <MaterialCommunityIcons name="trending-up" size={16} color={tokens.brand.primary} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text variant="label" tone="primary" numberOfLines={2}>
                   {sugestao.tituloCurto}

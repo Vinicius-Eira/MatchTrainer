@@ -2,6 +2,7 @@ import { parsePreferenciasAluno } from "../../screens/onboarding/aluno-setup/alu
 import { supabase } from "../supabase";
 
 const STATUS_ENCERRADA = ["inativo", "cancelado"];
+const JANELA_AVISO_MS = 30 * 24 * 60 * 60 * 1000;
 
 export async function buscarConexaoEncerradaPendente(userId: string, preferencias: unknown): Promise<string | null> {
   const { data } = await supabase
@@ -9,6 +10,7 @@ export async function buscarConexaoEncerradaPendente(userId: string, preferencia
     .select("id")
     .eq("usuario_id", userId)
     .in("status", STATUS_ENCERRADA)
+    .gte("atualizado_em", new Date(Date.now() - JANELA_AVISO_MS).toISOString())
     .order("atualizado_em", { ascending: false })
     .limit(1);
   const id = data?.[0]?.id ? String(data[0].id) : null;

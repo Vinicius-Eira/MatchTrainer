@@ -15,6 +15,7 @@ interface DraftExerciseExpandedDetailsProps {
   onUpdate: (field: string, value: string | number) => void;
   onUploadGallery: () => void;
   onFeedback: (variant: "success" | "warning", title: string, message: string) => void;
+  modoAutonomo?: boolean;
 }
 
 export function DraftExerciseExpandedDetails({
@@ -25,6 +26,7 @@ export function DraftExerciseExpandedDetails({
   onUpdate,
   onUploadGallery,
   onFeedback,
+  modoAutonomo = false,
 }: DraftExerciseExpandedDetailsProps) {
   const existingMedia = typeof exercise?.custom_media_url === "string" && exercise.custom_media_url
     ? exercise.custom_media_url
@@ -62,6 +64,7 @@ export function DraftExerciseExpandedDetails({
 
   return (
     <View style={styles.expandedArea}>
+      {modoAutonomo ? null : (
       <View style={styles.detailGroup}>
         <View style={styles.detailHeader}>
           <Ionicons name="logo-youtube" size={16} color="#FF0000" />
@@ -112,6 +115,7 @@ export function DraftExerciseExpandedDetails({
           </TouchableOpacity>
         )}
       </View>
+      )}
 
       <View style={styles.detailGroup}>
         <View style={styles.detailHeader}>
@@ -137,11 +141,13 @@ export function DraftExerciseExpandedDetails({
       <View style={styles.detailGroup}>
         <View style={styles.detailHeader}>
           <Ionicons name="eye" size={16} color="#00E676" />
-          <Text style={[styles.detailLabel, { color: "#00E676" }]}>Nota Pública (O Aluno vê no treino)</Text>
+          <Text style={[styles.detailLabel, { color: "#00E676" }]}>
+            {modoAutonomo ? "Nota Fixa (aparece no seu treino)" : "Nota Pública (O Aluno vê no treino)"}
+          </Text>
         </View>
         <TextInput
           style={[styles.textArea, { borderColor: "rgba(0, 230, 118, 0.3)" }]}
-          placeholder="Ex: Foque na descida lenta. Mantenha o abdômen contraído."
+          placeholder={modoAutonomo ? "Ex: Banco no 3, pegada fechada." : "Ex: Foque na descida lenta. Mantenha o abdômen contraído."}
           placeholderTextColor="#555"
           multiline
           textAlignVertical="top"
@@ -150,6 +156,7 @@ export function DraftExerciseExpandedDetails({
         />
       </View>
 
+      {modoAutonomo ? null : (
       <View style={styles.detailGroup}>
         <View style={styles.detailHeader}>
           <Ionicons name="lock-closed" size={16} color="#FFD700" />
@@ -165,6 +172,7 @@ export function DraftExerciseExpandedDetails({
           onChangeText={(text) => onUpdate("private_note", text)}
         />
       </View>
+      )}
     </View>
   );
 }

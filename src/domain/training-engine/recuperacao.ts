@@ -1,4 +1,11 @@
-import { GRUPOS_CANONICOS, grupoCanonico, ROTULO_GRUPO, type GrupoCanonico } from "./grupos-musculares";
+import {
+  GRUPOS_CANONICOS,
+  grupoCanonico,
+  ROTULO_GRUPO,
+  ZONA_DO_GRUPO,
+  type GrupoCanonico,
+  type ZonaCorpo,
+} from "./grupos-musculares";
 import { parseCargaKg, parseDadosExecucao, parseRepsRealizadas } from "./volume-engine";
 
 export interface ExecucaoRecuperacao {
@@ -97,6 +104,54 @@ export function gruposTreinadosRecentemente(
   return GRUPOS_CANONICOS.map((grupo) => estados[grupo]).filter(
     (estado) => estado.horasDesde !== null && estado.horasDesde <= janelaHoras
   );
+}
+
+export interface EstadoZona {
+  zona: ZonaCorpo;
+  rotulo: string;
+  progresso: number;
+  pronto: boolean;
+  horasRestantes: number;
+  grupoLimitante: string | null;
+  treinadaRecente: boolean;
+}
+
+export const ZONAS_CORPO: ZonaCorpo[] = ["chest", "back", "shoulders", "arms", "core", "legs", "glutes"];
+
+export const ROTULO_ZONA: Record<ZonaCorpo, string> = {
+  chest: "Peito",
+  back: "Costas",
+  shoulders: "Ombros",
+  arms: "Braços",
+  core: "Abdômen",
+  legs: "Pernas",
+  glutes: "Glúteos",
+};
+
+export function estadoPorZona(
+  estados: Record<GrupoCanonico, EstadoGrupo>,
+  janelaHoras = 24 * 8
+): Record<ZonaCorpo, EstadoZona> {
+  const resultado = {} as Record<ZonaCorpo, EstadoZona>;
+  ZONAS_CORPO.forEach((zona) => {
+    const grupos = GRUPOS_CANONICOS.filter((grupo) => ZONA_DO_GRUPO[grupo] === zona);
+    const recentes = grupos
+      .map((grupo) => estados[grupo])
+      .filter((estado) => estado && estado.horasDesde !== null && estado.horasDesde <= janelaHoras)
+      .sort((a, b) => a.progresso - b.progresso);
+    const limitante = recentes[0] || null;
+    const progresso = limitante ? limitante.progresso : 1;
+    resultado[zona] = {
+      zona,
+      rotulo: ROTULO_ZONA[zona],
+      progresso,
+      pronto: progresso >= 1,
+      horasRestantes: limitante ? limitante.horasRestantes : 0,
+      grupoLimitante: limitante && grupos.length > 1 ? limitante.rotulo : null,
+      treinadaRecente: recentes.length > 0,
+    };
+  });
+  return resultado;
 }
 
 export function pontuarRotina(grupos: GrupoCanonico[], estados: Record<GrupoCanonico, EstadoGrupo>): number {

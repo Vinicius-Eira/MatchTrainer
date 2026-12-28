@@ -53,7 +53,7 @@ export function WorkoutList({ route, navigation }: any) {
   };
 
   const abrirNovoTreinoAutonomo = () => {
-    navigation.navigate("RotinaEditor", {});
+    navigation.navigate("WorkoutCreator", { isAutonomous: true, novaRotina: true });
   };
 
   const semanaAtualObj = semanas.find((s) => s.id === currentAutoWeekId) || semanas[0] || null;

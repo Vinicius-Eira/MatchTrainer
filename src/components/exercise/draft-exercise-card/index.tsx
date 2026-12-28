@@ -45,6 +45,7 @@ export interface DraftExerciseCardProps {
   isActive: boolean;
   onPreviewMedia?: (url: string, title: string, thumbnailUrl?: string) => void;
   onFeedback?: (variant: FeedbackModalVariant, title: string, message: string) => void;
+  modoAutonomo?: boolean;
 }
 
 export const DraftExerciseCard = React.memo(function DraftExerciseCard({
@@ -54,6 +55,7 @@ export const DraftExerciseCard = React.memo(function DraftExerciseCard({
   isActive,
   onPreviewMedia,
   onFeedback,
+  modoAutonomo = false,
 }: DraftExerciseCardProps) {
   const activeWeekId = useWorkoutCreatorStore((state) => state.activeWeekId);
   const updateExercise = useWorkoutCreatorStore((state) => state.updateExercise);
@@ -308,7 +310,11 @@ export const DraftExerciseCard = React.memo(function DraftExerciseCard({
       </View>
 
       <TouchableOpacity style={styles.expandButton} onPress={toggleExpand} activeOpacity={0.8}>
-        <Text style={styles.expandButtonText}>{isExpanded ? 'Ocultar Detalhes e Vídeo' : 'Vídeo YouTube e Anotações'}</Text>
+        <Text style={styles.expandButtonText}>
+          {modoAutonomo
+            ? isExpanded ? 'Ocultar Técnica e Nota' : 'Técnica e Nota Fixa'
+            : isExpanded ? 'Ocultar Detalhes e Vídeo' : 'Vídeo YouTube e Anotações'}
+        </Text>
         <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FF6B00" />
       </TouchableOpacity>
 
@@ -321,6 +327,7 @@ export const DraftExerciseCard = React.memo(function DraftExerciseCard({
           onUpdate={handleUpdate}
           onUploadGallery={handleUploadVideo}
           onFeedback={notify}
+          modoAutonomo={modoAutonomo}
         />
       ) : null}
 

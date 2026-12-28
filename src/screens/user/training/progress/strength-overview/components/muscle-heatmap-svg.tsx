@@ -329,6 +329,47 @@ function comAlfa(cor: string, alfa: number): string {
   return `${hex}${valor}`;
 }
 
+export interface CorDaZona {
+  fill: string;
+  stroke: string;
+}
+
+interface MuscleHeatmapEstadosProps {
+  cores: Partial<Record<MuscleZoneId, CorDaZona>>;
+  largura?: number;
+  corInativa?: string;
+  corBorda?: string;
+  corRotulo?: string;
+}
+
+export function MuscleHeatmapEstados({
+  cores,
+  largura = 96,
+  corInativa = "#1D1D28",
+  corBorda = "#2D2D3E",
+  corRotulo = "#8E8E93",
+}: MuscleHeatmapEstadosProps) {
+  const altura = Math.round((largura * 304) / 144);
+  const fill = (id: MuscleZoneId) => cores[id]?.fill ?? corInativa;
+  const stroke = (id: MuscleZoneId) => cores[id]?.stroke ?? corBorda;
+  const strokeWidth = (id: MuscleZoneId) => (cores[id] ? 1.6 : 1.1);
+
+  return (
+    <View style={s.compacto}>
+      {(["front", "back"] as BodySide[]).map((lado) => (
+        <View key={lado} style={s.compactoLado}>
+          <Svg width={largura} height={altura} viewBox="28 6 144 304">
+            <CorpoPaths side={lado} fill={fill} stroke={stroke} strokeWidth={strokeWidth} corCabeca={corInativa} bordaCabeca={corBorda} />
+          </Svg>
+          <Text variant="caption" style={{ color: corRotulo }}>
+            {lado === "front" ? "Frente" : "Costas"}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 interface MuscleHeatmapCompactoProps {
   zonas: Partial<Record<MuscleZoneId, number>>;
   cor: string;

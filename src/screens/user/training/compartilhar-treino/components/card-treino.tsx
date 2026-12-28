@@ -39,7 +39,7 @@ function dataCurta(iso: string): string {
 function Marca({ cor }: { cor: string }) {
   return (
     <View style={styles.marca}>
-      <Ionicons name="flash" size={12} color={cor} />
+      <Ionicons name="barbell" size={12} color={cor} />
       <Text variant="caption" fixedScale style={styles.marcaTexto}>
         MatchTrainer
       </Text>

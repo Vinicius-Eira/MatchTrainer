@@ -275,7 +275,7 @@ async function buscarDadosDaRepeticao(userId: string, execucaoId: string, conexa
   return {
     cid: contexto.cid,
     pesoAluno: contexto.pesoAluno,
-    diaTreino: { id: `livre-${base}`, name: execucao.treino_nome || "Treino", planned_exercises: planejados },
+    diaTreino: { id: `repetir-${base}`, name: execucao.treino_nome || "Treino", planned_exercises: planejados },
     dicionario: await buscarDicionario(planejados),
     historicoSessoes: contexto.historicoSessoes,
   };
@@ -415,27 +415,15 @@ function aplicarVersaoCurta(r: RascunhoSessao): RascunhoSessao {
   return { ...r, exercicios, versaoCurta: true, exercicioAberto: 0 };
 }
 
-async function montarRascunhoAvulso(
+async function montarRascunhoDaRepeticao(
   userId: string,
-  origem: "livre" | "repetir",
   execucaoId: string | null,
   conexaoParam: string | null,
   descansos: Record<string, number>
 ): Promise<RascunhoSessao> {
-  if (origem === "repetir") {
-    if (!execucaoId) throw new Error("Treino não encontrado.");
-    const dados = await buscarDadosDaRepeticao(userId, execucaoId, conexaoParam);
-    return { ...montarRascunho(userId, dados, descansos), origem: "repetir", rotinaId: null };
-  }
-  const contexto = await buscarContextoAluno(userId, conexaoParam);
-  const dados: DadosTreino = {
-    cid: contexto.cid,
-    pesoAluno: contexto.pesoAluno,
-    diaTreino: { id: `livre-${Date.now()}`, name: "Treino livre", planned_exercises: [] },
-    dicionario: [],
-    historicoSessoes: contexto.historicoSessoes,
-  };
-  return { ...montarRascunho(userId, dados, descansos), origem: "livre", rotinaId: null };
+  if (!execucaoId) throw new Error("Treino não encontrado.");
+  const dados = await buscarDadosDaRepeticao(userId, execucaoId, conexaoParam);
+  return { ...montarRascunho(userId, dados, descansos), origem: "repetir", rotinaId: null };
 }
 
 export function rotinaIdDe(r: RascunhoSessao): string | null {
@@ -497,8 +485,7 @@ export function useWorkoutSession(navigation: any, route: any) {
   const conexaoParam: string | null = params.conexaoId && params.conexaoId !== "1" ? String(params.conexaoId) : null;
   const acaoInicial: string | null = typeof params.acao === "string" ? params.acao : null;
   const retomar = params.retomar === true;
-  const origemParam: "livre" | "repetir" | null =
-    params.origem === "livre" || params.origem === "repetir" ? params.origem : null;
+  const repetirParam = params.origem === "repetir";
   const execucaoIdParam: string | null = params.execucaoId ? String(params.execucaoId) : null;
   const versaoCurtaParam = params.versao === "30min";
   const fecharEmParam = Number(params.fecharEm);
@@ -545,13 +532,13 @@ export function useWorkoutSession(navigation: any, route: any) {
 
       const atual = useSessaoAtiva.getState().rascunho;
       const descansos = usePreferenciasTreino.getState().descansoPorExercicio;
-      if (origemParam && !treinoIdParam) {
+      if (repetirParam && !treinoIdParam) {
         if (atual && !ignorarConflito) return { fase: "conflito", conflito: atual };
         if (atual) {
           await cancelarLembretesDaSessao();
           await useSessaoAtiva.getState().descartar();
         }
-        const avulso = await montarRascunhoAvulso(user.id, origemParam, execucaoIdParam, conexaoParam, descansos);
+        const avulso = await montarRascunhoDaRepeticao(user.id, execucaoIdParam, conexaoParam, descansos);
         useSessaoAtiva.getState().iniciar(avulso);
         return { fase: "pronto" };
       }
@@ -571,7 +558,7 @@ export function useWorkoutSession(navigation: any, route: any) {
       useSessaoAtiva.getState().iniciar(versaoCurtaParam ? aplicarVersaoCurta(completo) : completo);
       return { fase: "pronto" };
     },
-    [conexaoParam, execucaoIdParam, origemParam, retomar, treinoIdParam, versaoCurtaParam]
+    [conexaoParam, execucaoIdParam, repetirParam, retomar, treinoIdParam, versaoCurtaParam]
   );
 
   const aplicarResultado = useCallback(

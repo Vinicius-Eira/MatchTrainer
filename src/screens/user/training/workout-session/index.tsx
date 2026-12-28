@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
@@ -7,7 +7,6 @@ import { ExercisePickerSheet } from "../../../../components/training/exercise-pi
 import { PainModal } from "../../../../components/training/pain-modal";
 import { Botao } from "../../../../components/ui/botao";
 import { Text } from "../../../../components/ui/text";
-import { gruposDaLista, rotuloDosGrupos } from "../../../../domain/training-engine/grupos-musculares";
 import type { ExercicioCatalogo } from "../../../../services/treino/catalogo-exercicios";
 import { usePreferenciasTreino } from "../../../../services/treino/preferencias-treino";
 import type { TecnicaSerieSessao } from "../../../../services/treino/sessao-ativa";
@@ -86,29 +85,14 @@ export function WorkoutSession({ route, navigation }: any) {
   const [trocaIndice, setTrocaIndice] = useState<number | null>(null);
   const [seletor, setSeletor] = useState<"adicionar" | "trocar" | null>(null);
   const [buscandoOutro, setBuscandoOutro] = useState(false);
-  const seletorInicialRef = useRef(false);
 
   const modoAutonomo = Boolean(sessao?.modoAutonomo);
-  const vazioLivre = fase === "pronto" && sessao?.origem === "livre" && sessao.exercicios.length === 0;
-
-  useEffect(() => {
-    if (!vazioLivre || seletorInicialRef.current) return;
-    seletorInicialRef.current = true;
-    const t = setTimeout(() => setSeletor("adicionar"), 300);
-    return () => clearTimeout(t);
-  }, [vazioLivre]);
-
   const idsNaSessao = useMemo(
     () => (sessao?.exercicios || []).map((ex) => ex.global_exercise_id).filter((id): id is string => Boolean(id)),
     [sessao?.exercicios]
   );
 
-  const nomeSugerido = useMemo(() => {
-    if (!sessao) return "";
-    if (sessao.origem !== "livre") return sessao.treinoNome;
-    const grupos = gruposDaLista(sessao.exercicios.map((ex) => ({ grupo: ex.grupo_muscular, nome: ex.nome })));
-    return grupos.length > 0 ? rotuloDosGrupos(grupos, 2) : "";
-  }, [sessao]);
+  const nomeSugerido = sessao?.treinoNome || "";
 
   const abrirTroca = useCallback((exIndex: number) => {
     Keyboard.dismiss();
@@ -303,7 +287,7 @@ export function WorkoutSession({ route, navigation }: any) {
           {sessao.exercicios.length === 0 ? (
             <View style={[styles.centro, { paddingVertical: 48 }]}>
               <Text variant="body" tone="secondary" style={{ textAlign: "center" }}>
-                {sessao.origem === "livre" ? "Treino livre: adicione o primeiro exercício para começar." : "Esta rotina ainda não tem exercícios."}
+                Esta rotina ainda não tem exercícios.
               </Text>
             </View>
           ) : null}

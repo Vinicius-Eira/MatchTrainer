@@ -119,7 +119,7 @@ export function AutonomoContent({
     }
     abrirSessao({ treinoId: id, conexaoId: null });
   };
-  const abrirNovoTreino = () => navigation.navigate("RotinaEditor", {});
+  const abrirNovoTreino = () => navigation.navigate("WorkoutCreator", { isAutonomous: true, novaRotina: true });
   const abrirBioimpedancia = () => {
     if (bioBloqueada) { showProBloqueado(); return; }
     navigation.navigate("Bioimpedancia", { autonomo: true });

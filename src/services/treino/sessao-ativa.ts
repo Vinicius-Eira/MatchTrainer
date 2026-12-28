@@ -49,7 +49,7 @@ export interface ExercicioSessao {
   fora_da_rotina?: boolean;
 }
 
-export type OrigemSessao = "rotina" | "livre" | "repetir";
+export type OrigemSessao = "rotina" | "repetir";
 
 export interface DescansoAtivo {
   exercicioId: string;

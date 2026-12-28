@@ -4,8 +4,9 @@ import { isNativeVideoUrl } from "../../../components/exercise/exercise-media-pl
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { useEntitlements } from "../../../contexts/entitlements-context";
 import { supabase } from "../../../services/supabase";
+import { idProgramaAutonomo, salvarProgramaAutonomo } from "../../../services/treino/rotinas-service";
 import { WorkoutService } from "../../../services/workout-service";
-import { useWorkoutCreatorStore } from "../../../store/use-workout-creator-store";
+import { useWorkoutCreatorStore, type DraftWeek } from "../../../store/use-workout-creator-store";
 import { getAiCreditFeedback, parseAiCreditError } from "../../../utils/ai-credits";
 import { isValidVideoThumbnailUrl } from "../../../utils/video-thumbnail";
 import { isYouTubeUrl } from "../../../utils/youtube";
@@ -87,12 +88,86 @@ const mapDayFromDB = (day: any) => ({
   }),
 });
 
+const ordemDoDia = (dia: any) => (Number.isFinite(Number(dia?.order_index)) ? Number(dia.order_index) : 0);
+
+const semanasDoProgramaAutonomo = (programa: any): any[] => {
+  const semanas = (Array.isArray(programa?.training_weeks) ? programa.training_weeks : [])
+    .filter(Boolean)
+    .sort((a: any, b: any) => String(a?.created_at || "").localeCompare(String(b?.created_at || "")));
+  const soltos = (Array.isArray(programa?.workout_days) ? programa.workout_days : [])
+    .filter((dia: any) => dia && !dia.week_id)
+    .sort((a: any, b: any) => ordemDoDia(a) - ordemDoDia(b));
+  if (semanas.length === 0) {
+    return soltos.length > 0
+      ? [{ id: `week_${Date.now()}`, name: "Rotinas", start_date: null, end_date: null, generalObservation: "", days: soltos.map(mapDayFromDB) }]
+      : [];
+  }
+  return semanas.map((semana: any, indice: number) => {
+    const dias = (Array.isArray(semana.workout_days) ? semana.workout_days : [])
+      .filter(Boolean)
+      .sort((a: any, b: any) => ordemDoDia(a) - ordemDoDia(b));
+    return {
+      id: semana.id,
+      name: semana.name,
+      start_date: semana.start_date,
+      end_date: semana.end_date,
+      generalObservation: toSafeFieldString(semana.general_notes, ""),
+      days: [...dias, ...(indice === 0 ? soltos : [])].map(mapDayFromDB),
+    };
+  });
+};
+
+const focarRotinaAutonoma = (rotinaId: string | null, novaRotina: boolean) => {
+  const estado = useWorkoutCreatorStore.getState();
+  if (rotinaId) {
+    const semana = estado.weeks.find((w) => w.days.some((d) => d.id === rotinaId));
+    if (semana) {
+      estado.setActiveWeek(semana.id);
+      useWorkoutCreatorStore.getState().setActiveDay(rotinaId);
+      return;
+    }
+  }
+  if (!novaRotina) return;
+  const semana = estado.weeks[0];
+  if (!semana) return;
+  const vazia = semana.days.find((d) => d.exercises.length === 0);
+  estado.setActiveWeek(semana.id);
+  if (vazia) useWorkoutCreatorStore.getState().setActiveDay(vazia.id);
+  else useWorkoutCreatorStore.getState().addDay(semana.id);
+};
+
+const acrescentarRotinasDaIA = (treinoIA: any) => {
+  const estado = useWorkoutCreatorStore.getState();
+  const primeiraSemana = Array.isArray(treinoIA?.weeks) ? treinoIA.weeks[0] : null;
+  const diasIA = Array.isArray(primeiraSemana?.days) ? primeiraSemana.days : [];
+  const semanas: any[] = estado.weeks
+    .map((semana) => ({ ...semana, days: semana.days.filter((dia) => dia.exercises.length > 0) }))
+    .filter((semana, indice) => indice === 0 || semana.days.length > 0);
+  const existentes = semanas[0]?.days.length ?? 0;
+  if (semanas.length === 0) {
+    semanas.push({ id: `week_${Date.now()}`, name: "Rotinas", start_date: null, end_date: null, generalObservation: "", days: diasIA });
+  } else {
+    semanas[0] = { ...semanas[0], days: [...semanas[0].days, ...diasIA] };
+  }
+  estado.hydrateWorkout(
+    estado.programName.trim() || "Minhas rotinas",
+    estado.objective || toSafeFieldString(treinoIA?.objective, ""),
+    semanas,
+    estado.programId
+  );
+  const atualizado = useWorkoutCreatorStore.getState();
+  const primeiraNova = atualizado.weeks[0]?.days[existentes];
+  if (primeiraNova) atualizado.setActiveDay(primeiraNova.id);
+};
+
 export function useWorkoutCreator(navigation: any, route: any) {
   const params = route?.params || {};
   const studentId = params.alunoId || params.studentId || params.usuarioId;
   const programIdToEdit = params.programIdToEdit || params.programId || params.id || params.workoutId;
   const isPresetMode = Boolean(params.isPresetMode);
   const isAutonomous = Boolean(params.isAutonomous);
+  const rotinaFocoId: string | null = typeof params.rotinaId === "string" ? params.rotinaId : null;
+  const novaRotina = Boolean(params.novaRotina);
   const openAIOnMount = Boolean(params.openAI);
   const openImportOnMount = Boolean(params.openImport);
 
@@ -167,7 +242,50 @@ export function useWorkoutCreator(navigation: any, route: any) {
   useEffect(() => {
     let active = true;
 
+    const loadAutonomo = async () => {
+      setIsLoading(true);
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const userId = session?.user?.id;
+        const alvo = programIdToEdit || (userId ? await idProgramaAutonomo(userId) : null);
+        if (!active || !isMountedRef.current) return;
+        if (!alvo) {
+          useWorkoutCreatorStore.getState().reset();
+          useWorkoutCreatorStore.getState().setProgramName("Minhas rotinas");
+          return;
+        }
+        const { data, error } = await WorkoutService.getWorkoutById(alvo);
+        if (!active || !isMountedRef.current) return;
+        if (error) throw new Error(error);
+        useWorkoutCreatorStore.getState().hydrateWorkout(
+          toSafeFieldString(data?.name, "").trim() || "Minhas rotinas",
+          toSafeFieldString(data?.objective, ""),
+          semanasDoProgramaAutonomo(data),
+          data?.id || alvo
+        );
+        focarRotinaAutonoma(rotinaFocoId, novaRotina);
+      } catch (err: any) {
+        if (!active || !isMountedRef.current) return;
+        showFeedback({
+          variant: "danger",
+          title: "Erro ao Carregar",
+          message: "Não foi possível carregar suas rotinas: " + (err?.message || "falha inesperada."),
+          onConfirm: closeFeedback,
+        });
+      } finally {
+        if (active && isMountedRef.current) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     const loadWorkout = async () => {
+      if (isAutonomous) {
+        await loadAutonomo();
+        return;
+      }
       if (!programIdToEdit) {
         useWorkoutCreatorStore.getState().reset();
         return;
@@ -228,7 +346,7 @@ export function useWorkoutCreator(navigation: any, route: any) {
     return () => {
       active = false;
     };
-  }, [programIdToEdit, showFeedback, closeFeedback]);
+  }, [programIdToEdit, showFeedback, closeFeedback, isAutonomous, rotinaFocoId, novaRotina]);
 
   const aiInitialMode: "import" | "manual" = openImportOnMount ? "import" : "manual";
 
@@ -489,12 +607,16 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
       if (!isMountedRef.current) return;
 
-      useWorkoutCreatorStore.getState().hydrateWorkout(
-        toSafeFieldString(treinoIA.programName, "Projeto IA"),
-        toSafeFieldString(treinoIA.objective, ""),
-        treinoIA.weeks || [],
-        null
-      );
+      if (isAutonomous) {
+        acrescentarRotinasDaIA(treinoIA);
+      } else {
+        useWorkoutCreatorStore.getState().hydrateWorkout(
+          toSafeFieldString(treinoIA.programName, "Projeto IA"),
+          toSafeFieldString(treinoIA.objective, ""),
+          treinoIA.weeks || [],
+          null
+        );
+      }
 
       if (typeof data.remaining === "number") {
         await refreshEntitlements().catch(() => {});
@@ -585,15 +707,24 @@ export function useWorkoutCreator(navigation: any, route: any) {
         };
       });
 
-      const result = await WorkoutService.publishWorkout(
-        isPresetMode || isAutonomous ? null : studentId,
-        currentState.programName,
-        currentState.objective || "",
-        cleanedWeeks as any,
-        currentState.programId,
-        isPresetMode,
-        isAutonomous
-      );
+      const result: { success: boolean; error?: string } = isAutonomous
+        ? await salvarProgramaAutonomo({
+            programaId: currentState.programId,
+            nome: currentState.programName,
+            objetivo: currentState.objective || "",
+            semanas: cleanedWeeks as DraftWeek[],
+          })
+            .then(() => ({ success: true }))
+            .catch((err: any) => ({ success: false, error: err?.message || "Não foi possível salvar suas rotinas agora." }))
+        : await WorkoutService.publishWorkout(
+            isPresetMode || isAutonomous ? null : studentId,
+            currentState.programName,
+            currentState.objective || "",
+            cleanedWeeks as any,
+            currentState.programId,
+            isPresetMode,
+            isAutonomous
+          );
 
       if (!isMountedRef.current) return;
 
@@ -771,6 +902,8 @@ export function useWorkoutCreator(navigation: any, route: any) {
 
   return {
     store,
+    isAutonomous,
+    novaRotina,
     isPresetMode,
     programIdToEdit,
     isLoading,

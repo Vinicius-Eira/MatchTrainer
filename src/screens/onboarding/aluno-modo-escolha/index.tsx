@@ -80,7 +80,7 @@ export function AlunoModoEscolha({ navigation, route }: any) {
       if (updateErr) throw updateErr;
 
       if (modo === "autonomo") {
-        const veterano = await jaTreinouComoAutonomo(user.id).catch(() => false);
+        const veterano = conexaoEncerradaId ? true : await jaTreinouComoAutonomo(user.id).catch(() => false);
         if (veterano) {
           entrarDashboardAutonomo();
           return;

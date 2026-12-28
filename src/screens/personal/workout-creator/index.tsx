@@ -42,7 +42,15 @@ export function WorkoutCreator({ navigation, route }: any) {
   const objectiveValue = typeof v.store?.objective === "string" ? v.store.objective : "";
   const activeDayId = v.store?.activeDayId || activeDayData?.id || "";
 
-  const headerTitle = v.isPresetMode
+  const autonomo = v.isAutonomous;
+  const mostrarSemanas = !autonomo || weeks.length > 1;
+  const dayNameValue = typeof activeDayData?.name === "string" ? activeDayData.name : "";
+
+  const headerTitle = autonomo
+    ? v.novaRotina
+      ? "Nova Rotina"
+      : "Editar Rotina"
+    : v.isPresetMode
     ? v.programIdToEdit
       ? "Editar Modelo"
       : "Novo Modelo"
@@ -59,9 +67,10 @@ export function WorkoutCreator({ navigation, route }: any) {
         isActive={isActive}
         onPreviewMedia={v.handleOpenPreviewMedia}
         onFeedback={v.handleCardFeedback}
+        modoAutonomo={autonomo}
       />
     ),
-    [activeDayId, v.handleOpenPreviewMedia, v.handleCardFeedback]
+    [activeDayId, v.handleOpenPreviewMedia, v.handleCardFeedback, autonomo]
   );
 
   if (v.isLoading) {
@@ -94,18 +103,20 @@ export function WorkoutCreator({ navigation, route }: any) {
                 {headerTitle}
               </Text>
               <Text style={styles.headerSubtitle} numberOfLines={1}>
-                {activeWeekData?.name || "Semana 1"} • {activeDayData?.name || "Treino A"}
+                {autonomo
+                  ? activeDayData?.name || "Treino A"
+                  : `${activeWeekData?.name || "Semana 1"} • ${activeDayData?.name || "Treino A"}`}
               </Text>
             </View>
 
             <View style={styles.headerActionsRight}>
-              {v.programIdToEdit && !v.isPresetMode ? (
+              {v.programIdToEdit && !v.isPresetMode && !autonomo ? (
                 <TouchableOpacity onPress={v.handleArchiveWorkout} style={styles.iconActionBtn} activeOpacity={0.8}>
                   <Feather name="archive" size={16} color={WC_COLORS.textSecondary} />
                 </TouchableOpacity>
               ) : null}
 
-              {v.programIdToEdit ? (
+              {v.programIdToEdit && !autonomo ? (
                 <TouchableOpacity onPress={v.handleDeleteWorkout} style={styles.iconActionDanger} activeOpacity={0.8}>
                   <Feather name="trash-2" size={16} color={WC_COLORS.danger} />
                 </TouchableOpacity>
@@ -120,7 +131,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                 {v.isPublishing ? (
                   <ActivityIndicator size="small" color={WC_COLORS.primary} />
                 ) : (
-                  <Text style={styles.publishText}>{v.isPresetMode ? "Salvar" : "Publicar"}</Text>
+                  <Text style={styles.publishText}>{v.isPresetMode || autonomo ? "Salvar" : "Publicar"}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -147,7 +158,9 @@ export function WorkoutCreator({ navigation, route }: any) {
                   </View>
                   <Text style={styles.emptyTitle}>Nenhum exercício em {activeDayData?.name || "Treino A"}</Text>
                   <Text style={styles.emptySub}>
-                    Toque no botão abaixo para montar sua sequência ou use o Copiloto IA para gerar a ficha completa.
+                    {autonomo
+                      ? "Toque no botão abaixo para montar sua rotina ou use o Copiloto IA para gerar o treino."
+                      : "Toque no botão abaixo para montar sua sequência ou use o Copiloto IA para gerar a ficha completa."}
                   </Text>
                 </View>
               }
@@ -176,6 +189,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                         </View>
                       </TouchableOpacity>
 
+                      {autonomo ? null : (
                       <TouchableOpacity
                         style={styles.shortcutCardModel}
                         onPress={v.handleOpenImportModal}
@@ -193,19 +207,39 @@ export function WorkoutCreator({ navigation, route }: any) {
                           </Text>
                         </View>
                       </TouchableOpacity>
+                      )}
                     </View>
                   ) : null}
 
                   <View style={styles.programCard}>
-                    <Text style={styles.fieldCaption}>Nome da ficha</Text>
-                    <TextInput
-                      style={styles.programTitleInput}
-                      placeholder={v.isPresetMode ? "Ex: Hipertrofia Iniciante" : "Ex: Projeto Hipertrofia"}
-                      placeholderTextColor={WC_COLORS.textDim}
-                      keyboardAppearance="dark"
-                      value={programNameValue}
-                      onChangeText={(txt) => v.store?.setProgramName?.(txt)}
-                    />
+                    {autonomo ? (
+                      <>
+                        <Text style={styles.fieldCaption}>Nome da rotina</Text>
+                        <TextInput
+                          style={styles.programTitleInput}
+                          placeholder="Ex: Peito e Tríceps"
+                          placeholderTextColor={WC_COLORS.textDim}
+                          keyboardAppearance="dark"
+                          value={dayNameValue}
+                          maxLength={60}
+                          onChangeText={(txt) => {
+                            if (activeWeekData?.id && activeDayId) v.store?.setDayName?.(activeWeekData.id, activeDayId, txt);
+                          }}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Text style={styles.fieldCaption}>Nome da ficha</Text>
+                        <TextInput
+                          style={styles.programTitleInput}
+                          placeholder={v.isPresetMode ? "Ex: Hipertrofia Iniciante" : "Ex: Projeto Hipertrofia"}
+                          placeholderTextColor={WC_COLORS.textDim}
+                          keyboardAppearance="dark"
+                          value={programNameValue}
+                          onChangeText={(txt) => v.store?.setProgramName?.(txt)}
+                        />
+                      </>
+                    )}
 
                     <Text style={styles.fieldCaption}>Objetivo</Text>
                     <View style={styles.objectiveRow}>
@@ -242,6 +276,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                   </View>
 
                   <View style={styles.scheduleCard}>
+                    {mostrarSemanas ? (
                     <View>
                       <View style={styles.scheduleBlockHeader}>
                         <Text style={styles.scheduleLabel}>Semanas</Text>
@@ -297,13 +332,16 @@ export function WorkoutCreator({ navigation, route }: any) {
                         </TouchableOpacity>
                       </ScrollView>
                     </View>
+                    ) : null}
 
                     {activeWeekData ? (
                       <>
-                        <View style={styles.scheduleDivider} />
+                        {mostrarSemanas ? <View style={styles.scheduleDivider} /> : null}
                         <View>
                           <View style={styles.scheduleBlockHeader}>
-                            <Text style={styles.scheduleLabel}>Treinos • {activeWeekData.name}</Text>
+                            <Text style={styles.scheduleLabel}>
+                              {autonomo ? "Suas rotinas" : `Treinos • ${activeWeekData.name}`}
+                            </Text>
                             <Text style={styles.scheduleCount}>
                               {days.length} {days.length === 1 ? "dia" : "dias"}
                             </Text>
@@ -360,7 +398,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                               activeOpacity={0.8}
                             >
                               <Feather name="plus" size={14} color={WC_COLORS.textMuted} />
-                              <Text style={styles.addChipText}>Treino</Text>
+                              <Text style={styles.addChipText}>{autonomo ? "Rotina" : "Treino"}</Text>
                             </TouchableOpacity>
                           </ScrollView>
                         </View>
@@ -403,7 +441,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                     <Text style={styles.addExerciseText}>ADICIONAR EXERCÍCIO</Text>
                   </TouchableOpacity>
 
-                  {activeWeekData ? (
+                  {activeWeekData && !autonomo ? (
                     <View style={styles.notesCard}>
                       <View style={styles.notesHeader}>
                         <Ionicons name="document-text-outline" size={16} color={WC_COLORS.primary} />
@@ -558,10 +596,12 @@ export function WorkoutCreator({ navigation, route }: any) {
                     <Ionicons name="checkmark-done" size={36} color={WC_COLORS.success} />
                   </View>
                   <Text style={styles.celebrationTitle}>
-                    {v.isPresetMode ? "Modelo Salvo!" : "Treino Publicado!"}
+                    {autonomo ? "Rotina Salva!" : v.isPresetMode ? "Modelo Salvo!" : "Treino Publicado!"}
                   </Text>
                   <Text style={styles.celebrationSub}>
-                    {v.isPresetMode
+                    {autonomo
+                      ? "Suas rotinas já estão na aba Rotinas, prontas para treinar. Seu histórico continua intacto."
+                      : v.isPresetMode
                       ? "Seu modelo foi salvo na biblioteca e já pode ser importado em qualquer aluno."
                       : "A ficha foi salva com sucesso e já está disponível para o aluno no aplicativo."}
                   </Text>
@@ -573,7 +613,7 @@ export function WorkoutCreator({ navigation, route }: any) {
                     }}
                     activeOpacity={0.85}
                   >
-                    <Text style={styles.celebrationBtnText}>Voltar ao Painel</Text>
+                    <Text style={styles.celebrationBtnText}>{autonomo ? "Ver minhas rotinas" : "Voltar ao Painel"}</Text>
                   </TouchableOpacity>
                 </ModalScroll>
               </View>
@@ -595,7 +635,9 @@ export function WorkoutCreator({ navigation, route }: any) {
                   </View>
                   <Text style={styles.celebrationTitle}>Ficha Gerada com IA!</Text>
                   <Text style={styles.celebrationSub}>
-                    A periodização foi montada com sucesso. Revise cargas, séries e observações antes de publicar.
+                    {autonomo
+                      ? "Seu treino foi montado com sucesso. Revise cargas e séries antes de salvar."
+                      : "A periodização foi montada com sucesso. Revise cargas, séries e observações antes de publicar."}
                   </Text>
                   <TouchableOpacity
                     style={styles.celebrationBtn}

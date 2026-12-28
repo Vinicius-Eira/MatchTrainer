@@ -42,7 +42,7 @@ export function AlunoLogin({ navigation }: any) {
       if (error) throw error;
 
       if (data?.user) {
-        const rota = await resolverRotaInicial(data.user, { origem: "login" });
+        const rota = await resolverRotaInicial(data.user);
         if (rota.tipo === "sair") {
           await sairDaConta();
           setFeedback({ visible: true, variant: "warning", title: "Conta não encontrada", message: "Não encontramos o cadastro desta conta. Crie uma conta nova para continuar." });

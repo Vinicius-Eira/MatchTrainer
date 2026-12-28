@@ -13,11 +13,12 @@ interface RotinasProntasSheetProps {
   onClose: () => void;
   onAdicionar: (modelo: RotinaPronta) => void;
   adicionando: boolean;
+  modeloInicial?: string | null;
 }
 
-export function RotinasProntasSheet({ visible, onClose, onAdicionar, adicionando }: RotinasProntasSheetProps) {
+export function RotinasProntasSheet({ visible, onClose, onAdicionar, adicionando, modeloInicial = null }: RotinasProntasSheetProps) {
   const accent = usePlanAccent();
-  const [aberta, setAberta] = useState<string | null>(null);
+  const [aberta, setAberta] = useState<string | null>(modeloInicial);
   const selecionada = ROTINAS_PRONTAS.find((modelo) => modelo.id === aberta) || null;
 
   return (
@@ -50,11 +51,11 @@ export function RotinasProntasSheet({ visible, onClose, onAdicionar, adicionando
               style={[styles.item, ativa && { borderColor: accent.border, backgroundColor: accent.soft }]}
             >
               <View style={styles.itemTopo}>
-                <View style={[styles.icone, { backgroundColor: accent.soft }]}>
+                <View style={[styles.icone, { backgroundColor: accent.soft, borderColor: accent.border }]}>
                   <MaterialCommunityIcons name={modelo.icone as React.ComponentProps<typeof MaterialCommunityIcons>["name"]} size={20} color={accent.primary} />
                 </View>
                 <View style={styles.flex}>
-                  <Text variant="bodySemiBold" tone="primary" numberOfLines={1}>
+                  <Text variant="h2" tone="primary" numberOfLines={1}>
                     {modelo.nome}
                   </Text>
                   <Text variant="caption" tone="secondary" numberOfLines={2}>
@@ -67,9 +68,14 @@ export function RotinasProntasSheet({ visible, onClose, onAdicionar, adicionando
                 <View style={styles.dias}>
                   {modelo.dias.map((dia) => (
                     <View key={dia.nome} style={styles.dia}>
-                      <Text variant="label" tone="primary" numberOfLines={1}>
-                        {dia.nome}
-                      </Text>
+                      <View style={styles.diaTopo}>
+                        <Text variant="label" tone="primary" numberOfLines={1} style={styles.flex}>
+                          {dia.nome}
+                        </Text>
+                        <Text variant="caption" tone="accent" tabular>
+                          {dia.exercicios.length} exerc.
+                        </Text>
+                      </View>
                       <Text variant="caption" tone="secondary">
                         {dia.exercicios.join(" • ")}
                       </Text>
@@ -108,7 +114,8 @@ const styles = StyleSheet.create({
   icone: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: tokens.radius.md,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -118,5 +125,13 @@ const styles = StyleSheet.create({
   },
   dia: {
     gap: 2,
+    padding: tokens.spacing.sm,
+    borderRadius: tokens.radius.md,
+    backgroundColor: tokens.surfaces.surface1,
+  },
+  diaTopo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: tokens.spacing.sm,
   },
 });

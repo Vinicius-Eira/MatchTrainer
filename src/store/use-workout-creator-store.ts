@@ -58,6 +58,7 @@ interface WorkoutCreatorState {
   setActiveDay: (dayId: string) => void;
   addDay: (weekId: string, nameArg?: string) => void;
   removeDay: (weekId: string, dayId: string) => void;
+  setDayName: (weekId: string, dayId: string, name: string) => void;
   addExerciseToActiveDay: (exerciseFromLibrary: any) => void;
   addExercise: (weekId: string, dayId: string, exercise: DraftExercise) => void;
   updateExercise: (weekId: string, dayId: string, draftExerciseId: string, field: string, value: string | number) => void;
@@ -179,6 +180,10 @@ export const useWorkoutCreatorStore = create<WorkoutCreatorState>((set) => ({
     if (newDays.length === 0) newDays.push(createInitialDay());
     return { weeks: state.weeks.map(w => w.id === weekId ? { ...w, days: newDays } : w), activeDayId: state.activeDayId === dayId ? (newDays[0]?.id || null) : state.activeDayId };
   }),
+
+  setDayName: (weekId, dayId, name) => set((state) => ({
+    weeks: state.weeks.map(w => w.id === weekId ? { ...w, days: w.days.map(d => d.id === dayId ? { ...d, name: toSafeString(name) } : d) } : w)
+  })),
 
   addExerciseToActiveDay: (exerciseFromLibrary) => set((state) => {
     if (!exerciseFromLibrary || typeof exerciseFromLibrary !== 'object') return state;

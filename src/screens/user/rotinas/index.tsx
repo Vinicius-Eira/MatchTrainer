@@ -16,14 +16,25 @@ import { tokens } from "../../../theme/tokens";
 import { tatil } from "../../../utils/haptics";
 import { RadarRecuperacaoCard } from "./components/radar-recuperacao-card";
 import { RotinaCard } from "./components/rotina-card";
+import { RotinasProntasGrade } from "./components/rotinas-prontas-grade";
 import { RotinasProntasSheet } from "./components/rotinas-prontas-sheet";
 import { tempoRelativo, useRotinas } from "./use-rotinas";
+
+function dataCurta(iso: string | null): { dia: string; mes: string } {
+  const data = iso ? new Date(iso) : null;
+  if (!data || Number.isNaN(data.getTime())) return { dia: "--", mes: "" };
+  return {
+    dia: String(data.getDate()).padStart(2, "0"),
+    mes: data.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+  };
+}
 
 export function RotinasScreen({ navigation, route }: any) {
   const emAba = route?.params?.emAba === true;
   const accent = usePlanAccent();
   const v = useRotinas(navigation);
   const rascunho = useSessaoAtiva((s) => s.rascunho);
+  const [prontaAberta, setProntaAberta] = useState<string | null>(null);
   const [prontasVisivel, setProntasVisivel] = useState(false);
   const [adicionando, setAdicionando] = useState(false);
 
@@ -38,15 +49,19 @@ export function RotinasScreen({ navigation, route }: any) {
     abrirSessao({ treinoId: id, conexaoId: null });
   };
   const versaoCurta = (id: string) => abrirSessao({ treinoId: id, conexaoId: null, versao: "30min" });
-  const editar = (id: string) => navigation.navigate("RotinaEditor", { rotinaId: id });
-  const novaRotina = () => navigation.navigate("RotinaEditor", {});
-  const treinoLivre = () => abrirSessao({ origem: "livre", conexaoId: null });
+  const editar = (id: string) => navigation.navigate("WorkoutCreator", { isAutonomous: true, rotinaId: id });
+  const criarRotina = () => navigation.navigate("WorkoutCreator", { isAutonomous: true, novaRotina: true });
   const repetir = (execucaoId: string, treinoId: string | null) => {
     if (treinoId && v.rotinas.some((rotina) => rotina.id === treinoId)) {
       iniciar(treinoId);
       return;
     }
     abrirSessao({ origem: "repetir", execucaoId, conexaoId: null });
+  };
+
+  const abrirPronta = (modeloId: string | null) => {
+    setProntaAberta(modeloId);
+    setProntasVisivel(true);
   };
 
   const adicionarModelo = async (modelo: RotinaPronta) => {
@@ -85,7 +100,7 @@ export function RotinasScreen({ navigation, route }: any) {
         <Text variant="kicker" tone="accent">
           Rotinas
         </Text>
-        <Text variant="h2" tone="primary">
+        <Text variant="h1" tone="primary">
           Seu caderno de treinos
         </Text>
       </View>
@@ -105,58 +120,53 @@ export function RotinasScreen({ navigation, route }: any) {
         <>
           <RadarRecuperacaoCard
             estados={v.estados}
-            rotinaSugerida={sugerida ? { id: sugerida.id, nome: sugerida.nome } : null}
+            rotinaSugerida={sugerida ? { id: sugerida.id, nome: sugerida.nome, grupos: sugerida.grupos } : null}
+            temRotinas={v.rotinas.length > 0}
             onIniciar={iniciar}
+            onCriar={criarRotina}
           />
 
-          <View style={styles.acoesRapidas}>
-            <Botao
-              title="Treino livre"
-              variant="secondary"
-              style={styles.acaoRapida}
-              iconLeft={<Ionicons name="flash-outline" size={16} color={tokens.text.primary} />}
-              onPress={treinoLivre}
-            />
-            <Botao
-              title="Rotinas prontas"
-              variant="secondary"
-              style={styles.acaoRapida}
-              iconLeft={<Ionicons name="sparkles-outline" size={16} color={tokens.text.primary} />}
-              onPress={() => setProntasVisivel(true)}
-            />
-          </View>
-
           <View style={styles.secao}>
-            <Text variant="title" tone="primary" style={styles.flex}>
+            <Text variant="h2" tone="primary" style={styles.flex}>
               Suas rotinas
             </Text>
-            <Botao
-              title="Nova rotina"
-              variant="primary"
-              size="sm"
-              iconLeft={<Ionicons name="add" size={16} color={accent.primary} />}
-              onPress={novaRotina}
-            />
+            {v.rotinas.length > 0 ? (
+              <View style={[styles.contador, { borderColor: accent.border, backgroundColor: accent.soft }]}>
+                <Text variant="label" tabular style={{ color: accent.primary }}>
+                  {v.rotinas.length}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
+          <Botao
+            title="Criar Rotina"
+            variant="primary"
+            fullWidth
+            iconLeft={<Ionicons name="add" size={18} color={accent.primary} />}
+            onPress={criarRotina}
+          />
+
           {v.rotinas.length === 0 ? (
-            <SurfaceCard accent="primary" level={2}>
+            <SurfaceCard level={2}>
               <View style={styles.vazio}>
-                <Ionicons name="book-outline" size={28} color={accent.primary} />
-                <Text variant="title" tone="primary" style={styles.textoCentro}>
+                <View style={[styles.vazioIcone, { backgroundColor: accent.soft, borderColor: accent.border }]}>
+                  <Ionicons name="book-outline" size={26} color={accent.primary} />
+                </View>
+                <Text variant="h2" tone="primary" style={styles.textoCentro}>
                   Monte sua primeira rotina
                 </Text>
                 <Text variant="body" tone="secondary" style={styles.textoCentro}>
-                  Crie do zero, comece por uma rotina pronta ou faça um treino livre e salve no final.
+                  Crie do seu jeito no editor ou comece por uma das rotinas prontas abaixo.
                 </Text>
-                <Botao title="Criar rotina" variant="solid" fullWidth onPress={novaRotina} style={styles.margemTopo} />
               </View>
             </SurfaceCard>
           ) : (
-            v.rotinas.map((rotina) => (
+            v.rotinas.map((rotina, indice) => (
               <RotinaCard
                 key={rotina.id}
                 rotina={rotina}
+                indice={indice}
                 sugerida={rotina.id === v.sugerida}
                 emAndamento={rascunhoDoAluno?.treinoId === rotina.id}
                 onIniciar={iniciar}
@@ -166,38 +176,61 @@ export function RotinasScreen({ navigation, route }: any) {
             ))
           )}
 
+          <View style={[styles.secao, styles.margemTopo]}>
+            <View style={styles.flex}>
+              <Text variant="h2" tone="primary">
+                Rotinas prontas
+              </Text>
+              <Text variant="caption" tone="secondary">
+                Divisões clássicas com o catálogo do app. Depois você ajusta do seu jeito.
+              </Text>
+            </View>
+          </View>
+          <RotinasProntasGrade onAbrir={abrirPronta} />
+
           {v.recentes.length > 0 ? (
             <>
-              <Text variant="title" tone="primary" style={styles.margemTopo}>
+              <Text variant="h2" tone="primary" style={styles.margemTopo}>
                 Treinos recentes
               </Text>
               <SurfaceCard level={1} padded={false}>
-                {v.recentes.map((exec, indice) => (
-                  <View key={exec.id} style={[styles.recente, indice > 0 && styles.divisor]}>
-                    <View style={styles.flex}>
-                      <Text variant="bodySemiBold" tone="primary" numberOfLines={1}>
-                        {exec.nome}
-                      </Text>
-                      <Text variant="caption" tone="secondary" tabular numberOfLines={1}>
-                        {[
-                          tempoRelativo(exec.dataIso),
-                          exec.duracaoMin ? `${exec.duracaoMin} min` : null,
-                          exec.volumeKg ? `${exec.volumeKg.toLocaleString("pt-BR")} kg` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" • ")}
-                      </Text>
+                {v.recentes.map((exec, indice) => {
+                  const data = dataCurta(exec.dataIso);
+                  return (
+                    <View key={exec.id} style={[styles.recente, indice > 0 && styles.divisor]}>
+                      <View style={styles.data}>
+                        <Text variant="h3" tone="primary" tabular>
+                          {data.dia}
+                        </Text>
+                        <Text variant="caption" tone="muted">
+                          {data.mes}
+                        </Text>
+                      </View>
+                      <View style={styles.flex}>
+                        <Text variant="bodySemiBold" tone="primary" numberOfLines={1}>
+                          {exec.nome}
+                        </Text>
+                        <Text variant="caption" tone="secondary" tabular numberOfLines={1}>
+                          {[
+                            tempoRelativo(exec.dataIso),
+                            exec.duracaoMin ? `${exec.duracaoMin} min` : null,
+                            exec.volumeKg ? `${exec.volumeKg.toLocaleString("pt-BR")} kg` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" • ")}
+                        </Text>
+                      </View>
+                      <Botao
+                        title="Repetir"
+                        variant="ghost"
+                        size="sm"
+                        iconLeft={<Ionicons name="repeat" size={14} color={accent.primary} />}
+                        textStyle={{ color: accent.primary }}
+                        onPress={() => repetir(exec.id, exec.treinoId)}
+                      />
                     </View>
-                    <Botao
-                      title="Repetir"
-                      variant="ghost"
-                      size="sm"
-                      iconLeft={<Ionicons name="repeat" size={14} color={accent.primary} />}
-                      textStyle={{ color: accent.primary }}
-                      onPress={() => repetir(exec.id, exec.treinoId)}
-                    />
-                  </View>
-                ))}
+                  );
+                })}
               </SurfaceCard>
             </>
           ) : null}
@@ -205,10 +238,12 @@ export function RotinasScreen({ navigation, route }: any) {
       )}
 
       <RotinasProntasSheet
+        key={prontaAberta ?? "nenhuma"}
         visible={prontasVisivel}
         onClose={() => setProntasVisivel(false)}
         onAdicionar={adicionarModelo}
         adicionando={adicionando}
+        modeloInicial={prontaAberta}
       />
     </ScreenContainer>
   );
@@ -230,25 +265,32 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
-  acoesRapidas: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: tokens.spacing.sm,
-  },
-  acaoRapida: {
-    flexGrow: 1,
-    flexBasis: 140,
-  },
   secao: {
     flexDirection: "row",
     alignItems: "center",
     gap: tokens.spacing.sm,
     marginTop: tokens.spacing.sm,
   },
+  contador: {
+    minWidth: 32,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    alignItems: "center",
+  },
   vazio: {
     alignItems: "center",
     gap: tokens.spacing.sm,
     paddingVertical: tokens.spacing.sm,
+  },
+  vazioIcone: {
+    width: 56,
+    height: 56,
+    borderRadius: tokens.radius.lg,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   textoCentro: {
     textAlign: "center",
@@ -259,10 +301,14 @@ const styles = StyleSheet.create({
   recente: {
     flexDirection: "row",
     alignItems: "center",
-    gap: tokens.spacing.sm,
-    minHeight: 60,
+    gap: tokens.spacing.md,
+    minHeight: 64,
     paddingHorizontal: tokens.spacing.md,
     paddingVertical: tokens.spacing.sm,
+  },
+  data: {
+    width: 44,
+    alignItems: "center",
   },
   divisor: {
     borderTopWidth: 1,
