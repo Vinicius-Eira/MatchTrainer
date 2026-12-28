@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { Dimensions, PixelRatio, Platform, StatusBar, useWindowDimensions } from "react-native";
-import { initialWindowMetrics } from "react-native-safe-area-context";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTabBarStore } from "../store/use-tab-bar-store";
+import { tokens } from "../theme/tokens";
 
 const { width, height } = Dimensions.get("window");
 
@@ -23,7 +25,7 @@ export const isSmallDevice = shortDimension <= 360;
 export const isLargeDevice = shortDimension >= 414;
 export const isTabletDevice = shortDimension >= 600;
 
-export const MAX_FONT_SCALE = 1.1;
+export const MAX_FONT_SCALE = tokens.fontScaleLimits.heading;
 
 export const scale = (size: number) => toPixel(size * widthRatio);
 export const verticalScale = (size: number) => toPixel(size * heightRatio);
@@ -71,12 +73,32 @@ export function getSafeBottomPadding(insetsBottom: number, extra: number = 28): 
   return Math.max(insetsBottom, 20) + extra;
 }
 
-export function useResponsive() {
-  const dims = useWindowDimensions();
+export type Breakpoint = "compact" | "standard" | "large" | "tablet";
+
+export interface UseResponsiveOptions {
+  fixedDimensions?: {
+    width: number;
+    height: number;
+  };
+}
+
+export function useResponsive(options?: UseResponsiveOptions) {
+  const windowDims = useWindowDimensions();
+  const windowInsets = useSafeAreaInsets();
+  const fixedW = options?.fixedDimensions?.width;
+  const fixedH = options?.fixedDimensions?.height;
+  const isFixed = fixedW !== undefined && fixedH !== undefined;
+
+  const activeWidth = isFixed ? fixedW : windowDims.width;
+  const activeHeight = isFixed ? fixedH : windowDims.height;
+  const insetTop = isFixed ? 0 : windowInsets.top;
+  const insetBottom = isFixed ? 0 : windowInsets.bottom;
+  const insetLeft = isFixed ? 0 : windowInsets.left;
+  const insetRight = isFixed ? 0 : windowInsets.right;
 
   return useMemo(() => {
-    const shortDim = Math.min(dims.width, dims.height);
-    const longDim = Math.max(dims.width, dims.height);
+    const shortDim = Math.min(activeWidth, activeHeight);
+    const longDim = Math.max(activeWidth, activeHeight);
     const wRatio = clamp(shortDim / guidelineBaseWidth, 0.85, 1.12);
     const hRatio = clamp(longDim / guidelineBaseHeight, 0.8, 1.12);
 
@@ -86,19 +108,81 @@ export function useResponsive() {
     const fs = (size: number, min: number = size * 0.88, max: number = size * 1.08) =>
       toPixel(clamp(ms(size, 0.35), min, max));
 
+    const isCompact = shortDim <= 360;
+    const isLarge = shortDim >= 414;
+    const isTablet = shortDim >= 600;
+    const isShortScreen = activeHeight <= 700;
+    const breakpoint: Breakpoint = isTablet
+      ? "tablet"
+      : isLarge
+        ? "large"
+        : isCompact
+          ? "compact"
+          : "standard";
+
+    const horizontalPadding = isCompact ? 14 : isLarge ? 20 : 16;
+
     return {
-      width: dims.width,
-      height: dims.height,
+      width: activeWidth,
+      height: activeHeight,
       shortDimension: shortDim,
       longDimension: longDim,
-      isCompact: shortDim <= 360,
-      isLarge: shortDim >= 414,
-      isTablet: shortDim >= 600,
-      contentMaxWidth: shortDim >= 600 ? 640 : dims.width,
+      breakpoint,
+      isCompact,
+      isLarge,
+      isTablet,
+      isShortScreen,
+      isFixedCanvas: isFixed,
+      horizontalPadding,
+      contentMaxWidth: isTablet ? 640 : activeWidth,
+      listMaxWidth: isTablet ? 580 : activeWidth,
+      modalMaxWidth: Math.min(shortDim - 32, 420),
+      modalMaxHeight: Math.round(activeHeight * 0.86),
+      sheetMaxHeight: Math.round(activeHeight * 0.9),
+      touchTargetMin: tokens.touchTarget.min,
+      touchTargetCritical: tokens.touchTarget.critical,
+      insets: {
+        top: insetTop,
+        bottom: insetBottom,
+        left: insetLeft,
+        right: insetRight,
+      },
       rs,
       vs,
       ms,
       fs,
     };
-  }, [dims.width, dims.height]);
+  }, [activeWidth, activeHeight, insetTop, insetBottom, insetLeft, insetRight, isFixed]);
+}
+
+export interface TabBarClearanceOptions {
+  inTab?: boolean;
+  accessoryHeight?: number;
+  extraGap?: number;
+}
+
+export function useTabBarClearance(input?: boolean | TabBarClearanceOptions) {
+  const { isCompact, insets } = useResponsive();
+  const measuredAccessoryHeight = useTabBarStore((state) => state.accessoryHeight);
+
+  const inTab = typeof input === "boolean" ? input : (input?.inTab ?? true);
+  const overrideAccessory = typeof input === "object" ? input?.accessoryHeight : undefined;
+  const extraGap = typeof input === "object" ? (input?.extraGap ?? 20) : 20;
+
+  const accessoryHeight = inTab ? Math.max(0, overrideAccessory ?? measuredAccessoryHeight) : 0;
+  const accessoryGap = accessoryHeight > 0 ? 10 : 0;
+  const barHeight = isCompact ? 58 : 64;
+  const bottomOffset = Math.max(insets.bottom, 12) + 10;
+  const pillAndAccessoryHeight = inTab ? bottomOffset + barHeight + accessoryGap + accessoryHeight : Math.max(insets.bottom, 16);
+  const contentPaddingBottom = pillAndAccessoryHeight + extraGap;
+
+  return {
+    inTab,
+    barHeight,
+    bottomOffset,
+    accessoryHeight,
+    accessoryGap,
+    totalBarHeight: pillAndAccessoryHeight,
+    contentPaddingBottom,
+  };
 }

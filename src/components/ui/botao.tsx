@@ -11,17 +11,18 @@ import {
 import { Text } from "./text";
 import { iosShadow } from "../../theme/shadows";
 import { theme } from "../../theme/theme";
+import { tokens } from "../../theme/tokens";
+import { tatil } from "../../utils/haptics";
 import {
   clamp,
   CTA_FONT_SIZE,
   CTA_HEIGHT,
-  MAX_FONT_SCALE,
   moderateScale,
   scale,
   verticalScale,
 } from "../../utils/responsive";
 
-export type BotaoVariante = "primary" | "secondary" | "ghost" | "danger";
+export type BotaoVariante = "solid" | "primary" | "secondary" | "ghost" | "danger" | "destrutivo";
 export type BotaoTamanho = "sm" | "md" | "lg";
 
 export interface BotaoProps {
@@ -32,6 +33,7 @@ export interface BotaoProps {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  haptic?: boolean;
   iconLeft?: React.ReactNode;
   iconRight?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -41,27 +43,29 @@ export interface BotaoProps {
 
 const SIZE_STYLES: Record<BotaoTamanho, { minHeight: number; paddingHorizontal: number; fontSize: number }> = {
   sm: {
-    minHeight: clamp(verticalScale(36), 34, 38),
+    minHeight: clamp(verticalScale(38), 36, 40),
     paddingHorizontal: scale(12),
-    fontSize: clamp(moderateScale(12, 0.3), 11.5, 12.5),
+    fontSize: clamp(moderateScale(12, 0.3), 11.5, 13),
   },
   md: {
-    minHeight: clamp(CTA_HEIGHT - 2, 44, 46),
-    paddingHorizontal: scale(14),
-    fontSize: clamp(CTA_FONT_SIZE - 0.5, 13, 14),
-  },
-  lg: {
     minHeight: clamp(CTA_HEIGHT, 46, 48),
     paddingHorizontal: scale(16),
-    fontSize: clamp(CTA_FONT_SIZE, 13.5, 14.5),
+    fontSize: clamp(CTA_FONT_SIZE - 0.5, 13, 14.5),
+  },
+  lg: {
+    minHeight: Math.max(tokens.touchTarget.critical, clamp(CTA_HEIGHT + 2, 48, 52)),
+    paddingHorizontal: scale(18),
+    fontSize: clamp(CTA_FONT_SIZE, 14, 15.5),
   },
 };
 
 const TEXT_COLORS: Record<BotaoVariante, string> = {
+  solid: tokens.brand.onPrimary,
   primary: theme.colors.primary,
-  secondary: "#E4E4E7",
-  ghost: "#A1A1AA",
-  danger: "#FF453A",
+  secondary: tokens.text.body,
+  ghost: tokens.text.secondary,
+  danger: tokens.semantic.destrutivo.text,
+  destrutivo: tokens.semantic.destrutivo.text,
 };
 
 export function Botao({
@@ -72,6 +76,7 @@ export function Botao({
   loading = false,
   disabled = false,
   fullWidth = true,
+  haptic = true,
   iconLeft,
   iconRight,
   style,
@@ -79,12 +84,21 @@ export function Botao({
   accessibilityLabel,
 }: BotaoProps) {
   const isDisabled = disabled || loading;
+  const isDestructive = variant === "danger" || variant === "destrutivo";
   const sizeCfg = SIZE_STYLES[size];
   const spinnerColor = TEXT_COLORS[variant];
 
+  const handlePress = () => {
+    if (haptic) {
+      if (isDestructive) tatil.aviso();
+      else tatil.leve();
+    }
+    onPress();
+  };
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={handlePress}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
@@ -94,14 +108,16 @@ export function Botao({
         styles.base,
         { minHeight: sizeCfg.minHeight, paddingHorizontal: sizeCfg.paddingHorizontal },
         fullWidth && styles.fullWidth,
+        variant === "solid" && styles.solid,
         variant === "primary" && styles.primary,
         variant === "secondary" && styles.secondary,
         variant === "ghost" && styles.ghost,
-        variant === "danger" && styles.danger,
+        isDestructive && styles.danger,
+        pressed && !isDisabled && variant === "solid" && styles.solidPressed,
         pressed && !isDisabled && variant === "primary" && styles.primaryPressed,
         pressed && !isDisabled && variant === "secondary" && styles.secondaryPressed,
         pressed && !isDisabled && variant === "ghost" && styles.ghostPressed,
-        pressed && !isDisabled && variant === "danger" && styles.dangerPressed,
+        pressed && !isDisabled && isDestructive && styles.dangerPressed,
         isDisabled && styles.disabled,
         style,
       ]}
@@ -112,16 +128,18 @@ export function Botao({
         <View style={styles.contentRow}>
           {iconLeft ? <View style={styles.iconSlot}>{iconLeft}</View> : null}
           <Text
+            variant="button"
             style={[
               styles.label,
               { fontSize: sizeCfg.fontSize, color: TEXT_COLORS[variant] },
+              variant === "solid" && styles.labelSolid,
               variant === "primary" && styles.labelPrimary,
               textStyle,
             ]}
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            minimumFontScale={0.82}
+            maxFontSizeMultiplier={tokens.fontScaleLimits.button}
           >
             {title}
           </Text>
@@ -158,6 +176,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  solid: {
+    backgroundColor: tokens.brand.primary,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.16)",
+    ...iosShadow({ color: tokens.brand.primary, opacity: 0.36, radius: 14, offsetY: 4 }),
+  },
+  solidPressed: {
+    backgroundColor: tokens.brand.primaryHover,
+    transform: [{ scale: 0.985 }],
+  },
   primary: {
     backgroundColor: "transparent",
     borderWidth: 1.5,
@@ -170,13 +198,13 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.988 }],
   },
   secondary: {
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    backgroundColor: tokens.surfaces.surface2,
     borderWidth: 1,
-    borderColor: "#2C2C3A",
+    borderColor: tokens.borders.default,
   },
   secondaryPressed: {
-    backgroundColor: "rgba(255, 255, 255, 0.11)",
-    borderColor: "#3F3F52",
+    backgroundColor: tokens.surfaces.surface3,
+    borderColor: tokens.borders.strong,
   },
   ghost: {
     backgroundColor: "transparent",
@@ -186,23 +214,24 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.06)",
   },
   danger: {
-    backgroundColor: theme.colors.dangerLight,
+    backgroundColor: tokens.semantic.destrutivo.soft,
     borderWidth: 1.2,
-    borderColor: "rgba(255, 59, 48, 0.45)",
+    borderColor: tokens.semantic.destrutivo.border,
   },
   dangerPressed: {
     backgroundColor: theme.colors.dangerPressed,
-    borderColor: theme.colors.danger,
+    borderColor: tokens.semantic.destrutivo.color,
   },
   disabled: {
-    opacity: 0.48,
+    opacity: 0.45,
   },
   label: {
     flexShrink: 1,
-    fontFamily: "DMSans_700Bold",
-    fontWeight: "800",
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
     textAlign: "center",
+  },
+  labelSolid: {
+    letterSpacing: 0.5,
   },
   labelPrimary: {
     textTransform: "uppercase",

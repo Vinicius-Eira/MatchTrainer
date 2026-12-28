@@ -33,10 +33,10 @@ export const theme = {
   },
 
   fonts: {
-    title: 'BebasNeue_400Regular',
-    body: 'DMSans_400Regular',
-    bodyMedium: 'DMSans_500Medium',
-    bodySemiBold: 'DMSans_600SemiBold',
-    bodyBold: 'DMSans_700Bold',
+    title: 'Outfit_700Bold',
+    body: 'PlusJakartaSans_400Regular',
+    bodyMedium: 'PlusJakartaSans_500Medium',
+    bodySemiBold: 'PlusJakartaSans_600SemiBold',
+    bodyBold: 'PlusJakartaSans_700Bold',
   },
 };

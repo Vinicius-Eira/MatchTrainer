@@ -60,6 +60,7 @@ import { WorkoutPreview } from "../screens/user/training/workout-preview";
 import { WorkoutSession } from "../screens/user/training/workout-session";
 import { QuickWorkoutLog } from "../screens/user/training/quick-workout-log";
 import { PlanosScreen } from "../screens/billing/planos";
+import { FontLabScreen } from "../screens/dev/font-lab";
 import { PersonalPerfil } from "../screens/personal/perfil";
 
 const Stack = createNativeStackNavigator();
@@ -254,6 +255,7 @@ export function AppRoutes() {
       <RootStack.Screen name="QuestionnaireForm" component={QuestionnaireForm} />
       <RootStack.Screen name="PersonalPerfil" component={PersonalPerfil} />
       <RootStack.Screen name="PlanosScreen" component={PlanosScreen} />
+      <RootStack.Screen name="FontLab" component={FontLabScreen} />
     </RootStack.Navigator>
   );
 }

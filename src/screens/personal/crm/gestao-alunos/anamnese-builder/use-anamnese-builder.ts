@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, TextInput as RNTextInput } from "react-native";
+import { Alert } from "react-native";
+import { type TextInputRef } from "../../../../../components/ui/text";
 import { supabase } from "../../../../../services/supabase";
 import {
   normalizarPerguntas,
@@ -9,7 +10,7 @@ import {
   TipoPergunta,
 } from "./types";
 
-type CampoOpcao = React.ComponentRef<typeof RNTextInput>;
+type CampoOpcao = TextInputRef;
 
 export type StatusSalvamento = "ocioso" | "salvando" | "salvo" | "erro";
 

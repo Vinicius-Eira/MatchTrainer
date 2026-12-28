@@ -1,7 +1,7 @@
 import React from "react";
-import { ActivityIndicator, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Text } from "../../../../../../components/ui/text";
+import { Text, TextInput } from "../../../../../../components/ui/text";
 import { useEnviarAvaliacao } from "./use-enviar-avaliacao";
 import { styles } from "./styles";
 

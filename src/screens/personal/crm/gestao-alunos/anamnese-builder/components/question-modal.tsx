@@ -4,17 +4,16 @@ import {
   Modal,
   Platform,
   ScrollView,
-  TextInput as RNTextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { Text, TextInput } from "../../../../../../components/ui/text";
+import { Text, TextInput, type TextInputRef } from "../../../../../../components/ui/text";
 import { theme } from "../../../../../../theme/theme";
 import { styles } from "../styles";
 import { TipoPergunta, TIPOS_PERGUNTA } from "../types";
 
-type CampoOpcao = React.ComponentRef<typeof RNTextInput>;
+type CampoOpcao = TextInputRef;
 
 interface QuestionModalProps {
   visible: boolean;
