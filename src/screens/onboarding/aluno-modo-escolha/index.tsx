@@ -19,8 +19,10 @@ import { supabase } from "../../../services/supabase";
 import { moderateScale, scale, verticalScale } from "../../../utils/responsive";
 import { hasPreferenciasMatchAluno } from "../aluno-setup/aluno-onboarding-routing";
 import { sairDaConta } from "../../../services/auth/sair-da-conta";
+import { jaTreinouComoAutonomo, preferenciasComConexaoVista } from "../../../services/auth/transicao-aluno";
 
-export function AlunoModoEscolha({ navigation }: any) {
+export function AlunoModoEscolha({ navigation, route }: any) {
+  const conexaoEncerradaId: string | null = route?.params?.conexaoEncerradaId ? String(route.params.conexaoEncerradaId) : null;
   const [salvando, setSalvando] = useState(false);
   const [paywallAutonomoVisivel, setPaywallAutonomoVisivel] = useState(false);
   const [downsellAlunoVisivel, setDownsellAlunoVisivel] = useState(false);
@@ -63,18 +65,26 @@ export function AlunoModoEscolha({ navigation }: any) {
       } = await supabase.auth.getUser();
       if (!user) return;
 
-      const [{ data: userData }, { error: updateErr }] = await Promise.all([
-        supabase
-          .from("usuarios")
-          .select("nome, cidade, telefone, setup_completo, preferencias")
-          .eq("id", user.id)
-          .maybeSingle(),
-        supabase.from("usuarios").update({ modo_uso: modo }).eq("id", user.id),
-      ]);
+      const { data: userData } = await supabase
+        .from("usuarios")
+        .select("nome, cidade, telefone, setup_completo, preferencias")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const atualizacao: Record<string, unknown> = { modo_uso: modo };
+      if (conexaoEncerradaId) {
+        atualizacao.preferencias = preferenciasComConexaoVista(userData?.preferencias, conexaoEncerradaId);
+      }
+      const { error: updateErr } = await supabase.from("usuarios").update(atualizacao).eq("id", user.id);
 
       if (updateErr) throw updateErr;
 
       if (modo === "autonomo") {
+        const veterano = await jaTreinouComoAutonomo(user.id).catch(() => false);
+        if (veterano) {
+          entrarDashboardAutonomo();
+          return;
+        }
         setPaywallAutonomoVisivel(true);
         return;
       }
@@ -112,6 +122,15 @@ export function AlunoModoEscolha({ navigation }: any) {
             Você pode mudar de modo quando quiser no seu perfil.
           </Text>
         </View>
+
+        {conexaoEncerradaId ? (
+          <View style={styles.avisoEncerrada} accessibilityRole="summary">
+            <Ionicons name="information-circle-outline" size={20} color="#9CA3AF" />
+            <Text style={styles.avisoTexto}>
+              Sua parceria com o personal foi encerrada. Seus treinos e sua evolução continuam salvos. Escolha como seguir daqui.
+            </Text>
+          </View>
+        ) : null}
 
         <View style={styles.cardsArea}>
           <TouchableOpacity
@@ -221,6 +240,24 @@ const styles = StyleSheet.create({
   headerArea: {
     alignItems: "center",
     marginBottom: verticalScale(20),
+  },
+  avisoEncerrada: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: scale(10),
+    padding: scale(14),
+    marginBottom: verticalScale(16),
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#1F1F2A",
+    backgroundColor: "rgba(255,255,255,0.04)",
+  },
+  avisoTexto: {
+    flex: 1,
+    fontFamily: "DMSans_400Regular",
+    fontSize: moderateScale(13),
+    lineHeight: moderateScale(18),
+    color: "#D4D4D8",
   },
   pill: {
     backgroundColor: "rgba(255, 107, 0, 0.12)",

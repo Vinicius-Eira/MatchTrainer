@@ -21,6 +21,8 @@ import {
 import { DiaSemana, Modality } from "./constants";
 import type { FeedbackModalVariant } from "../../../components/ui/feedback-modal";
 import { sairDaConta } from "../../../services/auth/sair-da-conta";
+import { buscarVinculoAtivo } from "../../../services/auth/transicao-aluno";
+import { cancelarLembretesDoAutonomo } from "../../../services/notificacoes/lembretes-locais";
 
 export interface DashboardFeedbackState {
   visible: boolean;
@@ -108,14 +110,20 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       if (!user) return;
 
       if (isAutonomo) {
-        const [{ data: alunoData }, execResAutonomo, { data: progAutonomo }] = await Promise.all([
+        const [{ data: alunoData }, execResAutonomo, { data: progAutonomo }, vinculoAtivoId] = await Promise.all([
           supabase.from("usuarios").select("*").eq("id", user.id).maybeSingle(),
           listarExecucoesDoAluno(resolverEscopoAluno(user.id, null), {
             select: "treino_id, treino_nome, data_inicio, criado_em, tempo_total_segundos, volume_total_kg",
             limit: 60,
           }),
           buscarProgramaAtivoDoAluno(user.id, undefined, { apenasProprios: true }),
+          buscarVinculoAtivo(user.id).catch(() => null),
         ]);
+        if (vinculoAtivoId) {
+          cancelarLembretesDoAutonomo().catch(() => undefined);
+          navigation.reset({ index: 0, routes: [{ name: "AlunoDashboard", params: { conexaoId: vinculoAtivoId } }] });
+          return;
+        }
         const execucoesAutonomo = execResAutonomo.data;
 
         if (alunoData?.modo_uso !== "autonomo") {
@@ -219,7 +227,13 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
       
       const realConexaoId = conexaoData.id;
 
-      if (conexaoData.status === "inativo" || conexaoData.status === "cancelado" || conexaoData.status === "recusado") {
+      if (conexaoData.status === "inativo" || conexaoData.status === "cancelado") {
+        setJanelaEncerramento(null);
+        navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha", params: { conexaoEncerradaId: conexaoData.id } }] });
+        return;
+      }
+
+      if (conexaoData.status === "recusado") {
         setJanelaEncerramento(null);
         navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
         return;
@@ -533,7 +547,7 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
         setJanelaEncerramento(null);
         setConexao(null);
         setPersonal(null);
-        navigation.reset({ index: 0, routes: [{ name: "UsuarioTabs" }] });
+        navigation.reset({ index: 0, routes: [{ name: "AlunoModoEscolha", params: { conexaoEncerradaId: alvoId } }] });
         return;
       }
       setJanelaEncerramento(res.janela);

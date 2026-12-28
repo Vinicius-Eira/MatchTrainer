@@ -1,5 +1,6 @@
 import { supabase } from "../supabase";
 import { resolverRotaAlunoPosLogin } from "../../screens/onboarding/aluno-setup/aluno-onboarding-routing";
+import { buscarConexaoEncerradaPendente } from "./transicao-aluno";
 
 export type RotaInicial =
   | { tipo: "rota"; name: string; params?: Record<string, any> }
@@ -7,7 +8,10 @@ export type RotaInicial =
 
 const STATUS_VINCULO_ATIVO = ["aguardando_assinatura", "aguardando_aluno", "aluno_ativo", "em_contato"];
 
-export async function resolverRotaInicial(user: { id: string; user_metadata?: Record<string, any> }): Promise<RotaInicial> {
+export async function resolverRotaInicial(
+  user: { id: string; user_metadata?: Record<string, any> },
+  opcoes: { origem?: "login" | "splash" } = {}
+): Promise<RotaInicial> {
   const meta = user.user_metadata || {};
   const tipoCadastro = String(meta.tipo || meta.role || "").toLowerCase();
 
@@ -55,6 +59,13 @@ export async function resolverRotaInicial(user: { id: string; user_metadata?: Re
   }
 
   const destino = resolverRotaAlunoPosLogin(aluno);
+  if (destino.name === "AlunoSetup" && destino.params?.etapa === "basico") {
+    return { tipo: "rota", name: destino.name, params: destino.params };
+  }
+  const encerradaId = await buscarConexaoEncerradaPendente(user.id, aluno.preferencias).catch(() => null);
+  if (opcoes.origem === "login" || encerradaId) {
+    return { tipo: "rota", name: "AlunoModoEscolha", params: encerradaId ? { conexaoEncerradaId: encerradaId } : {} };
+  }
   return { tipo: "rota", name: destino.name, params: destino.params };
 }
 

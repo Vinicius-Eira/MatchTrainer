@@ -185,10 +185,10 @@ export async function agendarMetaEmRisco(meta: number, feitosNaSemana: number, a
   );
 }
 
+export async function cancelarLembretesDoAutonomo() {
+  await Promise.all([cancelar(ID_HORARIO_HABITUAL), cancelar(ID_META_SEMANAL)]);
+}
+
 export async function cancelarTodosLembretesLocais() {
-  await Promise.all([
-    cancelarLembretesDaSessao(),
-    cancelar(ID_HORARIO_HABITUAL),
-    cancelar(ID_META_SEMANAL),
-  ]);
+  await Promise.all([cancelarLembretesDaSessao(), cancelarLembretesDoAutonomo()]);
 }

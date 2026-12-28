@@ -46,7 +46,7 @@ export function PersonalLogin({ navigation }: any) {
       }
 
       if (authData?.user) {
-        const rota = await resolverRotaInicial(authData.user);
+        const rota = await resolverRotaInicial(authData.user, { origem: "login" });
         if (rota.tipo === "sair") {
           await sairDaConta();
           setFeedback({ visible: true, variant: "warning", title: "Conta não encontrada", message: "Não encontramos o cadastro desta conta. Crie uma conta nova para continuar." });

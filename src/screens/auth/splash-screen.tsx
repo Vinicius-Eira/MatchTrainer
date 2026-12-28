@@ -99,7 +99,7 @@ export function SplashScreen({ navigation }: any) {
           return;
         }
 
-        const rota = await resolverRotaInicial(user);
+        const rota = await resolverRotaInicial(user, { origem: "splash" });
         if (!ativo || isRecuperacaoAtiva()) return;
         if (rota.tipo === "sair") {
           await sairEIrParaEscolha();
