@@ -25,6 +25,8 @@ export interface SerieExecucaoRaw {
 
 export interface ExercicioExecucaoRaw {
   id?: string;
+  exercise_id?: string | null;
+  global_exercise_id?: string | null;
   nome: string;
   grupo_muscular?: string | null;
   tipo_carga?: TipoCarga | null;
@@ -40,6 +42,7 @@ export interface SessaoTreinoRecord {
   id: string;
   conexao_id?: string | null;
   treino_id?: string | null;
+  treino_nome?: string | null;
   data_inicio?: string | null;
   data_fim?: string | null;
   criado_em?: string | null;

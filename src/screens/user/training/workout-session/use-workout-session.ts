@@ -281,6 +281,8 @@ export function useWorkoutSession(navigation: any, route: any) {
 
       return {
         id: exId,
+        exercise_id: ex.exercise_id || null,
+        global_exercise_id: ex.global_exercise_id || null,
         nome: nomeOriginal,
         grupo_muscular: libData.muscle_group || ex.group_code || "Geral",
         tipo_carga: tipoCarga,
@@ -476,12 +478,13 @@ export function useWorkoutSession(navigation: any, route: any) {
       tempoTotal: tempoTotalSegundos,
       conexaoId: realConexaoId || conexaoId,
       treinoId: treinoInfo.id,
+      treinoNome: treinoInfo.nome,
       exercicios: exerciciosLimpos,
       pesoCorporalAluno,
       dataInicio,
       sentiuDor,
     });
-  }, [exercicios, navigation, realConexaoId, conexaoId, treinoInfo.id, pesoCorporalAluno, dataInicio, sentiuDor]);
+  }, [exercicios, navigation, realConexaoId, conexaoId, treinoInfo.id, treinoInfo.nome, pesoCorporalAluno, dataInicio, sentiuDor]);
 
   return {
     loading,

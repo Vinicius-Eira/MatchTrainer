@@ -13,6 +13,7 @@ import {
   listarExecucoesDoAluno,
   resolverEscopoAluno,
 } from "../../../services/treino/aluno-treinos-service";
+import { proximoTreinoDoRodizio } from "../../../domain/training-engine/rodizio";
 import {
   hasDadosBasicosAluno,
   hasPreferenciasMatchAluno,
@@ -171,25 +172,22 @@ export function useDashboard(navigation: any, conexaoId: string, modoAutonomo = 
             : progAutonomo.workout_days?.length
               ? [{ id: "legacy", name: "Semana 1", workout_days: progAutonomo.workout_days }]
               : [];
-          const idsFeitos = new Set(treinosConcluidosAutonomo.map((e: any) => String(e.treino_id)));
-          for (const wk of weeksSrc) {
-            const diasOrd = [...(wk.workout_days || [])].sort(
-              (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)
-            );
-            const alvo = diasOrd.find((d: any) => !idsFeitos.has(String(d.id))) || diasOrd[0];
-            if (alvo) {
-              const qtdEx = alvo.planned_exercises?.length || 0;
-              proximoAutonomo = {
-                id: alvo.id,
-                nome: alvo.name || "Treino do Dia",
-                nome_programa: progAutonomo.name || "Minha Ficha",
-                nome_semana: wk.name || "Semana 1",
-                objetivo: progAutonomo.objective || "Treino Autônomo",
-                qtd_exercicios: qtdEx,
-                duracao_estimada: `${Math.max(30, qtdEx * 8)} min`,
-              };
-              break;
-            }
+          const alvoRodizio = proximoTreinoDoRodizio(
+            weeksSrc,
+            treinosConcluidosAutonomo.map((e: any) => e.treino_id),
+          );
+          if (alvoRodizio) {
+            const alvo = alvoRodizio.dia;
+            const qtdEx = alvo.planned_exercises?.length || 0;
+            proximoAutonomo = {
+              id: alvo.id,
+              nome: alvo.name || "Treino do Dia",
+              nome_programa: progAutonomo.name || "Minha Ficha",
+              nome_semana: alvoRodizio.nomeSemana,
+              objetivo: progAutonomo.objective || "Treino Autônomo",
+              qtd_exercicios: qtdEx,
+              duracao_estimada: `${Math.max(30, qtdEx * 8)} min`,
+            };
           }
         }
         setTreinoHoje(proximoAutonomo);

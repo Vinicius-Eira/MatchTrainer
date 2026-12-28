@@ -88,6 +88,7 @@ export async function listarExecucoesDoAluno(
 
 export interface ExecucaoTreinoPayload {
   treino_id?: string | null;
+  treino_nome?: string | null;
   origem?: string;
   data_inicio?: string;
   data_fim?: string | null;

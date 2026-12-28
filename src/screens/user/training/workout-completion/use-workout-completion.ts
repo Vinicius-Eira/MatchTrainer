@@ -18,13 +18,17 @@ export function useFinalizacaoTreino(navigation: any, route: any) {
     tempoTotal = 0,
     conexaoId,
     treinoId,
+    treinoNome: treinoNomeParam,
     exercicios = [],
     pesoCorporalAluno = null,
     dataInicio,
     sentiuDor,
   } = route.params || {};
 
-  const [treinoNome, setTreinoNome] = useState("Sessão de Treino");
+  const nomeInicial =
+    typeof treinoNomeParam === "string" && treinoNomeParam.trim() ? treinoNomeParam.trim() : null;
+  const [treinoNome, setTreinoNome] = useState<string>(nomeInicial || "Sessão de Treino");
+  const [treinoNomeConfirmado, setTreinoNomeConfirmado] = useState<string | null>(nomeInicial);
   const [salvando, setSalvando] = useState(false);
   const [realConexaoId, setRealConexaoId] = useState<string | null>(
     conexaoId && conexaoId !== "1" ? conexaoId : null
@@ -51,12 +55,11 @@ export function useFinalizacaoTreino(navigation: any, route: any) {
       ...ex,
       observacao_aluno: ex.observacao_aluno ? String(ex.observacao_aluno).trim() : "",
       series: (Array.isArray(ex.series) ? ex.series : []).map((s: any) => {
-        const cargaNum = parseCargaKg(s.carga_feita);
         const { reps } = parseRepsRealizadas(s.reps_feitas || s.reps_alvo);
         return {
           ...s,
           reps_feitas: reps > 0 ? String(reps) : String(s.reps_feitas || "0"),
-          concluida: Boolean(s.concluida) || cargaNum > 0,
+          concluida: Boolean(s.concluida),
         };
       }),
     }));
@@ -165,7 +168,10 @@ const metricasCalculadas = useMemo(() => {
       .then(({ cidEncontrado, nomeEncontrado }) => {
         if (!isMounted) return;
         if (cidEncontrado) setRealConexaoId(cidEncontrado);
-        if (nomeEncontrado) setTreinoNome(nomeEncontrado);
+        if (nomeEncontrado) {
+          setTreinoNome(nomeEncontrado);
+          setTreinoNomeConfirmado(nomeEncontrado);
+        }
       })
       .catch((err) => console.log("Erro ao carregar finalização:", err));
 
@@ -208,6 +214,7 @@ const metricasCalculadas = useMemo(() => {
 
       const res = await salvarExecucaoTreino(resolverEscopoAluno(user.id, cidFinal), {
         treino_id: treinoId,
+        treino_nome: treinoNomeConfirmado,
         origem: "app",
         tempo_total_segundos: tempoTotal,
         volume_total_kg: metricasCalculadas.volumeCalculado,
